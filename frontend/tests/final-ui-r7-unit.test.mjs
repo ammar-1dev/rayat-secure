@@ -1,0 +1,10 @@
+import{test}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
+import{assessmentHoldNotice,questionFooterAction}from'../src/assessmentPresentation.ts';
+import{contrastRatio,READER_DARK_SURFACE}from'../src/readableColors.ts';
+test('temporary monitor hold has one clear title and a short truthful timing line',()=>{const n=assessmentHoldNotice({held:true,decision:'Waiting'});assert.equal(n.title,'تم حظر المتابعة مؤقتًا');assert.match(n.detail,/المراقب/);assert.match(n.detail,/مستمر/);assert.ok(n.detail.length<65);assert.equal(n.denied,false)});
+test('monitor refusal is not mislabeled as an automatic temporary wait or an account ban',()=>{const n=assessmentHoldNotice({held:true,decision:'Denied'});assert.equal(n.title,'تم حظر المتابعة بقرار المراقب');assert.ok(n.denied);assert.match(n.detail,/رُفض/);assert.doesNotMatch(n.title,/الحساب/)});
+test('released or absent monitoring never produces a blocked notice',()=>{for(const m of[undefined,null,{held:false,decision:'Allowed'},{held:false,decision:'Automatic'}])assert.equal(assessmentHoldNotice(m),null)});
+test('first and middle questions still navigate forward',()=>{assert.equal(questionFooterAction(0,5),'next');assert.equal(questionFooterAction(2,5),'next')});
+test('last question and single-question tests expose submit rather than a dead next action',()=>{assert.equal(questionFooterAction(4,5),'submit');assert.equal(questionFooterAction(0,1),'submit')});
+test('invalid or empty question lists do not create an out-of-range next or submit action',()=>{for(const[index,count]of[[0,0],[-1,5],[5,5],[.5,4],[0,2.5]])assert.equal(questionFooterAction(index,count),'none')});
+test('the actual royal-blue and gold theme tokens retain normal-text contrast',()=>{const css=fs.readFileSync(new URL('../src/refinements-r7.css',import.meta.url),'utf8');for(const name of['royal','gold']){const values=[...css.matchAll(new RegExp('--vg-'+name+':(#[a-f0-9]{6})','gi'))].map(x=>x[1]);assert.equal(values.length,2);assert.ok(contrastRatio(values[0],READER_DARK_SURFACE)>=4.5);assert.ok(contrastRatio(values[1],'#ffffff')>=4.5)}});

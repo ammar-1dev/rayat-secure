@@ -1,0 +1,103 @@
+#!/usr/bin/python3 -I
+"""Guest-only fixed allowlist. Never a host/platform control or isolation boundary.
+Installed root-owned at /usr/local/sbin/rayat-site-control inside a training Linux guest.
+No environment-supplied paths, shell commands, unit names or arbitrary systemctl arguments.
+"""
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+
+CONFIG = '/etc/rayatsecure/sites.json'
+SYSTEMCTL = '/usr/bin/systemctl'
+SITE_ID = re.compile(r'[A-Za-z0-9_-]{1,64}', re.ASCII)
+UNIT = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.@-]{0,119}\.service', re.ASCII)
+
+class ControlError(Exception):
+    pass
+
+def trusted_path(path, directory=False):
+    if not os.path.isabs(path):
+        raise ControlError('ABSOLUTE_ROOT_OWNED_PATH_REQUIRED')
+    current = path
+    while True:
+        info = os.lstat(current)
+        if stat.S_ISLNK(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+            raise ControlError('ROOT_OWNED_NON_WRITABLE_PATH_REQUIRED')
+        if current == path and not (stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)):
+            raise ControlError('UNEXPECTED_FILE_TYPE')
+        if current == '/':
+            return
+        current = os.path.dirname(current)
+
+def unique_pairs(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ControlError('DUPLICATE_CONFIGURATION_KEY')
+        value[key] = item
+    return value
+
+def validate_sites(value):
+    if not isinstance(value, dict) or set(value) != {'version', 'sites'} or type(value['version']) is not int or value['version'] != 1:
+        raise ControlError('UNSUPPORTED_SITES_FORMAT')
+    sites = value['sites']
+    if not isinstance(sites, dict) or not 1 <= len(sites) <= 100:
+        raise ControlError('EXPLICIT_NONEMPTY_ALLOWLIST_REQUIRED')
+    units = set()
+    for site_id, item in sites.items():
+        if not isinstance(site_id, str) or SITE_ID.fullmatch(site_id) is None:
+            raise ControlError('INVALID_SITE_ID')
+        if not isinstance(item, dict) or set(item) != {'unit'} or not isinstance(item['unit'], str) or UNIT.fullmatch(item['unit']) is None:
+            raise ControlError('FIXED_SERVICE_UNIT_REQUIRED')
+        if item['unit'] in units:
+            raise ControlError('DUPLICATE_SITE_UNIT')
+        units.add(item['unit'])
+    return {key: item['unit'] for key, item in sites.items()}
+
+def read_sites(path=CONFIG):
+    trusted_path(path)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077 or info.st_size > 65536:
+            raise ControlError('PRIVATE_ROOT_CONFIGURATION_REQUIRED')
+        data = stream.read(65537)
+    if len(data) > 65536:
+        raise ControlError('CONFIGURATION_TOO_LARGE')
+    return validate_sites(json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs))
+
+def control(action, site_id, sites, runner=subprocess.run):
+    if action not in ('start', 'stop') or not isinstance(site_id, str) or SITE_ID.fullmatch(site_id) is None or site_id not in sites:
+        raise ControlError('SITE_OR_ACTION_NOT_APPROVED')
+    unit = sites[site_id]
+    if not isinstance(unit, str) or UNIT.fullmatch(unit) is None:
+        raise ControlError('FIXED_SERVICE_UNIT_REQUIRED')
+    env = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'SYSTEMD_PAGER': '', 'SYSTEMD_COLORS': '0'}
+    result = runner([SYSTEMCTL, '--no-ask-password', '--no-pager', action, unit], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False, env=env)
+    if result.returncode != 0:
+        raise ControlError('GUEST_SERVICE_OPERATION_FAILED')
+    probe = runner([SYSTEMCTL, '--no-ask-password', '--no-pager', 'is-active', '--quiet', unit], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, check=False, env=env)
+    if (action == 'start' and probe.returncode != 0) or (action == 'stop' and probe.returncode not in (3, 4)):
+        raise ControlError('GUEST_SERVICE_STATE_NOT_CONFIRMED')
+
+def main(argv):
+    if len(argv) != 2 or argv[0] not in ('start', 'stop') or SITE_ID.fullmatch(argv[1]) is None:
+        raise ControlError('USAGE_START_OR_STOP_AND_ONE_APPROVED_SITE_ID')
+    if os.geteuid() != 0:
+        raise ControlError('SUDO_GUEST_ACCOUNT_REQUIRED')
+    trusted_path(os.path.abspath(__file__))
+    trusted_path(SYSTEMCTL)
+    sites = read_sites()
+    control(argv[0], argv[1], sites)
+    print('RAYATSECURE_GUEST_SERVICE_CONFIRMED')
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (ControlError, OSError, ValueError, UnicodeError, subprocess.SubprocessError):
+        # Do not echo guest paths, arguments, credentials, service logs or arbitrary command output.
+        print('RAYATSECURE_GUEST_SERVICE_REJECTED', file=sys.stderr)
+        sys.exit(1)

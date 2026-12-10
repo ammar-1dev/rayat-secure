@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "key": "windows-starter",
+  "version": "1.0.0",
+  "name": "Windows · مساحة العمل",
+  "description": "",
+  "engine": "Windows",
+  "engineVersion": "1",
+  "hostname": "rayat",
+  "username": "student",
+  "startPath": "C:\\Users\\Student",
+  "welcome": "RayatSecure simulation · isolated educational environment",
+  "accent": "blue",
+  "commands": [
+    "help",
+    "dir",
+    "cd",
+    "type",
+    "mkdir",
+    "echo",
+    "copy",
+    "move",
+    "del",
+    "rmdir",
+    "whoami",
+    "hostname",
+    "ver",
+    "findstr",
+    "cls",
+    "history",
+    "Get-ChildItem",
+    "Get-Content",
+    "Set-Content",
+    "New-Item",
+    "Set-Location",
+    "Get-Location",
+    "Copy-Item",
+    "Move-Item",
+    "Remove-Item",
+    "Test-Path",
+    "Write-Output",
+    "Get-Help"
+  ],
+  "files": [
+    {
+      "path": "C:\\Users\\Student\\README.txt",
+      "content": "Welcome to RayatSecure. Create report.txt containing ready, then locate your flag.",
+      "directory": false,
+      "permissions": "644"
+    },
+    {
+      "path": "C:\\Users\\Student\\Documents\\flag.txt",
+      "content": "{{FLAG}}\n",
+      "directory": false,
+      "permissions": "644"
+    }
+  ],
+  "devices": [],
+  "links": []
+}

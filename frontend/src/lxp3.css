@@ -1,0 +1,1858 @@
+/* ═══════════════════════════════════════════════════════════════
+   RayatSecure 17.4.45 — خريطة مسار متقدّمة · منطقة قراءة أوسع
+   · شريط تقدّم على الحافة القصوى · لوحة شات ناعمة
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────
+   1) خريطة اللاب كمسار زمني/شبكي متوهج
+   ───────────────────────────────────────────────────────────── */
+body > #lab-map-panel .lab-map-grid{padding:16px 16px 26px!important}
+body > #lab-map-panel .tree-module{margin-bottom:2px}
+body > #lab-map-panel .module-title{
+  font-size:10.5px!important;font-weight:700;letter-spacing:.7px;
+  color:rgba(143,230,242,.8)!important;
+  padding:14px 2px 8px!important;margin:0!important;
+  border-top:1px solid rgba(34,211,238,.12)!important;
+  margin-bottom:2px!important;
+}
+body > #lab-map-panel .tree-module:first-child .module-title{border-top:0!important;padding-top:2px!important}
+
+/* العمود الفقري: خط رأسي متوهج يربط كل العقد */
+body > #lab-map-panel .lxpath{
+  position:relative;
+  display:flex;flex-direction:column;gap:4px;
+  padding-inline-start:26px;
+}
+body > #lab-map-panel .lxpath:before{
+  content:'';position:absolute;
+  inset-block:14px 14px;
+  inset-inline-start:9px;               /* منتصف العلامات */
+  width:2px;border-radius:2px;
+  background:linear-gradient(180deg,
+    rgba(34,211,238,.9) 0%,
+    rgba(34,211,238,.45) 55%,
+    rgba(143,163,191,.16) 100%);
+  box-shadow:0 0 8px rgba(34,211,238,.35);
+  pointer-events:none;
+}
+
+/* العقدة الأساسية */
+body > #lab-map-panel .tree-item.lxnode{
+  position:relative;
+  display:flex!important;align-items:flex-start;gap:10px;
+  width:100%;text-align:right;justify-content:flex-start;
+  padding:9px 11px!important;margin:0!important;
+  border-radius:11px;border:1px solid transparent;
+  background:transparent;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,
+             box-shadow .22s ease,opacity .18s ease;
+}
+body > #lab-map-panel .tree-item.lxnode:hover{
+  background:rgba(34,211,238,.06);border-color:rgba(34,211,238,.18);
+}
+
+/* العلامة الدائرية على الخط */
+body > #lab-map-panel .lxnode-mark{
+  position:absolute;
+  inset-inline-start:-26px;             /* تعود إلى عمود الخط */
+  top:9px;
+  width:20px;height:20px;flex:none;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:#0a1220;
+  border:1.5px solid rgba(143,163,191,.4);
+  color:#8FA3BF;
+  z-index:1;
+  transition:all .2s ease;
+}
+
+/* ─── (أ) مكتمل: ✓ سماوية متوهجة + خط مصمت ─── */
+body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark{
+  background:linear-gradient(160deg,#8FF3FF,#22D3EE 60%,#12b6cc);
+  border-color:rgba(190,250,255,.85);
+  color:#04141c;
+  box-shadow:0 0 12px rgba(34,211,238,.85),
+             0 0 26px -6px rgba(34,211,238,.6);
+}
+body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-title{
+  color:#B9E9F5;
+}
+/* الربط بين المكتمل والذي يليه يبقى مصمتًا (الخط الأساسي بالفعل متدرّج) */
+body > #lab-map-panel .tree-item.lxnode.is-done+.lxnode.is-done:before,
+body > #lab-map-panel .tree-item.lxnode.is-done+.lxnode.is-current:before,
+body > #lab-map-panel .tree-item.lxnode.is-done+.lxnode.is-next:before{
+  content:'';position:absolute;
+  inset-inline-start:-17px;top:-14px;height:22px;width:2px;
+  background:#22D3EE;box-shadow:0 0 8px rgba(34,211,238,.9);
+}
+
+/* ─── (ب) الحالي: حدود نيون نابضة + "أنت هنا" ─── */
+body > #lab-map-panel .tree-item.lxnode.is-current{
+  background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(34,211,238,.05))!important;
+  border-color:rgba(34,211,238,.85)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.35),
+             0 0 20px -2px rgba(34,211,238,.55),
+             inset 0 1px 0 rgba(255,255,255,.06);
+  animation:lx-map-pulse 2.2s ease-in-out infinite;
+}
+body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark{
+  background:#0a1220;
+  border:1.5px solid #8FF3FF;
+  color:#8FF3FF;
+  box-shadow:0 0 14px rgba(34,211,238,.9),0 0 0 3px rgba(34,211,238,.16);
+}
+body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-title{
+  color:#F2F9FF;font-weight:800;
+}
+@keyframes lx-map-pulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(34,211,238,.3),
+                     0 0 16px -4px rgba(34,211,238,.45),
+                     inset 0 1px 0 rgba(255,255,255,.06)}
+  50%{box-shadow:0 0 0 1px rgba(34,211,238,.55),
+                 0 0 26px 0 rgba(34,211,238,.7),
+                 inset 0 1px 0 rgba(255,255,255,.09)}
+}
+/* الخط أسفل العقدة الحالية: متقطّع ومتوهج */
+body > #lab-map-panel .tree-item.lxnode.is-current+:before{
+  content:'';position:absolute;pointer-events:none;
+  inset-inline-start:-17px;top:-2px;height:24px;width:2px;
+  background:repeating-linear-gradient(180deg,#22D3EE 0 4px,transparent 4px 9px);
+  box-shadow:0 0 10px rgba(34,211,238,.75);
+}
+
+/* ─── (ج) متاح: محيّد ─── */
+body > #lab-map-panel .tree-item.lxnode.is-next .lxnode-mark{
+  border-color:rgba(34,211,238,.45);color:#7FD9E8;
+}
+body > #lab-map-panel .tree-item.lxnode.is-next .lxnode-title{color:#CFE3F2}
+
+/* ─── (د) مقفل: أيقونة رمادية + قفل + شفافية 60% ─── */
+body > #lab-map-panel .tree-item.lxnode.is-locked{
+  opacity:.6;cursor:not-allowed;
+}
+body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark{
+  border-color:rgba(143,163,191,.3);color:#6F829C;background:#0b1420;
+}
+body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-title{color:#7E92AB}
+body > #lab-map-panel .tree-item.lxnode.is-locked:hover{background:transparent;border-color:transparent}
+
+/* جسم العقدة */
+body > #lab-map-panel .lxnode-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+body > #lab-map-panel .lxnode-title{
+  font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;
+}
+body > #lab-map-panel .lxnode-here{
+  align-self:flex-start;
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:9.5px;font-weight:800;letter-spacing:.3px;
+  color:#04141c;background:linear-gradient(180deg,#8FF3FF,#22D3EE);
+  padding:2px 7px;border-radius:99px;
+  box-shadow:0 0 10px rgba(34,211,238,.6);
+}
+body > #lab-map-panel .lxnode-here:before{
+  content:'';width:5px;height:5px;border-radius:50%;background:#04141c;
+}
+body > #lab-map-panel .lxnode-lock{
+  font-size:10px;color:#6F829C;line-height:1.5;
+}
+
+/* الاختبار النهائي: عقدة مميزة ذهبية */
+body > #lab-map-panel .tree-item.finish{
+  margin-top:6px!important;justify-content:center;
+  border:1px solid rgba(233,196,106,.3)!important;
+  background:rgba(233,196,106,.05)!important;
+  color:#E9C46A!important;border-radius:10px!important;
+}
+
+/* الوضع الفاتح */
+html[data-theme="light"] body > #lab-map-panel .lxpath:before,
+body.light > #lab-map-panel .lxpath:before{
+  background:linear-gradient(180deg,rgba(0,128,128,.85),rgba(0,128,128,.3),rgba(120,140,160,.2));
+  box-shadow:0 0 8px rgba(0,128,128,.2);
+}
+html[data-theme="light"] body > #lab-map-panel .lxnode-mark,
+body.light > #lab-map-panel .lxnode-mark{background:#fff;border-color:rgba(0,128,128,.35);color:#5c7684}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark{
+  background:linear-gradient(160deg,#22a9bd,#0d7f8e);color:#fff;border-color:transparent;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current,
+body.light > #lab-map-panel .tree-item.lxnode.is-current{
+  background:linear-gradient(90deg,rgba(0,128,128,.12),rgba(0,128,128,.03))!important;
+  border-color:rgba(0,128,128,.8)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .lxnode-title,
+body.light > #lab-map-panel .lxnode-title{color:#20414f}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-title,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-title{color:#062a38}
+
+/* ─────────────────────────────────────────────────────────────
+   2) منطقة القراءة: أوسع وأكثر تهوية (max-w-5xl)
+   ───────────────────────────────────────────────────────────── */
+.app .learner-page .learner-document{
+  max-width:1024px!important;        /* max-w-5xl */
+  padding:40px 48px 44px!important;  /* حشو سخي يملأ العرض */
+  border-radius:22px!important;
+}
+/* الطباعة: أكبر وأكثر انسيابية */
+.app .learner-page .rich-text{
+  font-size:18.5px!important;        /* text-lg → text-xl بينهما */
+  line-height:2.15!important;        /* leading-loose */
+  color:#D2E0EE!important;
+  max-width:74ch;                    /* سطر مقروء حتى مع العرض الكبير */
+}
+.app .learner-page .rich-text p{margin-block:0 18px!important}
+.app .learner-page .rich-text li{margin-block:9px!important}
+.app .learner-page .learning-block p{font-size:18.5px!important;line-height:2.1!important}
+.app .learner-page .r10-section-intro{
+  font-size:18px!important;line-height:2.1!important;max-width:74ch;
+}
+.app .learner-page .reading-card-title{
+  font-size:clamp(19px,1.7vw,23px)!important;line-height:1.55!important;
+}
+.app .learner-page .lesson-section-heading h2{
+  font-size:clamp(24px,2.4vw,32px)!important;line-height:1.45!important;
+}
+.app .learner-page .continuous-blocks{gap:38px!important}
+/* التوسّط داخل العمود الواسع */
+.app .learner-page .learner-document > *{margin-inline:auto}
+
+/* ─────────────────────────────────────────────────────────────
+   3) شريط التقدّم: الحافة القصوى + حشو pr-16 يمنع أي تلامس
+   ───────────────────────────────────────────────────────────── */
+.app .lx-rail{
+  right:10px!important;              /* الحافة القصوى */
+  top:50%;transform:translateY(-50%);
+  padding:12px 6px!important;
+  border-radius:99px;
+  gap:8px!important;
+}
+.app .lx-rail-track{width:3px;height:min(40dvh,300px)}
+.app .lx-rail-num{font-size:9px}
+/* الحاوية: مساحة 96px يمينًا = بر-16 (لا تلامس أبدًا) */
+.app .learner-page .lx-layout{
+  padding-inline-end:96px!important;   /* pr-16 */
+  padding-inline-start:96px!important;
+  max-width:1560px;margin-inline:auto;
+}
+@media (min-width:1500px){
+  .app .learner-page .lx-layout{padding-inline-end:112px!important;padding-inline-start:112px!important}
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4) لوحة الشات: انزلاق ناعم دون دفع النص بعنف
+   ───────────────────────────────────────────────────────────── */
+.app .learner-page.lxp-dim .lx-layout{
+  transform:none!important;           /* لا دفع */
+  opacity:.45!important;
+  filter:blur(.8px) saturate(.85)!important;
+  transition:opacity .3s ease,filter .3s ease!important;
+}
+.app .learner-page .lx-layout{
+  transition:opacity .3s ease,filter .3s ease!important;
+}
+.app .learner-page.lxp-dim .learner-document{
+  opacity:1!important;filter:none!important;
+}
+.app .learner-page.lxp-dim .lx-head{opacity:.6}
+
+/* ─────────────────────────────────────────────────────────────
+   تجاوب
+   ───────────────────────────────────────────────────────────── */
+@media (max-width:1500px){
+  .app .learner-page .learner-document{max-width:940px!important}
+  .app .learner-page .lx-layout{padding-inline:84px!important}
+}
+@media (max-width:1200px){
+  .app .learner-page .learner-document{max-width:820px!important;padding:34px 34px 38px!important}
+  .app .learner-page .lx-layout{padding-inline:64px!important}
+  .app .learner-page .rich-text{font-size:17.5px!important}
+}
+@media (max-width:980px){
+  .app .learner-page .learner-document{max-width:100%!important;padding:28px 24px 30px!important}
+  .app .learner-page .lx-layout{padding-inline:26px!important}
+  .app .learner-page .rich-text{font-size:17px!important;line-height:2.05!important}
+}
+@media (max-width:820px){
+  .app .learner-page .lx-layout{
+    padding-inline:14px!important;padding-bottom:118px!important;
+  }
+  .app .learner-page .learner-document{padding:22px 16px 26px!important;border-radius:16px!important}
+  .app .learner-page .rich-text{font-size:16px!important;line-height:2!important;max-width:none}
+  .app .learner-page .lx-rail{display:none!important}   /* الشريط يعود للموبايل عبر المؤشر الأفقي */
+  .app .learner-page .lx-head-progress{display:flex!important}
+}
+@media (prefers-reduced-motion:reduce){
+  body > #lab-map-panel .tree-item.lxnode.is-current{animation:none!important}
+}
+
+/* ═══ توكيد حالات العقد: المقفل رمادي، الربط يغطي المسافة كاملة ═══ */
+body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg,
+body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark{
+  color:#6F829C!important;stroke:#6F829C!important;
+  border-color:rgba(143,163,191,.28)!important;
+  background:#0b1420!important;
+}
+body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg{opacity:.75}
+/* أيقونات "متاح" سماوية هادئة */
+body > #lab-map-panel .tree-item.lxnode.is-next .lxnode-mark svg{
+  color:#7FD9E8!important;stroke:#7FD9E8!important;
+}
+/* المكتمل: ✓ داكنة على سماوي */
+body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg{
+  color:#04141c!important;stroke:#04141c!important;
+}
+/* الحالي: أيقونة سماوية فاتحة */
+body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark svg{
+  color:#8FF3FF!important;stroke:#8FF3FF!important;
+}
+/* ربط كامل بين العقد: الخط الأساسي يمتد لأعلى وأسفل الحاوية */
+body > #lab-map-panel .lxpath:before{
+  inset-block:0 0!important;            /* من أول عقدة لآخرها */
+  top:19px;bottom:19px;
+}
+/* شريحة الخط المصمت للمكتمل تمتد على الفجوة كاملة */
+body > #lab-map-panel .tree-item.lxnode.is-done:after{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  inset-inline-start:-17px;top:calc(50% + 11px);height:calc(100% + 6px);width:2px;
+  background:linear-gradient(180deg,#22D3EE,rgba(34,211,238,.55));
+  box-shadow:0 0 8px rgba(34,211,238,.8);
+}
+/* الحالي: الخط تحته متقطع متوهج */
+body > #lab-map-panel .tree-item.lxnode.is-current:after{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  inset-inline-start:-17px;top:calc(50% + 11px);height:calc(100% + 6px);width:2px;
+  background:repeating-linear-gradient(180deg,#22D3EE 0 4px,transparent 4px 9px);
+  box-shadow:0 0 9px rgba(34,211,238,.7);
+}
+/* المقفل: الخط تحته خافت */
+body > #lab-map-panel .tree-item.lxnode.is-locked:after{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  inset-inline-start:-17px;top:calc(50% + 11px);height:calc(100% + 6px);width:2px;
+  background:repeating-linear-gradient(180deg,rgba(143,163,191,.42) 0 3px,transparent 3px 8px);
+  opacity:.85;
+}
+/* الفجوة بين الوحدات: يكفي أن الخط الأساسي يكملها */
+body > #lab-map-panel .tree-module{padding-bottom:2px}
+
+/* ═══ محاذاة نهائية: العلامة داخل صندوق العقدة والخط يمرّ عبرها ═══ */
+body > #lab-map-panel .lxpath{padding-inline-start:0!important}
+body > #lab-map-panel .tree-item.lxnode{
+  padding-inline-start:44px!important;
+  padding-inline-end:12px!important;
+  padding-block:11px!important;
+  border-radius:12px;
+}
+body > #lab-map-panel .lxnode-mark{
+  inset-inline-start:12px!important;
+  top:50%!important;transform:translateY(-50%);
+  width:20px;height:20px;
+}
+body > #lab-map-panel .lxpath:before{
+  inset-inline-start:21px!important;   /* مركز العلامة */
+  top:0!important;bottom:0!important;
+  top:22px;bottom:22px;
+  z-index:0;
+}
+body > #lab-map-panel .lxnode{-webkit-backdrop-filter:none}
+/* الخطوط بين العقد: خارج الصندوق بقليل */
+body > #lab-map-panel .tree-item.lxnode.is-done:after,
+body > #lab-map-panel .tree-item.lxnode.is-current:after,
+body > #lab-map-panel .tree-item.lxnode.is-locked:after{
+  inset-inline-start:20px!important;
+  top:calc(50% + 12px)!important;
+  height:calc(50% + 14px)!important;
+  width:2px;
+  z-index:-1;
+}
+/* الحالي: نبض على الحدود فقط دون تغيير حجم */
+body > #lab-map-panel .tree-item.lxnode.is-current{
+  animation:lx-map-pulse 2.2s ease-in-out infinite;
+  background:linear-gradient(90deg,rgba(34,211,238,.17),rgba(34,211,238,.04) 70%)!important;
+}
+/* المسافة بين العقد */
+body > #lab-map-panel .lxpath{gap:5px!important}
+/* علامة الاختبار النهائي تحصل على حلقة أيضًا */
+body > #lab-map-panel .tree-item.finish{
+  position:relative;padding-inline-start:44px!important;
+  border-radius:12px!important;
+}
+body > #lab-map-panel .tree-item.finish:before{
+  content:'';position:absolute;inset-inline-start:21px;top:0;bottom:0;width:2px;
+  background:repeating-linear-gradient(180deg,rgba(233,196,106,.5) 0 3px,transparent 3px 8px);
+  z-index:-1;
+}
+body > #lab-map-panel .tree-item.finish svg{
+  position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;padding:3px;box-sizing:border-box;
+  border:1.5px solid rgba(233,196,106,.5);border-radius:50%;
+  background:#0a1220;
+}
+
+/* ═══ ضبط نهائي: العلامة على المحور تمامًا داخل الصندوق ═══ */
+body > #lab-map-panel .tree-item.lxnode,
+body > #lab-map-panel .tree-item.finish{
+  /* العمود محجوز داخل الصندوق: 40px للعلامة + الخط */
+  padding-inline-start:46px!important;
+  padding-inline-end:12px!important;
+}
+body > #lab-map-panel .lxnode-mark{
+  inset-inline-start:14px!important;
+  width:20px!important;height:20px!important;
+}
+body > #lab-map-panel .lxpath:before{
+  inset-inline-start:23px!important;   /* = 14 + 10-1 */
+  top:24px!important;bottom:24px!important;
+}
+body > #lab-map-panel .tree-item.lxnode.is-done:after,
+body > #lab-map-panel .tree-item.lxnode.is-current:after,
+body > #lab-map-panel .tree-item.lxnode.is-locked:after{
+  inset-inline-start:22px!important;
+  top:calc(50% + 12px)!important;
+  height:calc(50% + 16px)!important;
+}
+body > #lab-map-panel .tree-item.finish svg{
+  inset-inline-start:13px!important;width:20px!important;height:20px!important;
+}
+body > #lab-map-panel .tree-item.finish:before{inset-inline-start:22px!important}
+/* صندوق العقدة الحالية: الحدود حول المحتوى فقط، لا تلتهم العلامة */
+body > #lab-map-panel .tree-item.lxnode.is-current{
+  box-shadow:inset 0 0 0 1px rgba(34,211,238,.5),
+             0 0 22px -4px rgba(34,211,238,.5)!important;
+}
+
+/* إزالة حدود الوحدات التي تقطع الخط، وإتاحة مساحة للنبض */
+body > #lab-map-panel .module-title{border-top:0!important;padding-top:12px!important}
+body > #lab-map-panel .tree-module+.tree-module{
+  margin-top:10px;padding-top:6px;
+  border-top:1px solid transparent;
+}
+body > #lab-map-panel .lxpath{overflow:visible!important}
+body > #lab-map-panel .tree-item.lxnode.is-current{overflow:visible!important}
+
+/* ═══════════════════════════════════════════════════════════════
+   17.4.46 — توسيع الكرت إلى الفراغ الأيمن (المسافة أمام شريط التقدّم)
+   ═══════════════════════════════════════════════════════════════ */
+/* الحاوية: حشو جانبي أقل ← مساحة أكبر للكرت */
+.app .learner-page .lx-layout{
+  padding-inline-start:72px!important;
+  padding-inline-end:72px!important;   /* pr-18 → القرب من الشريط بلا تلامس */
+  max-width:1720px!important;
+}
+/* الكرت: أوسع بكثير، ويمتد نحو الحافة اليمنى */
+.app .learner-page .learner-document{
+  max-width:1340px!important;
+  padding:42px 56px 46px!important;
+}
+/* النص: سطر أطول قليلًا ليملأ العرض الجديد دون إجهاد */
+.app .learner-page .rich-text,
+.app .learner-page .rich-text p,
+.app .learner-page .rich-text li{
+  max-width:none!important;
+}
+.app .learner-page .rich-text{
+  font-size:19px!important;
+  line-height:2.2!important;
+}
+.app .learner-page .r10-section-intro{font-size:18.5px!important;max-width:none!important}
+.app .learner-page .reading-card-title{font-size:clamp(20px,1.8vw,25px)!important}
+.app .learner-page .lesson-section-heading h2{font-size:clamp(25px,2.5vw,34px)!important}
+
+/* 1500–1919: أوسع مع الحفاظ على فراغ الشريط */
+@media (max-width:1500px){
+  .app .learner-page .lx-layout{padding-inline:56px!important}
+  .app .learner-page .learner-document{max-width:1180px!important;padding:36px 44px 40px!important}
+}
+@media (max-width:1280px){
+  .app .learner-page .lx-layout{padding-inline:44px!important}
+  .app .learner-page .learner-document{max-width:1040px!important}
+}
+@media (max-width:1100px){
+  .app .learner-page .lx-layout{padding-inline:32px!important}
+  .app .learner-page .learner-document{max-width:900px!important;padding:30px 30px 34px!important}
+  .app .learner-page .rich-text{font-size:18px!important}
+}
+@media (max-width:980px){
+  .app .learner-page .learner-document{max-width:100%!important}
+}
+@media (max-width:820px){
+  .app .learner-page .lx-layout{padding-inline:14px!important;padding-bottom:118px!important}
+  .app .learner-page .learner-document{padding:22px 16px 26px!important}
+  .app .learner-page .rich-text{font-size:16.5px!important;line-height:2.05!important}
+}
+
+/* ═══ السبب: شبكة قديمة على .learner-page تحجز أعمدة فارغة ═══ */
+.app .learner-page.r15-focus-page{
+  display:block!important;
+  grid-template-columns:none!important;
+  grid-template-areas:none!important;
+  max-width:none!important;
+  width:100%!important;
+  margin-inline:0!important;
+  padding-inline:0!important;
+}
+.app main:has(> .learner-page.r15-focus-page){
+  max-width:none!important;width:100%!important;padding-inline:0!important;
+}
+/* الحاوية: تمتد لعرض الشاشة كاملًا */
+.app .learner-page .lx-layout{
+  width:100%!important;
+  max-width:none!important;
+  padding-inline-start:76px!important;
+  padding-inline-end:76px!important;
+  grid-template-columns:minmax(0,1fr)!important;
+}
+/* الكرت: يملأ الفراغ (الحد الأقصى 1440px على الشاشات الضخمة) */
+.app .learner-page .learner-document{
+  max-width:min(1440px,100%)!important;
+  margin-inline:auto!important;
+}
+@media (min-width:1500px){
+  .app .learner-page .lx-layout{padding-inline:88px!important}
+  .app .learner-page .learner-document{max-width:min(1400px,100%)!important}
+}
+@media (max-width:1500px){
+  .app .learner-page .lx-layout{padding-inline:52px!important}
+  .app .learner-page .learner-document{max-width:100%!important}
+}
+@media (max-width:1100px){
+  .app .learner-page .lx-layout{padding-inline:30px!important}
+  .app .learner-page .learner-document{max-width:100%!important;padding:30px 32px 34px!important}
+}
+@media (max-width:820px){
+  .app .learner-page .lx-layout{padding-inline:14px!important}
+  .app .learner-page .learner-document{padding:22px 16px 26px!important}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   17.4.47 — زر الترجمة: صفّ أفقي متسق مع الأزرار العائمة
+   ═══════════════════════════════════════════════════════════════ */
+.app .lx-fab-lang{display:block!important;margin:0!important}
+.app .lx-fab-lang button,
+.app .lx-fab-lang a{
+  width:auto!important;min-width:48px!important;max-width:none!important;
+  height:48px!important;min-height:48px!important;
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  padding:0 13px!important;
+  border-radius:14px!important;
+  font-size:11.5px!important;font-weight:800!important;
+  line-height:1!important;white-space:nowrap!important;
+  letter-spacing:0!important;
+  color:#22D3EE!important;
+  border:1px solid rgba(34,211,238,.3)!important;
+  background:rgba(11,17,32,.62)!important;
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 26px -18px rgba(0,0,0,.95);
+  transition:transform .18s ease,box-shadow .22s ease,border-color .18s ease,background .18s ease;
+  overflow:visible;
+}
+.app .lx-fab-lang button svg,
+.app .lx-fab-lang a svg{
+  width:17px!important;height:17px!important;min-width:17px!important;flex:none;
+  filter:drop-shadow(0 0 6px rgba(34,211,238,.45));
+}
+.app .lx-fab-lang button span,
+.app .lx-fab-lang a span{
+  display:inline-block!important;line-height:1!important;
+  font-size:11.5px!important;color:inherit!important;
+  transform:none!important;
+}
+.app .lx-fab-lang button:hover,
+.app .lx-fab-lang a:hover,
+.app .lx-fab-lang button:focus-visible,
+.app .lx-fab-lang a:focus-visible{
+  transform:scale(1.05);
+  color:#22D3EE!important;
+  border-color:#22D3EE!important;
+  background:rgba(34,211,238,.13)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.3),
+             0 0 26px -4px rgba(34,211,238,.7),
+             0 14px 30px -18px rgba(0,0,0,.95)!important;
+  outline:none!important;
+}
+.app .lx-fab-lang button:active{transform:scale(.98)}
+
+/* الوضع الفاتح */
+html[data-theme="light"] .app .lx-fab-lang button,
+html[data-theme="light"] .app .lx-fab-lang a,
+body.light .app .lx-fab-lang button,
+body.light .app .lx-fab-lang a{
+  color:#0d7f8e!important;
+  border-color:rgba(0,128,128,.3)!important;
+  background:rgba(255,255,255,.92)!important;
+  box-shadow:0 8px 20px -14px rgba(6,42,56,.5);
+}
+html[data-theme="light"] .app .lx-fab-lang button:hover,
+html[data-theme="light"] .app .lx-fab-lang a:hover,
+body.light .app .lx-fab-lang button:hover,
+body.light .app .lx-fab-lang a:hover{
+  background:rgba(0,128,128,.08)!important;
+  border-color:#0d7f8e!important;
+  box-shadow:0 0 22px -6px rgba(0,128,128,.55)!important;
+}
+@media (max-width:820px){
+  .app .lx-fab-lang button,
+  .app .lx-fab-lang a{
+    height:46px!important;min-height:46px!important;
+    padding:0 10px!important;gap:5px!important;
+  }
+  .app .lx-fab-lang button svg,
+  .app .lx-fab-lang a svg{width:15px!important;height:15px!important;min-width:15px!important}
+  .app .lx-fab-lang button span,
+  .app .lx-fab-lang a span{font-size:10.5px!important}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   الوضع النهاري — إصلاحات التباين (17.4.47)
+   ═══════════════════════════════════════════════════════════════ */
+/* 1) عنوان الكتلة: سماوي غامق واضح بدل الشفاف */
+html[data-theme="light"] .app .learner-page .reading-card-title,
+body.light .app .learner-page .reading-card-title{
+  color:#0A6E7E!important;
+  text-shadow:none!important;
+  font-weight:800!important;
+  opacity:1!important;
+}
+/* 2) شارة النقاط: خلفية بيضاء وحدود كهرمانية ونص داكن */
+html[data-theme="light"] .app .learner-page .lesson-section-heading .badge,
+body.light .app .learner-page .lesson-section-heading .badge{
+  background:#FFF8E6!important;
+  border-color:rgba(176,122,10,.45)!important;
+  color:#8A5A00!important;
+  font-weight:800;
+  box-shadow:0 1px 3px rgba(138,90,0,.12);
+}
+/* 3) بيانات الكتلة الوصفية: أغمق قليلًا */
+html[data-theme="light"] .app .learner-page .reading-card-meta,
+html[data-theme="light"] .app .learner-page .reading-card-meta span,
+body.light .app .learner-page .reading-card-meta,
+body.light .app .learner-page .reading-card-meta span{color:#4A6577!important}
+html[data-theme="light"] .app .learner-page .reading-card-meta .is-complete,
+body.light .app .learner-page .reading-card-meta .is-complete{color:#0A7D5C!important}
+/* 4) نص المحتوى */
+html[data-theme="light"] .app .learner-page .rich-text,
+html[data-theme="light"] .app .learner-page .rich-text p,
+html[data-theme="light"] .app .learner-page .rich-text li,
+body.light .app .learner-page .rich-text,
+body.light .app .learner-page .rich-text p,
+body.light .app .learner-page .rich-text li{color:#22384A!important}
+html[data-theme="light"] .app .learner-page .rich-text strong,
+body.light .app .learner-page .rich-text strong{color:#0B2E3C!important}
+html[data-theme="light"] .app .learner-page .rich-text li::marker,
+body.light .app .learner-page .rich-text li::marker{color:#0A6E7E}
+/* 5) عنوان القسم */
+html[data-theme="light"] .app .learner-page .lesson-section-heading h2,
+body.light .app .learner-page .lesson-section-heading h2{
+  color:#08232F!important;text-shadow:none!important;
+}
+html[data-theme="light"] .app .learner-page .lesson-section-heading .eyebrow,
+body.light .app .learner-page .lesson-section-heading .eyebrow{color:#4A6577!important}
+/* 6) المقدمة والشرح الوصفي */
+html[data-theme="light"] .app .learner-page .r10-section-intro,
+body.light .app .learner-page .r10-section-intro{color:#28414F!important}
+/* 7) بطاقة «محتوى القسم كاملًا» */
+html[data-theme="light"] .app .learner-page .lesson-progress-strip,
+body.light .app .learner-page .lesson-progress-strip{
+  background:#F1F7F9!important;border-color:rgba(0,128,128,.18)!important;
+}
+html[data-theme="light"] .app .learner-page .lesson-progress-strip strong,
+body.light .app .learner-page .lesson-progress-strip strong{color:#08232F!important}
+html[data-theme="light"] .app .learner-page .lesson-progress-strip span,
+body.light .app .learner-page .lesson-progress-strip span{color:#4A6577!important}
+/* 8) الترويسة والشريط */
+html[data-theme="light"] .app .lx-head,
+body.light .app .lx-head{background:#FFFFFF!important;border-bottom-color:rgba(0,128,128,.16)!important}
+html[data-theme="light"] .app .lx-title,
+body.light .app .lx-title{color:#08232F!important}
+html[data-theme="light"] .app .lx-eyebrow,
+body.light .app .lx-eyebrow{color:#4A6577!important}
+html[data-theme="light"] .app .lx-rail-num,
+body.light .app .lx-rail-num{color:#0A6E7E!important}
+html[data-theme="light"] .app .lx-pip,
+body.light .app .lx-pip{background:#E2EEF2;border-color:rgba(0,128,128,.35)}
+/* 9) ذيل الدرس التالي */
+html[data-theme="light"] .app .lx-next-info span,
+body.light .app .lx-next-info span{color:#4A6577!important}
+/* 10) زر القراءة (ghost) */
+html[data-theme="light"] .app .lx-read-btn,
+body.light .app .lx-read-btn{color:#08697A!important;border-color:rgba(8,105,122,.45)!important;background:transparent!important}
+html[data-theme="light"] .app .lx-read-tick,
+body.light .app .lx-read-tick{border-color:rgba(8,105,122,.55)!important;color:transparent!important}
+html[data-theme="light"] .app .lx-read-meta,
+body.light .app .lx-read-meta{color:#4A6577!important}
+
+/* ═══ الوضع النهاري — تقوية خريطة المسار ═══ */
+html[data-theme="light"] body > #lab-map-panel,
+body.light > #lab-map-panel{
+  background:#FBFDFE!important;
+  border-color:rgba(0,128,128,.22)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .module-title,
+body.light > #lab-map-panel .module-title{
+  color:#0A6E7E!important;font-weight:800!important;
+}
+html[data-theme="light"] body > #lab-map-panel .lxnode-title,
+body.light > #lab-map-panel .lxnode-title{color:#1F3D4C!important;font-weight:600}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current,
+body.light > #lab-map-panel .tree-item.lxnode.is-current{
+  background:#E4F4F7!important;
+  border-color:#0A94A8!important;
+  box-shadow:inset 0 0 0 1px rgba(10,148,168,.35) 0 0 16px -6px rgba(10,148,168,.5)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-title,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-title{color:#06333F!important;font-weight:800}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-title,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-title{color:#7A8FA0!important}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-lock,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-lock{color:#8A9CAC!important}
+html[data-theme="light"] body > #lab-map-panel .lxnode-mark,
+body.light > #lab-map-panel .lxnode-mark{
+  background:#FFFFFF!important;border-color:#0A94A8!important;color:#0A6E7E!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark{
+  background:#F2F5F7!important;border-color:#C3CFD8!important;color:#8A9CAC!important;
+}
+html[data-theme="light"] body > #lab-map-panel .lxpath:before,
+body.light > #lab-map-panel .lxpath:before{
+  background:linear-gradient(180deg,#0A94A8,rgba(10,148,168,.45),rgba(150,168,180,.35))!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-done:after{background:#0A94A8!important}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-current:after{
+  background:repeating-linear-gradient(180deg,#0A94A8 0 4px,transparent 4px 9px)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked:after{
+  background:repeating-linear-gradient(180deg,rgba(150,168,180,.55) 0 3px,transparent 3px 8px)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .lxnode-here,
+body.light > #lab-map-panel .lxnode-here{background:#0A94A8!important;color:#FFFFFF!important}
+/* زر إغلاق اللوحة في الفاتح */
+html[data-theme="light"] body > #lab-map-panel > .foldout-heading > .icon,
+html[data-theme="light"] body > #lab-help-panel > .foldout-heading > .icon,
+html[data-theme="light"] body > #lab-practice-panel > .lx-drawer-head > .lx-drawer-x,
+body.light > #lab-map-panel > .foldout-heading > .icon,
+body.light > #lab-help-panel > .foldout-heading > .icon,
+body.light > #lab-practice-panel > .lx-drawer-head > .lx-drawer-x{
+  color:#3E5A68!important;border-color:rgba(0,128,128,.3)!important;background:#fff!important;
+}
+
+/* ═══ الفاتح: المسار نفسه يجب أن يُرى (الخطوط كانت خلف الصندوق) ═══ */
+/* الحاوية تحدد سياق تراصب حتى لا يختفي z-index:-1 */
+html[data-theme="light"] body > #lab-map-panel .lxpath,
+body.light > #lab-map-panel .lxpath{isolation:isolate}
+html[data-theme="light"] body > #lab-map-panel .lxpath:before,
+body.light > #lab-map-panel .lxpath:before{
+  z-index:0!important;
+  background:linear-gradient(180deg,#0793A8 0%,#0AA3B8 55%,rgba(10,148,168,.5) 100%)!important;
+  box-shadow:0 0 6px rgba(10,148,168,.35)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done:after,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current:after,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-done:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-current:after,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked:after{
+  z-index:0!important;
+}
+/* العقد: خلفية معتمة فوق الخط */
+html[data-theme="light"] body > #lab-map-panel .lxnode-mark,
+body.light > #lab-map-panel .lxnode-mark{
+  z-index:2!important;
+  background:#FFFFFF!important;
+  border:1.6px solid #0A94A8!important;
+  box-shadow:0 0 0 3px #FBFDFE, 0 1px 3px rgba(6,51,63,.15)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .lxnode-mark svg,
+body.light > #lab-map-panel .lxnode-mark svg{color:#0A6E7E!important;stroke:#0A6E7E!important}
+/* المكتمل: تعبئة سماوية */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark{
+  background:#0A94A8!important;border-color:#0A94A8!important;
+  box-shadow:0 0 0 3px #FBFDFE, 0 2px 6px rgba(10,148,168,.35)!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg{color:#fff!important;stroke:#fff!important}
+/* الحالي: حلقة قوية */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark{
+  background:#E4F7FA!important;border-color:#0A94A8!important;
+  box-shadow:0 0 0 4px rgba(10,148,168,.18),0 0 12px rgba(10,148,168,.45)!important;
+}
+/* المقفل: رمادي فاتح */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark{
+  background:#F4F7F9!important;border-color:#C9D6DE!important;
+  box-shadow:0 0 0 3px #FBFDFE!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg{color:#94A6B4!important;stroke:#94A6B4!important}
+/* صندوق العقدة الحالية في الفاتح: حدود واضحة */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current,
+body.light > #lab-map-panel .tree-item.lxnode.is-current{
+  background:#E8F6F9!important;
+  border:1.5px solid #0A94A8!important;
+  box-shadow:0 4px 14px -8px rgba(10,148,168,.55)!important;
+  animation:none!important;
+}
+
+/* ═══ الفاتح: أيقونات العقد الداكنة (تتجاوز قاعدة #8FF3FF السابقة) ═══ */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode .lxnode-mark svg,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode .lxnode-mark svg path,
+body.light > #lab-map-panel .tree-item.lxnode .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode .lxnode-mark svg path{
+  color:#08697A!important;stroke:#08697A!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg path,
+body.light > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode.is-done .lxnode-mark svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark svg,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark svg path,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark svg path{
+  color:#0A7D90!important;stroke:#0A7D90!important;
+}
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg,
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg path,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg,
+body.light > #lab-map-panel .tree-item.lxnode.is-locked .lxnode-mark svg path{
+  color:#94A6B4!important;stroke:#94A6B4!important;
+}
+/* العقدة الحالية: خلفية بيضاء صريحة (القاعدة القديمة تفرض rgba داكنة) */
+html[data-theme="light"] body > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark,
+body.light > #lab-map-panel .tree-item.lxnode.is-current .lxnode-mark{
+  background:#FFFFFF!important;
+  border:1.8px solid #07879A!important;
+  box-shadow:0 0 0 4px rgba(7,135,154,.16),0 2px 6px rgba(7,135,154,.3)!important;
+}
+/* الخط الرأسي: فوق الخلفية وخلف العقد */
+html[data-theme="light"] body > #lab-map-panel .lxpath:before,
+body.light > #lab-map-panel .lxpath:before{
+  opacity:1!important;z-index:0!important;
+  background:linear-gradient(180deg,#07879A 0%,#0AA3B8 60%,rgba(7,135,154,.45) 100%)!important;
+  box-shadow:0 0 5px rgba(7,135,154,.3)!important;
+}
+
+/* ═══ الفاتح: صندوق إدخال المساعد (كان داكنًا) ═══ */
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose,
+body.light > #lab-help-panel .ll-chat-compose{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),#FFFFFF)!important;
+  border-top:1px solid rgba(0,128,128,.18)!important;
+  box-shadow:0 -14px 30px -26px rgba(18,51,66,.4)!important;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose>textarea,
+body.light > #lab-help-panel .ll-chat-compose>textarea{
+  color:#123342!important;background:transparent!important;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose>textarea::placeholder,
+body.light > #lab-help-panel .ll-chat-compose>textarea::placeholder{color:#7A8FA0!important}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose>small,
+body.light > #lab-help-panel .ll-chat-compose>small{color:#5C7684!important}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose button[type="submit"],
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose .primary,
+body.light > #lab-help-panel .ll-chat-compose button[type="submit"],
+body.light > #lab-help-panel .ll-chat-compose .primary{
+  background:linear-gradient(180deg,#0AA3B8,#07879A)!important;
+  color:#FFFFFF!important;
+  box-shadow:0 3px 12px -4px rgba(7,135,154,.55)!important;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-note,
+body.light > #lab-help-panel .ll-chat-note{
+  background:#F5FAFC!important;
+  color:#5C7684!important;
+  border-top:1px solid rgba(0,128,128,.12)!important;
+}
+/* الرسائل والاقتراحات */
+html[data-theme="light"] body > #lab-help-panel .ll-suggest,
+html[data-theme="light"] body > #lab-help-panel .ll-chip,
+body.light > #lab-help-panel .ll-suggest,
+body.light > #lab-help-panel .ll-chip{
+  background:#F7FBFD!important;border-color:rgba(0,128,128,.22)!important;color:#123342!important;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-welcome>strong,
+body.light > #lab-help-panel .ll-chat-welcome>strong{color:#08232F!important}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-welcome p,
+body.light > #lab-help-panel .ll-chat-welcome p{color:#4A6577!important}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-welcome svg,
+body.light > #lab-help-panel .ll-chat-welcome svg{color:#0A7D90!important}
+
+/* ═══ الفاتح: حقول التمارين (كانت داكنة) ═══ */
+html[data-theme="light"] body > #lab-practice-panel .practice-question,
+body.light > #lab-practice-panel .practice-question{
+  background:#FFFFFF!important;
+  border-color:rgba(0,128,128,.2)!important;
+  box-shadow:0 1px 3px rgba(18,51,66,.05)!important;
+}
+html[data-theme="light"] body > #lab-practice-panel .practice-question textarea,
+html[data-theme="light"] body > #lab-practice-panel .practice-question input,
+body.light > #lab-practice-panel .practice-question textarea,
+body.light > #lab-practice-panel .practice-question input{
+  background:#F7FBFD!important;
+  border:1px solid rgba(0,128,128,.28)!important;
+  color:#123342!important;
+  border-radius:9px!important;
+}
+html[data-theme="light"] body > #lab-practice-panel .practice-question textarea::placeholder,
+html[data-theme="light"] body > #lab-practice-panel .practice-question input::placeholder,
+body.light > #lab-practice-panel .practice-question textarea::placeholder,
+body.light > #lab-practice-panel .practice-question input::placeholder{color:#7A8FA0!important}
+html[data-theme="light"] body > #lab-practice-panel .practice-question textarea:focus,
+html[data-theme="light"] body > #lab-practice-panel .practice-question input:focus,
+body.light > #lab-practice-panel .practice-question textarea:focus,
+body.light > #lab-practice-panel .practice-question input:focus{
+  border-color:#07879A!important;background:#FFFFFF!important;
+  box-shadow:0 0 0 3px rgba(7,135,154,.14)!important;outline:none!important;
+}
+html[data-theme="light"] body > #lab-practice-panel .practice-question h4,
+html[data-theme="light"] body > #lab-practice-panel .practice-question strong,
+html[data-theme="light"] body > #lab-practice-panel .practice-question label,
+body.light > #lab-practice-panel .practice-question h4,
+body.light > #lab-practice-panel .practice-question strong,
+body.light > #lab-practice-panel .practice-question label{color:#0A2C3A!important}
+html[data-theme="light"] body > #lab-practice-panel .practice-heading h3,
+body.light > #lab-practice-panel .practice-heading h3{color:#08232F!important}
+/* زر «تحقق من التدريب» في الفاتح */
+html[data-theme="light"] body > #lab-practice-panel button.primary,
+html[data-theme="light"] body > #lab-practice-panel .practice-question button,
+body.light > #lab-practice-panel button.primary,
+body.light > #lab-practice-panel .practice-question button{
+  background:linear-gradient(180deg,#0AA3B8,#07879A)!important;
+  color:#FFFFFF!important;border:0!important;font-weight:800!important;
+  box-shadow:0 3px 12px -5px rgba(7,135,154,.6)!important;
+}
+
+/* ═══ 17.4.47 — موبايل: ترويسة الدرس لا تتفلت ولا تتداخل مع شعار المنصة ═══ */
+@media (max-width:820px){
+  .app .learner-page .lx-head{
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:10px!important;
+    padding:11px 12px!important;
+    overflow:hidden;
+  }
+  /* العنوان يتمدد ويقتطع، لا يتصاعد فوق الشعار */
+  .app .learner-page .lx-head-main{flex:1 1 auto!important;min-width:0!important;gap:9px!important}
+  .app .learner-page .lx-head-titles{min-width:0!important;max-width:100%}
+  .app .learner-page .lx-title{
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    font-size:13.5px!important;line-height:1.35!important;
+  }
+  .app .learner-page .lx-eyebrow{font-size:9px!important;letter-spacing:.2px!important;white-space:nowrap!important}
+  /* الجانب: النقاط والعدد فقط، مختصرة */
+  .app .learner-page .lx-head-side{flex:0 0 auto!important;width:auto!important;gap:7px!important;flex-wrap:nowrap!important}
+  .app .learner-page .lx-head-side .lx-head-progress{display:none!important}
+  .app .learner-page .lx-points{padding:5px 9px!important;font-size:11px!important}
+  .app .learner-page .lx-back{width:32px!important;height:32px!important;border-radius:9px!important}
+  /* مساحة أعلى الصفحة تحت الترويسة الثابتة */
+  .app .workspace main{padding-top:78px!important}
+}
+
+/* ═══ 17.4.47 — موبايل: أزرار الفابس في الوضع الفاتح ═══ */
+@media (max-width:820px){
+  html[data-theme="light"] .app .lx-fabs,
+  body.light .app .lx-fabs{
+    background:rgba(255,255,255,.94)!important;
+    border:1px solid rgba(0,128,128,.22)!important;
+    box-shadow:0 10px 30px -12px rgba(18,51,66,.35)!important;
+    border-radius:18px!important;
+    padding:7px 8px!important;
+    width:auto!important;
+  }
+  html[data-theme="light"] .app .lx-fabs>button,
+  body.light .app .lx-fabs>button{
+    background:#F2F8FA!important;
+    border:1px solid rgba(0,128,128,.28)!important;
+    color:#0A7D90!important;
+  }
+  html[data-theme="light"] .app .lx-fabs>button svg,
+  body.light .app .lx-fabs>button svg{color:#0A7D90!important;stroke:#0A7D90!important}
+  html[data-theme="light"] .app .lx-fabs>button[aria-pressed="true"],
+  html[data-theme="light"] .app .lx-fabs>button.is-active,
+  body.light .app .lx-fabs>button[aria-pressed="true"],
+  body.light .app .lx-fabs>button.is-active{
+    background:linear-gradient(180deg,#0AA3B8,#07879A)!important;
+    border-color:#07879A!important;color:#fff!important;
+  }
+  html[data-theme="light"] .app .lx-fabs>button[aria-pressed="true"] svg,
+  html[data-theme="light"] .app .lx-fabs>button.is-active svg,
+  body.light .app .lx-fabs>button[aria-pressed="true"] svg,
+  body.light .app .lx-fabs>button.is-active svg{color:#fff!important;stroke:#fff!important}
+  html[data-theme="light"] .app .lx-fab-lang button,
+  body.light .app .lx-fab-lang button{
+    background:#FFFFFF!important;border-color:rgba(0,128,128,.3)!important;
+  }
+}
+
+/* ═══ 17.4.47 — موبايل: إتاحة مساحة لشريط الفابس أسفل الصفحة ═══ */
+@media (max-width:820px){
+  .app .workspace{padding-bottom:96px!important}
+  .app footer,.app .app-footer{padding-bottom:22px!important}
+  .app .lx-fabs{max-width:calc(100vw - 24px)}
+}
+
+/* ═══ 17.4.47 — الفاتح: زر «تمّت القراءة» يجب أن يبقى معبّأ (قاعدتي السابقة أفرغته) ═══ */
+html[data-theme="light"] .app .lx-read-btn.is-done,
+body.light .app .lx-read-btn.is-done{
+  color:#FFFFFF!important;
+  background:linear-gradient(180deg,#0AA3B8,#07879A 62%,#056B7C)!important;
+  border-color:#07879A!important;
+  box-shadow:0 0 0 1px rgba(7,135,154,.25),0 6px 18px -8px rgba(7,135,154,.6)!important;
+}
+html[data-theme="light"] .app .lx-read-btn.is-done .lx-read-tick,
+body.light .app .lx-read-btn.is-done .lx-read-tick{
+  background:#FFFFFF!important;color:#07879A!important;border-color:#FFFFFF!important;
+}
+
+/* ═══ 17.4.47 — زر «تمّت القراءة» المعطّل يجب أن يبقى مقروءًا (opacity:.52 عامة تسحقه) ═══ */
+.app .lx-read-btn.is-done,
+.app .lx-read-btn.is-done:disabled{
+  opacity:1!important;
+}
+html[data-theme="light"] .app .lx-read-btn.is-done,
+html[data-theme="light"] .app .lx-read-btn.is-done:disabled,
+body.light .app .lx-read-btn.is-done,
+body.light .app .lx-read-btn.is-done:disabled{
+  opacity:1!important;
+  color:#FFFFFF!important;
+  background:linear-gradient(180deg,#0AA3B8,#07879A 62%,#056B7C)!important;
+  border-color:#07879A!important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   17.4.48 — صفحة الخطأ «تعذّر عرض هذا القسم» + نافذة التأكيد
+   Cyber premium: radial cyan glow, geometric hex icon, deep navy
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1) Error page shell ── */
+.vg-recovery{
+  position:relative;isolation:isolate;overflow:hidden;
+  max-width:820px;margin:56px auto;
+  padding:52px 40px 44px;
+  border:1px solid rgba(34,211,238,.18)!important;
+  border-radius:26px!important;
+  background:linear-gradient(180deg,rgba(11,17,32,.92),rgba(8,13,24,.97))!important;
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04);
+  text-align:center;
+}
+/* التوهج السماوي الشعاعي خلف النص */
+.vg-recovery-glow{
+  position:absolute;z-index:-1;left:50%;top:-140px;
+  width:760px;height:560px;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,
+    rgba(34,211,238,.20) 0%,
+    rgba(34,211,238,.09) 32%,
+    rgba(34,211,238,.035) 55%,
+    transparent 72%);
+  filter:blur(12px);pointer-events:none;
+}
+.vg-recovery-shield{
+  display:grid;place-items:center;margin:0 auto 22px;
+  width:126px;height:126px;border-radius:32px;
+  background:radial-gradient(circle at 50% 35%,rgba(34,211,238,.16),rgba(34,211,238,.02) 65%);
+  filter:drop-shadow(0 0 26px rgba(34,211,238,.45));
+  animation:vgrFloat 5.5s ease-in-out infinite;
+}
+@keyframes vgrFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.vg-recovery-title{
+  margin:0 0 14px!important;
+  font-size:clamp(26px,3.1vw,36px)!important;
+  font-weight:900!important;
+  letter-spacing:-.6px;line-height:1.35!important;
+  color:#0A1626!important;                     /* navy داكن في الوضع النهاري */
+  text-shadow:none;
+}
+.vg-recovery-text{
+  max-width:560px;margin:0 auto 12px!important;
+  font-size:15px!important;line-height:2.05!important;
+  color:#5A7183!important;font-weight:500;
+}
+.vg-recovery-ref{
+  margin:0 0 28px!important;font-size:12.5px;color:#7B8FA0!important;
+  letter-spacing:.2px;
+}
+.vg-recovery-ref b{
+  display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:12px;padding:3px 9px;border-radius:7px;margin-inline-start:4px;
+  background:rgba(34,211,238,.08);color:#0A7D90;
+  border:1px solid rgba(34,211,238,.22);
+}
+.vg-recovery-actions{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  margin:0!important;
+}
+/* الزر الأساسي: سماوي عميق مصمت + توهج + سهم */
+.vg-recovery-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:13px 26px!important;border-radius:13px!important;
+  border:1px solid rgba(34,211,238,.5)!important;
+  background:linear-gradient(180deg,#17B6CC,#0A94A8 55%,#077A8C)!important;
+  color:#FFFFFF!important;font-size:14px!important;font-weight:800!important;
+  letter-spacing:.1px;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(34,211,238,.18),
+             0 14px 34px -14px rgba(34,211,238,.85),
+             inset 0 1px 0 rgba(255,255,255,.22)!important;
+  transition:transform .16s ease,box-shadow .22s ease,filter .18s ease;
+}
+.vg-recovery-btn:hover{
+  transform:translateY(-1px);filter:brightness(1.06);
+  box-shadow:0 0 0 1px rgba(34,211,238,.3),
+             0 18px 44px -14px rgba(34,211,238,1),
+             inset 0 1px 0 rgba(255,255,255,.26)!important;
+}
+.vg-recovery-btn:active{transform:translateY(0)}
+.vg-recovery-btn svg{flex:none}
+.vg-recovery-btn-ghost{
+  display:inline-flex;align-items:center;
+  padding:13px 22px!important;border-radius:13px!important;
+  border:1px solid rgba(95,118,145,.42)!important;
+  background:transparent!important;color:#4E6B7E!important;
+  font-size:14px!important;font-weight:700!important;cursor:pointer;
+  transition:border-color .18s ease,color .18s ease,background .18s ease;
+}
+.vg-recovery-btn-ghost:hover{
+  border-color:rgba(34,211,238,.55)!important;color:#0A7D90!important;
+  background:rgba(34,211,238,.06)!important;
+}
+
+/* ── الوضع الداكن ── */
+[data-theme="dark"] .vg-recovery,
+.app.dark .vg-recovery{
+  background:linear-gradient(180deg,rgba(11,17,32,.9),rgba(7,11,20,.96))!important;
+  border-color:rgba(34,211,238,.24)!important;
+}
+[data-theme="dark"] .vg-recovery-title,
+.app.dark .vg-recovery-title{color:#EAF6FF!important}
+[data-theme="dark"] .vg-recovery-text,
+.app.dark .vg-recovery-text{color:#9FB4C7!important}
+[data-theme="dark"] .vg-recovery-ref,
+.app.dark .vg-recovery-ref{color:#7F95A8!important}
+[data-theme="dark"] .vg-recovery-ref b,
+.app.dark .vg-recovery-ref b{
+  background:rgba(34,211,238,.1);color:#8FF3FF;border-color:rgba(34,211,238,.3);
+}
+[data-theme="dark"] .vg-recovery-btn-ghost,
+.app.dark .vg-recovery-btn-ghost{color:#AFC6D6!important;border-color:rgba(143,163,191,.4)!important}
+[data-theme="dark"] .vg-recovery-btn-ghost:hover,
+.app.dark .vg-recovery-btn-ghost:hover{color:#8FF3FF!important;background:rgba(34,211,238,.08)!important}
+
+@media (max-width:640px){
+  .vg-recovery{margin:26px 14px;padding:36px 20px 30px;border-radius:20px!important}
+  .vg-recovery-shield{width:96px;height:96px;margin-bottom:16px}
+  .vg-recovery-shield svg{width:80px;height:80px}
+  .vg-recovery-title{font-size:23px!important}
+  .vg-recovery-text{font-size:13.5px!important;line-height:1.95!important}
+  .vg-recovery-btn,.vg-recovery-btn-ghost{width:100%;justify-content:center}
+}
+
+/* ═══ 17.4.48 — صفحة الخطأ: الوضع النهاري (بطاقة بيضاء، عنوان كحلي داكن) ═══ */
+html[data-theme="light"] .app .vg-recovery,
+body.light .app .vg-recovery{
+  background:linear-gradient(180deg,#FFFFFF,#F7FBFD)!important;
+  border-color:rgba(10,148,168,.22)!important;
+  box-shadow:0 34px 80px -46px rgba(12,38,52,.35),0 0 0 1px rgba(10,148,168,.05)!important;
+}
+html[data-theme="light"] .app .vg-recovery-glow,
+body.light .app .vg-recovery-glow{
+  background:radial-gradient(ellipse at center,
+    rgba(34,211,238,.20) 0%,
+    rgba(34,211,238,.10) 34%,
+    rgba(34,211,238,.04) 58%,
+    transparent 74%);
+}
+html[data-theme="light"] .app .vg-recovery-shield,
+body.light .app .vg-recovery-shield{
+  background:radial-gradient(circle at 50% 35%,rgba(10,148,168,.13),rgba(10,148,168,.02) 66%);
+  filter:drop-shadow(0 0 22px rgba(10,148,168,.4));
+}
+html[data-theme="light"] .app .vg-recovery-title,
+body.light .app .vg-recovery-title{color:#0A1626!important}
+html[data-theme="light"] .app .vg-recovery-text,
+body.light .app .vg-recovery-text{color:#5A7183!important}
+html[data-theme="light"] .app .vg-recovery-ref,
+body.light .app .vg-recovery-ref{color:#7B8FA0!important}
+html[data-theme="light"] .app .vg-recovery-ref b,
+body.light .app .vg-recovery-ref b{
+  background:rgba(10,148,168,.08);color:#08697A;border-color:rgba(10,148,168,.24);
+}
+html[data-theme="light"] .app .vg-recovery-btn-ghost,
+body.light .app .vg-recovery-btn-ghost{color:#4E6B7E!important;border-color:rgba(95,118,145,.42)!important;background:transparent!important}
+html[data-theme="light"] .app .vg-recovery-btn-ghost:hover,
+body.light .app .vg-recovery-btn-ghost:hover{
+  border-color:rgba(10,148,168,.55)!important;color:#08697A!important;background:rgba(10,148,168,.06)!important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   17.4.49 — شاشة الاختبار النهائي: Premium Cyber HUD
+   Center-fill layout · Glass options · Glowing map · Nav buttons
+   (Tailwind equivalents written as plain CSS — no Tailwind in repo)
+   ═══════════════════════════════════════════════════════════════ */
+.app .r8-assessment-active{
+  --ex-cyan:#22D3EE; --ex-cyan-dk:#0A94A8; --ex-navy:#0B1120;
+  --ex-line:rgba(34,211,238,.20); --ex-line-2:rgba(34,211,238,.34);
+  --ex-glass:rgba(11,17,32,.62);
+}
+
+/* ── 1) توزيع المساحة: تمركز عمودي + الكرت يملأ الارتفاع ── */
+.app .learner-page .r8-assessment-stage{
+  height:var(--r8-exam-height,calc(100dvh - 250px))!important;
+  align-items:stretch!important;
+  margin-bottom:56px!important;                 /* مساحة لشريط الـHUD */
+}
+.app .r8-assessment-active .exam-paper{
+  height:100%!important;max-height:100%!important;
+  display:flex!important;flex-direction:column!important;
+  background:linear-gradient(180deg,rgba(11,17,32,.72),rgba(8,13,24,.86))!important;
+  border:1px solid var(--ex-line)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
+  backdrop-filter:blur(18px) saturate(125%);
+  border-radius:22px!important;
+  box-shadow:0 26px 70px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04)!important;
+}
+.app .r8-assessment-active .exam-paper>.question{
+  flex:1 1 auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:center;                        /* تمركز عمودي للمحتوى */
+  overflow:auto!important;padding:26px 6px!important;
+}
+.app .r8-assessment-active .exam-paper>.question>h3{
+  font-size:17.5px!important;line-height:1.9!important;margin:0 0 22px!important;
+}
+.app .r8-assessment-active .question-options{
+  gap:13px!important;margin-top:0!important;display:grid!important;
+}
+
+/* ── 2) خيارات الإجابة: بطاقات زجاجية + راديو دائري على اليمين ── */
+.app .learner-page .r8-assessment-stage .answer-option{
+  position:relative!important;
+  display:flex!important;align-items:center!important;gap:14px!important;
+  min-height:62px!important;padding:15px 20px!important;
+  font-size:14px!important;line-height:1.8!important;
+  background:rgba(255,255,255,.028)!important;
+  border:1px solid rgba(143,163,191,.22)!important;
+  border-radius:15px!important;
+  color:#DDE9F2!important;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,box-shadow .24s ease,transform .16s ease;
+}
+.app .learner-page .r8-assessment-stage .answer-option:hover{
+  background:rgba(34,211,238,.055)!important;
+  border-color:var(--ex-line-2)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.10),0 8px 22px -16px rgba(34,211,238,.9);
+  transform:translateY(-1px);
+}
+/* الراديو: مُعاد تصميمه ليأتي يمينًا كدائرة نظيفة */
+.app .learner-page .r8-assessment-stage .answer-option input[type="radio"],
+.app .learner-page .r8-assessment-stage .answer-option input[type="checkbox"]{
+  position:absolute!important;inset-inline-end:18px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;margin:0!important;appearance:none;-webkit-appearance:none;
+  border:2px solid rgba(143,163,191,.55);border-radius:50%;
+  background:transparent;cursor:pointer;flex:none;
+  transition:border-color .18s ease,box-shadow .22s ease,background .18s ease;
+  order:99;
+}
+.app .learner-page .r8-assessment-stage .answer-option input[type="checkbox"]{border-radius:7px}
+.app .learner-page .r8-assessment-stage .answer-option input:checked{
+  border-color:var(--ex-cyan)!important;
+  background:radial-gradient(circle,var(--ex-cyan) 0 46%,transparent 50%)!important;
+  box-shadow:0 0 0 4px rgba(34,211,238,.16),0 0 14px rgba(34,211,238,.85)!important;
+}
+/* الحرف أ/ب/ج — دوائر محايدة على يسار النص */
+.app .r8-assessment-stage .answer-option .option-letter{
+  width:30px;height:30px;flex:none;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:12.5px;font-weight:800;
+  color:#9FB8CA;background:rgba(143,163,191,.12);
+  border:1px solid rgba(143,163,191,.24);
+  transition:all .18s ease;
+}
+/* الحالة المختارة: توهج سماوي */
+.app .learner-page .r8-assessment-stage .answer-option.checked{
+  background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(34,211,238,.05))!important;
+  border-color:var(--ex-cyan)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.35),0 0 26px -6px rgba(34,211,238,.75),inset 0 0 22px -14px rgba(34,211,238,.9)!important;
+  color:#FFFFFF!important;
+}
+.app .r8-assessment-stage .answer-option.checked .option-letter{
+  color:#04141C!important;background:linear-gradient(180deg,#8FF3FF,#22D3EE)!important;
+  border-color:rgba(143,243,255,.8)!important;
+  box-shadow:0 0 12px rgba(34,211,238,.7);
+}
+.app .r8-assessment-stage .answer-option .option-copy{flex:1;padding-inline-end:34px}
+.app .r8-assessment-stage .answer-option .option-selected-label{
+  font-size:10.5px!important;font-weight:800;color:#8FF3FF!important;
+  position:absolute;inset-inline-end:48px;top:50%;transform:translateY(-50%);
+  opacity:.9;white-space:nowrap;
+}
+
+/* ── 3) الشريط الجانبي: زجاج داكن + عقد متوهجة + LEDs ── */
+.app .r8-assessment-stage .exam-question-map{
+  background:rgba(11,17,32,.80)!important;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--ex-line)!important;
+  border-radius:22px!important;
+  box-shadow:0 20px 50px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04)!important;
+  padding:20px 16px!important;
+}
+.app .r8-assessment-stage .exam-question-map h3{
+  font-size:15.5px!important;font-weight:800!important;color:#22D3EE!important;letter-spacing:.2px;
+}
+.app .r8-assessment-stage .exam-question-map p{font-size:11.5px!important;color:#8FA3BF!important}
+.app .question-map-progress{height:5px!important;background:rgba(143,163,191,.16)!important;border-radius:99px!important;margin:14px 0!important}
+.app .question-map-progress>i{
+  background:linear-gradient(90deg,#0A94A8,#22D3EE 60%,#8FF3FF)!important;
+  box-shadow:0 0 12px rgba(34,211,238,.8);border-radius:99px!important;
+}
+.app .r8-assessment-stage .exam-question-map nav button{
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  font-size:12.5px!important;font-weight:700;
+  border:1px solid rgba(143,163,191,.3)!important;
+  background:rgba(255,255,255,.02)!important;color:#9FB8CA!important;
+  transition:all .18s ease;
+}
+.app .r8-assessment-stage .exam-question-map nav button:hover{
+  border-color:rgba(34,211,238,.6)!important;color:#8FF3FF!important;
+  box-shadow:0 0 14px -4px rgba(34,211,238,.8);
+}
+/* المجاب: LED سماوي */
+.app .r8-assessment-stage .exam-question-map nav button.answered{
+  background:rgba(34,211,238,.16)!important;
+  border-color:rgba(34,211,238,.65)!important;
+  color:#8FF3FF!important;
+}
+/* الحالي: توهج بارز جدًا */
+.app .r8-assessment-stage .exam-question-map nav button.current{
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 60%,#12B6CC)!important;
+  color:#04141C!important;font-weight:900!important;
+  border-color:rgba(143,243,255,.95)!important;
+  box-shadow:0 0 0 4px rgba(34,211,238,.22),0 0 26px 2px rgba(34,211,238,.95),inset 0 1px 0 rgba(255,255,255,.5)!important;
+  transform:scale(1.08);
+  animation:exPulse 2.4s ease-in-out infinite;
+}
+@keyframes exPulse{
+  0%,100%{box-shadow:0 0 0 4px rgba(34,211,238,.20),0 0 20px 0 rgba(34,211,238,.8),inset 0 1px 0 rgba(255,255,255,.5)}
+  50%{box-shadow:0 0 0 7px rgba(34,211,238,.10),0 0 34px 4px rgba(34,211,238,1),inset 0 1px 0 rgba(255,255,255,.6)}
+}
+.app .r8-assessment-stage .exam-question-map nav button.marked{border:2px solid #E9C46A!important;color:#E9C46A!important}
+/* الأسطورة: LEDs صغيرة متوهجة */
+.app .r8-assessment-stage .question-map-legend{
+  gap:10px 14px!important;margin-top:16px!important;font-size:11px!important;
+  color:#8FA3BF!important;padding-top:14px;border-top:1px solid rgba(143,163,191,.14);
+}
+.app .r8-assessment-stage .question-map-legend>span{
+  display:inline-flex!important;align-items:center;gap:6px!important;color:#9FB8CA!important;
+}
+.app .r8-assessment-stage .question-map-legend>span svg{
+  width:9px!important;height:9px!important;padding:1px;border-radius:50%;
+  background:#5F7691;color:transparent!important;
+  box-shadow:0 0 8px rgba(95,118,145,.8);
+}
+.app .r8-assessment-stage .question-map-legend>span:nth-child(1) svg{
+  background:#22D3EE!important;box-shadow:0 0 10px rgba(34,211,238,.95);
+}
+.app .r8-assessment-stage .question-map-legend>span:nth-child(2) svg{
+  background:#E9C46A!important;box-shadow:0 0 10px rgba(233,196,106,.9);
+}
+.app .r8-assessment-stage .question-map-legend>span:nth-child(3) svg{
+  background:#5F7691!important;box-shadow:0 0 7px rgba(95,118,145,.7);
+}
+
+/* ── 4) الطباعة والترويسة: العنوان متوهج + العدّاد الرقمي ── */
+.app .r8-assessment-active .lesson-section-heading h2{
+  font-size:clamp(26px,2.6vw,34px)!important;font-weight:900!important;
+  letter-spacing:-.5px;
+  text-shadow:0 0 26px rgba(34,211,238,.35),0 0 60px rgba(34,211,238,.14);
+}
+/* شريط المحاولة = شريط توقيت رقمي */
+.app .r8-assessment-active .attempt-bar{
+  position:relative;overflow:hidden;
+  display:grid!important;grid-template-columns:auto 1fr auto;align-items:center!important;
+  gap:16px!important;min-height:56px!important;padding:10px 18px!important;
+  border-radius:15px!important;
+  background:linear-gradient(180deg,rgba(11,17,32,.85),rgba(8,13,24,.95))!important;
+  border:1px solid var(--ex-line)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px -24px rgba(0,0,0,.9)!important;
+  margin:6px 0 14px!important;
+}
+.app .r8-assessment-active .attempt-bar-no{
+  font-size:12px!important;font-weight:800;color:#8FF3FF;
+  padding:5px 12px;border-radius:9px;
+  background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.28);
+  white-space:nowrap;
+}
+.app .r8-assessment-active .attempt-bar-save{
+  font-size:11.5px!important;color:#7E94A8!important;text-align:start;
+}
+/* ساعة رقمية */
+.app .r8-assessment-active .exam-timer{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:6px 14px;border-radius:11px;
+  background:rgba(34,211,238,.08);
+  border:1px solid rgba(34,211,238,.3);
+  color:#8FF3FF;white-space:nowrap;
+}
+.app .r8-assessment-active .exam-timer-label{font-size:10.5px;font-weight:700;color:#8FA3BF;letter-spacing:.4px}
+.app .r8-assessment-active .exam-timer-digits{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  font-size:23px!important;font-weight:800!important;line-height:1;
+  letter-spacing:1.5px;color:#8FF3FF;
+  text-shadow:0 0 16px rgba(34,211,238,.85),0 0 40px rgba(34,211,238,.35);
+  font-variant-numeric:tabular-nums;
+}
+.app .r8-assessment-active .exam-timer.is-critical{
+  border-color:rgba(239,91,91,.6);background:rgba(239,91,91,.1);
+}
+.app .r8-assessment-active .exam-timer.is-critical .exam-timer-digits{
+  color:#FF9C9C;text-shadow:0 0 16px rgba(239,91,91,.9);
+}
+/* الشريط الرفيع لبقاء الوقت */
+.app .r8-assessment-active .exam-timer-track{
+  position:absolute;inset-inline:0;bottom:0;height:3px;
+  background:rgba(143,163,191,.12);
+}
+.app .r8-assessment-active .exam-timer-track>i{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#0A94A8,#22D3EE 60%,#8FF3FF);
+  box-shadow:0 0 10px rgba(34,211,238,.9);
+  transition:width 1s linear;
+}
+.app .r8-assessment-active .exam-timer-track>i.is-critical{
+  background:linear-gradient(90deg,#B33246,#EF5B5B);box-shadow:0 0 10px rgba(239,91,91,.9);
+}
+
+/* ── 5) أزرار التنقل + مؤشر الإتمام في الوسط ── */
+.app .r8-assessment-stage .exam-paper-nav{
+  flex:none;display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  align-items:center!important;gap:16px!important;
+  padding:16px 4px 4px!important;
+  border-top:1px solid rgba(143,163,191,.14)!important;
+  margin-top:12px;
+}
+.app .r8-assessment-stage .exam-nav-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:0 22px!important;border-radius:12px!important;
+  font-size:13px!important;font-weight:800!important;white-space:nowrap;
+  transition:all .18s ease;
+}
+/* السابق: شفاف بحدود رفيعة */
+.app .r8-assessment-stage .exam-nav-btn.is-prev{
+  background:transparent!important;color:#B7CBDC!important;
+  border:1px solid rgba(143,163,191,.4)!important;
+  box-shadow:none!important;
+}
+.app .r8-assessment-stage .exam-nav-btn.is-prev:hover:not(:disabled){
+  border-color:rgba(34,211,238,.6)!important;color:#8FF3FF!important;
+  background:rgba(34,211,238,.06)!important;
+}
+.app .r8-assessment-stage .exam-nav-btn.is-prev:disabled{opacity:.3!important;cursor:default}
+/* التالي/التسليم: سماوي مصمت بتوهج */
+.app .r8-assessment-stage .exam-nav-btn.is-next{
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 62%,#12B6CC)!important;
+  color:#04141C!important;border:1px solid rgba(143,243,255,.7)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.25),0 12px 30px -12px rgba(34,211,238,.95),0 0 24px -6px rgba(34,211,238,.7)!important;
+}
+.app .r8-assessment-stage .exam-nav-btn.is-next:hover:not(:disabled){
+  filter:brightness(1.07);transform:translateY(-1px);
+  box-shadow:0 0 0 1px rgba(34,211,238,.35),0 16px 38px -12px rgba(34,211,238,1),0 0 30px -4px rgba(34,211,238,.85)!important;
+}
+.app .r8-assessment-stage .exam-nav-btn.is-next:disabled{opacity:.45!important}
+/* المؤشر في الوسط */
+.app .r8-assessment-stage .exam-nav-progress{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  min-width:0;max-width:340px;margin-inline:auto;width:100%;
+}
+.app .r8-assessment-stage .exam-nav-progress-label{
+  font-size:10px;font-weight:700;color:#7E94A8;letter-spacing:.5px;
+}
+.app .r8-assessment-stage .exam-nav-progress-track{
+  width:100%;height:5px;border-radius:99px;overflow:hidden;
+  background:rgba(143,163,191,.16);
+}
+.app .r8-assessment-stage .exam-nav-progress-track>i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#0A94A8,#22D3EE 60%,#8FF3FF);
+  box-shadow:0 0 10px rgba(34,211,238,.85);transition:width .3s ease;
+}
+.app .r8-assessment-stage .exam-nav-progress-count{
+  font-size:11px;font-weight:800;color:#8FF3FF;font-variant-numeric:tabular-nums;
+}
+
+/* ── 6) شريط HUD السفلي ── */
+.exam-hud{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:9px 18px;
+  background:rgba(8,13,24,.93);
+  -webkit-backdrop-filter:blur(16px) saturate(130%);
+  backdrop-filter:blur(16px) saturate(130%);
+  border-top:1px solid rgba(34,211,238,.22);
+  box-shadow:0 -14px 40px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.04);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:10.5px;letter-spacing:.9px;color:#8FA3BF;
+}
+.exam-hud-chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.exam-hud-label{color:#6E8399;font-size:9.5px;letter-spacing:1.1px}
+.exam-hud-mono{color:#8FF3FF;font-size:12.5px;font-weight:800;letter-spacing:1.6px;
+  text-shadow:0 0 14px rgba(34,211,238,.8);font-variant-numeric:tabular-nums}
+.exam-hud-sep{width:1px;height:14px;background:rgba(143,163,191,.22)}
+.exam-hud-dot{
+  width:7px;height:7px;border-radius:50%;background:#3BE38F;
+  box-shadow:0 0 10px #3BE38F,0 0 20px rgba(59,227,143,.6);
+  animation:hudPulse 1.8s ease-in-out infinite;
+}
+@keyframes hudPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+.exam-hud-chip.is-secure{color:#9CE8C6;font-weight:700}
+.exam-hud-chip.is-anticheat{color:#A9C7DA}
+.exam-hud-chip.is-anticheat svg{color:#22D3EE;filter:drop-shadow(0 0 6px rgba(34,211,238,.8))}
+.exam-hud-chip.is-progress bdi{color:#8FF3FF;font-weight:800}
+.exam-hud-chip.is-time svg{color:#22D3EE;filter:drop-shadow(0 0 6px rgba(34,211,238,.8))}
+
+/* ── 7) الوضع النهاري ── */
+html[data-theme="light"] .app .r8-assessment-active .exam-paper,
+body.light .app .r8-assessment-active .exam-paper{
+  background:linear-gradient(180deg,#FFFFFF,#F8FBFD)!important;
+  border-color:rgba(10,148,168,.20)!important;
+  box-shadow:0 24px 60px -44px rgba(12,38,52,.4),inset 0 1px 0 #fff!important;
+}
+html[data-theme="light"] .app .learner-page .r8-assessment-stage .answer-option,
+body.light .app .learner-page .r8-assessment-stage .answer-option{
+  background:#FFFFFF!important;border-color:rgba(10,148,168,.22)!important;color:#22384A!important;
+  box-shadow:0 1px 3px rgba(12,38,52,.05);
+}
+html[data-theme="light"] .app .learner-page .r8-assessment-stage .answer-option:hover,
+body.light .app .learner-page .r8-assessment-stage .answer-option:hover{
+  background:#F6FCFD!important;border-color:rgba(10,148,168,.5)!important;
+}
+html[data-theme="light"] .app .learner-page .r8-assessment-stage .answer-option.checked,
+body.light .app .learner-page .r8-assessment-stage .answer-option.checked{
+  background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(34,211,238,.03))!important;
+  border-color:#0A94A8!important;color:#0A2632!important;
+  box-shadow:0 0 0 1px rgba(10,148,168,.35),0 10px 26px -18px rgba(10,148,168,.9)!important;
+}
+html[data-theme="light"] .app .r8-assessment-stage .answer-option .option-letter,
+body.light .app .r8-assessment-stage .answer-option .option-letter{
+  color:#5C7684!important;background:rgba(10,148,168,.08)!important;border-color:rgba(10,148,168,.22)!important;
+}
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map,
+body.light .app .r8-assessment-stage .exam-question-map{
+  background:rgba(255,255,255,.92)!important;border-color:rgba(10,148,168,.2)!important;
+  box-shadow:0 18px 44px -38px rgba(12,38,52,.4)!important;
+}
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button,
+body.light .app .r8-assessment-stage .exam-question-map nav button{
+  background:#F4FAFC!important;border-color:rgba(10,148,168,.26)!important;color:#4A6577!important;
+}
+html[data-theme="light"] .app .r8-assessment-active .attempt-bar,
+body.light .app .r8-assessment-active .attempt-bar{
+  background:linear-gradient(180deg,#FFFFFF,#F5FAFC)!important;
+  border-color:rgba(10,148,168,.22)!important;
+}
+html[data-theme="light"] .app .r8-assessment-active .exam-timer,
+body.light .app .r8-assessment-active .exam-timer{
+  background:rgba(10,148,168,.06)!important;border-color:rgba(10,148,168,.3)!important;
+}
+html[data-theme="light"] .app .r8-assessment-active .exam-timer-digits,
+body.light .app .r8-assessment-active .exam-timer-digits{
+  color:#0A7D90!important;text-shadow:0 0 12px rgba(10,148,168,.35)!important;
+}
+html[data-theme="light"] .exam-hud,
+body.light .exam-hud{
+  background:rgba(255,255,255,.95)!important;
+  border-top-color:rgba(10,148,168,.25)!important;
+  color:#5C7684!important;
+  box-shadow:0 -12px 34px -26px rgba(12,38,52,.4);
+}
+html[data-theme="light"] .exam-hud-mono,
+body.light .exam-hud-mono{color:#0A7D90!important;text-shadow:none!important}
+html[data-theme="light"] .exam-hud-chip.is-secure,
+body.light .exam-hud-chip.is-secure{color:#0A7D5C!important}
+html[data-theme="light"] .exam-hud-chip.is-anticheat,
+body.light .exam-hud-chip.is-anticheat{color:#4A6577!important}
+html[data-theme="light"] .exam-hud-sep,
+body.light .exam-hud-sep{background:rgba(10,148,168,.2)}
+
+/* ── 8) الموبايل ── */
+@media (max-width:820px){
+  .app .r8-assessment-active .exam-paper>.question{justify-content:flex-start;padding:18px 2px}
+  .app .r8-assessment-stage .exam-paper-nav{
+    grid-template-columns:1fr 1fr!important;gap:10px!important;
+  }
+  .app .r8-assessment-stage .exam-nav-progress{grid-column:1/-1;order:-1;max-width:none}
+  .app .r8-assessment-stage .exam-nav-btn{justify-content:center;padding:0 14px!important}
+  .exam-hud{font-size:9px;gap:8px;padding:7px 10px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+  .exam-hud-sep:nth-of-type(3){display:none}
+  .exam-hud-chip.is-time .exam-hud-label{display:none}
+  .app .learner-page .r8-assessment-stage .answer-option{min-height:56px;padding:13px 16px!important;font-size:13px!important}
+}
+@media (max-width:520px){
+  .exam-hud-chip.is-secure,.exam-hud-chip.is-progress{display:none}
+}
+
+/* ═══ 17.4.49 — HUD: ثابت أسفل الشاشة فعليًا (يهرب من تحويل السلف) ═══ */
+.exam-hud{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  transform:none!important;
+  will-change:auto;
+  z-index:60!important;
+}
+/* أزل التحويل/الفلاتر على كل سلف قد يكسر fixed */
+.r8-assessment-active, .learner-page, .workspace, .app { /* لا transform */
+}
+
+/* ═══ 17.4.49-fix — HUD RTL (SECURE يمينًا) + أزرار التنقل تظهر كاملة ═══ */
+.exam-hud{direction:ltr}                 /* الترتيب بصريًا: SECURE → TIME → ANTICHEAT (يمين→يسار) */
+.exam-hud-chip.is-secure,.exam-hud-chip.is-time,.exam-hud-chip.is-anticheat,.exam-hud-chip.is-progress{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  direction:ltr;unicode-bidi:isolate;
+}
+/* مساحة سفلية كافية فوق HUD */
+.app .r8-assessment-active{padding-bottom:0!important}
+.app .learner-page .r8-assessment-stage{
+  height:calc(100dvh - 320px)!important;
+  margin-bottom:62px!important;
+}
+@media (max-width:820px){
+  .app .learner-page .r8-assessment-stage{height:auto!important;margin-bottom:74px!important}
+}
+/* منع تقصيص شريط الأزرار */
+.app .r8-assessment-active .exam-paper{overflow:visible!important}
+.app .r8-assessment-active .exam-paper>.question{overflow:auto!important}
+.app .r8-assessment-stage .exam-paper-nav{position:relative;z-index:2}
+
+/* ═══ 17.4.49-fix2 — الورقة تتقلّص داخل المساحة، وشريط الأزرار يبقى مرئيًا ═══ */
+.app .learner-page .r8-assessment-active .r8-assessment-stage{
+  height:calc(100dvh - 300px)!important;
+  max-height:calc(100dvh - 300px)!important;
+  margin-bottom:58px!important;
+  align-items:stretch!important;
+}
+.app .r8-assessment-active .exam-paper{
+  height:100%!important;max-height:calc(100dvh - 300px)!important;
+  overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;
+}
+.app .r8-assessment-active .exam-paper>.question{
+  flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+}
+.app .r8-assessment-stage .exam-paper-nav{
+  flex:0 0 auto!important;position:sticky!important;bottom:0!important;
+  background:linear-gradient(180deg,transparent,rgba(8,13,24,.96) 30%)!important;
+  padding:14px 4px 8px!important;margin-top:0!important;
+}
+@media (max-width:820px){
+  .app .learner-page .r8-assessment-active .r8-assessment-stage{
+    height:auto!important;max-height:none!important;margin-bottom:78px!important;
+  }
+  .app .r8-assessment-active .exam-paper{max-height:none!important;height:auto!important}
+  .app .r8-assessment-active .exam-paper>.question{overflow:visible!important}
+}
+
+/* ═══ 17.4.49-fix3 — ارتفاع ثابت يجعل شريط التنقل ظاهرًا دون تمرير ═══ */
+.app .learner-page .r8-assessment-active .r8-assessment-stage{
+  height:calc(100dvh - 358px)!important;
+  max-height:calc(100dvh - 358px)!important;
+  min-height:460px!important;
+  margin-bottom:54px!important;
+}
+.app .r8-assessment-active .exam-paper{max-height:calc(100dvh - 358px)!important}
+.app .r8-assessment-active .exam-paper>.question{
+  justify-content:center!important;padding:18px 6px!important;
+}
+@media (max-width:820px){
+  .app .learner-page .r8-assessment-active .r8-assessment-stage{
+    height:auto!important;max-height:none!important;min-height:0!important;margin-bottom:80px!important;
+  }
+  .app .r8-assessment-active .exam-paper{max-height:none!important}
+}
+
+/* ═══ 17.4.49-fix4 — الورقة تنتهي فوق شريط الـHUD تمامًا ═══ */
+.app .r8-assessment-active .exam-hud,
+.exam-hud{bottom:0!important}
+
+/* المساحة المتاحة = الشاشة − (شريط HUD 40) − (شريط التنقل) − (الترويسات) */
+.app .learner-page .r8-assessment-active .r8-assessment-stage{
+  height:calc(100dvh - 342px)!important;
+  max-height:calc(100dvh - 342px)!important;
+  min-height:0!important;
+  margin-bottom:52px!important;      /* 52 = 40 HUD + 12 فاصل */
+}
+.app .r8-assessment-active .exam-paper{
+  max-height:calc(100dvh - 342px)!important;
+  height:100%!important;
+  overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;
+}
+/* الشبكة: جانب + ورقة، والورقة تملأ الارتفاع */
+.app .r8-assessment-active .r8-assessment-stage{
+  align-items:stretch!important;
+}
+/* منع تمرير الصفحة داخل شاشة الاختبار — كل التمرير داخل السؤال */
+.app .r8-assessment-active{overflow:clip}
+@media (max-width:1100px){
+  .app .learner-page .r8-assessment-active .r8-assessment-stage{
+    height:calc(100dvh - 326px)!important;max-height:calc(100dvh - 326px)!important;
+  }
+  .app .r8-assessment-active .exam-paper{max-height:calc(100dvh - 326px)!important}
+}
+@media (max-width:820px){
+  .app .r8-assessment-active{overflow:visible}
+  .app .learner-page .r8-assessment-active .r8-assessment-stage{
+    height:auto!important;max-height:none!important;margin-bottom:84px!important;
+  }
+  .app .r8-assessment-active .exam-paper{max-height:none!important;height:auto!important}
+  .app .r8-assessment-active .exam-paper>.question{overflow:visible!important}
+}
+
+/* ═══ 17.4.49-fix5 — احترام الارتفاع المحسوب بـJS، مع خصم ارتفاع شريط التنقل و HUD ═══ */
+.app .learner-page .r8-assessment-active .r8-assessment-stage{
+  height:calc(var(--r8-exam-height, calc(100dvh - 245px)) - 74px)!important;
+  max-height:calc(var(--r8-exam-height, calc(100dvh - 245px)) - 74px)!important;
+  min-height:420px!important;
+  margin-bottom:58px!important;
+  align-items:stretch!important;
+}
+.app .r8-assessment-active .exam-paper{
+  height:100%!important;
+  max-height:calc(var(--r8-exam-height, calc(100dvh - 245px)) - 74px)!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+.app .r8-assessment-active .exam-paper>.question{
+  flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+}
+.app .r8-assessment-active .exam-paper-nav{flex:0 0 auto!important}
+@media (max-width:820px){
+  .app .learner-page .r8-assessment-active .r8-assessment-stage{
+    height:auto!important;max-height:none!important;min-height:0!important;margin-bottom:84px!important;
+  }
+  .app .r8-assessment-active .exam-paper{height:auto!important;max-height:none!important;overflow:visible!important}
+}
+
+/* ═══ 17.4.49-fix6 — فرض الصف: الورقة تنتهي قبل HUD بـ16px ═══ */
+.app .learner-page .r8-assessment-active .r8-assessment-stage.r8-assessment-stage{
+  height:calc(100dvh - 322px)!important;
+  max-height:calc(100dvh - 322px)!important;
+  min-height:0!important;
+  margin-bottom:0!important;
+  align-items:stretch!important;
+  padding-bottom:54px!important;   /* مساحة HUD داخل الصف */
+}
+.app .r8-assessment-active .exam-paper.exam-paper{
+  height:100%!important;max-height:100%!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+.app .r8-assessment-active .exam-paper>.question{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+@media (max-width:820px){
+  .app .learner-page .r8-assessment-active .r8-assessment-stage.r8-assessment-stage{
+    height:auto!important;max-height:none!important;padding-bottom:0!important;margin-bottom:88px!important;
+  }
+  .app .r8-assessment-active .exam-paper.exam-paper{height:auto!important;max-height:none!important;overflow:visible!important}
+}
+
+/* ═══ 17.4.49-fix7 — أوامر أخيرة: ارتفاع الـstage = متغير JS ناقص 84، والورقة تملأه ═══ */
+html body .app div.r8-assessment-active div.r8-assessment-stage{
+  height:calc(var(--r8-exam-height,568px) - 84px)!important;
+  max-height:calc(var(--r8-exam-height,568px) - 84px)!important;
+  min-height:0!important;
+  margin-top:0!important;margin-bottom:0!important;
+  padding-bottom:56px!important;
+  box-sizing:border-box!important;
+  align-items:stretch!important;
+}
+html body .app .r8-assessment-active div.exam-paper{
+  height:100%!important;max-height:100%!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+html body .app .r8-assessment-active div.exam-paper > .question{
+  flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+}
+html body .app .r8-assessment-active footer.exam-paper-nav{flex:0 0 auto!important}
+@media (max-width:820px){
+  html body .app div.r8-assessment-active div.r8-assessment-stage{
+    height:auto!important;max-height:none!important;padding-bottom:0!important;margin-bottom:90px!important;
+  }
+}
+
+/* ═══ 17.4.49-fix8 — خلفية شريط التنقل في الوضع النهاري ═══ */
+html[data-theme="light"] .app .r8-assessment-active .exam-paper-nav,
+html[data-theme="light"] .app .exam-paper-nav{
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.96) 34%)!important;
+  border-top:1px solid rgba(148,163,184,.28)!important;
+}
+html[data-theme="light"] .app .exam-nav-btn.is-prev{
+  border-color:rgba(100,116,139,.38)!important;color:#0F172A!important;
+  background:rgba(255,255,255,.7)!important;
+}
+html[data-theme="light"] .app .exam-nav-progress .track,
+html[data-theme="light"] .app .exam-nav-progress-track{background:rgba(148,163,184,.35)!important}
+html[data-theme="light"] .app .exam-hud{
+  background:rgba(248,250,252,.94)!important;
+  border-top:1px solid rgba(148,163,184,.3)!important;
+  color:#0F172A!important;
+}
+html[data-theme="light"] .app .exam-hud-chip{color:#334155!important}
+html[data-theme="light"] .app .exam-hud-mono{color:#0E7490!important}
+
+/* ═══ 17.4.49-fix9 — HUD نهاري: Portal خارج .app فالمحدد يحتاجه بدون .app ═══ */
+html[data-theme="light"] .exam-hud{
+  background:rgba(255,255,255,.96)!important;
+  border-top:1px solid rgba(148,163,184,.35)!important;
+  box-shadow:0 -8px 26px rgba(15,23,42,.10)!important;
+  backdrop-filter:blur(14px)!important;
+}
+html[data-theme="light"] .exam-hud .exam-hud-chip{color:#334155!important}
+html[data-theme="light"] .exam-hud .exam-hud-chip.is-secure{color:#047857!important}
+html[data-theme="light"] .exam-hud .exam-hud-mono{color:#0E7490!important;text-shadow:none!important}
+html[data-theme="light"] .exam-hud .exam-hud-sep{background:rgba(148,163,184,.42)!important}
+html[data-theme="light"] .exam-hud .exam-hud-chip bdi{color:#0F172A!important}
+
+/* ═══ 17.4.49-fix10 — موبايل: إخفاء الأزرار العائمة في الاختبار + مساحة سفلية ═══ */
+@media (max-width:820px){
+  .app .r8-assessment-active ~ .lx-fabs,
+  .app .lx-fabs{display:none!important}
+  /* مساحة كافية لشريط التنقل + HUD */
+  .app .r8-assessment-active{padding-bottom:150px!important}
+  .app .r8-assessment-active .exam-paper-nav{
+    position:static!important;
+    background:none!important;border:0!important;
+    padding:16px 0 6px!important;
+    flex-wrap:wrap!important;gap:10px!important;
+  }
+  .app .r8-assessment-active .exam-paper-nav .exam-nav-btn{flex:1 1 auto!important;justify-content:center!important;min-height:46px!important}
+  .app .r8-assessment-active .exam-paper-nav .exam-nav-progress{order:-1!important;flex:1 1 100%!important;margin-bottom:4px!important}
+  html[data-theme="light"] .app .r8-assessment-active .exam-paper-nav{background:none!important;border:0!important}
+}
+
+/* ═══ 17.4.49-fix11 — موبايل: إبقاء SECURE كنقطة+نص قصير ═══ */
+@media (max-width:520px){
+  .exam-hud .exam-hud-chip.is-secure{display:inline-flex!important}
+  .exam-hud .exam-hud-chip.is-secure .exam-hud-label{display:none!important}
+  .exam-hud{gap:6px!important;justify-content:center!important;flex-wrap:nowrap!important}
+  .exam-hud .exam-hud-sep{display:none!important}
+  .exam-hud .exam-hud-chip{font-size:9.5px!important;padding:2px 5px!important}
+}
+
+/* ═══ 17.4.49-fix12 — موبايل: خريطة الأسئلة لا تقصّ الأرقام ═══ */
+@media (max-width:820px){
+  .app .r8-assessment-stage .exam-question-map{
+    max-height:none!important;overflow:visible!important;
+    align-items:flex-start!important;
+  }
+  .app .r8-assessment-stage .exam-question-map nav{
+    max-height:none!important;overflow:visible!important;
+    display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:8px!important;
+    justify-items:center!important;
+  }
+  .app .r8-assessment-stage .exam-question-map nav button{
+    width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "key": "router-starter",
+  "version": "1.0.0",
+  "name": "Router · شبكة تجريبية",
+  "description": "",
+  "engine": "Router",
+  "engineVersion": "1",
+  "hostname": "rayat",
+  "username": "student",
+  "startPath": "/",
+  "welcome": "RayatSecure simulation · isolated educational environment",
+  "accent": "violet",
+  "commands": [
+    "help",
+    "enable",
+    "disable",
+    "configure",
+    "interface",
+    "ip",
+    "no",
+    "shutdown",
+    "show",
+    "ping",
+    "exit",
+    "end",
+    "clear",
+    "history"
+  ],
+  "files": [],
+  "devices": [
+    {
+      "name": "R1",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "address": "",
+          "up": false
+        }
+      ],
+      "routes": []
+    },
+    {
+      "name": "R2",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "address": "10.10.10.2/24",
+          "up": true
+        }
+      ],
+      "routes": []
+    }
+  ],
+  "links": [
+    {
+      "from": "R1",
+      "fromPort": "GigabitEthernet0/0",
+      "to": "R2",
+      "toPort": "GigabitEthernet0/0"
+    }
+  ]
+}

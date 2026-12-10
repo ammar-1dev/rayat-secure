@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageReference Include="QuestPDF" Version="2025.7.4" />
+  </ItemGroup>
+
+<!-- Original OFL Arabic fonts are embedded for offline PDF output. Never rely on OS fonts or Vite web-font copying. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../../frontend/src/fonts/ibm-arabic-0.ttf" LogicalName="CyberLabs.PdfFonts.Arabic-Regular.ttf" />
+    <EmbeddedResource Include="../../../frontend/src/fonts/ibm-arabic-1.ttf" LogicalName="CyberLabs.PdfFonts.Arabic-Medium.ttf" />
+    <EmbeddedResource Include="../../../frontend/src/fonts/ibm-arabic-2.ttf" LogicalName="CyberLabs.PdfFonts.Arabic-SemiBold.ttf" />
+    <EmbeddedResource Include="../../../frontend/src/fonts/ibm-arabic-3.ttf" LogicalName="CyberLabs.PdfFonts.Arabic-Bold.ttf" />
+  </ItemGroup>
+<ItemGroup><ProjectReference Include="../CyberLabs.Infrastructure/CyberLabs.Infrastructure.csproj" /></ItemGroup><ItemGroup><Content Update="appsettings.Local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" /></ItemGroup><ItemGroup><Content Include="MediaPolicy/policy.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup><ItemGroup><ProjectReference Include="../CyberLabs.Backup/CyberLabs.Backup.csproj" /></ItemGroup><ItemGroup><PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" /></ItemGroup></Project>

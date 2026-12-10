@@ -1,0 +1,25 @@
+{
+  "release": "0.6.1",
+  "date": "2026-11-03",
+  "target": "Windows x64 without Docker",
+  "features": {
+    "hourlyFileGroups": "Owner-configurable Library/Coursework/Labs; DB and Core always included",
+    "manualFiles": "Per-request selection without changing schedule",
+    "reminder": "Owner in-app, default30 days per group; no monthly auto job",
+    "retention": "10 light archives; no automatic deletion of large or legacy-full RAR archives; latest separate .rayat only",
+    "restore": "Base database only; optional supporting archives accepted by identity/size/SHA256; incomplete restore blocked before DB connection",
+    "upgrade": "Code-only 0.6 updater requires complete encrypted backup verification; settings and data retained"
+  },
+  "tests": {
+    "unitEachEdition": 343,
+    "httpRegression": 430,
+    "selectiveIntegration": 70,
+    "publicLargeIntegration": 64,
+    "browser": 6,
+    "legacy06Restore": true,
+    "nativeWindowsExecuted": false,
+    "nativeUpdaterExecuted": false,
+    "capacity100To300Certified": false,
+    "dockerUsed": false
+  }
+}

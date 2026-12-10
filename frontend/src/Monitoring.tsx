@@ -1,0 +1,16 @@
+import {useEffect} from 'react';
+import {api} from './api';
+import {useData,useAction,Heading,ErrorBox,date} from './ui';
+export function Monitoring({roomId}:{roomId?:string}){
+ const q=useData('/assessment/monitor'+(roomId?'?roomId='+roomId:'')),{run,busy}=useAction();
+ useEffect(()=>{if(q.loading)return;const t=setTimeout(q.reload,5000);return()=>clearTimeout(t)},[q.loading,q.data,q.reload]);
+ return <section className="panel"><Heading title="مراقبة التقييم" text="الموافقة والإنذار لا يغيران موعد الاختبار. إخفاء الصفحة أو انقطاع المتابعة قرينة للمراجعة، وليس إثبات غش."/>{q.error&&<ErrorBox text={q.error} retry={q.reload}/>}
+ <h3>طلبات اعتماد المتصفح</h3>{q.data?.approvals.map((a:any)=><div className="notice" key={a.id}><b>{a.fullName} — {a.universityId}</b><p>تسجيل متصفح: <bdi>{a.browserId}</bdi> — ليس عنوان MAC</p><div className="actions"><button disabled={busy} onClick={()=>run(async()=>{await api('/assessment/approval/'+a.id,'POST',{approve:true});q.reload()},'اعتمد المتصفح لهذا التقييم.')}>اعتماد لهذا النطاق</button><button disabled={busy} onClick={()=>run(async()=>{await api('/assessment/approval/'+a.id,'POST',{approve:false});q.reload()},'سجل الرفض.')}>رفض</button></div></div>)}
+ {!q.data?.approvals.length&&<p>لا توجد طلبات اعتماد معلقة.</p>}
+ <h3>المحاولات والإنذارات</h3>{q.data?.attempts.map((a:any)=><div className="panel" data-attempt-id={a.id} key={a.id}><small>المحاولة: <bdi>{a.id}</bdi> · اللاب: <bdi>{a.labId}</bdi></small><b>{a.fullName} — {a.universityId}</b><p>الإنذارات: {a.monitoring.warningCount} · الموعد الثابت: {date(a.expiresAt)} · {a.submittedAt?'سُلّمت':a.monitoring.held?'بانتظار المراجعة':'مسموح بالمتابعة'}</p>
+ {a.monitoring.held&&!a.submittedAt&&a.monitoring.decision==='Waiting'&&<div className="actions"><button disabled={busy} onClick={()=>run(async()=>{await api('/assessment/attempts/'+a.id+'/decision','POST',{warningId:a.monitoring.lastWarningId,allow:true});q.reload()},'سمح بالاستكمال دون زيادة الوقت.')}>السماح الآن</button><button disabled={busy} onClick={()=>{if(confirm('رفض الاستكمال لهذه الواقعة يمنع السماح التلقائي. لا تخصم درجة مباشرة.'))run(async()=>{await api('/assessment/attempts/'+a.id+'/decision','POST',{warningId:a.monitoring.lastWarningId,allow:false});q.reload()},'سُجل رفض الاستكمال.')}}>رفض الاستكمال</button></div>}
+ {!a.submittedAt&&<details><summary>نقل مصرح إلى متصفح بديل</summary><p>اعتمد المتصفح الجديد أولًا. لا تتغير المحاولة أو الموعد.</p><select defaultValue="" onChange={e=>{const id=e.target.value;if(!id)return;const reason=prompt('سبب تغيير المتصفح (5 أحرف على الأقل)');if(reason)run(async()=>{await api('/assessment/attempts/'+a.id+'/rebind','POST',{approvalId:id,reason});q.reload()},'نُقلت المحاولة دون زيادة الوقت.')}}><option value="">اختر المتصفح المعتمد</option>{q.data.approved.filter((p:any)=>p.studentId===a.studentId&&p.scopeId===(roomId||a.labId)).map((p:any)=><option key={p.id} value={p.id}>{p.browserId}</option>)}</select></details>}
+ <button onClick={()=>run(async()=>{const w=await api<any[]>('/assessment/attempts/'+a.id+'/warnings');alert(w.map(x=>`${date(x.createdAt)} — ${x.reason} — ${x.decision}`).join('\n')||'لا توجد وقائع.')})}>سجل الوقائع</button></div>)}
+ </section>;
+}
+export default function MonitoringPage(){return <Monitoring/>;}

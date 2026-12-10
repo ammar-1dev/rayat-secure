@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "key": "windows-first-app",
+  "version": "1.0.0",
+  "name": "ملفك الأول والتحدي",
+  "engine": "Windows",
+  "instructions": "استكشف القرص الافتراضي ومستكشف الملفات. أنشئ report.txt داخل C:\\Users\\Student واكتب فيه ready. ابحث عن ملف الفلاغ داخل مجلد Documents ثم سلّمه. الأوامر التعليمية محدودة؛ هذه ليست نسخة Windows حقيقية.",
+  "goals": [
+    {
+      "id": "83d03b2a-5dd0-4ca0-9005-b9aa47d194b5",
+      "title": "إنشاء تقرير يحتوي ready",
+      "kind": "FileContains",
+      "path": "C:\\Users\\Student\\report.txt",
+      "expected": "ready",
+      "device": "",
+      "port": ""
+    },
+    {
+      "id": "93213c6c-b750-4e3d-85e9-9254a0f31d17",
+      "title": "العثور على الفلاغ وتسليمه",
+      "kind": "Flag",
+      "path": "",
+      "expected": "",
+      "device": "",
+      "port": ""
+    }
+  ]
+}

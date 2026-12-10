@@ -1,0 +1,4 @@
+{
+  "USER": { "path": "/home/student/user.txt", "uid": 1000, "gid": 1000, "mode": "0400" },
+  "ROOT": { "path": "/root/root.txt", "uid": 0, "gid": 0, "mode": "0400" }
+}

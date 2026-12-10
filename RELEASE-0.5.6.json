@@ -1,0 +1,41 @@
+{
+  "release": "0.5.6",
+  "date": "2026-10-09",
+  "base": "0.5.5",
+  "platform": "Windows x64; framework-dependent .NET10",
+  "unit": {
+    "passed": 269,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "distinctPassed": 42,
+    "acrossBatches": true,
+    "securityBatch": 4,
+    "regressionFirstPass": 32,
+    "regressionAfterFixtureConsentCorrection": 6
+  },
+  "httpAssertions": {
+    "focus": 79,
+    "libraryLinks": 134,
+    "coursework": 165,
+    "journey": 121,
+    "zipReview": 87,
+    "accounts": 52,
+    "security": 126
+  },
+  "sqlAssistedSecurityAssertions": 54,
+  "migration": {
+    "newTables": 4,
+    "oldTablesPreserved": 35,
+    "rowsUnchanged": 327,
+    "privateFilesUnchanged": 8,
+    "defaultCaptchaDisabled": true
+  },
+  "updaterMocksPassed": 8,
+  "powershellFilesParsed": 16,
+  "localRecoveryCliPassed": true,
+  "frontendRuntimeParity": true,
+  "nativeWindowsOrLoadAcceptance": false,
+  "sourceAndRuntimeIncluded": true
+}

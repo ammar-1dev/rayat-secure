@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const c=await b.newContext({viewport:{width:1440,height:900},locale:'ar',extraHTTPHeaders:{'X-Preview-Role':'Student'}});
+await c.addInitScript(()=>{try{localStorage.setItem('rayat_tours_seen_v1','all')}catch{}});
+const p=await c.newPage();
+p.on('console',m=>{const t=m.text(); if(/Player|prefetch|Warmup|Error/i.test(t))console.log('LOG:',t.slice(0,160));});
+const scripts=[];
+p.on('request',r=>{const u=r.url(); if(u.endsWith('.js')||u.includes('/src/')||u.includes('/assets/'))scripts.push(u.split('/').pop().slice(0,50));});
+await p.goto('http://127.0.0.1:5082/student',{waitUntil:'domcontentloaded',timeout:30000});
+await p.waitForTimeout(14000);
+console.log('سكربتات محمّلة:',scripts.length);
+console.log('فيها Player:',scripts.filter(s=>s.includes('Player')));
+console.log('عينة:',scripts.slice(-8));
+await b.close();

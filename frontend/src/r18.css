@@ -1,0 +1,133 @@
+@font-face{
+  font-family:'Sora Wordmark';
+  src:url('./fonts/Sora.woff2') format('woff2');
+  font-weight:100 800;
+  font-display:swap;
+}
+
+/* ============================================================
+   Rayat mark layer (r18.css)
+   ------------------------------------------------
+   الغرض الوحيد: تُركيب شعار «الأقواس الأربعة» وضبط حضورِه داخل
+   هوية RayatSecure الأصلية. لا يُغيّر أي لون واجهة، ولا أي خلفية، ولا أي
+   زر — الهوية اللونية للمنصة تبقى كما هي تمامًا.
+
+   ألوان الشعار مشتقّة من لوحة المنصة:
+     A = تركواز RayatSecure  (#7cddd0 → #3fa596)
+     B = أزرق RayatSecure    (#80b9e0 → #4a86b4)
+   والوضع الفاتح يستخدم النسخ الأغمق فوق الأسطح الفاتحة.
+   ============================================================ */
+
+:root {
+  /* لونان صريحان: تركواز (A) وأزرق (B) */
+  --mark-a-1: #62e6d4;
+  --mark-a-2: #1eb3a2;
+  --mark-a-3: #1eb3a2;
+  --mark-b-1: #8ec4f2;
+  --mark-b-2: #3d7fc6;
+  --mark-b-3: #3d7fc6;
+  --mark-glow: 0 0 0 1px #7cddd026, 0 6px 20px -10px #7cddd080;
+}
+html[data-theme=light] {
+  --mark-a-1: #12a294;
+  --mark-a-2: #0b6b63;
+  --mark-a-3: #0b6b63;
+  --mark-b-1: #3f86c4;
+  --mark-b-2: #1d5886;
+  --mark-b-3: #1d5886;
+  --mark-glow: 0 0 0 1px #14766e1f, 0 4px 14px -8px #14766e66;
+}
+
+/* ---------- 1 · الحضور الأساسي -------------------------------- */
+.vg-brand-mark {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px #35c9b62e);
+  transition: filter .25s ease, transform .25s ease;
+}
+html[data-theme=light] .vg-brand-mark {
+  filter: drop-shadow(0 2px 6px #14766e2e);
+}
+/* الترويسة: رمز فخم ومستقر */
+.vg-header .vg-brand-mark {
+  width: 38px;
+  height: 38px;
+}
+
+/* القرب من اسم المنصة: يتوهّج بلطف عند المرور */
+.vg-wordmark:hover .vg-brand-mark,
+.vg-header a:hover .vg-brand-mark {
+  filter: drop-shadow(0 0 14px #48d6c466);
+  transform: translateY(-.5px);
+}
+
+
+/* ---------- 2 · الكلمة بجانب الرمز (Rayat رفيع + Secure عريض) ------- */
+/* تطابق النمط المرجعي: الشق الأول 300 والشق الثاني 700، بلا مسافة بينهما،
+   ونفس لون النص (رمادي فاتح على الداكن / حبري على الفاتح). */
+.vg-wordmark { gap: 11px; }
+.vg-wordmark-text {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: 'Sora Wordmark', 'Sora', 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+.vg-wordmark-text b { font-weight: 500; }
+.vg-wordmark-text .w-light { font-weight: 200; letter-spacing: -.1px; }
+.vg-wordmark-text .w-bold  { font-weight: 700; letter-spacing: -.45px; }
+/* لون موحّد للشطرين */
+.vg-wordmark-text,
+.vg-wordmark-text .w-light,
+.vg-wordmark-text .w-bold {
+  color: var(--vg-text);
+}
+/* لا تاجلاين داخل الشعار */
+.vg-wordmark small { display: none !important; }
+
+html[data-theme=light] .vg-wordmark-text,
+html[data-theme=light] .vg-wordmark-text b { color: var(--vg-text); }
+
+.vg-wordmark {
+  gap: 11px;
+}
+.vg-wordmark span > b {
+  letter-spacing: 1.2px;
+}
+.vg-wordmark small {
+  letter-spacing: .2px;
+}
+
+/* ---------- 3 · الرمز داخل بطاقات العرض ----------------------- */
+.vg-welcome-still .vg-brand-mark {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 12px 30px -14px #1eb3a28c) drop-shadow(0 0 18px #3d7fc62e);
+}
+.vg-welcome-head .vg-brand-mark,
+.welcome-head .vg-brand-mark {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- 4 · نبضات الرمز (تحميل / انتظار / كابتشا) --------- */
+/* الشعار في وضع الانتظار: هالة خفيفة تدور حول الرمز */
+.vg-mark-loader .vg-brand-mark,
+.vg-inline-loading .vg-brand-mark {
+  filter: drop-shadow(0 0 12px #35c9b655);
+}
+/* الكابتشا المصغّرة تبقى بمقاسها الأصلي — لا تكبير يكسر الصف */
+
+/* ---------- 5 · الأيقونة نفسها للشعار المفضّل وواجهة الجوال -- */
+@media (max-width: 640px) {
+  .vg-header .vg-brand-mark { width: 33px; height: 33px; }
+}
+
+/* ---------- 6 · تباين مضمون على كل خلفية ---------------------- */
+/* لو وُضع الشعار فوق تدرّج فاتح جدًا داخل الوضع الداكن، نُبيّن الحافة */
+.vg-brand-mark path { vector-effect: non-scaling-stroke; }

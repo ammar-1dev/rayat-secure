@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+const LAB='59a36c58-bb8e-44bd-be12-29f32a765d1b';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const c=await b.newContext({viewport:{width:1440,height:900},locale:'ar',extraHTTPHeaders:{'X-Preview-Role':'Student'}});
+await c.addInitScript(()=>{try{localStorage.setItem('rayat_tours_seen_v1','all');localStorage.setItem('rayat_theme','light')}catch{}});
+const p=await c.newPage();
+const reqs=[];
+p.on('request',r=>{const u=r.url(); if(u.includes('/api/')||u.includes('/assets/'))reqs.push({u:u.split('/api/')[1]||u.split('/').pop(),t:Date.now(),pref:r.headers()['x-prefetch']});});
+const t0=Date.now();
+await p.goto('http://127.0.0.1:5082/student',{waitUntil:'domcontentloaded',timeout:30000});
+await p.waitForTimeout(1200);
+const early=reqs.length;
+await p.waitForTimeout(12000);
+const late=reqs.filter(r=>r.t-t0>3000);
+console.log('طلبات أول 1.2s:',early);
+console.log('طلبات بعد الهدوء (>3s):',late.length);
+console.log('عيّنة:',late.slice(0,8).map(r=>r.u?.slice(0,40)+(r.pref?' [prefetch]':'')).join(' | '));
+// هل حُمّل Player مسبقاً؟
+const hasPlayer=late.some(r=>r.u&&r.u.includes('Player'));
+console.log('حزمة Player مسبقة:',hasPlayer);
+console.log('أخطاء الصفحة:',await p.locator('.vg-recovery').count());
+await b.close();

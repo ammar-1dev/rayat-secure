@@ -1,0 +1,395 @@
+.focus-widget {
+  --focus-accent: var(--accent, #1468c5);
+  border: 1px solid var(--border, #dce5eb);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  padding: 23px;
+  margin: 16px 0;
+  color: var(--text, #173047);
+  text-align: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.focus-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.focus-heading h4 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.focus-symbol {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--hover, #eaf4ff);
+  color: var(--focus-accent);
+  flex-shrink: 0;
+}
+.focus-eyebrow {
+  font-size:12px;
+  letter-spacing: 0.02em;
+  color: var(--muted, #607286);
+  font-weight: 500;
+}
+.focus-count {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--focus-accent);
+  background: var(--soft);
+  padding: 6px 11px;
+  border-radius: 24px;
+}
+.focus-widget progress {
+  height: 5px;
+  display: block;
+  accent-color: var(--focus-accent);
+  border: 0;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.focus-widget progress::-webkit-progress-bar {
+  background: var(--border);
+  border-radius: 8px;
+}
+.focus-widget progress::-webkit-progress-value {
+  background: var(--focus-accent);
+  border-radius: 8px;
+  transition: width 0.2s ease;
+}
+.focus-intro {
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.focus-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.focus-checklist li {
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.focus-checklist li.is-checked {
+  background: var(--soft);
+  border-color: var(--border);
+}
+.focus-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.focus-checklist input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.focus-check-icon {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--muted, #72899c);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.is-checked .focus-check-icon {
+  border-color: var(--focus-accent);
+  background: var(--focus-accent);
+  color: #fff;
+}
+.focus-checklist input:focus-visible + .focus-check-icon {
+  outline: 3px solid var(--focus-accent);
+  outline-offset: 3px;
+}
+.focus-label {
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+  word-break: normal;
+}
+.focus-item-note {
+  padding-inline-start: 35px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.focus-widget footer {
+  padding-top: 17px;
+  margin-top: 15px;
+  border-top: 1px solid var(--border);
+  font-size:12px;
+  color: var(--muted);
+  display: block;
+}
+.focus-steps-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.focus-steps-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 12px;
+  padding: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+.focus-steps-nav button span,
+.focus-item-number {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  font-family: Arial, sans-serif;
+  font-size:12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.focus-steps-nav button[aria-current="step"] {
+  border-color: var(--focus-accent);
+  color: var(--focus-accent);
+  background: var(--soft);
+}
+.focus-steps-nav button[aria-current="step"] span {
+  background: var(--focus-accent);
+  color: #fff;
+  border-color: transparent;
+}
+.focus-step-body {
+  padding: 22px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 18px 0;
+  animation: focus-enter 0.18s ease-out;
+}
+.focus-step-body h4 {
+  margin: 8px 0 14px;
+  font-size: 17px;
+}
+.focus-step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.focus-step-actions button {
+  font-size: 12px;
+}
+.focus-reveal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.focus-accordion-list {
+  display: grid;
+  gap: 10px;
+}
+.focus-disclosure {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--soft);
+}
+.focus-disclosure > button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.8;
+}
+.focus-disclosure > button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.focus-disclosure strong {
+  font-size: 14px;
+}
+.focus-disclosure small {
+  display: block;
+  font-size:12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.focus-disclosure > button > svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.focus-disclosure.is-open > button > svg {
+  transform: rotate(180deg);
+}
+.focus-disclosure.is-open {
+  border-color: var(--focus-accent);
+}
+.focus-disclosure-body {
+  padding: 0 18px 18px;
+  font-size: 14px;
+  line-height: 1.9;
+  animation: focus-enter 0.18s ease-out;
+}
+.focus-disclosure-body[hidden] {
+  display: none;
+}
+.focus-callout {
+  border-inline-start: 4px solid var(--focus-accent);
+}
+.focus-callout.tone-Warning {
+  --focus-accent: #a9670e;
+}
+.dark .focus-callout.tone-Warning {
+  --focus-accent: #eeb656;
+}
+.focus-callout.tone-Summary {
+  --focus-accent: #128073;
+}
+.dark .focus-callout.tone-Summary {
+  --focus-accent: #70d6c2;
+}
+.focus-callout-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  line-height: 1.9;
+}
+.focus-callout-body > svg {
+  color: var(--focus-accent);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.focus-callout-body .rich-text {
+  min-width: 0;
+  flex: 1;
+}
+.focus-editor {
+  border-top: 1px dashed var(--border);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.focus-editor-help {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.focus-item-editor {
+  margin: 14px 0;
+  padding: 16px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.focus-item-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.focus-item-tools b {
+  margin-inline-end: auto;
+  font-size: 12px;
+}
+.focus-item-tools button {
+  padding: 6px;
+}
+.focus-item-editor summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--accent);
+  margin: 10px 0;
+}
+.focus-item-editor .rich-input {
+  min-height: 90px;
+}
+.focus-editor .field {
+  margin-bottom: 15px;
+}
+@keyframes focus-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-widget * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 600px) {
+  .focus-widget {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .focus-heading h4 {
+    font-size: 15px;
+  }
+  .focus-heading {
+    gap: 9px;
+  }
+  .focus-symbol {
+    width: 34px;
+    height: 34px;
+  }
+  .focus-checklist li {
+    padding: 9px 2px;
+  }
+  .focus-checklist label {
+    font-size: 13px;
+  }
+  .focus-count {
+    font-size:12px;
+    padding: 5px 7px;
+  }
+  .focus-step-body {
+    padding: 16px;
+  }
+  .focus-step-actions button {
+    padding: 9px;
+    font-size:12px;
+  }
+}
+
+.focus-widget progress {
+  width: 100%;
+}
+.focus-steps-nav button {
+  white-space: normal;
+  text-align: start;
+}
+.focus-editor .rich-editor {
+  min-width: 0;
+}

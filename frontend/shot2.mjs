@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await (await b.newContext({viewport:{width:900,height:1200},locale:'ar'})).newPage();
+await p.goto('file:///home/user/work/dalil-html-17.4.0.html',{waitUntil:'load',timeout:60000});
+await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(1200);
+const el=p.locator('h1:has-text("التحميل المسبق الذكي")').first();
+console.log('العنوان موجود:',await el.count());
+await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
+await p.screenshot({path:'/home/user/work/prefetch-section.png'});
+await b.close();

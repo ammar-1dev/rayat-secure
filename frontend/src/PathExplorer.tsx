@@ -1,0 +1,68 @@
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookOpen, Globe2, ShieldCheck, LockKeyhole, ScanSearch, SquareTerminal, GripVertical, ArrowLeft, ArrowRight, Search, X, RotateCcw, Route } from 'lucide-react';
+import { useAuth, useData, useCatalog, Loading, ErrorBox, Empty } from './ui';
+import { useCyber } from './cyber';
+import { ShapeBackdrop } from './Brand';
+import { reconcileOrder, reorderIds } from './geometry';
+import { useDialogFocus } from './useDialogFocus';
+const icons=[BookOpen,Globe2,ShieldCheck,LockKeyhole,ScanSearch,SquareTerminal];
+const tones=['#b2b8ef','#7bded4','#82bce1','#b8a6e9','#e7b77c','#92d3b9'];
+function readOrder(key:string):string[]{try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.filter((id:unknown)=>typeof id==='string'):[]}catch{return []}}
+
+export function PathsDialog({onClose}:{onClose:()=>void}) {
+  const ref=useRef<HTMLDivElement>(null),{theme,motion}=useCyber();
+  useDialogFocus(ref,onClose);
+  return createPortal(<div className="vg-path-overlay" data-theme={theme} data-motion={motion} dir="rtl"><div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="استكشاف مسارات التعلّم" className="vg-path-dialog"><ShapeBackdrop kind="shell"/><div className="vg-path-dialog-scroll"><PathExplorer onClose={onClose}/></div></div></div>,document.body);
+}
+export function PathExplorer({onClose}:{onClose?:()=>void}) {
+  const {user}=useAuth(),q=useData('/collections/Path'),p=useData(user?.role==='Student'?'/play/my-progress':null);
+  const [params]=useSearchParams(),[search,setSearch]=useState(''),[selected,setSelected]=useState(params.get('path')||'');
+  const key='rayat.pathOrder.'+(user?.id||'guest'),[order,setOrder]=useState<string[]>(()=>readOrder(key));
+  const [drag,setDrag]=useState(''),[target,setTarget]=useState(''),[announcement,setAnnouncement]=useState('');
+  const pointerStart=useRef<{id:string;x:number;y:number}|null>(null);
+  const uid='paths'+useId().replace(/[^a-zA-Z0-9]/g,'');
+  useEffect(()=>setOrder(readOrder(key)),[key]);
+  const all:any[]=q.data||[],allIds=all.map(x=>x.id as string);
+  const ordered=useMemo(()=>reconcileOrder(order,allIds).map(id=>all.find(x=>x.id===id)).filter(Boolean),[order,q.data]);
+  const shown=ordered.filter(x=>x.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+  const current=all.find(x=>x.id===selected)||shown[0]||null;
+  const completed=(x:any)=>(x?.labIds||[]).filter((id:string)=>(p.data||[]).some((r:any)=>r.labId===id&&!r.roomId&&r.finishedAt)).length;
+  const save=(ids:string[],name:string)=>{setOrder(ids);try{localStorage.setItem(key,JSON.stringify(ids))}catch{}setAnnouncement(name+' — تم حفظ ترتيب العرض على هذا الجهاز. لا يتغيّر تسلسل متطلبات الدراسة.');};
+  const move=(from:string,to:string)=>{const ids=reorderIds(reconcileOrder(order,allIds),from,to);save(ids,all.find(x=>x.id===from)?.name||'المسار');setDrag('');setTarget('');};
+  const step=(delta:number)=>{if(!current)return;const ids=reconcileOrder(order,allIds),i=ids.indexOf(current.id),to=ids[i+delta];if(to)move(current.id,to)};
+  const pointerMove=(e:PointerEvent<HTMLButtonElement>)=>{const start=pointerStart.current;if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)return;setDrag(start.id);const el=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-path-id]');if(el)setTarget(el.dataset.pathId||'')};
+  const pointerEnd=(e:PointerEvent<HTMLButtonElement>)=>{const start=pointerStart.current;if(start){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-path-id]');if(el?.dataset.pathId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>=8)move(start.id,el.dataset.pathId)}pointerStart.current=null;setDrag('');setTarget('')};
+  const count=shown.length, mapWidth=Math.max(580,count*174);
+  const nodeX=(i:number)=>mapWidth-(i+.5)*(mapWidth/Math.max(1,count)),nodeY=(i:number)=>i%2?174:112;
+  const ribbon=shown.map((_,i)=>i?`C${(nodeX(i-1)+nodeX(i))/2} ${nodeY(i-1)} ${(nodeX(i-1)+nodeX(i))/2} ${nodeY(i)} ${nodeX(i)} ${nodeY(i)}`:`M${nodeX(i)} ${nodeY(i)}`).join(' ');
+  const pos=current?reconcileOrder(order,allIds).indexOf(current.id):-1;
+  return <section className="vg-path-explorer">
+    <header className="vg-path-heading"><div><span className="eyebrow">RAYATSECURE / LEARNING PATHS</span><h1 id={uid+"title"}>اختر مسارك. وارسم خطوتك التالية.</h1><p>مسارات مترابطة وواضحة، تربط المعرفة بالتجربة.</p></div>{onClose&&<button className="icon" aria-label="إغلاق المسارات" onClick={onClose}><X size={22}/></button>}</header>
+    <div className="vg-path-toolbar"><span className="vg-data-tag">كل المسارات <b>{all.length}</b></span><label className="search"><Search size={17}/><span className="sr-only">ابحث عن مسار</span><input aria-label="ابحث عن مسار" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن مسار…"/></label><button className="icon" title="إعادة الترتيب الافتراضي" aria-label="إعادة الترتيب الافتراضي" onClick={()=>save(allIds,'المسارات')}><RotateCcw size={17}/></button></div>
+    <p className="vg-path-hint">اختر دائرة للتفاصيل. اسحب مقبض المسار لإعادة ترتيب العرض، أو استخدم زري السابق والتالي.</p>
+    <p className="sr-only" role="status">{announcement}</p>
+    {q.loading?<Loading/>:q.error?<ErrorBox text={q.error} retry={q.reload}/>:!all.length?<Empty title="أول مسار يبدأ من هنا" text="لم تنشر الإدارة مسارات بعد. استكشف المختبرات المتاحة؛ سيُحفظ تقدّمك تلقائيًا."><Link className="button primary" onClick={onClose} to="/">استكشف المختبرات <ArrowLeft size={17}/></Link></Empty>:!shown.length?<Empty title="لا يوجد مسار مطابق" text="جرّب كلمة أخرى أو امسح البحث."/>:<>
+      <div className="vg-path-scroll" role="region" aria-label="خريطة المسارات؛ يمكن التمرير أفقيًا" tabIndex={0}>
+        <div className="vg-path-map" style={{width:mapWidth,minWidth:'100%'}}>
+          <svg className="vg-path-ribbon" viewBox={`0 0 ${mapWidth} 290`} preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={uid}>{tones.map((c,i)=><stop key={c} offset={i/(tones.length-1)} stopColor={c}/>)}</linearGradient></defs><path d={ribbon} fill="none" stroke="var(--border)" strokeWidth="18"/><path d={ribbon} fill="none" stroke={`url(#${uid})`} strokeWidth="12" opacity=".56"/></svg>
+          <div className="vg-path-nodes" role="list">{shown.map((item,i)=>{const Icon=icons[i%icons.length],n=completed(item),total=item.labIds.length,pct=total?n/total*100:0;return <div role="listitem" data-path-id={item.id} className={'vg-path-node '+(i%2?'lower ':'')+(current?.id===item.id?'selected ':'')+(drag===item.id?'dragging ':'')+(target===item.id?'drop-target':'')} key={item.id} style={{'--path-tone':tones[i%tones.length]} as CSSProperties} onDragOver={e=>{e.preventDefault();setTarget(item.id)}} onDrop={e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain')||drag;if(from)move(from,item.id)}}>
+            <button className="vg-path-circle" aria-label={item.name+'، '+n+' من '+total+' لاب مكتمل'} aria-pressed={current?.id===item.id} onClick={()=>setSelected(item.id)}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" className="vg-path-circle-line"/><circle cx="50" cy="50" r="46" className="vg-path-circle-progress" strokeDasharray={`${pct/100*289} 289`} transform="rotate(-90 50 50)"/></svg><Icon size={29}/><span className="vg-path-number">{String(i+1).padStart(2,'0')}</span></button>
+            <button className="vg-path-grip" aria-label={'سحب وإعادة ترتيب '+item.name} title="اسحب لإعادة ترتيب العرض" draggable onDragStart={e=>{e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';setDrag(item.id)}} onDragEnd={()=>{setDrag('');setTarget('')}} onPointerDown={e=>{if(e.pointerType==='mouse')return;pointerStart.current={id:item.id,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={()=>{pointerStart.current=null;setDrag('');setTarget('')}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setSelected(item.id);const ids=reconcileOrder(order,allIds),idx=ids.indexOf(item.id),dest=ids[idx+(e.key==='ArrowLeft'?1:-1)];if(dest)move(item.id,dest)}}}><GripVertical size={14}/></button>
+            <h3>{item.name}</h3><small>{total} مختبر{user?.role==='Student'?' · '+Math.round(pct)+'% مكتمل':''}</small>
+          </div>})}</div>
+        </div>
+      </div>
+      {current&&<section className="vg-path-detail" aria-label={'تفاصيل '+current.name}><div className="vg-path-detail-title"><span className="vg-path-detail-icon"><Route size={25}/></span><div><span className="eyebrow">من مساراتك التعليمية</span><h2>{current.name}</h2><p>{current.description||'مسار تعليمي يربط اللابات في تجربة واحدة.'}</p><small>{current.labIds.length} مختبر · {completed(current)} مكتمل</small></div><div className="vg-path-reorder"><button className="small secondary" disabled={pos<=0} onClick={()=>step(-1)} aria-label="نقل المسار إلى السابق"><ArrowRight size={14}/> السابق</button><button className="small secondary" disabled={pos<0||pos>=all.length-1} onClick={()=>step(1)} aria-label="نقل المسار إلى التالي">التالي <ArrowLeft size={14}/></button></div></div><SelectedPathLabs key={current.id} id={current.id} onClose={onClose}/></section>}
+      {p.error&&<ErrorBox text="تعذر تحميل تقدّمك؛ بيانات المسارات متاحة، ويمكنك إعادة تحميل التقدّم." retry={p.reload}/>}
+    </>}
+    <div className="vg-path-foot"><small>إعادة الترتيب للعرض الشخصي فقط؛ لا تغيّر المحتوى أو متطلبات التعلّم.</small>{onClose&&<Link to="/paths" className="button secondary small" onClick={onClose}>فتح صفحة المسارات <ArrowLeft size={14}/></Link>}</div>
+  </section>;
+}
+function SelectedPathLabs({id,onClose}:{id:string;onClose?:()=>void}) {
+  const q=useCatalog(id);
+  if(q.error)return <ErrorBox text={q.error}/>;
+  if(!q.data)return <Loading/>;
+  return <div className="vg-path-labs">{q.data.length?q.data.map((lab:any,i:number)=><Link to={'/labs/'+lab.id} key={lab.id} onClick={onClose}><span>{String(i+1).padStart(2,'0')}</span><b>{lab.name}</b><small>{lab.minutes} دقيقة</small><ArrowLeft size={15}/></Link>):<p>لا توجد مختبرات منشورة داخل هذا المسار بعد.</p>}</div>;
+}

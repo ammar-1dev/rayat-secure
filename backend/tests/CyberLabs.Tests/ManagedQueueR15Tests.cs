@@ -1,0 +1,21 @@
+using System.Collections.Concurrent;
+using CyberLabs.Api;
+namespace CyberLabs.Tests;
+public class ManagedQueueR15Tests {
+ [Fact] public async Task Tcp_only_readiness_requires_a_real_approved_listening_service(){var options=new CyberLabs.LabAgent.AgentOptions{TestMode=true};var dir=Path.Combine(Path.GetTempPath(),"rayat-tcp-ready-"+Guid.NewGuid());options.Root=dir;options.Key=new string('K',64);try{var provider=new CyberLabs.LabAgent.Providers(options,new CyberLabs.LabAgent.AgentStore(options));using var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);listener.Start();var port=((System.Net.IPEndPoint)listener.LocalEndpoint).Port;var template=new CyberLabs.LabAgent.AgentTemplate{Runtime="Docker",WebPort=0,ReadyTcpPort=port,TcpPorts=[port]};var session=new CyberLabs.LabAgent.AgentSession{Target="127.0.0.1",SeedAcknowledged=true};Assert.True(await provider.Probe(session,template,CancellationToken.None));listener.Stop();Assert.False(await provider.Probe(session,template,CancellationToken.None));template.ReadyTcpPort=0;Assert.False(await provider.Probe(session,template,CancellationToken.None));}finally{Directory.Delete(dir,true);}}
+
+ [Fact] public async Task Heartbeat_and_cleanup_all_finish_before_new_admission(){
+  var seen=new ConcurrentQueue<string>();var active=Enumerable.Range(0,6).Select(_=>new ManagedWorkItem(Guid.NewGuid(),false,DateTime.UtcNow)).ToArray();var queued=new ManagedWorkItem(Guid.NewGuid(),true,DateTime.UtcNow.AddDays(-1));
+  await ManagedReconciliation.Run(active.Append(queued),async(id,ct)=>{if(id==queued.Id){Assert.Equal(6,seen.Count);seen.Enqueue("queued");}else{await Task.Delay(5,ct);seen.Enqueue("active");}},_=>Assert.Fail("Unexpected deferred peer"),CancellationToken.None);
+  Assert.Equal("queued",seen.Last());
+ }
+ [Fact] public async Task Queued_admissions_are_serial_in_original_creation_order(){
+  var now=DateTime.UtcNow;var rows=Enumerable.Range(0,12).Select(i=>new ManagedWorkItem(Guid.NewGuid(),true,now.AddMilliseconds(i))).ToArray();var seen=new List<Guid>();var inFlight=0;
+  await ManagedReconciliation.Run(rows.Reverse(),async(id,ct)=>{Assert.Equal(1,Interlocked.Increment(ref inFlight));seen.Add(id);await Task.Delay(2,ct);Interlocked.Decrement(ref inFlight);},_=>Assert.Fail("Unexpected deferred peer"),CancellationToken.None);
+  Assert.Equal(rows.Select(x=>x.Id),seen);
+ }
+ [Fact] public async Task Equal_creation_times_have_deterministic_id_order(){var now=DateTime.UtcNow;var rows=Enumerable.Range(0,8).Select(_=>new ManagedWorkItem(Guid.NewGuid(),true,now)).ToArray();var seen=new List<Guid>();await ManagedReconciliation.Run(rows,(id,_)=>{seen.Add(id);return Task.CompletedTask;},_=>Assert.Fail(),CancellationToken.None);Assert.Equal(rows.OrderBy(x=>x.Id).Select(x=>x.Id),seen);}
+ [Fact] public async Task One_peer_failure_does_not_hide_later_queue_entries(){var rows=Enumerable.Range(0,3).Select(i=>new ManagedWorkItem(Guid.NewGuid(),true,DateTime.UtcNow.AddSeconds(i))).ToArray();var seen=new List<Guid>();var errors=0;await ManagedReconciliation.Run(rows,(id,_)=>{seen.Add(id);if(id==rows[0].Id)throw new IOException("private failure");return Task.CompletedTask;},_=>errors++,CancellationToken.None);Assert.Equal(1,errors);Assert.Equal(rows.Select(x=>x.Id),seen);}
+ [Fact] public async Task Cancellation_never_admits_the_next_queued_student(){using var cts=new CancellationTokenSource();var now=DateTime.UtcNow;var rows=Enumerable.Range(0,3).Select(i=>new ManagedWorkItem(Guid.NewGuid(),true,now.AddSeconds(i))).ToArray();var called=0;await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>ManagedReconciliation.Run(rows,(_,_)=>{called++;cts.Cancel();return Task.CompletedTask;},_=>Assert.Fail(),cts.Token));Assert.Equal(1,called);}
+ [Fact] public async Task Independent_active_work_is_bounded_to_four(){var now=DateTime.UtcNow;var current=0;var peak=0;await ManagedReconciliation.Run(Enumerable.Range(0,12).Select(_=>new ManagedWorkItem(Guid.NewGuid(),false,now)),async(_,ct)=>{var n=Interlocked.Increment(ref current);int previous;do{previous=peak;if(previous>=n)break;}while(Interlocked.CompareExchange(ref peak,n,previous)!=previous);await Task.Delay(5,ct);Interlocked.Decrement(ref current);},_=>Assert.Fail(),CancellationToken.None);Assert.InRange(peak,1,4);Assert.Equal(0,current);}
+}

@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "key": "linux-starter",
+  "version": "1.0.0",
+  "name": "Kali · مساحة لينكس",
+  "description": "",
+  "engine": "Linux",
+  "engineVersion": "1",
+  "hostname": "kali",
+  "username": "student",
+  "startPath": "/home/student",
+  "welcome": "RayatSecure simulation · isolated educational environment",
+  "accent": "teal",
+  "commands": [
+    "help",
+    "pwd",
+    "ls",
+    "cd",
+    "cat",
+    "mkdir",
+    "touch",
+    "echo",
+    "cp",
+    "mv",
+    "rm",
+    "grep",
+    "head",
+    "tail",
+    "wc",
+    "find",
+    "chmod",
+    "whoami",
+    "id",
+    "uname",
+    "hostname",
+    "clear",
+    "history"
+  ],
+  "files": [
+    {
+      "path": "/home/student/README.txt",
+      "content": "Welcome to RayatSecure. Create report.txt containing ready, then locate your flag.",
+      "directory": false,
+      "permissions": "644"
+    },
+    {
+      "path": "/home/student/.vault/flag.txt",
+      "content": "{{FLAG}}\n",
+      "directory": false,
+      "permissions": "644"
+    }
+  ],
+  "devices": [],
+  "links": []
+}

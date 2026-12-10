@@ -1,0 +1,480 @@
+/* ═══════════════════════════════════════════════════════════════
+   17.4.42 — Lab Details · Unified Glass HUD Layout
+   One glass container · HUD brackets · glowing timeline · bottom bar
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── الحاوية الزجاجية الموحّدة ── */
+.app .r10-overview .labx-shell{
+  position:relative;
+  background:color-mix(in srgb,#0B1120 80%,transparent);
+  backdrop-filter:blur(18px) saturate(130%);
+  -webkit-backdrop-filter:blur(18px) saturate(130%);
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 20%,transparent);
+  border-radius:22px;
+  padding:0;
+  overflow:hidden;
+  isolation:isolate;
+  box-shadow:0 34px 90px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.045);
+}
+/* هالة داخلية علوية */
+.app .r10-overview .labx-shell:before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(760px 320px at 82% -10%,rgba(34,211,238,.10),transparent 62%),
+    radial-gradient(560px 280px at 12% 108%,rgba(139,92,246,.10),transparent 60%);
+}
+/* شبكة تقنية خفيفة */
+.app .r10-overview .labx-shell:after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 78%);
+}
+
+/* ── أقواس HUD في الزوايا الأربع ── */
+.app .r10-overview .labx-hud{
+  position:absolute;width:26px;height:26px;z-index:3;pointer-events:none;
+  border-color:var(--learn-cyan,#22D3EE);border-style:solid;border-width:0;
+  filter:drop-shadow(0 0 6px rgba(34,211,238,.65));
+}
+.app .r10-overview .labx-hud.tl{top:10px;inset-inline-start:10px;border-top-width:2px;border-inline-start-width:2px;border-top-left-radius:8px}
+.app .r10-overview .labx-hud.tr{top:10px;inset-inline-end:10px;border-top-width:2px;border-inline-end-width:2px;border-top-right-radius:8px}
+.app .r10-overview .labx-hud.bl{bottom:10px;inset-inline-start:10px;border-bottom-width:2px;border-inline-start-width:2px;border-bottom-left-radius:8px}
+.app .r10-overview .labx-hud.br{bottom:10px;inset-inline-end:10px;border-bottom-width:2px;border-inline-end-width:2px;border-bottom-right-radius:8px}
+
+/* ── الشبكة: خط زمني يسار · بطاقة يمين ── */
+.app .r10-overview .labx-grid{
+  position:relative;z-index:2;display:grid;
+  direction:ltr;                       /* ترتيب الأعمدة: 1=خريطة يسار · 2=بطاقة يمين */
+  grid-template-columns:minmax(0,1fr) minmax(430px,540px);
+  gap:0;
+}
+.app .r10-overview .labx-grid>*{direction:rtl}
+.app .r10-overview .labx-map,.app .r10-overview .labx-hero,
+.app .r10-overview .labx-bar,.app .r10-overview .labx-node-body{direction:rtl;text-align:right}
+.app .r10-overview .labx-sections li{direction:rtl}
+.app .r10-overview .labx-sections li>span:first-child{
+  display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* خط منقّط فاصل بين العنوان والشارة — يملأ الصف بأناقة */
+.app .r10-overview .labx-sections li>span:first-child:after{
+  content:'';flex:1 1 auto;height:1px;min-width:24px;opacity:.6;
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--learn-cyan,#22D3EE) 42%,transparent) 0 3px,transparent 3px 8px);
+  background-size:8px 1px;background-repeat:repeat-x;
+}
+.app .r10-overview .labx-node-title{direction:rtl;justify-content:flex-start}
+
+/* ══ اليسار: الخط الزمني ══ */
+.app .r10-overview .labx-map{
+  padding:22px 24px 18px;
+  border-inline-end:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 14%,transparent);
+  min-width:0;
+  max-height:min(62dvh,560px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--learn-cyan,#22D3EE) 45%,transparent) transparent;
+}
+.app .r10-overview .labx-map::-webkit-scrollbar{width:7px}
+.app .r10-overview .labx-map::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--learn-cyan,#22D3EE),rgba(34,211,238,.25));
+  border-radius:9px;
+}
+.app .r10-overview .labx-map-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-bottom:13px;margin-bottom:18px;
+  border-bottom:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 12%,transparent);
+}
+.app .r10-overview .labx-map-head .labx-eyebrow{order:1}
+.app .r10-overview .labx-map-head .labx-chips{order:2}
+.app .r10-overview .labx-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;letter-spacing:.4px;color:var(--learn-cyan,#22D3EE);
+  text-transform:none;
+}
+.app .r10-overview .labx-eyebrow svg{opacity:.9}
+.app .r10-overview .labx-eyebrow-gold{color:#E9C46A}
+.app .r10-overview .labx-chips{display:flex;gap:7px;flex-wrap:wrap}
+.app .r10-overview .labx-chip{
+  font-size:11px;padding:3px 10px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 28%,transparent);
+  color:color-mix(in srgb,var(--learn-cyan,#22D3EE) 75%,#fff);
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 7%,transparent);
+}
+.app .r10-overview .labx-chip.is-final{border-color:rgba(233,196,106,.42);color:#E9C46A;background:rgba(233,196,106,.06)}
+
+/* الخط الزمني */
+.app .r10-overview .labx-timeline{list-style:none;margin:0;padding:0 2px 0 0;position:relative}
+.app .r10-overview .labx-node{
+  position:relative;display:grid;
+  grid-template-columns:34px minmax(0,1fr);   /* [نقطة][نص] بترتيب RTL */
+  grid-auto-flow:row;
+  gap:14px;padding-bottom:26px;
+}
+/* الخط الواصل */
+.app .r10-overview .labx-node:before{
+  content:'';position:absolute;top:32px;bottom:0;inset-inline-start:16px;width:2px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--learn-cyan,#22D3EE) 55%,transparent),color-mix(in srgb,var(--learn-cyan,#22D3EE) 6%,transparent));
+}
+.app .r10-overview .labx-node:last-child:before{display:none}
+/* النقطة */
+.app .r10-overview .labx-bullet{
+  position:relative;z-index:2;
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  font-size:12.5px;font-weight:700;
+  color:var(--learn-cyan,#22D3EE);
+  background:color-mix(in srgb,#0B1120 72%,transparent);
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 40%,transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 60%,transparent), 0 0 14px -2px rgba(34,211,238,.5);
+}
+.app .r10-overview .labx-node.is-done .labx-bullet{
+  color:#0B1120;background:linear-gradient(150deg,#22D3EE,#0ea5b7);border-color:transparent;
+  box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 60%,transparent),0 0 18px -2px rgba(34,211,238,.75);
+}
+.app .r10-overview .labx-node.is-active .labx-bullet{
+  color:#0B1120;background:linear-gradient(150deg,#7DD3FC,#22D3EE);border-color:#E0FBFF;
+  box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 55%,transparent),0 0 0 7px rgba(34,211,238,.14),0 0 26px -1px rgba(34,211,238,.9);
+  animation:labx-pulse 2.6s ease-in-out infinite;
+}
+/* ترتيب أبناء عقدة الخط الزمني: النقطة ثم النص */
+.app .r10-overview .labx-node>.labx-bullet{order:1;justify-self:start}
+.app .r10-overview .labx-node>.labx-node-body{order:2}
+/* منع قلب صفوف الترويسة/الأقسام في سياق LTR */
+.app .r10-overview .labx-map-head{direction:rtl}
+.app .r10-overview .labx-node-body,.app .r10-overview .labx-sections,.app .r10-overview .labx-sections li{direction:rtl}
+@keyframes labx-pulse{
+  0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 55%,transparent),0 0 0 7px rgba(34,211,238,.14),0 0 22px -2px rgba(34,211,238,.8)}
+  50%{box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 55%,transparent),0 0 0 10px rgba(34,211,238,.10),0 0 34px 0 rgba(34,211,238,1)}
+}
+.app .r10-overview .labx-node.is-final .labx-bullet{color:#E9C46A;border-color:rgba(233,196,106,.5);box-shadow:0 0 0 4px color-mix(in srgb,#0B1120 60%,transparent),0 0 16px -2px rgba(233,196,106,.55)}
+
+.app .r10-overview .labx-node-body{min-width:0;padding-top:2px}
+.app .r10-overview .labx-node-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.app .r10-overview .labx-unit{
+  font-size:10.5px;letter-spacing:.6px;padding:2px 8px;border-radius:5px;
+  color:color-mix(in srgb,var(--learn-cyan,#22D3EE) 80%,#fff);
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 22%,transparent);
+}
+.app .r10-overview .labx-node-title strong{
+  font-size:14.5px;font-weight:600;color:var(--text,#E8EEF7);line-height:1.6;
+}
+.app .r10-overview .labx-node.is-active .labx-node-title strong{
+  color:#fff;text-shadow:0 0 18px rgba(34,211,238,.45);
+}
+.app .r10-overview .labx-sections{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.app .r10-overview .labx-sections li{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:7px 11px;font-size:12.5px;line-height:1.7;color:var(--muted,#8FA3BF);
+  border-radius:7px;transition:background .18s ease,color .18s ease;
+}
+.app .r10-overview .labx-sections li:hover{
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 6%,transparent);
+  color:var(--text,#E8EEF7);
+}
+.app .r10-overview .labx-sections li .badge,
+.app .r10-overview .labx-sections li>span.badge{
+  position:static !important;inset:auto !important;left:auto !important;right:auto !important;
+  transform:none !important;margin:0 !important;
+  display:inline-flex !important;align-items:center;justify-content:center;
+  font-size:10px;line-height:1;padding:4px 10px;min-height:0;height:auto;flex:0 0 auto;
+  opacity:.92;border-radius:999px;white-space:nowrap;
+  order:0 !important;grid-row:auto !important;grid-column:auto !important;
+}
+/* الصف نفسه: العنوان يمين وشارة ملاصقة له */
+.app .r10-overview .labx-sections li{
+  display:flex !important;flex-direction:row !important;direction:rtl !important;
+  align-items:center;justify-content:flex-start;gap:10px;
+  grid-column:auto !important;grid-row:auto !important;
+}
+.app .r10-overview .labx-sections li>span:first-child{flex:1 1 auto;order:1}
+.app .r10-overview .labx-sections li .badge{order:2}
+/* الخط المنقّط يبقى آخر عنصر لملء الفراغ */
+.app .r10-overview .labx-sections li>span:first-child:after{order:3}
+
+/* ══ اليمين: البطاقة التعريفية ══ */
+.app .r10-overview .labx-hero{
+  position:relative;z-index:2;
+  padding:24px 26px 22px;
+  display:flex;flex-direction:column;min-width:0;
+  background:linear-gradient(178deg,color-mix(in srgb,var(--learn-cyan,#22D3EE) 4%,transparent),transparent 55%);
+}
+.app .r10-overview .labx-title{
+  font-size:clamp(21px,1.9vw,27px);
+  line-height:1.5;font-weight:800;margin:13px 0 10px;color:#F4FAFF;
+  letter-spacing:-.2px;
+  text-shadow:0 0 26px rgba(34,211,238,.28),0 1px 0 rgba(0,0,0,.4);
+}
+.app .r10-overview .labx-desc{
+  font-size:13px;line-height:1.95;color:var(--muted,#8FA3BF);margin:0 0 20px;max-width:46ch;
+}
+
+/* شبكة الإحصاءات */
+.app .r10-overview .labx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.app .r10-overview .labx-stat{
+  display:grid;justify-items:center;gap:3px;
+  padding:13px 8px 11px;border-radius:13px;
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 16%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--learn-cyan,#22D3EE) 6%,transparent),transparent);
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.app .r10-overview .labx-stat:hover{
+  border-color:color-mix(in srgb,var(--learn-cyan,#22D3EE) 40%,transparent);
+  transform:translateY(-2px);
+  box-shadow:0 14px 26px -18px rgba(34,211,238,.55);
+}
+.app .r10-overview .labx-stat svg{
+  color:var(--learn-cyan,#22D3EE);
+  filter:drop-shadow(0 0 8px rgba(34,211,238,.65));
+}
+.app .r10-overview .labx-stat bdi{
+  font-size:20px;font-weight:800;color:#fff;line-height:1.2;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 16px rgba(34,211,238,.4);
+}
+.app .r10-overview .labx-stat span{font-size:10.5px;color:var(--muted,#8FA3BF);text-align:center;line-height:1.45}
+
+/* خطوات الالتحاق */
+.app .r10-overview .labx-steps{
+  list-style:none;display:flex;gap:0;margin:0 0 22px;padding:0;
+  border-top:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 10%,transparent);
+}
+.app .r10-overview .labx-steps li{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 6px 0;font-size:11px;text-align:center;line-height:1.5;
+  color:var(--muted,#8FA3BF);border:0;background:none;
+}
+.app .r10-overview .labx-steps li>span{
+  display:grid;place-items:center;width:19px;height:19px;flex:none;border-radius:50%;
+  font-size:10px;border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 26%,transparent);
+  color:color-mix(in srgb,var(--learn-cyan,#22D3EE) 70%,#fff);
+}
+.app .r10-overview .labx-steps li.is-done{color:var(--text,#E8EEF7)}
+.app .r10-overview .labx-steps li.is-done>span{
+  background:linear-gradient(150deg,#22D3EE,#0ea5b7);border-color:transparent;color:#04141c;font-weight:700;
+}
+
+/* CTA */
+.app .r10-overview .labx-cta{margin-top:auto;display:flex;flex-direction:column;gap:9px}
+.app .r10-overview .labx-cta-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:50px;padding:13px 22px;
+  font-size:15px;font-weight:800;letter-spacing:.2px;
+  color:#04141c;
+  background:linear-gradient(160deg,#8FF3FF 0%,#22D3EE 48%,#12b6cc 100%);
+  border:1px solid rgba(190,250,255,.55);
+  border-radius:13px;cursor:pointer;text-decoration:none;
+  box-shadow:0 0 0 1px rgba(34,211,238,.25),0 16px 40px -14px rgba(34,211,238,.85),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .18s ease,box-shadow .22s ease,filter .18s ease;
+}
+.app .r10-overview .labx-cta-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 0 1px rgba(34,211,238,.45),0 22px 52px -14px rgba(34,211,238,1),inset 0 1px 0 rgba(255,255,255,.6);
+  filter:saturate(1.08);
+}
+.app .r10-overview .labx-cta-btn:active{transform:translateY(0)}
+.app .r10-overview .labx-cta-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.app .r10-overview .labx-cta-btn svg{transition:transform .18s ease}
+.app .r10-overview .labx-cta-btn:hover svg{transform:translateX(-4px)}
+.app .r10-overview .labx-cta-hint{
+  font-size:10.5px;line-height:1.7;color:var(--muted,#8FA3BF);text-align:center;opacity:.85;
+}
+.app .r10-overview .labx-cta-note{font-size:12px;color:var(--muted,#8FA3BF)}
+
+/* ══ الشريط السفلي ══ */
+.app .r10-overview .labx-bar{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:minmax(0,1.25fr) 1px minmax(0,1fr);
+  gap:22px;align-items:center;
+  padding:15px 24px;
+  border-top:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 16%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,#0B1120 30%,transparent),color-mix(in srgb,#22D3EE 4%,transparent));
+}
+.app .r10-overview .labx-bar-sep{
+  align-self:stretch;width:1px;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--learn-cyan,#22D3EE) 30%,transparent),transparent);
+}
+.app .r10-overview .labx-bar-block{display:flex;align-items:center;gap:13px;flex-wrap:wrap;min-width:0}
+.app .r10-overview .labx-bar-label{
+  display:inline-flex;align-items:center;gap:7px;flex:none;
+  font-size:11px;letter-spacing:.3px;color:var(--learn-cyan,#22D3EE);
+  padding:4px 10px;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 22%,transparent);
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 6%,transparent);
+}
+.app .r10-overview .labx-reqs{display:flex;gap:14px;flex-wrap:wrap;min-width:0}
+.app .r10-overview .labx-req{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;color:var(--muted,#8FA3BF);white-space:nowrap;
+}
+.app .r10-overview .labx-req i{
+  width:6px;height:6px;border-radius:50%;flex:none;
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 55%,transparent);
+  box-shadow:0 0 7px rgba(34,211,238,.6);
+}
+.app .r10-overview .labx-req i.is-on{background:#22D3EE;box-shadow:0 0 9px rgba(34,211,238,.95)}
+
+.app .r10-overview .labx-bar-progress{gap:10px}
+.app .r10-overview .labx-track{
+  display:flex;gap:5px;flex:1;min-width:120px;height:8px;align-items:center;
+}
+.app .r10-overview .labx-tick{
+  flex:1;height:5px;border-radius:99px;
+  background:color-mix(in srgb,var(--learn-cyan,#22D3EE) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 16%,transparent);
+  transition:.2s ease;
+}
+.app .r10-overview .labx-tick.is-done{
+  background:linear-gradient(90deg,#22D3EE,#38e0f2);border-color:transparent;
+  box-shadow:0 0 10px -1px rgba(34,211,238,.75);
+}
+.app .r10-overview .labx-tick.is-now{
+  background:linear-gradient(90deg,rgba(34,211,238,.35),#7DD3FC);
+  border-color:rgba(160,240,255,.6);
+  box-shadow:0 0 14px 0 rgba(34,211,238,.85);
+  animation:labx-tickpulse 2.4s ease-in-out infinite;
+}
+@keyframes labx-tickpulse{0%,100%{opacity:.85}50%{opacity:1}}
+.app .r10-overview .labx-bar-note{font-size:10.5px;color:var(--muted,#8FA3BF);flex:none}
+
+/* ── استجابة ── */
+@media (max-width:1279px){
+  .app .r10-overview .labx-grid{grid-template-columns:minmax(0,1fr)}
+  .app .r10-overview .labx-map{
+    border-inline-end:0;
+    border-bottom:1px solid color-mix(in srgb,var(--learn-cyan,#22D3EE) 14%,transparent);
+    max-height:340px;
+  }
+  .app .r10-overview .labx-bar{grid-template-columns:minmax(0,1fr);gap:14px}
+  .app .r10-overview .labx-bar-sep{display:none}
+}
+@media (max-width:780px){
+  .app .r10-overview .labx-shell{border-radius:16px}
+  .app .r10-overview .labx-map,.app .r10-overview .labx-hero{padding:16px 15px}
+  .app .r10-overview .labx-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .app .r10-overview .labx-stat bdi{font-size:17px}
+  .app .r10-overview .labx-hud{width:18px;height:18px}
+  .app .r10-overview .labx-title{font-size:20px}
+  .app .r10-overview .labx-bar{padding:14px 15px}
+  .app .r10-overview .labx-reqs{gap:9px}
+}
+
+/* ── وضع فاتح ── */
+html[data-theme="light"] .app .r10-overview .labx-shell,
+body.light .app .r10-overview .labx-shell,
+.light .app .r10-overview .labx-shell,
+:root[data-theme="light"] .app .r10-overview .labx-shell{
+  background:color-mix(in srgb,#FFFFFF 86%,transparent);
+  border-color:rgba(0,128,128,.24);
+  box-shadow:0 26px 64px -34px rgba(6,42,56,.32), inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .app .r10-overview .labx-shell:before,
+body.light .app .r10-overview .labx-shell:before,
+.light .app .r10-overview .labx-shell:before{
+  background:
+    radial-gradient(760px 320px at 82% -10%,rgba(0,128,128,.07),transparent 62%),
+    radial-gradient(560px 280px at 12% 108%,rgba(99,102,241,.06),transparent 60%);
+}
+html[data-theme="light"] .app .r10-overview .labx-shell:after,
+body.light .app .r10-overview .labx-shell:after,
+.light .app .r10-overview .labx-shell:after{
+  background-image:linear-gradient(rgba(0,128,128,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,128,128,.06) 1px,transparent 1px);
+}
+/* النصوص */
+html[data-theme="light"] .app .r10-overview .labx-title,
+body.light .app .r10-overview .labx-title,
+.light .app .r10-overview .labx-title{color:#062a38;text-shadow:0 0 20px rgba(0,128,128,.10)}
+html[data-theme="light"] .app .r10-overview .labx-node-title strong,
+body.light .app .r10-overview .labx-node-title strong,
+.light .app .r10-overview .labx-node-title strong{color:#0d2b36}
+html[data-theme="light"] .app .r10-overview .labx-node.is-active .labx-node-title strong,
+body.light .app .r10-overview .labx-node.is-active .labx-node-title strong,
+.light .app .r10-overview .labx-node.is-active .labx-node-title strong{color:#003a44;text-shadow:0 0 16px rgba(0,128,128,.18)}
+html[data-theme="light"] .app .r10-overview .labx-desc,
+html[data-theme="light"] .app .r10-overview .labx-sections li,
+html[data-theme="light"] .app .r10-overview .labx-stat span,
+html[data-theme="light"] .app .r10-overview .labx-bar-note,
+html[data-theme="light"] .app .r10-overview .labx-cta-hint,
+body.light .app .r10-overview .labx-desc,
+body.light .app .r10-overview .labx-sections li,
+.light .app .r10-overview .labx-desc,
+.light .app .r10-overview .labx-sections li{color:#4a6675}
+html[data-theme="light"] .app .r10-overview .labx-eyebrow,
+body.light .app .r10-overview .labx-eyebrow,
+.light .app .r10-overview .labx-eyebrow{color:#00727f}
+html[data-theme="light"] .app .r10-overview .labx-eyebrow-gold,
+body.light .app .r10-overview .labx-eyebrow-gold,
+.light .app .r10-overview .labx-eyebrow-gold{color:#8a6d1f}
+/* أرقام الإحصاءات */
+html[data-theme="light"] .app .r10-overview .labx-stat bdi,
+body.light .app .r10-overview .labx-stat bdi,
+.light .app .r10-overview .labx-stat bdi{color:#062a38;text-shadow:none}
+html[data-theme="light"] .app .r10-overview .labx-stat,
+body.light .app .r10-overview .labx-stat,
+.light .app .r10-overview .labx-stat{
+  border-color:rgba(0,128,128,.18);
+  background:linear-gradient(180deg,rgba(0,128,128,.045),transparent);
+}
+/* نقاط الخط الزمني */
+html[data-theme="light"] .app .r10-overview .labx-bullet,
+body.light .app .r10-overview .labx-bullet,
+.light .app .r10-overview .labx-bullet{
+  color:#00727f;background:#f6fbfc;border-color:rgba(0,128,128,.38);
+  box-shadow:0 0 0 4px #fff,0 0 12px -2px rgba(0,128,128,.35);
+}
+html[data-theme="light"] .app .r10-overview .labx-node.is-done .labx-bullet,
+html[data-theme="light"] .app .r10-overview .labx-node.is-active .labx-bullet,
+body.light .app .r10-overview .labx-node.is-done .labx-bullet,
+body.light .app .r10-overview .labx-node.is-active .labx-bullet{
+  color:#fff;background:linear-gradient(150deg,#22a9bd,#0d7f8e);border-color:transparent;
+  box-shadow:0 0 0 4px #fff,0 0 16px -2px rgba(0,128,128,.5);
+}
+/* القوالب */
+html[data-theme="light"] .app .r10-overview .labx-unit,
+body.light .app .r10-overview .labx-unit,
+.light .app .r10-overview .labx-unit{
+  color:#00646f;background:rgba(0,128,128,.07);border-color:rgba(0,128,128,.22);
+}
+html[data-theme="light"] .app .r10-overview .labx-chip,
+body.light .app .r10-overview .labx-chip,
+.light .app .r10-overview .labx-chip{
+  color:#00646f;border-color:rgba(0,128,128,.28);background:rgba(0,128,128,.05);
+}
+html[data-theme="light"] .app .r10-overview .labx-sections li .badge,
+body.light .app .r10-overview .labx-sections li .badge,
+.light .app .r10-overview .labx-sections li .badge{
+  color:#00646f;background:rgba(0,128,128,.07);border-color:rgba(0,128,128,.22);
+}
+/* الشريط السفلي */
+html[data-theme="light"] .app .r10-overview .labx-bar,
+body.light .app .r10-overview .labx-bar,
+.light .app .r10-overview .labx-bar{
+  background:linear-gradient(180deg,rgba(244,247,249,.7),rgba(0,128,128,.045));
+  border-top-color:rgba(0,128,128,.18);
+}
+html[data-theme="light"] .app .r10-overview .labx-bar-label,
+body.light .app .r10-overview .labx-bar-label,
+.light .app .r10-overview .labx-bar-label{color:#00646f;border-color:rgba(0,128,128,.24);background:rgba(0,128,128,.05)}
+html[data-theme="light"] .app .r10-overview .labx-req,
+body.light .app .r10-overview .labx-req,
+.light .app .r10-overview .labx-req{color:#4a6675}
+html[data-theme="light"] .app .r10-overview .labx-tick,
+body.light .app .r10-overview .labx-tick,
+.light .app .r10-overview .labx-tick{background:rgba(0,128,128,.10);border-color:rgba(0,128,128,.20)}
+html[data-theme="light"] .app .r10-overview .labx-tick.is-done,
+html[data-theme="light"] .app .r10-overview .labx-tick.is-now,
+body.light .app .r10-overview .labx-tick.is-done,
+body.light .app .r10-overview .labx-tick.is-now{background:linear-gradient(90deg,#22a9bd,#0d7f8e);border-color:transparent}
+/* الخط المنقّط أوضح على الفاتح */
+html[data-theme="light"] .app .r10-overview .labx-sections li>span:first-child:after,
+body.light .app .r10-overview .labx-sections li>span:first-child:after,
+.light .app .r10-overview .labx-sections li>span:first-child:after{
+  background-image:linear-gradient(90deg,rgba(0,128,128,.45) 0 3px,transparent 3px 8px);
+}
+/* CTA يبقى سماويًا لكن بنص داكن */
+html[data-theme="light"] .app .r10-overview .labx-cta-btn,
+body.light .app .r10-overview .labx-cta-btn,
+.light .app .r10-overview .labx-cta-btn{color:#03252c}

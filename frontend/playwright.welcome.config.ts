@@ -1,0 +1,3 @@
+import{defineConfig}from'@playwright/test';
+// Start Vite separately on 5174; its same-origin /api proxy targets the isolated backend.
+export default defineConfig({testDir:'./tests',testMatch:['welcome-r4.spec.ts'],workers:1,retries:0,timeout:45000,expect:{timeout:12000},use:{baseURL:process.env.RayatSecure_WELCOME_HARNESS_URL||'http://127.0.0.1:5174',viewport:{width:1440,height:900},headless:true,trace:'retain-on-failure'},outputDir:process.env.RayatSecure_TEST_OUTPUT||'../docs/test-results/welcome-r4-artifacts',reporter:[['list'],['json',{outputFile:process.env.RayatSecure_TEST_REPORT||'../docs/test-results/welcome-r4-results.json'}]]});

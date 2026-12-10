@@ -1,0 +1,13 @@
+RayatSecure Arabic is a locally optimized derivative of IBM Plex Sans Arabic.
+Original: Copyright (c) 2017 IBM Corp. Reserved Font Name "Plex".
+License: SIL Open Font License 1.1; the full original text is in LICENSE.txt.
+
+The .woff2 Arabic builds remove hinting and unused glyph data while preserving
+all original Unicode codepoints and Arabic OpenType shaping features. Their
+internal family/PostScript names and application CSS alias are "RayatSecure Arabic"
+to respect the reserved name. Renaming changed no glyph outlines, metrics or
+shaping tables. They are not an IBM-endorsed font release.
+
+The original unmodified .ttf sources are retained with their original names.
+Space Grotesk remains under its preserved OFL notice in docs/licenses/rayat-approved-assets/.
+Do not sell these fonts separately or remove the copyright/license notices.

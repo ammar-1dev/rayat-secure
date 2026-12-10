@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "sites": {
+    "shop": { "unit": "rayat-shop.service" },
+    "files": { "unit": "rayat-files.service" },
+    "training-api": { "unit": "rayat-training-api.service" }
+  }
+}

@@ -1,0 +1,124 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using CyberLabs.Backup;
+using CyberLabs.Domain;
+using CyberLabs.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+namespace CyberLabs.Api;
+public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0);
+public record SimOpenDto(bool NewAttempt=false);
+public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="");
+public record SimExportDto(SimEnvironment? Environment,SimApp? App);
+public record SimImportDto(string Payload);
+public record SimPortable(int Format,string Type,SimEnvironment? Environment,SimApp? App);
+public static class SimulationEndpoints {
+ static readonly JsonSerializerOptions Strict=new(JsonSerializerDefaults.Web){RespectNullableAnnotations=true,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
+ static string ValidateDocument(SimLibraryDto x,out string name,out string engine,out string version){
+  Rules.Require((x.Kind is "Environment" or "App")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"نوع/حجم إضافة غير صالح.");
+  try{if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}else{var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}}
+  catch(JsonException){throw new DomainError("SIMULATION_FORMAT","بنية الإضافة غير صالحة أو تحتوي حقولًا غير معتمدة. استخدم القالب الخاص بالمنصة.");}
+ }
+ static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Revision,p.Active,p.Shared,document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
+ public static void Map(WebApplication app){
+  var g=app.MapGroup("/api/simulations").RequireAuthorization().RequireRateLimiting("play").AddEndpointFilter<PolicyFilter>();
+  g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=1,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
+  g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
+  g.MapPost("/library",async(SimLibraryDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);SimulationService.Author(u);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)<500,"حد مكتبة المؤلف500 إضافة.");var p=new SimulationPackage{OwnerId=u.Id,Kind=x.Kind,Name=name,Engine=engine,Version=version,Document=doc};db.SimulationPackages.Add(p);db.Log(u.Id,"SimulationPackageCreated",p.Id,x.Kind+"/"+engine);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
+  });
+  g.MapPut("/library/{id:guid}",async(Guid id,SimLibraryDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(x.Revision==p.Revision,"تغيرت الإضافة؛ أعد تحميلها.","CONCURRENT_UPDATE",409);Rules.Require(p.Kind==x.Kind&&p.Engine==engine,"نوع الإضافة ومحركها ثابتان؛ أنشئ إضافة أخرى.");Rules.Require(p.Document==doc||p.Version!=version,"غيّر رقم الإصدار عند تعديل محتوى إضافة محفوظة. الأنشطة السابقة تحتفظ بنسختها.");p.Document=doc;p.Name=name;p.Version=version;p.Revision++;db.Log(u.Id,"SimulationPackageRevised",id,version);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
+  });
+  g.MapPost("/library/{id:guid}/active",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);p.Active=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageAvailability",id,p.Active.ToString());await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
+  g.MapPost("/library/{id:guid}/sharing",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);p.Shared=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageSharing",id,p.Shared?"Explicit author-library sharing (includes private grader definitions); never student access":"Private author library");await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
+  g.MapPost("/preview",async(SimActivity spec,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);SimulationService.Author(u);SimulationService.Check(spec);var client=SimulationService.Client(c);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);
+   Rules.Require(await db.SimulationSessions.CountAsync(s=>s.OwnerId==u.Id&&s.Preview&&s.CreatedAt>DateTime.UtcNow.AddHours(-1))<60,"حد المعاينات60 جلسة جديدة في الساعة؛ استأنف جلسة موجودة.");
+   var session=New(u.Id,spec,true);SimClock.Renew(session,spec,client,DateTime.UtcNow);SimulationService.Schedule(session,spec,DateTime.UtcNow);db.SimulationSessions.Add(session);db.Log(u.Id,"SimulationPreviewOpened",session.Id);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(session,db);
+  });
+  g.MapPost("/preview/labs/{lid:guid}/sections/{sid:guid}/activities/{aid:guid}",async(Guid lid,Guid sid,Guid aid,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);var lab=await CatalogEndpoints.Find(db,lid);await ContentAuthoring.CanPreview(u,lab,db);SimulationService.Author(u);var section=Json.Read<Definition>(lab.Definition).Sections().SingleOrDefault(s=>s.Id==sid)??throw new DomainError("NOT_FOUND","قسم غير موجود.",404);var spec=section.Type=="Practical"&&aid==sid?section.Simulation:section.Blocks.SingleOrDefault(b=>b.Id==aid&&b.Kind=="Simulation")?.Simulation;Rules.Require(spec!=null,"نشاط غير موجود.","NOT_FOUND",404);SimulationService.Check(spec!);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationSessions.CountAsync(s=>s.OwnerId==u.Id&&s.Preview&&s.CreatedAt>DateTime.UtcNow.AddHours(-1))<60,"حد المعاينات60 جلسة جديدة في الساعة.");var session=New(u.Id,spec!,true);SimClock.Renew(session,spec!,SimulationService.Client(c),DateTime.UtcNow);SimulationService.Schedule(session,spec!,DateTime.UtcNow);db.SimulationSessions.Add(session);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(session,db);
+  });
+  g.MapPost("/runs/{rid:guid}/sections/{sid:guid}/activities/{aid:guid}/open",async(Guid rid,Guid sid,Guid aid,SimOpenDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);var client=SimulationService.Client(c);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,lab,d)=await PlayEndpoints.Access(rid,u,db,true);var section=d.Sections().SingleOrDefault(s=>s.Id==sid)??throw new DomainError("NOT_FOUND","قسم غير موجود.",404);
+   var practical=section.Type=="Practical"&&aid==sid;var block=section.Type=="Explanation"?section.Blocks.SingleOrDefault(b=>b.Id==aid&&b.Kind=="Simulation"):null;var spec=practical?section.Simulation:block?.Simulation;Rules.Require(spec!=null,"نشاط محاكاة غير موجود.","NOT_FOUND",404);SimulationService.Check(spec!);
+   var sessions=await db.SimulationSessions.Where(s=>s.RunId==rid&&s.ActivityId==aid&&!s.Preview).OrderBy(s=>s.Number).ToListAsync();var previous=sessions.LastOrDefault();
+   if(previous!=null){await SimulationService.Access(previous,u,c,db,false);await SimulationService.Settle(previous,db);if(previous.Status is not("Expired" or "Submitted")){SimClock.Renew(previous,SimulationService.Spec(previous),client,DateTime.UtcNow);SimulationService.Schedule(previous,SimulationService.Spec(previous),DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db);}if(!x.NewAttempt){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db);}}
+   Rules.Require(!await db.RunItems.AnyAsync(i=>i.RunId==rid&&i.ItemId==aid),"تم إنجاز هذا النشاط بالفعل.","ALREADY_PASSED",409);
+   Rules.Require(sessions.Count<(practical?section.Test.Attempts:spec!.MaxAttempts),"استنفدت محاولات هذا النشاط.","ATTEMPTS_EXHAUSTED",409);
+   var session=New(u.Id,spec!,false);session.RunId=rid;session.SectionId=sid;session.ActivityId=aid;session.Number=sessions.Count+1;
+   if(r.RoomId is Guid roomId)session.Deadline=(await db.Rooms.SingleAsync(q=>q.Id==roomId)).ExpiresAt;
+   if(practical){
+    if(previous?.SubmittedAt is DateTime submitted&&submitted.AddMinutes(section.Test.CooldownMinutes)>DateTime.UtcNow)throw new DomainError("COOLDOWN","فترة انتظار المحاولة التالية مستمرة.",409,submitted.AddMinutes(section.Test.CooldownMinutes));
+    await StudentGuideEndpoints.RequireReady(u,db);var browser=await AssessmentMonitor.AuthorizeStart(r,lab,section,c,db);var expiry=DateTime.UtcNow.AddMinutes(section.Test.Minutes);if(session.Deadline<expiry)expiry=session.Deadline.Value;session.Deadline=expiry;
+    var attempt=new Attempt{ArchiveEvidence=Json.Write(AttemptArchiving.Start(lab,section)),RunId=rid,SectionId=sid,Number=session.Number,ExpiresAt=expiry,Restricted=section.Test.Restricted,BlockClipboard=false,SplitView=false,BrowserId=browser,TrackingAt=DateTime.UtcNow};session.AttemptId=attempt.Id;db.Attempts.Add(attempt);await AssessmentMonitor.Reserve(attempt,r,db);
+   }
+   SimClock.Renew(session,spec!,client,DateTime.UtcNow);SimulationService.Schedule(session,spec!,DateTime.UtcNow);db.SimulationSessions.Add(session);db.Log(u.Id,"SimulationOpened",session.Id,Json.Write(new{rid,sid,aid,session.Number,spec!.ClockPolicy,practical}));await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(session,db);
+  });
+  g.MapGet("/sessions/{id:guid}",async(Guid id,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);
+  });
+  g.MapPost("/sessions/{id:guid}/actions",async(Guid id,SimActionDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);var client=SimulationService.Client(c);Rules.Require(x.RequestId!=Guid.Empty&&x.Input is {Length:<=2000}&&x.Flag is {Length:<=500}&&x.Kind is "Heartbeat" or "Command" or "Pause" or "Reset" or "Submit" or "Device","فعل المحاكاة غير صالح.");
+   await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);var context=await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);var spec=SimulationService.Spec(s);
+   if(s.LastRequestId==x.RequestId||s.Status is "Expired" or "Submitted"){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);}
+   await SimulationService.Access(s,u,c,db,x.Kind!="Pause");Rules.Require(s.ClientKey==client&&s.LeaseUntil>DateTime.UtcNow,"جلسة الاستخدام منقطعة أو مفتوحة بنافذة أخرى؛ استأنف من زر الفتح.","SIMULATION_LEASE_EXPIRED",409);
+   Rules.Require(x.Kind is "Heartbeat" or "Pause"||x.Revision==s.Revision,"تغيرت حالة المحاكاة؛ حدّثها قبل تكرار الأمر.","SIMULATION_REVISION",409);
+   if(x.Kind=="Pause")SimClock.Pause(s,spec,DateTime.UtcNow);else {
+    SimClock.Renew(s,spec,client,DateTime.UtcNow);var state=SimulationService.State(s);
+    if(x.Kind=="Command"){
+     var board=spec.Environment.Engine==CustomEngine.Key&&spec.Environment.Board=="esp32";
+     // Award before executing so an earned point can unlock a NeedPoints command.
+     if(board)state.Earned+=ArduinoEngine.AwardFor(spec.App.Goals.ToArray(),spec.Environment,state,x.Input);
+     SimulationEngine.Execute(spec.Environment,state,x.Input);
+     if(board)ArduinoEngine.Settle(spec.Environment,state,spec);
+     s.Revision++;
+    }
+    if(x.Kind=="Device"){Rules.Require(spec.Environment.Engine=="Router"&&state.Devices.Any(d=>d.Name==x.Input),"جهاز غير موجود.");state.Device=x.Input;state.Mode="user";state.Interface="";s.Revision++;}
+    // Arduino: reading the board's serial monitor reveals the student's own flag once unlocked.
+    if(x.Kind=="Command"&&spec.Environment.Engine==CustomEngine.Key&&spec.Environment.Board=="esp32"){
+     var verb=x.Input.Trim().Split(' ',StringSplitOptions.RemoveEmptyEntries);
+     if(verb.Length>0&&spec.Environment.Flags.Any(f=>f.SerialCommand.Equals(verb[0],StringComparison.OrdinalIgnoreCase))){
+      state.SerialOut=ArduinoEngine.ReadFlag(spec.Environment,state,verb[0]);
+     }
+    }
+    if(x.Kind=="Reset"){Rules.Require(spec.AllowReset,"إعادة الضبط غير مسموحة لهذا النشاط.","FORBIDDEN",403);state=SimulationEngine.Create(spec,state.Flag);s.Revision++;db.Log(u.Id,"SimulationReset",s.Id,"Time balance preserved");}
+    // Custom engine: a submit may be one of several per-session flags. Record which key matched
+    // before the normal Submit path runs, so multi-flag activities grade correctly.
+    if(x.Kind=="Submit"&&spec.Environment.Engine==CustomEngine.Key){
+     var key=CustomEngine.Submit(spec.Environment,state,x.Flag);
+     if(key.Length==0)throw new DomainError("SIM_FLAG_INVALID","الفلاغ غير صحيح. لم تُضف نقاط.",400);
+    }
+    if(x.Kind=="Submit"){state.SubmittedFlag=x.Flag.Trim();s.State=Json.Write(state);if(s.AttemptId is Guid attemptId){Rules.Require(context.Item5?.SubmittedAt==null,"سُلّمت المحاولة.","SIMULATION_CLOSED",409);await SimulationService.SubmitAttempt(context.Item5!,context.Item1!,context.Item3!,db);}else await SimulationService.SubmitTraining(s,context.Item1,context.Item3,context.Item4,db);s.Revision++;}
+    s.State=Json.Write(state);
+   }
+   if(x.Kind!="Heartbeat")s.LastRequestId=x.RequestId;SimulationService.Schedule(s,spec,DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);
+  });
+  g.MapPost("/packages/export",async(SimExportDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);SimulationService.Author(u);ValidatePair(x.Environment,x.App);
+   var json=Json.Write(new SimPortable(1,"RayatSecure-Simulation",x.Environment,x.App));
+   Rules.Require(json.Length<=SimRules.DocumentLimit,"حجم الإضافة خارج الحد.");
+   db.Log(u.Id,"SimulationPackageExported",u.Id,"Plain declarative JSON; no encryption; no sessions or platform keys");await db.SaveChangesAsync();
+   return Results.File(Encoding.UTF8.GetBytes(json),"application/json",x.Environment!=null&&x.App!=null?"simulation.rayatsimpkg":x.Environment!=null?"environment.rayatvm":"application.rayatapp");
+  }).RequireRateLimiting("backup-sensitive");
+  g.MapPost("/packages/import",async(SimImportDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);SimulationService.Author(u);Rules.Require(x.Payload is {Length:<=1400000},"الحد1MiB للحزمة.");
+   byte[] input;try{input=Convert.FromBase64String(x.Payload);}catch(FormatException){throw new DomainError("SIMULATION_FORMAT","ترميز ملف الإضافة غير صالح.");}
+   Rules.Require(input.Length is >2 and <=SimRules.DocumentLimit,"حجم الحزمة خارج الحد.");
+   SimPortable package;
+   try{
+    var text=new UTF8Encoding(false,true).GetString(input);
+    package=JsonSerializer.Deserialize<SimPortable>(text,Strict)??throw new JsonException();
+   }catch(Exception ex)when(ex is DecoderFallbackException or JsonException or ArgumentException){throw new DomainError("SIMULATION_PACKAGE_INVALID","الحزمة غير مدعومة أو معدّلة. لم تُثبت أي إضافة.");}
+   Rules.Require(package.Format==1&&package.Type=="RayatSecure-Simulation","إصدار حزمة غير مدعوم.");ValidatePair(package.Environment,package.App);var rows=new List<SimulationPackage>();
+   if(package.Environment!=null){var e=package.Environment;rows.Add(new(){OwnerId=u.Id,Kind="Environment",Name=e.Name,Engine=e.Engine,Version=e.Version,Document=Json.Write(e)});}
+   if(package.App!=null){var a=package.App;rows.Add(new(){OwnerId=u.Id,Kind="App",Name=a.Name,Engine=a.Engine,Version=a.Version,Document=Json.Write(a)});}
+   await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)+rows.Count<=500,"حد مكتبة المؤلف500 إضافة.");db.SimulationPackages.AddRange(rows);db.Log(u.Id,"SimulationPackageImported",u.Id,"Validated plain JSON package; count="+rows.Count);await db.SaveChangesAsync();await tx.CommitAsync();return new{items=rows.Select(p=>LibraryView(p,u))};
+  }).RequireRateLimiting("backup-sensitive");
+ }
+ static async Task<SimulationSession> Owned(Guid id,Guid uid,AppDb db)=>await db.SimulationSessions.SingleOrDefaultAsync(s=>s.Id==id&&s.OwnerId==uid)??throw new DomainError("NOT_FOUND","جلسة غير موجودة.",404);
+ static SimulationSession New(Guid owner,SimActivity spec,bool preview){var s=new SimulationSession{OwnerId=owner,Preview=preview,Specification=Json.Write(spec)};s.State=Json.Write(SimulationEngine.Create(spec,"RAYAT{"+Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant()+"}"));return s;}
+ static void ValidatePair(SimEnvironment? environment,SimApp? app){Rules.Require(environment!=null||app!=null,"حدد البيئة أو التطبيق أو الاثنين.");if(environment!=null)SimulationService.CheckEnvironment(environment);if(app!=null)Rules.Require(SimRules.Validate(app).Count==0,string.Join("\n",SimRules.Validate(app)));if(environment!=null&&app!=null)SimulationService.Check(new(){Environment=environment,App=app});Rules.Require(Json.Write(new{environment,app}).Length<=SimRules.DocumentLimit,"حجم الإضافة خارج الحد.");}
+}

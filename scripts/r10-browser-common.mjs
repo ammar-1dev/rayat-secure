@@ -1,0 +1,20 @@
+import{fileURLToPath}from'node:url';
+import{createRequire}from'node:module';import fs from'node:fs';import assert from'node:assert/strict';
+assert.equal(process.env.RayatSecure_DESIGN_TEST_CONSENT,'ISOLATED','Only a disposable authorized test installation may be used.');
+assert.ok(process.env.RayatSecure_R10_FIXTURE,'Supply a PRIVATE fixture file; no live accounts or secrets are distributed.');
+export const W=fileURLToPath(new URL('..',import.meta.url)).replace(/[\\/]$/,''),Q=process.env.RayatSecure_TEST_OUTPUT||W+'/test-results/r10',fixture=process.env.RayatSecure_R10_FIXTURE,s=JSON.parse(fs.readFileSync(fixture,'utf8')),base=process.env.CYBERLABS_TEST_URL||'http://127.0.0.1:5080';
+fs.mkdirSync(Q+'/private',{recursive:true});
+const require=createRequire(new URL('../frontend/package.json',import.meta.url));export const {chromium,expect:be}=require('@playwright/test');export const expect=be.configure({timeout:15000});export{fs,assert};
+export function evidence(name){return{name,checks:[],pageErrors:[],api5xx:[],networkMocks:false,clockPatched:false}}
+export function record(e,file){fs.writeFileSync(Q+'/'+file,JSON.stringify(e,null,2))}
+export function ok(e,value,name,file){assert.ok(value,name);e.checks.push({name,passed:true});if(file)record(e,file);console.log('PASS '+name)}
+export async function pageFor(browser,e,width=1366,height=768){const context=await browser.newContext({viewport:{width,height},locale:'ar'}),page=await context.newPage();page.on('pageerror',x=>e.pageErrors.push(x.message));page.on('response',r=>{const path=new URL(r.url()).pathname;if(path.startsWith('/api/')&&r.status()>=500)e.api5xx.push({path,status:r.status()})});page.on('dialog',d=>d.accept());return{context,page}}
+export async function login(page,user){await page.goto(base+'/login');await page.getByLabel('اسم المستخدم أو الرقم الأكاديمي',{exact:true}).fill(user.username);await page.getByLabel('كلمة المرور',{exact:true}).fill(user.password);await page.getByRole('button',{name:'تسجيل الدخول',exact:true}).click();await page.locator('.vg-profile,.vg-slide-thumb').first().waitFor();if(await page.locator('.vg-slide-thumb').isVisible())await page.locator('.vg-slide-thumb').press('Enter');await page.locator('.vg-profile').waitFor();}
+export async function logout(page,context){if(page&&!page.isClosed()){await page.request.post(base+'/api/auth/logout',{headers:{'X-CyberLabs':'1'}}).catch(()=>{});await page.close().catch(()=>{})}await context?.close()}
+export async function theme(page,name){if(await page.locator('html').getAttribute('data-theme')!==name)await page.getByRole('button',{name:'تبديل المظهر',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme',name);await page.evaluate(()=>document.fonts.ready)}
+export async function shot(page,name){await page.mouse.move(-10,-10);await page.screenshot({path:Q+'/private/'+name+'.png'})}
+export async function overview(page,id){await page.goto(base+'/labs/'+id);const enroll=page.getByRole('button',{name:'التسجيل في اللاب',exact:true}),start=page.getByRole('button',{name:/^(ابدأ اللاب|متابعة اللاب)$/});await expect(enroll.or(start)).toBeVisible();if(await enroll.isVisible())await enroll.click();return start}
+export async function chooseSection(page,title){const map=page.locator('#lab-map-panel');if(!await map.isVisible())await page.getByRole('button',{name:'إظهار خريطة اللاب',exact:true}).click();await map.locator('.tree-item').filter({hasText:title}).click();if(await map.isVisible())await page.getByRole('button',{name:'إخفاء خريطة اللاب',exact:true}).click()}
+export async function guideToEnd(page){const dialog=page.locator('.r10-guide-dialog');await expect(dialog).toBeVisible();for(let i=0;i<5;i++)await dialog.getByRole('button',{name:'التالي',exact:true}).click();return dialog}
+export async function noOverflow(page){return page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)}
+export function saveState(patch){const current=JSON.parse(fs.readFileSync(fixture));Object.assign(current,patch);fs.writeFileSync(fixture,JSON.stringify(current,null,2))}

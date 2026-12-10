@@ -1,0 +1,51 @@
+{
+  "package": "CyberLabs-R16-Complete-From-R15-Windows",
+  "kind": "complete binary and source distribution; isolated review build",
+  "requiresOldRelease": false,
+  "requiresSourceReconstructionTool": false,
+  "assemblyCompatibilityVersion": "0.14.0 (unchanged)",
+  "sharedLabTransferFormat": "5 / 0.16.0-shared1",
+  "sharedFeatureDisabledByDefault": true,
+  "nativeAcceptanceAndSeparateDeploymentApprovalRequired": true,
+  "components": {
+    "platform": "runtime/CyberLabs.Api.exe",
+    "web": "runtime/wwwroot/index.html",
+    "recovery": "runtime/CyberLabs.Recovery.exe",
+    "transfer": "runtime/CyberLabs.Transfer.exe",
+    "windowsWorker": "runtime/lab-agent/CyberLabs.LabAgent.exe",
+    "linuxWorkerAdditional": "runtime/lab-agent-linux/CyberLabs.LabAgent",
+    "studentWindowsConnector": "runtime/connectors/RayatSecure-Connect.exe",
+    "source": [
+      "backend",
+      "frontend",
+      "scripts"
+    ],
+    "readFirst": "START-HERE-AR.md",
+    "operationsGuide": "docs/FULL-WINDOWS-PACKAGE-AR.md",
+    "acceptanceReport": "docs/qa-r16/acceptance.json",
+    "originalGuide": "docs/CyberLabs-Guide-AR.html",
+    "r16Supplement": "docs/R16-Update-Guide-AR.html"
+  },
+  "prerequisitesNotBundled": [
+    "ASP.NET Core Runtime 10 x64 for platform/worker",
+    "PostgreSQL and matching tools; 18 recommended",
+    "VMware Workstation on target host",
+    "licensed RAR tool if RAR backups are used"
+  ],
+  "selfContainedStudentConnector": true,
+  "privateStateOrUserAttachmentsOrVmDisksIncluded": false,
+  "nativeWindowsOrVmwareAccepted": false,
+  "deploymentOrSharedActivationExecuted": false,
+  "distribution": "one complete STORED ZIP wrapped in XZ; no old archive needed",
+  "baseOriginalArchive": {
+    "name": "CyberLabs-0.14-RayatSecure-2026-R15-Windows.zip.xz",
+    "bytes": 96656604,
+    "sha256": "44f4c7ef493ef77d338c570c8868a1a099b000ea4c51df878a74cdda6b698efb",
+    "files": 1948
+  },
+  "completeOriginalAccessoriesRestored": true,
+  "basePreservationAudit": "docs/qa-r16/base-preservation.json",
+  "originalComprehensiveGuidesPreserved": true,
+  "originalCmdLaunchersPreservedByteForByte": true,
+  "originalAgeToolsIncluded": true
+}

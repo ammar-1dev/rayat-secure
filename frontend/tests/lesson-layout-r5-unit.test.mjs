@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {contentText, sectionHasTranslation, pendingReadingBlocks, completedBlockCount} from '../src/lessonLayout.ts';
+
+test('English selects the authored English body without changing markup',()=>assert.deepEqual(contentText('عربي','<h2>Authored English</h2>','en'),{text:'<h2>Authored English</h2>',language:'en'}));
+test('Arabic selects the complete authored Arabic body',()=>assert.deepEqual(contentText('النص الكامل','English','ar'),{text:'النص الكامل',language:'ar'}));
+test('missing English keeps the original Arabic and its actual direction',()=>assert.deepEqual(contentText('عربي','  ','en'),{text:'عربي',language:'ar'}));
+test('missing Arabic keeps the original English and its actual direction',()=>assert.deepEqual(contentText(undefined,'English','ar'),{text:'English',language:'en'}));
+test('invalid or absent content does not invent a translation',()=>assert.deepEqual(contentText({},null,'en'),{text:'',language:'ar'}));
+test('section title translations enable one section-level switch',()=>assert.equal(sectionHasTranslation({title:'عنوان',titleEn:'Title'}),true));
+test('section body translations enable one section-level switch',()=>assert.equal(sectionHasTranslation({content:'عربي',contentEn:'English'}),true));
+test('a translated block title enables the switch even in an otherwise Arabic section',()=>assert.equal(sectionHasTranslation({blocks:[{title:'صورة',titleEn:'Image'}]}),true));
+test('a translated block body enables the shared switch',()=>assert.equal(sectionHasTranslation({blocks:[{text:'عربي',textEn:'English'}]}),true));
+test('monolingual or empty sections do not offer a misleading translation',()=>{for(const s of [null,{}, {title:'عنوان'}, {titleEn:'Title'}, {blocks:[{text:'عربي',textEn:'  '}]}])assert.equal(sectionHasTranslation(s),false)});
+const blocks=['Text','Image','Checklist','Steps','Reveal','Accordion','Callout','Video'].map((kind,i)=>({id:'b'+i,kind,points:i===0?10:0}));
+test('read completion includes every focus kind despite zero points',()=>assert.deepEqual(pendingReadingBlocks(blocks,[]).map(b=>b.kind),['Text','Image','Checklist','Steps','Reveal','Accordion','Callout']));
+test('read completion never marks a video complete',()=>assert.equal(pendingReadingBlocks([{id:'video',kind:'Video'}],[]).length,0));
+test('server-completed readings are not posted again on retry',()=>assert.deepEqual(pendingReadingBlocks(blocks,[{itemId:'b0'},{itemId:'b1'}]).map(b=>b.id),['b2','b3','b4','b5','b6']));
+test('unrelated practices, clarifications and checkpoints do not complete a reading',()=>assert.equal(pendingReadingBlocks(blocks,[{itemId:'practice'},{itemId:'checkpoint'},{itemId:'clarification'}]).length,7));
+test('readings preserve the authored order',()=>assert.deepEqual(pendingReadingBlocks([blocks[6],blocks[0],blocks[3]],[]).map(b=>b.id),['b6','b0','b3']));
+test('readings reject duplicate, missing and unknown block identifiers',()=>assert.deepEqual(pendingReadingBlocks([blocks[0],blocks[0],null,{}, {id:'x',kind:'Unknown'},{id:'',kind:'Text'}],[]),[blocks[0]]));
+test('progress counts a completed block only once',()=>assert.equal(completedBlockCount(blocks,[{itemId:'b0'},{itemId:'b0'},{itemId:'b7'}]),2));
+test('progress excludes unrelated graded items',()=>assert.equal(completedBlockCount(blocks,[{itemId:'practice'},{itemId:'checkpoint'}]),0));
+test('all zero-point required blocks remain counted in progress',()=>assert.equal(completedBlockCount(blocks,blocks.map(b=>({itemId:b.id}))),8));
+test('empty sections are safe and have no phantom progress',()=>{assert.equal(completedBlockCount([],[]),0);assert.deepEqual(pendingReadingBlocks([],[]),[])});

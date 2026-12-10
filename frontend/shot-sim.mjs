@@ -1,0 +1,20 @@
+import { chromium } from 'playwright';
+import fs from 'fs';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const ctx=await b.newContext({viewport:{width:1440,height:900},locale:'ar',extraHTTPHeaders:{'X-Preview-Role':'Admin'}});
+const p=await ctx.newPage();
+const dir='/home/user/work/sim-shots'; fs.mkdirSync(dir,{recursive:true});
+await p.addInitScript(()=>{localStorage.setItem('rayat_tours_seen_v1','all');});
+await p.goto('http://127.0.0.1:5082/login',{waitUntil:'networkidle',timeout:60000});
+await p.fill('input >> nth=0','admin@rayat.local').catch(()=>{});
+await p.fill('input >> nth=1','Passw0rd!2026').catch(()=>{});
+await p.click('button.login-submit').catch(()=>{});
+await p.waitForTimeout(2500);
+await p.goto('http://127.0.0.1:5082/studio/simulations',{waitUntil:'networkidle',timeout:60000});
+await p.waitForTimeout(2500);
+console.log('URL:',p.url());
+console.log('عنوان:',await p.locator('h2').first().textContent().catch(()=>'—'));
+await p.screenshot({path:dir+'/01-studio.png'});
+// فتح التبويب الثاني (التطبيقات)
+const tabs=await p.locator('.sim-center-tabs button').allTextContents(); console.log('تبويبات:',tabs);
+await b.close();

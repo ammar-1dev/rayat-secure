@@ -1,0 +1,80 @@
+{
+  "release": "0.9c-R2",
+  "displayVersion": "0.9c-R2",
+  "codename": "Professional control layer — approved 0.9c design",
+  "date": "2026-11-08",
+  "status": "corrective R2 after user rejected traditional native controls",
+  "basedOn": {
+    "server": "0.8 Content Studio — unchanged",
+    "design": "RayatSecure-نموذج-الشاشات.html (0.9c)",
+    "userApproval": "حلو جدا يالله تمام ابداء بالتغير الي هذا التصميم تمامم بالكامل ولاكن انت ادرى اريده بدون مشاكل بالكامل ومنسق"
+  },
+  "target": "Windows x64 without Docker (runtime published, native Windows execution not certified)",
+  "databaseSchemaChanged": false,
+  "migrationRequired": false,
+  "userDecisions": {
+    "uiLanguage": "Arabic only (RTL); no UI language toggle",
+    "englishScope": "authored bilingual lab explanation content only",
+    "translation": "author supplies both texts; no machine or literal translation",
+    "imagery": "hand-drawn SVG geometry only in the UI; 40 generated WebP assets removed",
+    "referenceImages": "nine chat reference images retained under docs/design-reference/ as design reference, not product assets",
+    "landing": "an entry point into the platform, not merely a login page",
+    "scope": "entire platform UI converted; U01-U48 functional spec remains in scope"
+  },
+  "ui": {
+    "css": "frontend/src/rayat-09c.css (last-loaded, single CSS bundle, specificity guards)",
+    "background": "frontend/src/VgScape.tsx (inline SVG line art, no external requests)",
+    "hero": "frontend/src/CyberHero.tsx (VgHero composition; real server KPIs)",
+    "displayLayer": "frontend/src/cyber.tsx (theme, reduced motion, lightweight canvas, SVG badges)",
+    "removed": [
+      "cyber-design.css",
+      "DesignSystem.tsx",
+      "/design-system route",
+      "public/assets/cyber/*.webp",
+      "ASSETS.json",
+      "docs/CYBER-MOTION-AR.md",
+      "RELEASE-0.9.json"
+    ],
+    "added": [
+      "rayat-09c.css",
+      "VgScape.tsx",
+      "docs/RayatSecure-09C-AR.md",
+      "docs/design-reference/ref-*.webp",
+      "docs/testing-0.9c/",
+      "RELEASE-0.9c.json",
+      "VgControls.tsx",
+      "frontend/_shot-r2.mjs",
+      "frontend/_check-r2-final.mjs",
+      "docs/testing-0.9c/r2-*.png",
+      "docs/testing-0.9c/11-lab-transfer-controls.png"
+    ],
+    "vite": "build.cssCodeSplit=false to keep one deterministic CSS cascade",
+    "controls": "frontend/src/VgControls.tsx: VgFileField + VgProgress; wired into LabTransfer, Library, LabCreateWizard, SecurityCenter",
+    "controlCss": "R2 sections 1–13 of rayat-09c.css: chamfered buttons, chevron selects, marked inputs, drop zones, segmented progress, custom scrollbars, HUD panels"
+  },
+  "verification": {
+    "dotnetBuild": "0 warnings / 0 errors (re-run after R2)",
+    "unitTests": "404/404 passed (re-run after R2)",
+    "typescript": "tsc -b clean",
+    "vite": "1657 modules, 1 CSS bundle (R2 final build 747ms)",
+    "liveBrowser": "33 steps on PostgreSQL 17; 0 pageerrors, 0 failed requests, 0 external requests",
+    "screens": "dark, light, reduced motion, 390px, login, student, player calm zone, admin, builder calm zone, bilingual; R2 control screenshots (lab transfer active/controls, admin, landing, login, library, builder, skills)",
+    "bilingual": "Introduction to Network Security <-> مقدمة في أمن الشبكات, authored and distinct, dir ltr/rtl",
+    "routes": "all existing routes preserved; /design-system removed",
+    "artifacts": "docs/testing-0.9c/",
+    "controls": "select appearance=none with SVG chevron, primary clip-path 8-corner chamfer + cyan gradient, native file opacity=0 under custom zone, segmented meter ticks, no Choose File / No file chosen text, 2 enabled primaries; scrollbar-color rgb(29,75,99) rgb(16,38,60)",
+    "nativeControls": "9-route scan: 0 native <progress>, 0 visible native file inputs, 0 \"Choose File\"/\"No file chosen\" strings; three remaining file inputs are fully hidden behind custom labels/buttons"
+  },
+  "notCertified": [
+    "full WCAG 2.2 AA / keyboard / 200% zoom audit",
+    "complete Playwright business journeys",
+    "native Windows .cmd / DPAPI / DACL / RAR execution",
+    "100-300 concurrent user load test",
+    "exact timing certification (two 650ms transitions remain)"
+  ],
+  "correction": {
+    "userFeedback": "ما زالت الازرار والاشياء الباقيه تقليديه جدا ولم تتغير لماذا ما السبب ماهو هذاا اريد اشياء احترافيه غيره لو سمحت",
+    "rootCause": "The first conversion was CSS-only: it recolored the shell but left browser-native <input type=file>, <select> and <progress> elements in the DOM, so their OS-drawn geometry (Choose File / No file chosen / native progress / rectangular buttons / white scrollbar) remained.",
+    "fix": "Component-level replacement (VgControls.tsx) plus a component CSS layer for buttons, selects, inputs, file zones, segmented meters, scrollbars, panels and notices."
+  }
+}

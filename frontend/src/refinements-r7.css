@@ -1,0 +1,91 @@
+/* R7: compact card proportions, clear color, correctly placed controls. No content/scoring changes. */
+:root{--vg-bg:#0a1628;--vg-surface:#12263d;--vg-surface-2:#1b3650;--vg-soft:#18324a;--vg-text:#f5faff;--vg-muted:#c3d5e8;--vg-line:#587c9ba3;--vg-accent:#43e2c4;--vg-blue:#75bdff;--vg-violet:#c3a1ff;--vg-on-accent:#062c2a;--vg-hover:#214760;--vg-danger:#ff9bb9;--control-focus:#53efcf;--control-line:#739fbe;--control-surface:#102840;--learn-blue:#75bdff;--learn-violet:#c3a1ff;--learn-gold:#ffd166;--learn-rose:#ff91b2;--learn-cyan:#43e2c4;--chart-a:#43e2c4;--chart-b:#75bdff;--chart-c:#c3a1ff;--chart-d:#ffd166}
+html[data-theme=light]{--vg-bg:#f8fbff;--vg-surface:#ffffff;--vg-surface-2:#eaf2fc;--vg-soft:#edf5fc;--vg-text:#112e49;--vg-muted:#354f68;--vg-line:#5b7fa3ae;--vg-accent:#006d61;--vg-blue:#1357a6;--vg-violet:#6940ad;--vg-on-accent:#ffffff;--vg-hover:#dfeefb;--vg-danger:#a72459;--control-focus:#006d61;--control-line:#5a7d9f;--control-surface:#fff;--learn-blue:#1357a6;--learn-violet:#6940ad;--learn-gold:#865200;--learn-rose:#a72459;--learn-cyan:#006d61;--chart-a:#006d61;--chart-b:#1357a6;--chart-c:#6940ad;--chart-d:#865200}
+/* Preserve the student's authored hue whenever it already reads well; correct only actual low contrast. */
+.learner-page .rich-text span[data-authored-color]{color:var(--reading-color-dark,var(--reading-color))!important}
+html[data-theme=light] .learner-page .rich-text span[data-authored-color]{color:var(--reading-color-light,var(--reading-color))!important}
+.app .badge,.app .studio-chips span{opacity:1}.app .lab-card .lab-body>p{color:var(--text)}
+/* Remove the old fade mask and partial opacity that washed out the uploaded cover. */
+.app .lab-card .lab-card-cover{position:static;inset:auto;display:block;opacity:1;mask-image:none;-webkit-mask-image:none;filter:none;width:100%;height:100%;object-fit:contain;background:var(--surface);border-radius:19px 5px 19px 5px}
+.app .lab-card .lab-visual:has(.lab-card-cover){padding:0;background:var(--surface)}
+.app article.lab-card.vg-surface{background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:26px 6px 26px 6px!important;overflow:hidden;min-height:0;box-shadow:0 8px 25px #02122520!important;isolation:isolate}
+.app .catalog-layout .lab-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.app .lab-card .lab-visual,.app .catalog-layout .lab-card .lab-visual{height:166px;min-height:166px;position:relative;margin:0;width:100%;border-radius:0 0 19px 4px}
+.app .lab-card .lab-visual>.badge{display:inline-flex;width:auto;max-width:calc(100% - 26px);position:absolute;top:12px;right:12px;left:auto;inset-inline-end:12px;margin:0;padding:4px 11px;min-height:27px;border:1px solid color-mix(in srgb,var(--learn-cyan) 65%,var(--surface));background:var(--surface);color:var(--learn-cyan);backdrop-filter:none;z-index:1;white-space:nowrap;box-shadow:0 3px 12px #0713231f}
+.app .lab-card .lab-body{padding:17px 18px 14px;gap:9px}
+.app .lab-card .lab-body h3{font-size:17px;font-weight:600;line-height:1.7;min-height:29px;color:var(--learn-blue)}
+.app .lab-card .lab-body>p{font-size:13px;line-height:1.85;min-height:48px;-webkit-line-clamp:2;margin:0}
+.app .lab-card .studio-chips{max-height:29px;gap:5px}.app .lab-card .studio-chips span{font-size:11px;color:var(--learn-violet);background:color-mix(in srgb,var(--learn-violet) 12%,var(--surface));padding:3px 9px;min-height:25px}
+.app .lab-card .lab-meta{font-size:12px;gap:15px;padding:6px 0;color:var(--learn-gold)}
+.app .lab-card .card-start{min-height:40px;padding:8px 13px;font-size:13px;background:var(--accent);color:var(--vg-on-accent);border-color:var(--accent);font-weight:600;border-radius:15px 4px 15px 4px}
+.app .lab-card .card-start:hover{background:color-mix(in srgb,var(--accent) 80%,var(--text));color:var(--vg-on-accent)}
+.app .lab-card .card-workspace-link{font-size:11px;padding-top:7px;color:var(--muted)}
+/* Fixed launchers use physical left/right intentionally, matching the marked RTL screenshot. */
+.app .r7-map-launcher{position:fixed;right:10px;left:auto;top:44dvh;z-index:45;display:flex;flex-direction:column;gap:5px;min-width:48px;min-height:106px;padding:13px 8px;border:1px solid var(--learn-blue);border-right:3px solid var(--learn-blue);border-radius:23px 4px 23px 4px;background:var(--surface);color:var(--learn-blue);box-shadow:0 6px 23px #030f2538;white-space:normal}
+.app .r7-map-launcher>span{font-size:11px;font-weight:600}.app .r7-map-launcher.is-open{color:var(--learn-cyan);border-color:var(--learn-cyan);background:var(--soft)}
+.app .r7-assistant-launcher{position:fixed;left:max(20px,env(safe-area-inset-left));right:auto;bottom:max(22px,env(safe-area-inset-bottom));top:auto;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:70px;height:70px;min-width:70px;min-height:70px;padding:9px 4px;border-radius:50%;border:2px solid var(--learn-cyan);background:var(--surface);color:var(--learn-cyan);box-shadow:0 7px 28px #02122855,0 0 0 5px color-mix(in srgb,var(--learn-cyan) 10%,transparent)}
+.app .r7-assistant-launcher>span{font-size:10px;line-height:1.4;font-weight:600}.app .r7-assistant-launcher:hover:not(:disabled),.app .r7-assistant-launcher.is-open{background:var(--learn-cyan);color:var(--vg-on-accent)}.app .r7-assistant-launcher:disabled{opacity:.65;border-color:var(--muted);color:var(--muted);box-shadow:none}
+.app .r7-map-launcher:focus-visible,.app .r7-assistant-launcher:focus-visible{outline:3px solid var(--learn-gold);outline-offset:4px}
+.app .learner-page .r7-lesson-toolbar{direction:ltr;min-height:65px;position:relative;top:auto;margin:0 0 24px;padding:12px 18px;border-radius:22px 5px 22px 5px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.r7-lesson-toolbar .lesson-language-control{direction:rtl;min-height:40px}.r7-lesson-toolbar .player-content-progress{direction:rtl;min-width:190px;max-width:250px;width:28%;margin:0}.app .r7-lesson-toolbar .content-language-toggle{color:var(--learn-blue);border:1px solid var(--learn-blue);background:var(--surface);padding:8px 14px;gap:8px;min-height:42px;border-radius:15px 4px 15px 4px;font-weight:600}
+.learner-page .lab-map-panel,.learner-page .lab-help-panel{scroll-margin-top:20px}.app:has(.learner-page) .toasts{bottom:110px}.app .learner-page .r6-study-layout>.lab-help-panel{border-top-color:var(--learn-cyan)}
+/* Single place for login's wait time: its disabled action button, with no washed-out opacity. */
+.app .auth-form .login-submit.is-counting{opacity:1;background:#183c58;border-color:#247498;color:#fff0c4;cursor:wait;justify-content:center;gap:12px;font-size:14px;min-height:52px;box-shadow:none;pointer-events:none}
+.app .auth-form .login-submit.is-counting bdi{font:600 24px/1.3 'Space Grotesk',monospace;color:#ffda78;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.app .auth-form .login-submit.is-counting svg{color:#ffda78}.app .auth-form .login-retry-note{color:#294b62;font-size:12px;line-height:1.9;padding:5px 0;text-align:center;margin:0}
+.app .student-identity-locked{padding:27px 28px;border:1px solid var(--border);border-inline-start:3px solid var(--learn-cyan);border-radius:29px 5px 29px 5px;background:var(--surface)}
+.student-identity-locked>svg{color:var(--learn-cyan)}.student-identity-locked h2{font-size:21px;color:var(--learn-blue)}.student-identity-locked p{line-height:2;color:var(--muted)}.app .appearance .page-heading h1,.app .appearance h2{color:var(--learn-blue)}
+.app .appearance .profile-cover{display:block;max-width:100%;max-height:230px;object-fit:cover;border:1px solid var(--learn-violet);border-radius:23px 5px 23px 5px}
+@media(max-width:1250px){.app .catalog-layout .lab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.app .catalog-layout .lab-card{max-width:440px;width:100%;margin-inline:auto}.app .r7-map-launcher{right:4px;min-width:42px;padding:11px 5px;top:43dvh}.app .r7-assistant-launcher{left:15px;bottom:20px}}
+@media(max-width:780px){.app .catalog-layout .lab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.app .catalog-layout .lab-card .lab-visual{height:151px;min-height:151px}.app .lab-card .lab-body{padding:15px 13px 13px}.app .lab-card .lab-body h3{font-size:16px}.app .lab-card .lab-body>p{font-size:13px}.app .r7-map-launcher{right:3px;min-width:40px;width:40px;min-height:92px;top:41dvh}.app .r7-map-launcher>svg{width:17px;height:17px}.app .r7-map-launcher>span{font-size:10px}.app .r7-assistant-launcher{width:62px;height:62px;min-width:62px;min-height:62px;left:13px;bottom:18px}.app .r7-assistant-launcher>svg{width:25px;height:25px}.app .learner-page .r7-lesson-toolbar{padding:10px 12px;margin-bottom:20px;gap:10px}.r7-lesson-toolbar .player-content-progress{min-width:145px;max-width:200px}.app .r7-lesson-toolbar .content-language-toggle{font-size:13px;padding:8px 11px}}
+@media(max-width:590px){.app .catalog-layout .lab-grid{grid-template-columns:minmax(0,1fr)}.app .catalog-layout .lab-card{max-width:355px;margin-inline:auto}.app .catalog-layout .lab-card .lab-visual{height:159px;min-height:159px}.app .lab-card .lab-meta{font-size:12px}.app .lab-card .studio-chips span{font-size:11px}.app .learner-page{padding-left:28px;padding-right:28px}.app .r7-map-launcher{right:2px;width:35px;min-width:35px;padding:10px 3px;border-width:1px 2px 1px 1px;min-height:87px}.app .r7-map-launcher>span{font-size:9px}.app .learner-page .r7-lesson-toolbar{align-items:center;flex-wrap:wrap}.r7-lesson-toolbar .player-content-progress{min-width:125px;flex:1}.r7-lesson-toolbar .player-content-progress>span{font-size:11px}.app .r7-assistant-launcher{width:58px;height:58px;min-width:58px;min-height:58px;left:12px;bottom:16px}.app:has(.learner-page) .toasts{bottom:96px;left:14px;max-width:calc(100% - 28px);width:calc(100% - 28px)}}
+@media(max-width:360px){.app .learner-page{padding-left:18px;padding-right:26px}.app .r7-lesson-toolbar .content-language-toggle{font-size:12px}.r7-lesson-toolbar .player-content-progress{flex-basis:100%;max-width:none}.app .r7-map-launcher{width:31px;min-width:31px}.app .r7-map-launcher>span{font-size:9px}.app .r7-assistant-launcher{left:9px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.app .r7-map-launcher,.app .r7-assistant-launcher{transition:none;animation:none}}
+
+/* Physical edge positions must not inherit the generic lesson-button corner rules. */
+.app .learner-page .r7-assistant-launcher{border-radius:50%;min-height:70px}.app .learner-page .r7-map-launcher{border-radius:23px 4px 23px 4px}
+body:has(.learner-page) .toasts{bottom:110px}
+.app .lab-card .lab-visual>.badge{inset-inline-start:auto;inset-inline-end:auto;right:12px;left:auto;bottom:auto;width:max-content;max-width:calc(100% - 24px)}
+@media(max-width:780px){.app .learner-page .r7-assistant-launcher{min-height:62px}}
+@media(max-width:590px){.app .learner-page .r7-assistant-launcher{min-height:58px}body:has(.learner-page) .toasts{bottom:96px;left:14px;max-width:calc(100% - 28px);width:calc(100% - 28px)}}
+
+/* Final user correction (images21–23): quieter typography, royal blue/gold edges and a concise hold. */
+:root{--vg-royal:#8bb5ff;--vg-gold:#ffd16a;--vg-royal-fill:#315bd7;--vg-gold-fill:#efbf61;--vg-on-gold:#2b1a04;--learn-blue:var(--vg-royal);--learn-gold:var(--vg-gold)}
+html[data-theme=light]{--vg-royal:#244fbe;--vg-gold:#855b05;--vg-royal-fill:#315bd7;--vg-gold-fill:#efbf61;--vg-on-gold:#2b1a04;--learn-blue:var(--vg-royal);--learn-gold:var(--vg-gold)}
+.app .vg-header{border-bottom:1px solid color-mix(in srgb,var(--vg-royal) 70%,transparent)}
+.app .page-heading h1{font-size:clamp(22px,2.1vw,29px);line-height:1.65}
+.app .page-heading .eyebrow{color:var(--vg-gold)}
+.app .vg-hero h1{font-size:clamp(28px,3vw,44px);line-height:1.55}
+.app .auth-form h2{font-size:26px}
+.app .learner-page>.page-heading h1{font-size:clamp(21px,1.8vw,27px)}
+.app .learner-page .lesson-section-heading h2{font-size:clamp(19px,1.65vw,25px);line-height:1.75;color:var(--vg-royal)}
+.app .learner-page .lesson-section-heading{padding-bottom:18px;margin-bottom:23px;border-bottom:1px solid color-mix(in srgb,var(--vg-royal) 62%,var(--surface))}
+.app article.lab-card.vg-surface{border:1px solid color-mix(in srgb,var(--vg-gold) 58%,var(--vg-royal))!important;box-shadow:0 9px 27px #03112424,inset 0 2px 0 var(--vg-royal)!important}
+.app article.lab-card.vg-surface:hover{border-color:var(--vg-gold)!important}
+.app .lab-card .lab-body h3{font-size:16px;line-height:1.75;color:var(--vg-royal)}
+.app .lab-card .lab-meta{color:var(--vg-gold)}
+.app .lab-card .lab-visual>.badge{border-color:var(--vg-gold);color:var(--vg-gold);background:var(--surface)}
+.app :is(.panel,.lab-map-panel,.lab-help-panel,.exam-paper,.exam-question-map,.student-identity-locked){border:1px solid color-mix(in srgb,var(--vg-royal) 65%,var(--surface));border-block-start:2px solid var(--vg-royal)}
+.app .learner-page .lab-help-panel{border-block-start-color:var(--vg-gold)}
+.app .learner-page .r7-lesson-toolbar{border-color:color-mix(in srgb,var(--vg-royal) 66%,var(--surface));box-shadow:0 5px 18px #02132614}
+.app .r7-map-launcher,.app .r7-map-launcher.is-open{background:var(--vg-royal-fill);border-color:var(--vg-gold);color:#fff}
+.app .exam-paper .question>h3{font-size:18px;line-height:1.9}
+.app .exam-paper-head{font-size:13px}.app .exam-question-map h3{font-size:17px}
+.app .exam-paper .answer-option{font-size:14px;line-height:1.9;min-height:54px;padding:13px 16px;border:1px solid color-mix(in srgb,var(--vg-royal) 60%,var(--surface));border-radius:17px 4px 17px 4px}
+.app .exam-paper .answer-option.checked{border-color:var(--vg-gold);box-shadow:inset 0 0 0 1px var(--vg-gold)}
+.app .exam-paper-nav{gap:12px;align-items:center;padding-top:18px}
+.app .learner-page .exam-paper-nav button.exam-submit{background:var(--vg-gold-fill);color:var(--vg-on-gold);border:1px solid var(--vg-gold);font-size:14px;font-weight:600;min-height:44px;padding:10px 17px;white-space:normal;line-height:1.7;gap:8px}
+.app .learner-page .exam-paper-nav button.exam-submit:hover:not(:disabled){filter:brightness(1.06)}
+.app .learner-page .exam-paper-nav button.exam-submit:focus-visible{outline:3px solid var(--vg-royal);outline-offset:4px}
+.app .learner-page .attempt-bar{padding:13px 17px;margin-block:16px;border:1px solid color-mix(in srgb,var(--vg-royal) 65%,var(--surface));border-inline-start:3px solid var(--vg-gold);border-radius:20px 5px 20px 5px;font-size:13px}
+.app .learner-page .attempt-bar b{font-size:22px;color:var(--vg-royal)}
+.app .learner-page .assessment-hold{display:flex;align-items:center;justify-content:flex-start;gap:16px;margin:20px 0;padding:23px 25px;border:1px solid var(--vg-gold);border-inline-start:4px solid var(--vg-gold);border-radius:22px 5px 22px 5px;background:var(--surface);box-shadow:0 7px 24px #06122516;color:var(--vg-gold)}
+.app .assessment-hold>svg{flex:none}.app .assessment-hold h3{font-size:20px;line-height:1.6;margin:0 0 5px;color:var(--vg-gold)}
+.app .assessment-hold p{font-size:14px;line-height:1.8;margin:0;color:var(--text)}
+.app .assessment-hold.is-denied{border-color:var(--vg-danger);color:var(--vg-danger)}.app .assessment-hold.is-denied h3{color:var(--vg-danger)}
+.app .monitor-event-note{display:block;margin:9px 0;color:var(--muted);font-size:12px}
+.app .exam-approval-note{gap:15px;border:1px solid color-mix(in srgb,var(--vg-royal) 65%,var(--surface));border-inline-start:3px solid var(--vg-gold);border-radius:18px 4px 18px 4px}
+.app .exam-approval-note p{font-size:13px;margin:0}
+.app .learner-page .exam-batch-note{font-size:12px;line-height:1.8;padding:12px 0;margin:0}
+@media(max-width:780px){.app .lab-card .lab-body h3{font-size:15px}.app .exam-paper .question>h3{font-size:17px}}
+@media(max-width:590px){.app .learner-page .assessment-hold{align-items:flex-start;padding:18px 16px;gap:12px}.app .assessment-hold h3{font-size:18px}.app .assessment-hold p{font-size:13px}.app .exam-paper-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.app .exam-paper-nav>span{grid-row:1;text-align:center}.app .exam-paper-nav>button{width:100%;min-width:0;white-space:normal}.app .exam-paper .answer-option{padding:12px;font-size:14px}.app .exam-approval-note{flex-wrap:wrap}.app .auth-form h2{font-size:24px}}

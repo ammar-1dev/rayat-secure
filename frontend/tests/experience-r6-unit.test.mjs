@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {rememberRetry,retryUntil,remainingSeconds,formatRemaining} from '../src/retryBudget.ts';
+test('seconds count down against a deadline rather than restarting at a minute',()=>{assert.equal(remainingSeconds(60000,0),60);assert.equal(remainingSeconds(60000,19001),41);assert.equal(remainingSeconds(60000,60001),0)});
+test('fractional remaining time rounds up and expired time stays zero',()=>{assert.equal(remainingSeconds(1001,1),1);assert.equal(remainingSeconds(1002,1),2);assert.equal(remainingSeconds(-100,100),0)});
+test('invalid deadlines do not render NaN',()=>{assert.equal(remainingSeconds(NaN,1),0);assert.equal(remainingSeconds(Infinity,1),0)});
+test('minute and second formatting is stable',()=>{assert.equal(formatRemaining(9),'0:09');assert.equal(formatRemaining(60),'1:00');assert.equal(formatRemaining(125),'2:05')});
+test('actual Retry-After header creates a path-specific client deadline',()=>{const now=Date.now();const until=rememberRetry('/unit/r6',{message:'انتظر'},'38');assert.ok(until>=now+38000&&until<=Date.now()+38000);assert.equal(retryUntil('/unit/r6'),until);assert.equal(retryUntil('/unrelated'),0)});
+test('server clock skew is removed using returned serverTime',()=>{const now=Date.now(),until=rememberRetry('/unit/clock',{retryAt:'2040-01-01T01:00:17Z',serverTime:'2040-01-01T01:00:00Z'},null);assert.ok(until>=now+17000&&until<=Date.now()+17000)});
+test('missing or invalid retry data does not invent a one-minute lock',()=>{assert.equal(rememberRetry('/unit/invalid',{},null),0);assert.equal(rememberRetry('/unit/invalid',{retryAt:'invalid'},null),0)});
+test('server cooldown seconds take priority over a generic header',()=>{const now=Date.now(),until=rememberRetry('/unit/preferred',{retryAfterSeconds:12},'60');assert.ok(until>=now+12000&&until<=Date.now()+12000)});

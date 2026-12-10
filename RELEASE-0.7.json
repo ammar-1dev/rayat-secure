@@ -1,0 +1,27 @@
+{
+  "release": "0.7.0",
+  "displayVersion": "0.7",
+  "date": "2026-11-03",
+  "target": "Windows x64 without Docker",
+  "features": [
+    "Resource budget and paced transfers",
+    "Active account/page browser registration, not MAC",
+    "Scoped assessment browser approval",
+    "Per-departure warning and temporary wait: manual decision or maximum5minutes; no clock pause/extension",
+    "Question/options alternate display and clipboard UI restriction",
+    "Encrypted per-lab-key export and draft import with media",
+    "Existing selective encrypted backup/recovery retained"
+  ],
+  "tests": {
+    "unitEachEdition": 352,
+    "strictRelease07Integration": 101,
+    "backupCompatibilityChecks": 70,
+    "legacyBusinessCompatibilityChecks": 431,
+    "browserJourneys": 1,
+    "nativeWindowsExecuted": false,
+    "nativeUpdaterExecuted": false,
+    "capacity100To300Certified": false,
+    "zeroPressureGuaranteed": false
+  },
+  "compatibilityTestsNote": "Legacy backup/business clients use explicit SinglePage=false; strict security integration and browser journey use default enforcement."
+}

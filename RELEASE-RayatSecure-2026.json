@@ -1,0 +1,282 @@
+{
+  "release": "0.14-RayatSecure-2026-R17.4.50",
+  "date": "2026-11-29",
+  "name": "RayatSecure R17.4.50 — إعادة تسمية كاملة وإصلاحات توافق",
+  "baseline": "Complete delivered R14; old authority texts preserved in docs/history",
+  "status": "Complete independent source/runtime/documentation; native Windows and target-network acceptance required",
+  "assemblyVersion": "0.14.0",
+  "migrations": [
+    "20261125090350_SimulationPluginsR11",
+    "20261125092722_SharedSimulationLibraryR11",
+    "20261125213305_AcademicReportingR14",
+    "20261126150502_ManagedEnvironmentsR15"
+  ],
+  "features": {
+    "engines": [
+      "Linux",
+      "Windows",
+      "Router"
+    ],
+    "engineVersion": "1",
+    "trustedCompiledAdaptersOnly": true,
+    "realVmPerLearner": true,
+    "authorCreatesEnvironmentAndAppInUi": true,
+    "privateLibraryByDefault": true,
+    "explicitAuthorSharing": true,
+    "activityUsesSnapshots": true,
+    "launchInsideLessonContent": true,
+    "multipleIndependentActivitiesPerSection": true,
+    "lessonAndApplicationTogether": true,
+    "draggableResizableMaximizeMinimize": true,
+    "copyOutAllowed": true,
+    "pasteBlockedInUiNotAntiCheatGuarantee": true,
+    "clockPolicies": [
+      "Wall",
+      "Active"
+    ],
+    "durationMinutes": [
+      1,
+      1440
+    ],
+    "serverEnforcedExpiry": true,
+    "expiryMessage": "انتهى الوقت المسموح لك",
+    "refreshGrantsNewTime": false,
+    "parentAssessmentAndRoomClockAlwaysWins": true,
+    "practicalAssessmentUsesExistingAttemptsGradingMonitoring": true,
+    "guideBeforeFirstAttemptAndTimer": true,
+    "portableEncryptedExtensions": [
+      ".rayatvm",
+      ".rayatapp",
+      ".rayatplugin"
+    ],
+    "newSimulatorTypeRequiresTrustedEngineImplementation": true,
+    "limits": "Bounded educational models, not full Linux/Windows/network forwarding emulation.",
+    "terminalPresentation": {
+      "inlinePromptInScrollback": true,
+      "nativeCaretAndWrappedInput": true,
+      "decorativeInnerControlsOnly": true,
+      "outerWorkspaceControlsRemainFunctional": true,
+      "draftRestoredAfterHistory": true,
+      "copySelectionPreserved": true,
+      "newRealShellAccess": false
+    },
+    "localLearning": {
+      "enabledForOldLabs": false,
+      "samePanel": "Existing clickable clarifications above chat",
+      "independentClarificationsAndChat": true,
+      "runtimeNetworkRequired": false,
+      "runtimeModelsDownloaded": false,
+      "generativeModel": false,
+      "retriever": "BM25+CharacterTrigrams+RRF/v1",
+      "grader": "RayatSecure-Rubric-1",
+      "grading": "full_score_on_pass",
+      "modelAnswerAloneDoesNotGenerateRubric": true,
+      "semanticEssayGrading": false,
+      "knownFalsePositiveAndFalseNegativeExamplesPublished": true,
+      "limits": {
+        "referencesPerLab": 4,
+        "pdfMiB": 10,
+        "pagesPerReference": 100,
+        "charactersPerReference": 200000,
+        "activeSearches": 4,
+        "queuedSearches": 32,
+        "pendingPerUser": 1,
+        "searchServerDeadlineSeconds": 8,
+        "searchClientDeadlineSeconds": 9.5,
+        "cacheMiB": 16
+      },
+      "native4GBWindowsCertified": false,
+      "research": "docs/R13-RESEARCH-AR.md"
+    },
+    "reporting": {
+      "datasets": [
+        "students",
+        "groups",
+        "memberships",
+        "rooms",
+        "room-members",
+        "results",
+        "attempts",
+        "exam-archive"
+      ],
+      "formats": [
+        "pdf",
+        "xlsx"
+      ],
+      "archiveChoicesBeforeExport": [
+        "combined",
+        "individual-student-files-in-zip"
+      ],
+      "combinedPdf": "Each student begins on a new page and may continue. Selected identity repeats in the header.",
+      "combinedXlsx": "Guide worksheet plus a separate worksheet per student.",
+      "archiveSource": "Actual saved attempt question/option order, final selections and recorded correction/raw grades; never a newer bank.",
+      "historicalEvidence": "Empty JSON remains unknown, not fabricated. Current identity is explicitly a report-time snapshot.",
+      "staffOnly": true,
+      "doctorExamScope": "Owned rooms only; group visibility is not examination authorization.",
+      "pdfArabicFonts": "Original OFL IBM Arabic fonts embedded in API assembly; no OS fonts or web downloads. Missing glyphs refuse PDF and recommend XLSX instead of silently substituting text.",
+      "offline": true,
+      "limits": {
+        "rows": 5000,
+        "studentsPerArchive": 250,
+        "questions": 10000,
+        "textCharacters": 4000000,
+        "outputMiB": 64,
+        "cachedJobs": 6,
+        "perUserJobs": 3,
+        "pendingPerUser": 1,
+        "ttlHours": 6,
+        "imageCount": 64,
+        "sourceImageMiB": 16,
+        "convertedImageMiB": 32,
+        "freeDiskReserveMiB": 256
+      },
+      "derivedCacheIsNotBackup": true,
+      "gradeOrClockChanges": false,
+      "pdfACertified": false,
+      "digitallySigned": false
+    },
+    "realVmRequiresTrustedManagedWorker": true,
+    "legacySimulatorsRemainEmulated": true
+  },
+  "preservedR10Policies": {
+    "groupGrants": "hierarchy, default disabled",
+    "groupManagement": "Doctor-own/Admin-own+Doctors/SuperAdmin-all",
+    "audienceChanges": "snapshot",
+    "notificationReply": "final_once",
+    "assignmentAccess": "target_and_code"
+  },
+  "verification": "docs/qa-r15/verification.json",
+  "qa": "docs/QA-RayatSecure-2026-AR.md",
+  "upgrade": "docs/UPGRADE-AR.md",
+  "historicalR10Metadata": "docs/RELEASE-RayatSecure-R10-HISTORY.json",
+  "nativeWindowsExecuted": false,
+  "runtimeRequirements": [
+    "Windows x64",
+    ".NET and ASP.NET Core Runtime10",
+    "PostgreSQL",
+    "Optional managed VM: Workstation17 + private HOST-ONLY policy + adapted guest",
+    "Optional Docker: dedicated Linux VM worker, Docker28+/Compose/ASP.NET Core10",
+    "Portable Windows connector: no .NET or administrator needed; unsigned publisher; native execution pending"
+  ],
+  "archive": "Full source+runtime standard ZIP wrapped in XZ; no earlier release needed for a new install",
+  "historicalR11Metadata": "docs/RELEASE-RayatSecure-R11-HISTORY.json",
+  "migrationsAddedInThisRelease": [
+    "20261126150502_ManagedEnvironmentsR15"
+  ],
+  "backendSourceAndNonWebRuntimeChanged": true,
+  "historicalR12Metadata": "docs/history/RELEASE-RayatSecure-R12-HISTORY.json",
+  "qaCounts": {
+    "backendUnits": 957,
+    "frontendUnits": 327,
+    "browser": 43,
+    "managedHTTP": 24,
+    "workerSafety": 12,
+    "connectorTLSAndSOCKS": 11,
+    "legacyReportingHTTP": 36,
+    "legacyReportingSafety": 20,
+    "backupRestoreIntegration": 102,
+    "updateScriptMocks": 8,
+    "powershellSyntaxScripts": 30,
+    "legacyTablesPreserved": 60,
+    "legacyRowsPreserved": 19830,
+    "real120MinuteSoak": false,
+    "nativeWindows": false,
+    "nativeVMwareOrDockerTargets": false,
+    "linuxTemplateRegistrationCLI": 4,
+    "deliveredRecoveryCLIRarVerification": true
+  },
+  "native4GBWindowsCertified": false,
+  "backupFormatRelease": "0.14.0",
+  "backupCompatibility": {
+    "portable": [
+      "0.5.7",
+      "0.5.8",
+      "0.6.0",
+      "0.6.1",
+      "0.7.0",
+      "0.11.0",
+      "0.12.0",
+      "0.13.0",
+      "0.14.0"
+    ],
+    "live": [
+      "0.6.0",
+      "0.6.1",
+      "0.7.0",
+      "0.11.0",
+      "0.12.0",
+      "0.13.0",
+      "0.14.0"
+    ]
+  },
+  "nativeWindowsTested": false,
+  "databaseMigrationsAdded": true,
+  "historicalR13Metadata": "docs/history/RELEASE-RayatSecure-R13-HISTORY.json",
+  "migrationAdded": "20261126150502_ManagedEnvironmentsR15",
+  "guide": "docs/RayatSecure-R15-AR.md",
+  "deploymentGuide": "docs/MANAGED-DEPLOYMENT-AR.md",
+  "currentBackupRelease": "0.14.0",
+  "managedLabTransferFormat": {
+    "format": 4,
+    "release": "0.14.0-managed1",
+    "legacyFormatsUnchanged": true
+  },
+  "managedEnvironments": {
+    "perLearnerCopy": true,
+    "fixedPoolAssignment": "Balanced or Random; refresh/reset cannot reroll",
+    "defaultContinuousMinutes": 120,
+    "parentDeadlineWins": true,
+    "web": "Authenticated dedicated-host HTTPS gateway",
+    "tools": "Portable credentialed loopback SOCKS5 and approved TCP only",
+    "VPNRequired": false,
+    "unsupported": [
+      "UDP",
+      "ICMP",
+      "raw SYN"
+    ],
+    "defaultGlobalCapacity": 1,
+    "defaultWorkerCapacity": 1,
+    "RAMTargetGiB": 8,
+    "concurrent30VMsVerified": false,
+    "multipleWeightedFlagsWithinOneTask": true,
+    "nativeTargetExecutionVerified": false
+  },
+  "qaSummary": {
+    "backendUnits": 957,
+    "frontendUnits": 327,
+    "browser": 43,
+    "managedHTTP": 24,
+    "workerSafety": 12,
+    "connectorTLSAndSOCKS": 11,
+    "legacyReportingHTTP": 36,
+    "legacyReportingSafety": 20,
+    "backupRestoreIntegration": 102,
+    "updateScriptMocks": 8,
+    "powershellSyntaxScripts": 30,
+    "legacyTablesPreserved": 60,
+    "legacyRowsPreserved": 19830,
+    "real120MinuteSoak": false,
+    "nativeWindows": false,
+    "nativeVMwareOrDockerTargets": false,
+    "linuxTemplateRegistrationCLI": 4,
+    "deliveredRecoveryCLIRarVerification": true
+  },
+  "previousCountsAreHistorical": "Original R14 release data is preserved verbatim in docs/history/RELEASE-RayatSecure-R14-HISTORY.json",
+  "currentBackupRegression": {
+    "passed": 102,
+    "privateReferencesAndRubricsRestored": true,
+    "managedAssignmentsAndAbsoluteDeadlineRestored": true,
+    "nativeWindowsExecuted": false,
+    "evidence": "docs/qa-r15/backup-restore.json"
+  },
+  "rebrand": {
+    "scope": "all source, assets, binaries, videos, docs, manifests",
+    "verified": "zero legacy occurrences in source/binaries/assets; gzip+brotli sidecars rebuilt"
+  },
+  "bugfixes": [
+    "BackupCrypto magic must stay 8 bytes (RSecBK01) — decryption was broken by rename",
+    "RichText prefix slice must use prefix length not 8",
+    "RayatSecure{} personal flag aligned with tests",
+    "certificate NumberPattern uses RayatSecure- prefix"
+  ]
+}

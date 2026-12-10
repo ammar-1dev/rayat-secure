@@ -1,0 +1,106 @@
+{
+  "patch": "0.8 Content Studio",
+  "date": "2026-11-08",
+  "appliedTo": "CyberLabs-0.7-Audit-Ready-Windows.zip (delivered audit-ready tree)",
+  "userIntent": [
+    "Implement the shared ChatGPT suggestions as completely as possible",
+    "Be able to edit anything in the platform through a unified Content Studio",
+    "Add images to labs and tests (questions/options/sections)",
+    "Cover image must be added inside the lab creation wizard with name and description, not as a separate later feature",
+    "Defer isolated labs and AI assistant, documenting their exact requirements",
+    "Deliver one complete next version"
+  ],
+  "newBackendFiles": [
+    "backend/src/CyberLabs.Api/Studio/StudioStore.cs",
+    "backend/src/CyberLabs.Api/Studio/LabQuality.cs",
+    "backend/src/CyberLabs.Api/Studio/Skills.cs",
+    "backend/src/CyberLabs.Api/Studio/Analytics.cs",
+    "backend/src/CyberLabs.Api/Studio/StudioEndpoints.cs",
+    "backend/tests/CyberLabs.Tests/StudioTests.cs"
+  ],
+  "modifiedBackendFiles": [
+    "backend/src/CyberLabs.Domain/Models.cs",
+    "backend/src/CyberLabs.Api/ContentAuthoring.cs",
+    "backend/src/CyberLabs.Api/FileVault.cs",
+    "backend/src/CyberLabs.Api/CatalogEndpoints.cs",
+    "backend/src/CyberLabs.Api/PlayEndpoints.cs",
+    "backend/src/CyberLabs.Api/PreviewEndpoints.cs",
+    "backend/src/CyberLabs.Api/AssetEndpoints.cs",
+    "backend/src/CyberLabs.Api/LabPackages.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditCatalog.cs",
+    "backend/src/CyberLabs.Api/Program.cs"
+  ],
+  "newFrontendFiles": [
+    "frontend/src/AssetPicker.tsx",
+    "frontend/src/Studio.tsx",
+    "frontend/src/Skills.tsx",
+    "frontend/src/Analytics.tsx",
+    "frontend/src/Notifications.tsx",
+    "frontend/src/Workspace.tsx",
+    "frontend/src/Roadmap.tsx",
+    "frontend/src/studio.css"
+  ],
+  "modifiedFrontendFiles": [
+    "frontend/src/LabCreateWizard.tsx",
+    "frontend/src/Builder.tsx",
+    "frontend/src/Player.tsx",
+    "frontend/src/RichBuilder.tsx",
+    "frontend/src/PublicPages.tsx",
+    "frontend/src/App.tsx",
+    "frontend/package.json",
+    "frontend/package-lock.json"
+  ],
+  "newDocuments": [
+    "docs/CONTENT-STUDIO-AR.md",
+    "docs/CONTENT-STUDIO-TESTING-AR.md",
+    "docs/CONTENT-STUDIO-ROADMAP-AR.md",
+    "CONTENT-STUDIO-PATCH.json",
+    "RELEASE-0.8.json",
+    "STATUS.md (workspace root, updated)"
+  ],
+  "rebuiltOutputs": [
+    "backend/src/CyberLabs.Api/wwwroot",
+    "runtime/wwwroot",
+    "runtime/CyberLabs.Api.dll",
+    "runtime/CyberLabs.Api.pdb",
+    "docs/FILE-INVENTORY.csv",
+    "docs/FILE-GUIDE-AR.md",
+    "docs/CyberLabs-Guide-AR.html",
+    "docs/CyberLabs-Operations-AR.docx",
+    "MANIFEST.sha256"
+  ],
+  "audit": {
+    "actionsBefore": 98,
+    "actionsAdded": 16,
+    "actionsAfter": 114,
+    "catalogComplete": true,
+    "secretsNeverLogged": true,
+    "answerKeysNeverSentToPlayer": true
+  },
+  "security": {
+    "studioRoot": "<root>/.local/studio",
+    "outsideWwwrootEnforcedAtStartup": true,
+    "noNewDatabaseTable": true,
+    "noEfMigration": true,
+    "imageAssetsValidatedOnSave": true,
+    "imageAssetsProtectedOnDelete": true,
+    "examImagesRequireRun": true,
+    "maintenanceBlocksOnly": ["POST /api/auth/register", "POST */publish", "POST /api/manage/labs"]
+  },
+  "verification": {
+    "solutionBuild": "0 Warning(s), 0 Error(s)",
+    "unitTests": "404/404",
+    "release07Integration": "SUCCESS 103 checks in final run (99-108 across fresh roots), EXIT=0",
+    "auditIntegration": "SUCCESS 97 audit checks, EXIT=0",
+    "frontendBuild": "Vite 8.3.3 OK on Node 24.11.1",
+    "manifest": "sha256sum -c: 0 failed"
+  },
+  "notExecuted": [
+    "native Windows .cmd / updater / service",
+    "DPAPI / DACL / Rar.exe / CyberLabs.Backup.Integration",
+    "Playwright browser journeys on new UI",
+    "100 to 300 concurrent-user load",
+    "Docker containers or isolated labs",
+    "external AI provider integration"
+  ]
+}

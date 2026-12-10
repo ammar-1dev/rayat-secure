@@ -1,0 +1,77 @@
+using System.Security.Cryptography;
+using CyberLabs.Domain;
+using CyberLabs.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+namespace CyberLabs.Api;
+
+public static class SimulationService {
+ public static void Author(User u){Rules.Require(u.Active&&u.Approval=="Approved"&&u.Role is "Doctor" or "Admin" or "SuperAdmin","مركز المحاكيات للمؤلفين المخوّلين فقط.","FORBIDDEN",403);if(u.Role=="Admin")Security.Catalog(u);}
+ public static void Manage(User u,SimulationPackage p){Author(u);Rules.Require(u.Id==p.OwnerId||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog,"لا تملك تعديل هذه الإضافة.","FORBIDDEN",403);}
+ public static string Client(HttpContext c){var key=c.Request.Headers["X-RayatSecure-Tab"].ToString();Rules.Require(key.Length==64&&key.All(Uri.IsHexDigit),"معرّف نافذة المنصة مطلوب.","SIMULATION_CLIENT_REQUIRED",400);return key;}
+ public static SimActivity Spec(SimulationSession s)=>Json.Read<SimActivity>(s.Specification);
+ public static SimState State(SimulationSession s)=>Json.Read<SimState>(s.State);
+ public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:new SimGoal{Title="فحص",Kind="Flag"};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
+ public static void Check(SimActivity a){var errors=SimRules.Validate(a);Rules.Require(errors.Count==0,string.Join("\n",errors));_ = SimulationEngine.Create(a,"RAYAT{preview-check}");}
+ public static object Public(SimActivity? a)=>a==null?new{}:(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind})},
+   board=a.Environment.Engine==CyberLabs.Domain.CustomEngine.Key&&a.Environment.Board=="esp32"
+     ? new{a.Environment.Board,components=a.Environment.Components,unlockPoints=a.Environment.UnlockPoints,serialFlags=a.Environment.Flags.Select(f=>new{f.Key,f.Title,f.Hint,command=f.SerialCommand})}
+     : null};
+ public static void Schedule(SimulationSession s,SimActivity spec,DateTime now){
+  if(s.Status is "Expired" or "Submitted"){s.NextCheckAt=null;return;}
+  DateTime? next=s.LeaseUntil;
+  if(spec.ClockPolicy=="Wall")next=Min(next,s.CreatedAt.AddMinutes(spec.Minutes));
+  if(s.Deadline is DateTime d)next=Min(next,d);
+  if(s.Status=="Open")next=Min(next,now.AddSeconds(SimClock.Remaining(s,spec,now)));
+  s.NextCheckAt=next;
+ }
+ static DateTime Min(DateTime? a,DateTime b)=>a.HasValue&&a.Value<b?a.Value:b;
+ public static async Task Settle(SimulationSession s,AppDb db){
+  var spec=Spec(s);var now=DateTime.UtcNow;SimClock.Settle(s,spec,now);
+  if(s.Status=="Expired"&&s.AttemptId is Guid aid){var a=await db.Attempts.SingleAsync(a=>a.Id==aid);if(a.SubmittedAt==null){var r=await db.Runs.SingleAsync(r=>r.Id==a.RunId);var lab=await db.Labs.SingleAsync(l=>l.Id==r.LabId);await SubmitAttempt(a,r,Json.Read<Definition>(lab.Definition),db);}}
+  Schedule(s,spec,now);
+ }
+ public static async Task<(Run?,Lab?,Definition?,Section?,Attempt?)> Access(SimulationSession s,User u,HttpContext c,AppDb db,bool interactive){
+  Rules.Require(s.OwnerId==u.Id,"جلسة غير موجودة.","NOT_FOUND",404);
+  if(s.Preview){Author(u);return(null,null,null,null,null);}
+  var(r,l,d)=await PlayEndpoints.Access(s.RunId!.Value,u,db,false);var section=d.Sections().Single(x=>x.Id==s.SectionId);
+  Attempt? attempt=null;if(s.AttemptId is Guid aid){attempt=await db.Attempts.SingleAsync(a=>a.Id==aid);await AssessmentMonitor.Bound(attempt,c,db);}
+  if(r.RoomId is Guid rid){await db.Lock(rid);var room=await db.Rooms.SingleAsync(x=>x.Id==rid);s.Deadline=Min(s.Deadline,room.ExpiresAt??DateTime.MaxValue);if(room.Status!="Active")s.Deadline=Min(s.Deadline,room.ClosedAt??DateTime.UtcNow);}
+  if(interactive){Rules.Require(r.FinishedAt==null,"تم تثبيت نتيجة هذا التشغيل.","RUN_FINISHED",409);Rules.Require(r.RoomId!=null||l.Published&&!l.Archived,"اللاب غير متاح.","LAB_UNAVAILABLE",409);if(attempt!=null)AssessmentMonitor.Writable(attempt);}
+  return(r,l,d,section,attempt);
+ }
+ public static async Task<object> View(SimulationSession s,AppDb db){
+  var spec=Spec(s);var state=State(s);var e=spec.Environment;var now=DateTime.UtcNow;Attempt? attempt=s.AttemptId.HasValue?await db.Attempts.SingleAsync(a=>a.Id==s.AttemptId):null;
+  var held=attempt!=null&&AssessmentProtection.Held(attempt,now);
+  var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
+  return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),transcript=held?[]:state.Transcript,
+   earned=state.Earned,unlocked=state.Unlocked,serialOut=held?"":state.SerialOut,sketch=state.Sketch,compiled=state.Compiled,uploaded=state.Uploaded,
+   components=state.Components,
+   goals=spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",complete=!held&&SimulationEngine.Goal(g,e,state)}),
+   files=held?[]:state.Files.Where(f=>f.Path!=state.Cwd&&f.Path.StartsWith(prefix)&&!f.Path[prefix.Length..].Contains('/')).OrderByDescending(f=>f.Directory).ThenBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),name=f.Path[prefix.Length..],f.Directory,bytes=f.Content.Length}).ToArray(),
+   devices=held?[]:state.Devices.Select(d=>new{d.Name,d.Interfaces}).ToArray(),links=e.Links,device=state.Device,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt),copyAllowed=true,pasteAllowed=false,leaseGraceSeconds=SimClock.LeaseSeconds};
+ }
+ public static async Task SubmitAttempt(Attempt a,Run r,Definition d,AppDb db){
+  if(a.SubmittedAt!=null)return;var session=await db.SimulationSessions.SingleOrDefaultAsync(s=>s.AttemptId==a.Id);var section=d.Sections().Single(s=>s.Id==a.SectionId);
+  if(session==null){a.SubmittedAt=DateTime.UtcNow;a.Passed=false;a.Percentage=0;a.AwardedPoints=0;await db.SaveChangesAsync();return;}
+  var spec=Spec(session);SimClock.Pause(session,spec,DateTime.UtcNow);var state=State(session);var percent=SimulationEngine.Percentage(spec,state);a.SubmittedAt=DateTime.UtcNow;a.Percentage=percent;a.Passed=percent>=section.Test.PassPercentage;
+  a.AwardedPoints=a.Passed?Math.Round(ContentRules.CorePoints(section)*(100-section.Test.Penalties[a.Number-1])/100,2):0;
+  session.SubmittedAt=a.SubmittedAt;session.Percentage=percent;session.Passed=a.Passed;session.ActiveSince=null;session.LeaseUntil=null;if(session.Status!="Expired")session.Status="Submitted";session.NextCheckAt=null;
+  db.Log(session.OwnerId,"SimulationAssessmentSubmitted",session.Id,Json.Write(new{session.RunId,session.ActivityId,session.Number,percent,a.Passed,a.AwardedPoints,serverGraded=true}));await db.SaveChangesAsync();
+  if(a.Passed&&r.FinishedAt==null)await LearningService.Record(r,d,section,section.Id,"PracticalAssessment",a.AwardedPoints,db);
+ }
+ public static async Task SubmitTraining(SimulationSession s,Run? r,Definition? d,Section? section,AppDb db){
+  var spec=Spec(s);var state=State(s);s.Percentage=SimulationEngine.Percentage(spec,state);s.Passed=s.Percentage==100;s.SubmittedAt=DateTime.UtcNow;SimClock.Pause(s,spec,DateTime.UtcNow);s.Status="Submitted";s.NextCheckAt=null;
+  if(s.Passed&&!s.Preview&&r!=null&&d!=null&&section!=null){var block=section.Blocks.Single(b=>b.Id==s.ActivityId);await LearningService.Record(r,d,section,block.Id,"Simulation",block.Points,db);}
+  db.Log(s.OwnerId,s.Preview?"SimulationPreviewSubmitted":"SimulationTrainingSubmitted",s.Id,Json.Write(new{s.Percentage,s.Passed,serverGraded=true}));
+ }
+}
+
+public sealed class SimulationLifecycle(IServiceScopeFactory scopes,OperationGate gate,ILogger<SimulationLifecycle> logger):BackgroundService {
+ protected override async Task ExecuteAsync(CancellationToken token){using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));while(!token.IsCancellationRequested){try{
+  using var lease=gate.TryRead();if(gate.Root==null||lease!=null&&!gate.Maintenance){await using var scope=scopes.CreateAsyncScope();var db=scope.ServiceProvider.GetRequiredService<AppDb>();if(await db.Database.CanConnectAsync(token)&&!(await db.Database.GetPendingMigrationsAsync(token)).Any()){
+   var ids=await db.SimulationSessions.AsNoTracking().Where(s=>s.NextCheckAt!=null&&s.NextCheckAt<=DateTime.UtcNow).OrderBy(s=>s.NextCheckAt).Take(100).Select(s=>new{s.Id,s.OwnerId}).ToListAsync(token);
+   foreach(var item in ids){await using var tx=await db.Database.BeginTransactionAsync(token);await db.Lock(item.OwnerId);var s=await db.SimulationSessions.SingleAsync(x=>x.Id==item.Id,token);await SimulationService.Settle(s,db);await db.SaveChangesAsync(token);await tx.CommitAsync(token);db.ChangeTracker.Clear();}
+  }}
+ }catch(OperationCanceledException)when(token.IsCancellationRequested){break;}catch(Exception ex){logger.LogError(ex,"Simulation lifecycle will retry without deleting state");}
+ try{if(!await timer.WaitForNextTickAsync(token))break;}catch(OperationCanceledException){break;}}}
+}

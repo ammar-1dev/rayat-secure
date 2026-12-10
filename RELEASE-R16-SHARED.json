@@ -1,0 +1,70 @@
+{
+  "status": "PASS_SOFTWARE_BUILD_NATIVE_ACCEPTANCE_PENDING",
+  "base": "exact complete R15 supplied by user",
+  "baseFiles": 1948,
+  "baseArchiveSha256": "44f4c7ef493ef77d338c570c8868a1a099b000ea4c51df878a74cdda6b698efb",
+  "backend": {
+    "total": 1009,
+    "passed": 1009,
+    "failed": 0,
+    "skipped": 0,
+    "trxSha256": "57822fbff073a52010a13c0dc0007b6e5b036ff0db0e4b4f9f4745a153750582"
+  },
+  "frontend": {
+    "total": 339,
+    "passed": 339,
+    "failed": 0,
+    "productionBuild": "PASS"
+  },
+  "guestHelperSoftwareTests": 12,
+  "activationParserPurePlanTests": 20,
+  "freshCrossPublishes": [
+    "Windows API",
+    "Windows Transfer",
+    "Windows Recovery",
+    "Windows agent",
+    "Linux agent additional",
+    "Windows self-contained full-trim single-exe connector"
+  ],
+  "originalLaunchersAndAgeToolsPreserved": true,
+  "originalCompleteHtmlWordGuidesPreserved": true,
+  "sourceAndFrontendUnrelatedFunctionalChanges": false,
+  "privateDataOrKeysOrVmDisksBundled": false,
+  "userDevicesChanged": false,
+  "nativeWindowsExecuted": false,
+  "nativeVmwareExecuted": false,
+  "productionTlsOrPacketIsolationAccepted": false,
+  "nativeLoadOr120MinuteSoakExecuted": false,
+  "actualPublishedManagedApiOnLinux": {
+    "freshSyntheticPostgres": 17,
+    "migrationCount": 18,
+    "health": "ok",
+    "physicalFilesSha256Matched": 73,
+    "gzipAssets": 48,
+    "brotliAssets": 48,
+    "compressedNeighbours": {
+      "gzip": 65,
+      "brotli": 65
+    },
+    "nativeWindowsExecution": false,
+    "institutionalOrOriginalDatabaseAccessed": false
+  },
+  "dependencyClosureAndPeChecks": "PASS",
+  "basePreservation": {
+    "originalFiles": 1948,
+    "classifications": {
+      "UNCHANGED_BYTE_IDENTICAL": 1752,
+      "UPDATED_CURRENT_VERSION": 55,
+      "REGENERATED_RELEASE_MANIFEST": 1,
+      "REGENERATED_COMPLETE_INVENTORY": 2,
+      "RETIRED_GENERATED_WEB_WITH_REPLACEMENT": 138
+    },
+    "unexplainedMissing": 0,
+    "originalGuidesToolsAndCmdByteIdentical": true,
+    "restoredPreviouslyMissingNonObsoleteFiles": 1006
+  },
+  "frontendImportClosure": {
+    "literalLocalReferences": 184,
+    "missing": 0
+  }
+}

@@ -1,0 +1,28 @@
+# الاستبعاد حاجز أساسي: لا تدخل بيانات الأجهزة أو مفاتيح النسخ في صورة Docker.
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/test-results
+.git
+.local
+backups
+storage
+runtime
+tools
+docs
+*.zip
+*.age
+*.dump
+*.pfx
+*.log
+**/appsettings.Local.json
+**/.env
+**/*.key
+**/transfer-key.txt
+**/wwwroot
+
+# 0.6 private local backup data
+.vault/
+**/*.rayatplugin
+**/*.rar

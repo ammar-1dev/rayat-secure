@@ -1,0 +1,280 @@
+/* ============================================================
+   LaserLogoLoader — رسم شعار RayatSecure بالليزر (خفيف، صفر مكتبات)
+   ============================================================ */
+
+.vg-laser {
+  --ll-size: 200px;
+  --ll-laser: #00A8A8;          /* خط الليزر */
+  --ll-laser-hot: #00C2C2;      /* قلب الخط */
+  --ll-spark: #5CFF9D;          /* وميض النيون */
+  --ll-fill-a: rgba(0,168,168,.16);
+  --ll-fill-b: rgba(37,99,235,.10);
+  --ll-text: #334155;
+  --ll-ring: rgba(11,25,44,.18);
+  --ll-aura: rgba(0,168,168,.10);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  color: var(--ll-text);
+}
+
+/* الوضع الداكن */
+html[data-theme=dark] .vg-laser,
+html:not([data-theme=light]) .vg-laser {
+  --ll-laser: #7cddd0;
+  --ll-laser-hot: #b6fff4;
+  --ll-spark: #5cff9d;
+  --ll-fill-a: rgba(124,221,208,.18);
+  --ll-fill-b: rgba(142,196,242,.12);
+  --ll-text: #a9c8d4;
+  --ll-ring: rgba(124,221,208,.16);
+  --ll-aura: rgba(124,221,208,.10);
+}
+
+/* ── المسرح ─────────────────────────────────────────────── */
+.vg-laser-stage {
+  position: relative;
+  width: var(--ll-size);
+  height: var(--ll-size);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.vg-laser-aura {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ll-aura), transparent 70%);
+  filter: blur(10px);
+  animation: ll-aura 3.6s ease-in-out infinite;
+}
+
+/* حلقات HUD هادئة */
+.vg-laser-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--ll-ring);
+  pointer-events: none;
+}
+.vg-laser-ring.r1 { inset: 2%; border-style: dashed; animation: ll-spin 24s linear infinite; }
+.vg-laser-ring.r2 { inset: 13%; border-style: dotted; opacity: .7; animation: ll-spin 32s linear infinite reverse; }
+
+/* ── الشعار ─────────────────────────────────────────────── */
+.vg-laser-mark {
+  position: relative;
+  width: 74%;
+  height: 74%;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* التعبئة النهائية: تظهر عند اكتمال الرسم ثم تتلاشى */
+.vg-laser-fill {
+  opacity: 0;
+  animation: ll-fill 3.6s ease-in-out infinite;
+}
+
+/* خطوط الليزر */
+.vg-laser-stroke {
+  fill: none;
+  stroke: var(--ll-laser);
+  stroke-width: 7;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+  /* pathLength=1 يجعل التقدم موحدًا مهما اختلف طول المسار */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ll-draw 3.6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+/* وميض النيون بعد اكتمال الرسم */
+.vg-laser-strokes {
+  animation: ll-flash 3.6s ease-in-out infinite;
+}
+
+/* نقطة الليزر (رأس الرسم) */
+.vg-laser-head {
+  fill: var(--ll-laser-hot);
+  filter: drop-shadow(0 0 10px var(--ll-laser)) drop-shadow(0 0 20px var(--ll-laser));
+  opacity: 0;
+  animation: ll-head 3.6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+
+/* ── التسمية + مؤشر الطرفية ─────────────────────────────── */
+.vg-laser-label {
+  margin: 0;
+  font: 500 12.5px/1.6 'Space Grotesk', 'RayatSecure Arabic', sans-serif;
+  letter-spacing: .2px;
+  color: var(--ll-text);
+  text-align: center;
+  animation: ll-think 2.1s ease-in-out infinite;
+}
+.vg-laser-cursor {
+  display: inline-block;
+  margin-inline-start: 3px;
+  color: var(--ll-laser);
+  font-weight: 700;
+  animation: ll-caret 1.05s steps(1) infinite;
+}
+
+/* ── الجسيمات تطفو للخارج ───────────────────────────────── */
+.vg-laser-particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.vg-laser-particles > i {
+  --a: calc(var(--i) * 36deg);
+  --d: calc(42% + (var(--i) - 5) * 1.6%);
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 3.5px; height: 3.5px;
+  margin: -1.75px;
+  border-radius: 50%;
+  background: var(--ll-laser);
+  box-shadow: 0 0 6px var(--ll-laser);
+  opacity: 0;
+  animation: ll-drift 3.6s cubic-bezier(.25, .6, .4, 1) infinite;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+
+/* ── الحركات ────────────────────────────────────────────── */
+@keyframes ll-draw {
+  0%        { stroke-dashoffset: 1; opacity: 1; }
+  47%       { stroke-dashoffset: 0; opacity: 1; }   /* ≈1.7s */
+  70%       { stroke-dashoffset: 0; opacity: 1; }
+  100%      { stroke-dashoffset: 0; opacity: 0; }   /* تلاشٍ */
+}
+@keyframes ll-fill {
+  0%, 44%   { opacity: 0; }
+  56%       { opacity: .55; }
+  70%       { opacity: .55; }
+  100%      { opacity: 0; }
+}
+@keyframes ll-flash {
+  0%, 46%   { filter: drop-shadow(0 0 3px var(--ll-laser)); }
+  52%       { filter: drop-shadow(0 0 14px var(--ll-spark)) drop-shadow(0 0 30px var(--ll-spark)); }
+  62%       { filter: drop-shadow(0 0 6px var(--ll-laser)); }
+  100%      { filter: drop-shadow(0 0 3px var(--ll-laser)); }
+}
+@keyframes ll-head {
+  0%        { opacity: 0; }
+  6%        { opacity: 1; }
+  46%       { opacity: 1; }
+  52%       { opacity: 0; }
+  100%      { opacity: 0; }
+}
+@keyframes ll-aura {
+  0%, 100%  { opacity: .5; transform: scale(.96); }
+  52%       { opacity: 1;  transform: scale(1.05); }
+}
+@keyframes ll-think {
+  0%, 100%  { opacity: 1; }
+  50%       { opacity: .45; }
+}
+@keyframes ll-caret {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes ll-drift {
+  0%   { opacity: 0; transform: rotate(var(--a)) translateX(12%) scale(.5); }
+  20%  { opacity: .85; }
+  70%  { opacity: .5; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(1); }
+}
+@keyframes ll-spin { to { transform: rotate(360deg); } }
+
+/* ── وضع "يبقى مرسومًا" (شاشة انتظار طويلة) ─────────────── */
+.vg-laser-hold .vg-laser-stroke { animation: ll-draw-hold 2.4s ease-out forwards; }
+.vg-laser-hold .vg-laser-fill   { animation: ll-fill-hold 2.4s ease-out forwards; }
+.vg-laser-hold .vg-laser-strokes{ animation: ll-flash-hold 2.4s ease-out forwards; }
+.vg-laser-hold .vg-laser-head   { animation: ll-head-hold 2.4s ease-out forwards; }
+@keyframes ll-draw-hold { 0% { stroke-dashoffset: 1; opacity: 1; } 78% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ll-fill-hold { 0%, 78% { opacity: 0; } 92% { opacity: .7; } 100% { opacity: .55; } }
+@keyframes ll-flash-hold { 0%, 78% { filter: drop-shadow(0 0 3px var(--ll-laser)); } 86% { filter: drop-shadow(0 0 16px var(--ll-spark)) drop-shadow(0 0 34px var(--ll-spark)); } 100% { filter: drop-shadow(0 0 4px var(--ll-laser)); } }
+@keyframes ll-head-hold { 0% { opacity: 0; } 5% { opacity: 1; } 78% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+/* ── إتاحة ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .vg-laser-stroke { animation: none !important; stroke-dashoffset: 0; }
+  .vg-laser-fill { animation: none !important; opacity: .55; }
+  .vg-laser-strokes, .vg-laser-head, .vg-laser-particles > i,
+  .vg-laser-ring, .vg-laser-aura { animation: none !important; }
+  .vg-laser-head { opacity: 0; }
+  .vg-laser-particles > i { opacity: .35; transform: rotate(var(--a)) translateX(32%); }
+  .vg-laser-label { animation: none !important; opacity: 1; }
+}
+html[data-motion=reduced] .vg-laser-stroke { animation: none !important; stroke-dashoffset: 0; }
+html[data-motion=reduced] .vg-laser-fill { animation: none !important; opacity: .55; }
+html[data-motion=reduced] .vg-laser-particles > i,
+html[data-motion=reduced] .vg-laser-ring,
+html[data-motion=reduced] .vg-laser-aura,
+html[data-motion=reduced] .vg-laser-head { animation: none !important; }
+html[data-motion=reduced] .vg-laser-label { animation: none !important; opacity: 1; }
+
+/* ── تكييف الأحجام ─────────────────────────────────────── */
+.vg-wait-card .vg-laser { --ll-size: 210px; }
+.vg-inline-loading .vg-laser { --ll-size: 168px; }
+.vg-welcome-loading .vg-laser { --ll-size: 132px; gap: 12px; }
+.vg-laser-sm { --ll-size: 96px; gap: 10px; }
+.vg-laser-sm .vg-laser-label { font-size: 11px; }
+
+/* ============================================================
+   خلفية شاشة الانتظار — الوضع الفاتح على Ice Blue #F4F7F9 بالضبط
+   (القاعدة الأصلية تضمّ [data-theme=light] في مجموعة الداكن فتغلبه)
+   ============================================================ */
+.vg-wait-overlay[data-theme=light],
+html[data-theme=light] .vg-wait-overlay {
+  background: rgba(244, 247, 249, .92) !important;
+  backdrop-filter: blur(12px) saturate(.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(.72) !important;
+  color: #0B192C !important;
+}
+/* الداكن: أعمق وأهدأ قليلًا */
+.vg-wait-overlay[data-theme=dark],
+html[data-theme=dark] .vg-wait-overlay,
+html:not([data-theme=light]) .vg-wait-overlay {
+  background: rgba(4, 10, 20, .82) !important;
+  backdrop-filter: blur(13px) brightness(.6) saturate(.8) !important;
+  -webkit-backdrop-filter: blur(13px) brightness(.6) saturate(.8) !important;
+}
+
+/* في الوضع الفاتح: النص والتوهج أغمق قليلًا ليقرأ على Ice Blue */
+.vg-wait-overlay[data-theme=light] .vg-laser-label { color: #334155 !important; }
+.vg-wait-overlay[data-theme=light] .vg-laser-cursor { color: #00796B !important; }
+
+/* خط الليزر أعرض قليلًا في الأحجام الصغيرة ليُقرأ */
+.vg-laser-sm .vg-laser-stroke { stroke-width: 8.5; }
+
+/* ============================================================
+   تصحيح الترتيب: قاعدة الداكن أعلاه كانت تُطابق html بلا سمة فتلغي
+   الوضع الفاتح. القاعدة الأخيرة تحسم بالسمة على الحاوية نفسها.
+   ============================================================ */
+.vg-wait-overlay[data-theme=light],
+html[data-theme=light] .vg-wait-overlay[data-theme=light],
+html:not([data-theme=light]) .vg-wait-overlay[data-theme=light],
+html[data-theme=light] .vg-wait-overlay {
+  background: rgba(244, 247, 249, .93) !important;
+  backdrop-filter: blur(13px) saturate(.7) brightness(1.02) !important;
+  -webkit-backdrop-filter: blur(13px) saturate(.7) brightness(1.02) !important;
+  color: #0B192C !important;
+}
+.vg-wait-overlay[data-theme=light] .vg-laser { --ll-text: #334155; }
+.vg-wait-overlay[data-theme=light] .vg-laser-label { color: #334155 !important; }
+.vg-wait-overlay[data-theme=light] .vg-laser-cursor { color: #00796B !important; }
+
+/* ══════════ دوران دائري للشعار (طلب المستخدم) ══════════
+   الشعار يدور ببطء حول مركزه أثناء الرسم وبعده — حركة دائرية هادئة. */
+.vg-laser-mark {
+  animation: vg-laser-orbit 9s linear infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes vg-laser-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+/* الحلقات تتحرك في الاتجاه المعاكس لتقوية الإحساس الدائري */
+.vg-laser-ring.r1 { animation-duration: 16s !important; }
+.vg-laser-ring.r2 { animation-duration: 22s !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-laser-mark { animation: none !important; }
+}
+html[data-motion=reduced] .vg-laser-mark { animation: none !important; }

@@ -1,0 +1,1 @@
+<Project><PropertyGroup><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile><Version>0.14.0</Version><Deterministic>true</Deterministic><RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers></PropertyGroup></Project>

@@ -1,0 +1,23 @@
+# EXAMPLE ONLY — not a website installer and never installed automatically.
+# Replace paths with your already prepared guest-only website and its own non-root account.
+[Unit]
+Description=RayatSecure prepared shop training site
+After=network.target
+
+[Service]
+Type=simple
+User=rayatsecure-shop
+Group=rayatsecure-shop
+WorkingDirectory=/opt/rayatsecure/shop
+ExecStart=/opt/rayatsecure/shop/venv/bin/python /opt/rayatsecure/shop/app.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rayatsecure-shop
+
+# No [Install] section: the prepared site is started/stopped explicitly by the controller.
+# The site must listen on its approved guest port and implement a real /health check.
+# These guest restrictions do NOT replace external VMnet/firewall/gateway enforcement.

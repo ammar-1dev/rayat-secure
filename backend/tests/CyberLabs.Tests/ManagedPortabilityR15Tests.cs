@@ -1,0 +1,11 @@
+using CyberLabs.Api;
+using CyberLabs.Domain;
+namespace CyberLabs.Tests;
+public class ManagedPortabilityR15Tests {
+ static Definition Task(Section section)=>new(){Modules=[new(){Sections=[section]}]};
+ [Theory][InlineData("Static")][InlineData("LinkPool")][InlineData("ZipPool")][InlineData("ManagedEnvironment")]
+ public void New_capabilities_never_masquerade_as_an_old_lab_package(string mode){var s=new Section{Type="Task",TaskMode=mode};if(mode=="Static")s.Flags=[new(){FlagHash=new string('A',64)}];else if(mode!="ManagedEnvironment")s.TaskVariants=[new(){Flags=[new(){FlagHash=new string('A',64)}]}];var d=Task(s);Assert.Equal((4,"0.14.0-managed1"),LabPackages.FormatFor(d));Assert.True(LabPackages.Supports(4,"0.14.0-managed1",d));foreach(var old in new[]{(1,"0.7.0"),(2,"0.11.0-sim1"),(3,"0.12.0-local1")})Assert.False(LabPackages.Supports(old.Item1,old.Item2,d));}
+ [Fact] public void Older_lab_definitions_keep_original_export_formats(){var d=Task(new(){Type="Task"});Assert.Equal((1,"0.7.0"),LabPackages.FormatFor(d));d.Modules[0].Sections[0].Type="Practical";Assert.Equal((2,"0.11.0-sim1"),LabPackages.FormatFor(d));d.Assistant=new();Assert.Equal((3,"0.12.0-local1"),LabPackages.FormatFor(d));Assert.True(LabPackages.Supports(3,"0.12.0-local1",d));}
+ [Fact] public void Flag_remapping_preserves_verifiers_weights_requirement_and_local_template_identity(){var template=Guid.NewGuid();var s=new Section{Type="Task",TaskMode="ManagedEnvironment",MinimumFlags=1,SequentialFlags=true,Flags=[new(){Key="USER",Points=4,Required=false,FlagHash=new string('A',64)},new(){Key="ROOT",Points=6}],Managed=new(){TemplateIds=[template]}};var d=Task(s);var copy=LabPackages.Remap(d,new()).Modules[0].Sections[0];Assert.NotEqual(s.Id,copy.Id);Assert.NotEqual(s.Flags[0].Id,copy.Flags[0].Id);Assert.Equal(s.Flags[0].FlagHash,copy.Flags[0].FlagHash);Assert.Equal(4,copy.Flags[0].Points);Assert.False(copy.Flags[0].Required);Assert.Equal("USER",copy.Flags[0].Key);Assert.Equal(1,copy.MinimumFlags);Assert.True(copy.SequentialFlags);Assert.Equal(template,copy.Managed.TemplateIds[0]);}
+ [Fact] public void Unknown_portable_release_or_format_is_refused(){var d=Task(new(){Type="Task"});Assert.False(LabPackages.Supports(4,"0.13.0-managed1",d));Assert.False(LabPackages.Supports(5,"0.14.0-managed1",d));}
+}

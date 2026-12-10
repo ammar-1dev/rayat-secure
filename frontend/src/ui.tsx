@@ -1,0 +1,531 @@
+import type { CaptchaProof } from "./Captcha";
+import { BrandLoader } from "./Waiting";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useId,
+  createContext,
+  useContext,
+} from "react";
+import { api, refresh, setToken } from "./api";
+import {
+  AlertCircle,
+  X,
+  CheckCircle2,
+  ShieldCheck,
+  ArrowLeft,
+  Search,
+} from "lucide-react";
+import { Link, Navigate } from "react-router-dom";
+export type User = {
+  id: string;
+  username: string;
+  fullName: string;
+  universityId?: string;
+  academicYear: number;
+  studyProgram: string;
+  academicIdentityNeedsReview?: boolean;
+  role: string;
+  approval: string;
+  active: boolean;
+  catalog: boolean;
+  mustChangePassword: boolean;
+  avatarAssetId?: string;
+  backgroundId?: string;
+};
+const AuthContext = createContext<any>(null);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null),
+    [loading, setLoading] = useState(true),
+    [welcome, setWelcome] = useState<{ serial: number; name: string } | null>(null);
+  const loginSerial = useRef(0);
+  const dismissWelcome = useCallback(() => setWelcome(null), []);
+  useEffect(() => {
+    let live = true;
+    refresh()
+      .then((x) => {
+        if (live) setUser(x.user);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    const expire = () => { setUser(null); setWelcome(null); };
+    window.addEventListener("session-expired", expire);
+    return () => {
+      live = false;
+      window.removeEventListener("session-expired", expire);
+    };
+  }, []);
+  const login = async (
+    username: string,
+    password: string,
+    captcha?: CaptchaProof,
+  ) => {
+    const x = await api("/auth/login", "POST", { username, password, captcha });
+    setToken(x.accessToken);
+    setUser(x.user);
+    // Explicit successful logins only — no persistent “seen” flag, and never refresh().
+    setWelcome({ serial: ++loginSerial.current, name: x.user.fullName || x.user.username });
+    return x.user;
+  };
+  const logout = async () => {
+    try {
+      await api("/auth/logout", "POST");
+    } finally {
+      setToken("");
+      setUser(null);
+      setWelcome(null);
+    }
+  };
+  return (
+    <AuthContext.Provider value={{ user, loading, login, logout, setUser, welcome, dismissWelcome }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+export const useAuth = () =>
+  useContext(AuthContext) as {
+    user: User | null;
+    loading: boolean;
+    login: (u: string, p: string, captcha?: CaptchaProof) => Promise<User>;
+    logout: () => Promise<void>;
+    setUser: (x: User | null) => void;
+    welcome: { serial: number; name: string } | null;
+    dismissWelcome: () => void;
+  };
+export function Guard({
+  children,
+  roles,
+}: {
+  children: React.ReactNode;
+  roles?: string[];
+}) {
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (
+    user.mustChangePassword &&
+    location.pathname != "/account/change-password"
+  )
+    return <Navigate to="/account/change-password" replace />;
+  if (roles && !roles.includes(user.role))
+    return (
+      <Empty title="الوصول غير مسموح" text="هذا القسم غير متاح لدور حسابك." />
+    );
+  if (user.role === "Student" && user.approval !== "Approved")
+    return (
+      <Empty
+        title="حسابك قيد المراجعة"
+        text="يمكنك استخدام المنصة بعد موافقة إدارة الجامعة. إذا رُفض طلبك، راجع الإدارة."
+      />
+    );
+  return <>{children}</>;
+}
+export function useData<T = any>(path: string | null) {
+  const [data, setData] = useState<T | null>(null),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [version, setVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const controller = new AbortController();
+    if (!path) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError("");
+    api<T>(path, "GET", undefined, {signal: controller.signal})
+      .then((d) => {
+        if (live) setData(d);
+      })
+      .catch((e) => {
+        if (live && !controller.signal.aborted) setError(e.message);
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false; controller.abort();
+    };
+  }, [path, version]);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { data, error, loading, reload, setData };
+}
+const ToastContext = createContext<(s: string, bad?: boolean) => void>(
+  () => {},
+);
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [toasts, setToasts] = useState<
+    { id: number; text: string; bad: boolean }[]
+  >([]);
+  const show = useCallback((text: string, bad = false) => {
+    const id = Date.now() + Math.random();
+    setToasts((t) =>
+      [...t.filter((x) => x.text !== text), { id, text, bad }].slice(-3),
+    );
+    if (!bad)
+      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6500);
+  }, []);
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      <div className="toasts">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            role={t.bad ? "alert" : "status"}
+            className={"toast " + (t.bad ? "bad" : "")}
+          >
+            {t.bad ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}
+            <span>{t.text}</span>
+            <button
+              aria-label="إغلاق"
+              className="icon"
+              onClick={() => setToasts((x) => x.filter((i) => i.id !== t.id))}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+export const useToast = () => useContext(ToastContext);
+export function useAction() {
+  const [busy, setBusy] = useState(false),
+    toast = useToast();
+  const locked = useRef(false);
+  const run = async (fn: () => Promise<unknown>, success?: string) => {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    try {
+      await fn();
+      if (success) toast(success);
+    } catch (e) {
+      if((e as any).status!==429&&(e as any).code!=="COOLDOWN")toast((e as Error).message, true);
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  };
+  return { busy, run };
+}
+export function Loading({ label }: { label?: string } = {}) {
+  return (
+    <div className="empty vg-inline-loading" role="status" aria-label={label || "جاري الانتظار"} aria-busy="true">
+      <BrandLoader label={label || "جاري الانتظار"} />
+    </div>
+  );
+}
+export function ErrorBox({
+  text,
+  retry,
+}: {
+  text: string;
+  retry?: () => void;
+}) {
+  return (
+    <div className="error" role="alert">
+      <AlertCircle size={20} />
+      <span>{text}</span>
+      {retry && <button onClick={retry}>إعادة المحاولة</button>}
+    </div>
+  );
+}
+export function Empty({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <ShieldCheck size={42} />
+      <h3>{title}</h3>
+      {text && <p>{text}</p>}
+      {children}
+    </div>
+  );
+}
+export function Heading({
+  eyebrow,
+  title,
+  text,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="page-heading">
+      <div>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h1>{title}</h1>
+        {text && <p>{text}</p>}
+      </div>
+      <div className="actions">{children}</div>
+    </div>
+  );
+}
+export function Field({
+  label,
+  children,
+  hint,
+  tour,
+}: {
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+  tour?: string;
+}) {
+  const hintId = useId();
+  return (
+    <div className="field" data-tour={tour}>
+      <label>
+        <span>{label}</span>
+        {React.Children.map(children, (child) =>
+          React.isValidElement(child) &&
+          typeof child.type === "string" &&
+          ["input", "textarea", "select"].includes(child.type)
+            ? React.cloneElement(child as React.ReactElement<any>, {
+                "aria-label": (child.props as any)["aria-label"] || label,
+                "aria-describedby": [(child.props as any)["aria-describedby"], hint ? hintId : ""].filter(Boolean).join(" ") || undefined,
+              })
+            : child,
+        )}
+      </label>
+      {hint && <small id={hintId}>{hint}</small>}
+    </div>
+  );
+}
+export function Modal({
+  title,
+  children,
+  onClose,
+  trackChanges = true,
+  resetChangesKey = 0,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onClose: () => void;
+  trackChanges?: boolean;
+  resetChangesKey?: number;
+}) {
+  const ref = useRef<HTMLElement | null>(null),
+    close = useRef(onClose);
+  const [changed,setChanged]=useState(false),[discard,setDiscard]=useState(false);
+  useEffect(()=>{setChanged(false);setDiscard(false)},[resetChangesKey]);
+  const askClose=()=>{if(discard)setDiscard(false);else if(changed)setDiscard(true);else onClose()};
+  close.current = askClose;
+  useEffect(()=>{if(discard)ref.current?.querySelector<HTMLButtonElement>('[data-discard] button')?.focus()},[discard]);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const elements = () =>
+      Array.from(
+        ref.current?.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]',
+        ) || [],
+      ).filter(
+        (e) => e.offsetParent !== null && getComputedStyle(e).opacity !== "0",
+      );
+    elements()[0]?.focus();
+    const fn = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close.current();
+      }
+      if (e.key === "Tab") {
+        const items = elements(),
+          first = items[0],
+          last = items.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", fn);
+    return () => {
+      document.removeEventListener("keydown", fn);
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
+  }, []);
+  return (
+    <div className="modal-bg" onClick={askClose}>
+      <section
+        ref={ref}
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-head">
+          <h2>{title}</h2>
+          <button className="icon" aria-label="إغلاق" onClick={askClose}>
+            <X />
+          </button>
+        </div>
+        {discard&&<div data-discard role="alert"><h3>تجاهل التعديلات وإغلاق النموذج؟</h3><p>البيانات التي لم تحفظها ستُفقد. لا نخزنها أو كلمات مرورك في المتصفح.</p><div className="actions"><button type="button" className="primary" onClick={()=>setDiscard(false)}>متابعة التعديل</button><button type="button" className="danger" onClick={onClose}>تجاهل وإغلاق</button></div></div>}
+        <div hidden={discard} onChangeCapture={()=>{if(trackChanges)setChanged(true)}}>{children}</div>
+      </section>
+    </div>
+  );
+}
+export const labels: Record<string, string> = {
+  Beginner: "مبتدئ", Intermediate: "متوسط", Advanced: "متقدم", Deadline:"موعد تسليم", Grade:"نتيجة تقييم", Achievement:"إنجاز", Library:"المكتبة", Lab:"لاب جديد", Security:"الأمان",
+  Student: "طالب",
+  Doctor: "دكتور",
+  Admin: "مشرف",
+  SuperAdmin: "مالك المنصة",
+  Pending: "بانتظار الموافقة",
+  Approved: "معتمد",
+  Rejected: "مرفوض",
+  Draft: "مسودة",
+  Active: "نشطة",
+  Closed: "مغلقة",
+  Expired: "منتهية",
+  Mixed: "لاب تعليمي",
+  Exam: "اختبار",
+  Explanation: "شرح",
+  SectionTest: "اختبار",
+  Practical: "تقييم عملي",
+  Simulation: "محاكاة",
+  Task: "تحدي CTF",
+  SingleChoice: "اختيار واحد",
+  MultipleChoice: "اختيارات متعددة",
+  TrueFalse: "صح / خطأ",
+  Text: "نص",
+  Image: "صورة",
+  Video: "فيديو",
+};
+export function Badge({ value }: { value: string }) {
+  return (
+    <span className={"badge " + value.toLowerCase()}>
+      {labels[value] || value}
+    </span>
+  );
+}
+export const date = (x: string | null) =>
+  x
+    ? new Date(x).toLocaleString("ar-YE", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "—";
+export function SearchInput({
+  value,
+  onChange,
+  placeholder = "ابحث…",
+}: {
+  value: string;
+  onChange: (x: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="search">
+      <Search size={18} />
+      <input
+        type="text"
+        aria-label={placeholder}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+export function Pager({
+  page,
+  total,
+  size = 12,
+  onChange,
+}: {
+  page: number;
+  total: number;
+  size?: number;
+  onChange: (p: number) => void;
+}) {
+  return (
+    <div className="pager">
+      <button disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        السابق
+      </button>
+      <span>
+        صفحة {page} من {Math.max(1, Math.ceil(total / size))}
+      </span>
+      <button
+        disabled={page * size >= total}
+        onClick={() => onChange(page + 1)}
+      >
+        التالي
+      </button>
+    </div>
+  );
+}
+export function Back({ to = "/" }: { to?: string }) {
+  return (
+    <Link className="back" to={to}>
+      العودة <ArrowLeft size={16} />
+    </Link>
+  );
+}
+
+export function useCatalog(collection?: string) {
+  const [data, setData] = useState<any[] | null>(null),
+    [error, setError] = useState("");
+  useEffect(() => {
+    let live = true; const controller=new AbortController();
+    (async () => {
+      let items: any[] = [];
+      let page = 1;
+      while (true) {
+        const x = await api(
+          "/labs?page=" +
+            page +
+            (collection ? "&collection=" + collection : ""), "GET", undefined,{signal:controller.signal},
+        );
+        items.push(...x.items);
+        if (!live || items.length >= x.total || x.items.length === 0) break;
+        page++;
+      }
+      if (live) setData(items);
+    })().catch((e) => {
+      if (live && !controller.signal.aborted) setError(e.message);
+    });
+    return () => {
+      live = false; controller.abort();
+    };
+  }, [collection]);
+  return { data, error };
+}
+
+export function usePagedList(path: string) {
+  const [page, setPage] = useState(1);
+  useEffect(() => setPage(1), [path]);
+  const q = useData(path + (path.includes("?") ? "&" : "?") + "page=" + page);
+  return {
+    ...q,
+    data: q.data?.items || null,
+    total: q.data?.total || 0,
+    page,
+    setPage,
+  };
+}

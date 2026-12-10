@@ -1,0 +1,17 @@
+
+/* ── RayatSecure R17 · بوابة الحالة والرقاقة (v3.1) ──────────────────────
+   لغة التصميم: زوايا منكسرة 24px 4px 24px 4px كما في formal.css.
+   لا دوائر موحّدة، لا ألوان ثابتة — كلها من متغيرات الثيم.        */
+.sim-status-gate{display:grid;gap:0;margin:0 0 11px;border:1px solid var(--sim-border);border-radius:24px 4px 24px 4px;background:var(--sim-surface);overflow:hidden;direction:rtl}
+.sim-status-gate__row{display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid var(--sim-border)}
+.sim-status-gate__row:last-child{border-bottom:0}
+.sim-status-gate__chip{font:600 9px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;padding:5px 9px;border:1px solid var(--sim-border);border-radius:12px 2px 12px 2px;color:var(--sim-muted);white-space:nowrap;flex-shrink:0}
+.sim-status-gate__chip.is-live{color:var(--sim-accent);border-color:color-mix(in srgb,var(--sim-accent) 42%,transparent);background:color-mix(in srgb,var(--sim-accent) 8%,transparent)}
+.sim-status-gate__label{font-size:11px;color:var(--sim-text);min-width:0;overflow-wrap:anywhere}
+.sim-status-gate__label small{display:block;font-size:9px;color:var(--sim-muted);line-height:1.85;margin-top:2px}
+.sim-status-gate__state{margin-inline-start:auto;font:500 10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;padding:5px 10px;border-radius:12px 2px 12px 2px;color:var(--sim-muted);background:color-mix(in srgb,var(--sim-muted) 9%,transparent);white-space:nowrap;flex-shrink:0}
+.sim-status-gate__state.is-open{color:var(--sim-accent);background:color-mix(in srgb,var(--sim-accent) 12%,transparent)}
+.sim-status-gate__value{display:block;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;padding:9px 11px;margin-top:7px;border-inline-start:2px solid var(--sim-accent);border-radius:0 12px 2px 0;background:color-mix(in srgb,var(--sim-accent) 6%,transparent);color:var(--sim-text);overflow-wrap:anywhere;width:100%;box-sizing:border-box}
+.sim-status-gate__foot{padding:10px 15px;border-top:1px solid var(--sim-border);background:color-mix(in srgb,var(--sim-muted) 3%,transparent);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sim-status-gate__hint{font-size:10px;line-height:1.9;color:var(--sim-muted);margin:0;min-width:0;flex:1}
+.sim-status-gate__hint code{font:10px ui-monospace,Consolas,monospace;padding:2px 6px;border:1px solid var(--sim-border);border-radius:8px 1px 8px 1px;color:var(--sim-accent);background:color-mix(in srgb,var(--sim-accent) 7%,transparent);direction:ltr;display:inline-block}

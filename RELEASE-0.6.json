@@ -1,0 +1,44 @@
+{
+  "release": "0.6.0",
+  "displayVersion": "0.6",
+  "date": "2026-11-02",
+  "target": "Windows 11 x64 local server, no Docker",
+  "installation": "fresh isolated database and storage",
+  "runtime": "framework-dependent .NET 10, prebuilt React",
+  "backup": {
+    "inner": "one latest successful dated .rayat; AES-256-GCM",
+    "outer": "10 complete RAR5 archives; encrypted names; Store mode",
+    "rarPassword": "user secret prefix + _ + yyyyMMdd_HHmmss at UTC+03 snapshot time",
+    "schedule": "only while server runs; configurable 1–10080 minutes; no overlapping jobs",
+    "secretStorage": "Windows DPAPI CurrentUser; owner reauthentication; native tool self-test before settings adoption",
+    "restore": "independent verify / test / fresh restore; no DROP or overwrite of configured destination"
+  },
+  "evidence": {
+    "unitTestsExecution": 326,
+    "regressionHttpChecks": 431,
+    "livePublicLargeScenarioChecks": 45,
+    "livePrivateScenarioChecks": 45,
+    "liveRetentionFailureScenarioChecks": 51,
+    "windowsX64Published": [
+      "Api",
+      "Recovery",
+      "Transfer"
+    ],
+    "nativeWindowsExecution": false,
+    "nativeWindowsAcceptanceToolIncluded": true,
+    "dockerUsed": false,
+    "capacity100To300UsersCertified": false,
+    "physicalPowerLossTested": false,
+    "independentCryptographicAudit": false,
+    "unitTestsExplained": 326,
+    "playwrightBackupPageTests": 2,
+    "powershellSyntaxParsed": "PowerShell 7.5.3/Linux; not native Windows 5.1",
+    "cleanBuildWarnings": 0
+  },
+  "notes": [
+    "RAR is supplied by the user under their own installed license; no RAR executable or license key bundled.",
+    "Same-device encrypted copies do not protect against deletion/ransomware of the whole device.",
+    "Archive/hash verification is separate from a real isolated database restore test.",
+    "Last-known intact backups are retained on failure; exceptional interruption/cleanup failure may leave additional private artifacts."
+  ]
+}

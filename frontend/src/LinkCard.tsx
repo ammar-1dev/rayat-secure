@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import {ResourceDialog} from './InPageResource';
+import {Link} from 'react-router-dom';
+import {ArrowUpLeft,BookOpen,Download} from 'lucide-react';
+export function safeUrl(value:any):string|undefined {if(typeof value!=='string'||value.length>2048||/[\x00-\x20\\]/.test(value))return;try{const u=new URL(value);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)return value;}catch{}}
+export const libraryId=(s:any)=>typeof s==='string'&&/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(s)?s:undefined;
+export function LinkCard({url,itemId,label='اضغط هنا'}:{url?:string;itemId?:string;label?:string}){const[open,setOpen]=useState(false);if(libraryId(itemId))return <Link className="link-card" to={'/library/'+itemId}><BookOpen size={20}/><span><b>{label}</b><small>مادة من المكتبة</small></span><ArrowUpLeft size={16}/></Link>;const valid=safeUrl(url);if(!valid)return <span>{label}</span>;return <><button type="button" className="link-card" onClick={()=>setOpen(true)}><ArrowUpLeft size={20}/><span><b>{label}</b><small>{new URL(valid).hostname} · موقع خارجي داخل الواجهة</small></span></button>{open&&<ResourceDialog external url={valid} name={label} onClose={()=>setOpen(false)}/>}</>;}
+export function LinkText({text}:{text:string}){return <>{text.split(/(https?:\/\/[^\s<>"']+)/g).map((part,i)=>{const clean=part.replace(/[،؛.,!?)}\]]+$/g,'');return safeUrl(clean)?<span key={i}><LinkCard url={clean}/>{part.slice(clean.length)}</span>:<span key={i}>{part}</span>})}</>}
+export function DownloadCard({onClick,label='اضغط هنا',disabled=false}:{onClick:()=>void;label?:string;disabled?:boolean}){return <button type="button" className="link-card" disabled={disabled} onClick={onClick}><Download size={20}/><span><b>{label}</b><small>تنزيل الملف</small></span></button>}

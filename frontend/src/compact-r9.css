@@ -1,0 +1,222 @@
+/* R9: coordinated density, quiet native scrolling and a patterned sage day theme.
+   Presentation only. Full content, keyboard scrolling and server policy are retained. */
+:root{
+ --r9-space-1:6px;--r9-space-2:10px;--r9-space-3:14px;--r9-space-4:18px;
+ --r9-scroll-thumb:#6b8798;--r9-scroll-hover:#9ab6c3;--r9-scroll-size:6px;
+}
+html[data-theme=light]{
+ --vg-bg:#eef4ee;--vg-surface:#fbfdf9;--vg-surface-2:#e3eee4;--vg-soft:#e7f0e7;
+ --vg-text:#243b30;--vg-muted:#506859;--vg-line:#92ab9a;--vg-hover:#dfede2;
+ --r8-outline:#789583;--control-line:#789583;--control-surface:#fbfdf9;
+ --r8-shadow:0 7px 22px #21472e0b,0 1px 0 #ffffff inset;
+ --r9-scroll-thumb:#6c8777;--r9-scroll-hover:#496c58;
+}
+/* Retain a visible thumb, not a permanent grey rail. No scrollbar is hidden.
+   Firefox uses the standard thin variant; WebKit/Blink use the 6px treatment. */
+*{scrollbar-width:thin;scrollbar-color:var(--r9-scroll-thumb) transparent}
+*::-webkit-scrollbar{width:var(--r9-scroll-size);height:var(--r9-scroll-size)}
+*::-webkit-scrollbar-track{background:transparent;border:0;box-shadow:none}
+*::-webkit-scrollbar-thumb{background:var(--r9-scroll-thumb);border:1px solid transparent;background-clip:padding-box;border-radius:10px;min-height:32px}
+*::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:var(--r9-scroll-hover);background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto;scrollbar-color:auto}}
+/* Denser shared layout, without shrinking controls below practical hit areas. */
+body,.app{line-height:1.65}
+.app .workspace main{padding:16px 28px 20px}
+.app .workspace>footer{padding:9px 28px;line-height:1.5}
+.app .vg-header{min-height:64px;padding:9px 28px}
+.app .page-heading{gap:10px;margin-bottom:12px}
+.app .page-heading h1{line-height:1.45}
+.app .page-heading p{line-height:1.6;margin-top:4px;margin-bottom:0}
+.app .panel{padding:16px}
+.app :is(.two-col,.three-col,.form-grid,.form-row){gap:12px}
+.app .field{margin-bottom:11px}
+.app .field>label>span{margin-bottom:5px;line-height:1.5}
+.app .field small{margin-top:4px;line-height:1.5}
+.app .form-grid>.field,.app .form-row>.field{margin-bottom:0}
+.app input:not([type=checkbox]):not([type=radio]),.app select{min-height:40px;padding:8px 11px;line-height:1.5}
+.app textarea{padding:9px 11px;line-height:1.65}
+/* Match the specificity of the inherited control contract, not merely min-height. */
+html[data-theme] .app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=hidden]),html[data-theme] .app select{min-height:40px;padding:8px 11px;font-size:14px;line-height:1.5}
+html[data-theme] .app textarea{font-size:14px;line-height:1.65}
+html[data-theme] .app .field>label>span{font-size:13px;line-height:1.5;margin-bottom:4px}
+.app :is(.notice,.error){padding:10px 13px;margin-block:10px;line-height:1.65}
+.app .table-wrap th,.app .table-wrap td{padding:9px 11px;line-height:1.6}
+.app .question{padding:14px;margin-block:12px}
+.app .tabs{gap:6px}
+.app .stats{gap:12px}
+/* Keep the familiar mega-menu, but no oversized spaces or unstyled scroll rail. */
+.app .vg-mega-menu{right:28px;left:28px;padding:17px 20px 13px;gap:16px;grid-template-columns:185px minmax(0,1fr);max-height:calc(100dvh - 88px);overscroll-behavior:contain;scroll-padding:10px}
+.app .vg-menu-intro h2{font-size:20px;line-height:1.5;margin-bottom:6px}
+.app .vg-menu-intro p{font-size:12px;line-height:1.6;margin:0}
+.app .vg-menu-links{gap:3px 12px}
+.app .vg-menu-links>a,.app .vg-menu-links>button{font-size:12px;min-height:34px;padding:7px 8px;line-height:1.5}
+.app .vg-menu-account{padding-top:10px;gap:8px}
+.app .vg-menu-account :is(.button,button){min-height:34px;padding:6px 11px}
+/* Registration was independently styled; align its fields and compact its rhythm. */
+.app .formal-register-layout{gap:34px}
+.app .formal-register-form{padding:22px 24px}
+.app .formal-register-form>.page-heading{margin-bottom:14px}
+.app .formal-register-form>.page-heading h1{font-size:23px;line-height:1.5}
+.app .formal-register-form .field{margin-bottom:11px}
+.app .formal-register-form .form-row{gap:12px}
+.app .formal-register-form .r9-register-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:start;margin-bottom:11px}
+.app .formal-register-form .r9-register-pair>.field,.app .formal-register-form .form-row>.field{margin-bottom:0}
+.app .formal-register-form .form-row{margin-bottom:11px}
+.app .formal-register-form form>p{font-size:11.5px;line-height:1.6;margin-block:5px 9px}
+.app .formal-register-form .vg-policy-link{min-height:30px;padding:4px 0;font-size:12px}
+.app .formal-register-form .vg-password-toggle{min-height:32px;margin-block:0 7px;padding:4px 6px;font-size:12px}
+.app .formal-register-form form>.check{margin-block:8px;min-height:28px}
+.app .formal-register-form form>.text-button:last-child{margin-block:6px 0;min-height:32px;padding-block:4px}
+.app .formal-register-form input:not([type=checkbox]):not([type=radio]),.app .formal-register-form select{min-height:40px;padding:8px 11px}
+.app .formal-register-form .field small{font-size:11.5px;line-height:1.5;margin-top:4px}
+.app .formal-register-form .vg-policy-link{line-height:1.6}
+.app .auth-layout{gap:clamp(34px,5vw,76px);min-height:540px;margin-block:12px}
+.app .auth-form{padding:28px 28px 23px}
+.app .auth-form>p{margin-bottom:18px}
+.app .auth-form .vg-access-field{margin-bottom:13px}
+.app .auth-form .vg-password-help{margin-bottom:16px}
+/* Quiet shape and light, not a repeating circuit grid or a flat solid sheet. */
+html[data-theme=light] .vg-ambient{background:#eef4ee}
+html[data-theme=light] .vg-ambient .vg-ambient-network{
+ display:block;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='1000' viewBox='0 0 1440 1000'%3E%3Cg fill='%23abc7b2' fill-opacity='.23'%3E%3Crect x='1120' y='-180' width='360' height='520' rx='130' transform='rotate(32 1300 80)'/%3E%3Crect x='-170' y='650' width='350' height='500' rx='125' transform='rotate(32 5 900)'/%3E%3C/g%3E%3Cg fill='none' stroke='%2383aa93' stroke-opacity='.3' stroke-width='1.2'%3E%3Crect x='1172' y='-90' width='310' height='420' rx='100' transform='rotate(32 1327 120)'/%3E%3Ccircle cx='65' cy='855' r='155'/%3E%3Ccircle cx='65' cy='855' r='118'/%3E%3C/g%3E%3Ccircle cx='1145' cy='735' r='50' fill='%239ec1b2' fill-opacity='.1'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:center;background-size:cover;opacity:.85;filter:none;mix-blend-mode:normal;
+}
+html[data-theme=light] .vg-ambient.access .vg-ambient-network{opacity:.85}
+html[data-theme=light] .vg-ambient.calm .vg-ambient-network{display:block;opacity:.55}
+html[data-theme=light] .vg-ambient-light,html[data-theme=light] .vg-ambient.access .vg-ambient-light{background:radial-gradient(ellipse at 87% 9%,#c5ddcd70,transparent 51%),radial-gradient(ellipse at 7% 83%,#c8dfd25c,transparent 49%);opacity:1}
+html[data-theme=light] .vg-shape-stop-a{stop-color:#fcfef9}
+html[data-theme=light] .vg-shape-stop-b{stop-color:#e2eee3}
+html[data-theme=light] .vg-shape-edge{stroke:#6b947b;opacity:.6}
+html[data-theme=light] .app .table-wrap th{background:#e5eee4;color:#2d4939}
+html[data-theme=light] .app .table-wrap tbody tr:hover{background:#e7f0e7}
+html[data-theme=light] .app .vg-hero{--surface:#f8fcf5;--vg-surface-2:#e3eee4}
+html[data-theme=light] .app .vg-hero h1 em{color:#286f52}
+html[data-theme=light] .app :is(.auth-form,.formal-register-form){--text:#243b30;--muted:#506859;--accent:#216952;--border:#88a491;--surface:#f9fcf6;--vg-surface-2:#e3eee4;--soft:#e7f0e7;--hover:#dfede2;--vg-on-accent:#fff;color:#243b30}
+html[data-theme=light] .app .auth-form :is(h2,.eyebrow),html[data-theme=light] .app .formal-register-form :is(h1,label){color:#294736}
+html[data-theme=light] .app :is(.auth-form,.formal-register-form) :is(p,small,.vg-password-help,.vg-auth-register,.check){color:#506859}
+html[data-theme=light] .app .formal-register-form input:not([type=checkbox]):not([type=radio]),html[data-theme=light] .app .formal-register-form select{background:#fff!important;border-color:#85a18f!important;color:#294736!important}
+html[data-theme=light] .app .formal-register-form select option{background:#fff;color:#294736}
+html[data-theme=light] .formal-auth-art :is(h1,h1 em){color:#294f3c}
+html[data-theme=light] .formal-auth-art :is(p,.formal-auth-eyebrow,.vg-auth-features strong,.vg-auth-features small){color:#506859}
+html[data-theme=light] .formal-auth-art .secondary{color:#315b45;border-color:#88a491;background:#f8fcf5}
+html[data-theme=light] .vg-auth-features svg{color:#35765a}
+html[data-theme=light] .vg-auth-features>div{border-color:#a4bcaa}
+/* One framed panel, one inset scroll region. Its rail never cuts the rounded frame. */
+.app .learner-page .r6-study-layout{gap:16px}
+.app .learner-page .r6-study-layout>.lab-map-panel,.app .learner-page .r6-study-layout>.lab-help-panel{
+ padding:15px 12px 12px;overflow:hidden;display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 126px);
+}
+.app .learner-page .r6-study-layout>[hidden]{display:none!important}
+.app .learner-page .r9-panel-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:7px;padding:2px 4px 4px;flex:1 1 auto}
+.app .learner-page .r9-panel-scroll:focus-visible{outline:2px solid var(--control-focus);outline-offset:-2px;border-radius:6px}
+.app .learner-page .foldout-heading{gap:10px;margin-bottom:10px;flex:none}
+.app .learner-page .foldout-heading h2{font-size:16px;line-height:1.5;margin-bottom:3px}
+.app .learner-page .foldout-heading p{font-size:11.5px;line-height:1.6}
+.app .learner-page .foldout-heading .eyebrow{font-size:10px;margin-bottom:3px}
+.app .learner-page .foldout-heading .icon{min-width:32px;min-height:32px;width:32px;padding:5px;flex:none}
+.app .learner-page .lab-map-grid .tree-module{padding:0 0 9px;margin-bottom:9px}
+.app .learner-page .lab-map-grid .module-title{font-size:11.5px;line-height:1.6;padding:0 1px 7px}
+.app .learner-page .lab-map-grid .tree-item{font-size:12px;line-height:1.65;min-height:36px;padding:8px 9px;gap:7px}
+.app .learner-page .lab-map-grid .tree-item svg{width:16px;height:16px;margin-top:2px}
+.app .learner-page .clarification-sidebar .assistant-heading{padding:0 0 10px;gap:7px}
+.app .learner-page .clarification-sidebar .assistant-heading h3{font-size:14px;line-height:1.5;margin:0 0 4px}
+.app .learner-page .clarification-sidebar .assistant-heading small{font-size:11px;line-height:1.55}
+.app .learner-page .clarification-sidebar .clarification-list{min-height:0;gap:10px;padding:10px 0 0}
+.app .learner-page .clarification-card{margin:0}
+.app .learner-page .clarification-card>button{padding:10px;font-size:12px;line-height:1.65}
+.app .learner-page .clarification-card small{margin-top:4px;font-size:11px;line-height:1.5}
+.app .learner-page .assistant-answer{padding:10px}
+.app .learner-page .assistant-answer .rich-text{font-size:13px;line-height:1.7}
+.app .learner-page .assistant-availability{margin-top:12px;padding-top:10px;line-height:1.65}
+.app .learner-page .assistant-availability strong,.app .learner-page .assistant-availability small{font-size:11px;line-height:1.6}
+/* Compress spacing, not the explanation or mandatory review evidence. */
+.app .learner-page .learner-document{padding:18px 22px}
+.app .learner-page .r7-lesson-toolbar{min-height:46px;padding:7px 11px;margin-bottom:12px}
+.app .learner-page .lesson-section-heading{margin-bottom:12px;padding-bottom:9px}
+.app .learner-page .continuous-blocks{gap:16px}
+.app .learner-page .continuous-lesson .reading-card{padding:8px 0 10px}
+.app .learner-page .reading-card-meta{margin-bottom:9px;gap:7px}
+.app .learner-page .reading-card:after{width:56px;height:1px;margin:12px auto 0}
+.app .learner-page .reading-card-title{font-size:17px;line-height:1.6;margin-bottom:9px}
+.app .learner-page .rich-text{font-size:14px;line-height:1.8}
+.app .learner-page .rich-text p{margin-block:0 8px}
+.app .learner-page .rich-text :is(ul,ol){margin-block:7px;padding-inline-start:24px}
+.app .learner-page .rich-text li{margin-block:3px}
+.app .learner-page .focus-widget{padding:14px 16px;margin:10px 0}
+.app .learner-page .focus-heading{gap:9px;margin-bottom:10px}
+.app .learner-page .focus-heading h4{font-size:15px;line-height:1.5;margin:2px 0 0}
+.app .learner-page .focus-symbol{width:34px;height:34px;border-radius:10px}
+.app .learner-page .focus-symbol svg{width:19px;height:19px}
+.app .learner-page .focus-continuous-steps{gap:0;margin-top:10px}
+.app .learner-page .focus-continuous-steps li{position:relative;gap:10px;border:0;padding:9px 0}
+.app .learner-page .focus-continuous-steps li:not(:last-child)::after{content:'';position:absolute;inset-inline-start:13px;top:40px;bottom:-3px;width:1px;background:color-mix(in srgb,var(--vg-line) 48%,transparent)}
+.app .learner-page .focus-step-number{width:27px;height:27px;font-size:12px;margin-top:0;position:relative;z-index:1}
+.app .learner-page .focus-continuous-steps li>div{display:grid;grid-template-columns:minmax(0,max-content) max-content minmax(0,1fr);gap:5px 12px;flex:1;min-width:0}
+.app .learner-page .focus-continuous-steps h4{font-size:14px;line-height:1.6;margin:0;grid-column:1;align-self:center}
+.app .learner-page .focus-continuous-steps .rich-text{grid-column:1/-1;font-size:13px;line-height:1.75}
+.app .learner-page .focus-continuous-steps .rich-text p:last-child{margin-bottom:0}
+.app .learner-page .step-read-confirm{grid-row:1;grid-column:2;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.5;margin:0;min-height:28px;cursor:pointer}
+.app .learner-page .step-read-confirm input{flex:none;width:16px;height:16px;margin:0}
+.app .learner-page .focus-check-list li{padding:10px 0}
+.app .learner-page .focus-disclosure>button{padding:11px 0;line-height:1.65;font-size:14px}
+.app .learner-page .focus-disclosure-body{padding:13px;margin-bottom:10px}
+.app .learner-page .reading-completion{padding:13px 15px;gap:11px;margin-top:12px}
+.app .learner-page .practice-panel{padding:16px}
+/* Keep the already-tested short-question/result layout and its independent footer. */
+.app .r8-assessment-active .r7-lesson-toolbar{min-height:39px;padding:0 0 5px;margin:0}
+.app .r8-assessment-active .question{padding:0;margin:0}
+@media(min-width:1180px){
+ .app .learner-page .r6-study-layout.map-is-open.help-is-open{grid-template-columns:242px minmax(0,1fr) 260px}
+}
+@media(max-width:1179px){
+ .app .learner-page .r6-study-layout>.lab-map-panel,.app .learner-page .r6-study-layout>.lab-help-panel{max-height:calc(100dvh - 40px)}
+}
+@media(max-width:780px){
+ .app .workspace main{padding:14px 18px 18px}
+ .app .vg-header{padding:8px 18px;min-height:60px}
+ .app .workspace>footer{padding:9px 18px}
+ .app .vg-mega-menu{right:16px;left:16px;grid-template-columns:1fr;gap:12px;padding:15px;max-height:calc(100dvh - 76px)}
+ .app .vg-menu-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}
+ .app .vg-menu-account{flex-wrap:wrap}
+ .app .formal-register-layout{gap:16px}
+ .app .formal-register-form{padding:19px 20px}
+ .app .formal-register-form>.page-heading h1{font-size:21px}
+ .app .formal-register-form .form-row{gap:11px}
+ .app .learner-page .r6-study-layout{gap:12px}
+ .app .learner-page .r6-study-layout>.lab-map-panel,.app .learner-page .r6-study-layout>.lab-help-panel{max-height:72dvh;padding:13px 11px 10px}
+ .app .learner-page .learner-document{padding:15px 0}
+ .app .learner-page .continuous-lesson .reading-card{padding:8px 0}
+ .app .learner-page .focus-widget{padding:12px}
+ .app .learner-page .focus-continuous-steps li>div{grid-template-columns:minmax(0,1fr)}
+ .app .learner-page .step-read-confirm{grid-row:auto;grid-column:1;min-height:32px}
+ .app .learner-page .focus-continuous-steps .rich-text{grid-column:1}
+ .app .r8-assessment-active .learner-document{padding:4px 0 0!important}
+}
+@media(max-width:540px){
+ .app .formal-register-form .r9-register-pair{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media(max-width:440px){
+ .app .workspace main{padding-inline:14px}
+ .app .vg-header{padding-inline:14px}
+ .app .formal-register-form{padding:17px 15px}
+ .app .formal-register-form>.page-heading h1{font-size:20px}
+ .app .formal-register-form .form-row{gap:10px}
+ .app .auth-form{padding:23px 20px}
+ .app .vg-menu-intro h2{font-size:18px}
+ .app .vg-menu-links>a,.app .vg-menu-links>button{font-size:11.5px;gap:6px}
+ .app .learner-page .rich-text{font-size:14px;line-height:1.8}
+ .app .r8-assessment-active{padding-inline:20px}
+}
+@media(pointer:coarse){
+ html[data-theme] .app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=hidden]),html[data-theme] .app select{font-size:16px;min-height:44px;line-height:1.5;padding:8px 10px}
+}
+@media(forced-colors:active){
+ *{scrollbar-width:auto;scrollbar-color:auto}
+ *::-webkit-scrollbar{width:auto;height:auto}
+ *::-webkit-scrollbar-thumb{background:CanvasText;border:1px solid Canvas;background-clip:padding-box}
+ *::-webkit-scrollbar-button{display:initial;width:auto;height:auto}
+ .app .learner-page .r9-panel-scroll:focus-visible{outline-color:Highlight}
+}
+@media(prefers-reduced-motion:reduce){.r9-panel-scroll{scroll-behavior:auto}}

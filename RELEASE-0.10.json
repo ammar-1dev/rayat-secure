@@ -1,0 +1,139 @@
+{
+  "release": "0.10",
+  "displayVersion": "0.10",
+  "date": "2026-11-08",
+  "name": "الواجهة الرسمية — بناء كامل من الصفر بعد رفض 0.9e",
+  "status": "مرشح جديد بعد رفض تصميم 0.9e؛ غير معتمد بعد من المستخدم",
+  "source": {
+    "research": [
+      "https://www.shadcn.io/design/coursera",
+      "https://designlang.app/design-index/coursera.org",
+      "https://www.webdesignhot.com/design.md/coursera/",
+      "https://merge.rocks/blog/7-best-designed-edtech-platforms-weve-seen-so-far"
+    ],
+    "note": "استُخدمت النتائج كاتجاه تصميمي فقط: قماش أبيض، أزرق #0056D2 للأوامر، كحلي #002761 للّافتات، نوع واحد، مسافات كبيرة، حركة قليلة. لم تُنسخ أصول أو صور جهة ثالثة داخل الواجهة."
+  },
+  "visualDirection": [
+    "حذف كامل لطبقات 0.9c / 0.9d / 0.9e: لا VgScape ولا VgHudScape ولا VgLuxeScape ولا درع ذهبي ولا نيون سماوي ولا زجاجية مزخرفة",
+    "ملفا تصميم جديدان فقط: Formal.tsx وformal.css، مع الإبقاء على styles.css كهيكل تخطيط لا كهوية بصرية",
+    "قماش #FAFBFD وبطاقات بيضاء بحدّ #DAE1ED وظل خفيف؛ زر أمر واحد #0056D2 بنصف قطر 8px",
+    "لافتات كحلية #002761 للترحيب والدخول، وشريط تنقّل كحلي في الوضع الداكن",
+    "نظام مسافات 8/12/16/24/32/48/64/96px: فجوات بطاقات 24px، أقسام 64px، واجهة ترحيبية 96px",
+    "نوع واحد IBM Plex Sans Arabic بتدرّج 12/14/16/20/24/36/48/60px",
+    "مجسّم ترحيبي ثلاثي الأبعاد واحد مرسوم SVG يدويًا: مكعّب V بظل أرضي، وحركة تعويم 7s تحترم prefers-reduced-motion",
+    "شاشة دخول منقسمة كحلية/بيضاء، ترحيب كحلي للطالب عند أول دخول، وتنقّل عام حديث بلا تكرار مع لوحة التحكّم",
+    "حركات بسيطة لا تتجاوز 220ms للتفاعل، بلا مكتبات حركة أو صور مولّدة أو CDN"
+  ],
+  "changed": [
+    "EDITION.json",
+    "README-AR.md",
+    "RELEASE-0.10.json",
+    "docs/PORTABILITY-0.10-AR.md",
+    "docs/RayatSecure-010-AR.md",
+    "docs/testing-0.10/",
+    "docs/testing-0.10/VALIDATION-AR.md",
+    "docs/testing-0.10/portability-check.json",
+    "frontend/_check-routes-010.mjs",
+    "frontend/_shot-010.mjs",
+    "frontend/index.html",
+    "frontend/src/AdminPages.tsx",
+    "frontend/src/App.tsx",
+    "frontend/src/Builder.tsx",
+    "frontend/src/CyberHero.tsx",
+    "frontend/src/Formal.tsx",
+    "frontend/src/PublicPages.tsx",
+    "frontend/src/cyber.tsx",
+    "frontend/src/formal.css",
+    "frontend/src/main.tsx",
+    "scripts/build-package.py",
+    "scripts/build.ps1",
+    "scripts/check-portability.py",
+    "scripts/prepare-runtime.py",
+    "scripts/start-lan.ps1",
+    "scripts/start-local.ps1",
+    "scripts/sync-wwwroot.py"
+  ],
+  "deleted": [
+    "frontend/src/VgScape.tsx",
+    "frontend/src/VgHud.tsx",
+    "frontend/src/VgLuxe.tsx",
+    "frontend/src/rayat-09c.css",
+    "frontend/src/rayat-hud.css",
+    "frontend/src/rayat-luxe.css",
+    "frontend/src/polish056.css"
+  ],
+  "preserved": [
+    "الخادم وAPI والصلاحيات وقاعدة البيانات",
+    "404 اختبار .NET",
+    "كل تعريفات المسارات في App.tsx دون حذف أو إعادة ترتيب",
+    "العربية RTL وواجهة عربية فقط",
+    "المحتوى المؤلّف ثنائي اللغة لشروح اللابات",
+    "VgFileField وVgProgress وعناصر التحكم غير الأصلية",
+    "بيانات حقيقية فقط من /manage/stats و/play/my-progress و/labs"
+  ],
+  "validation": {
+    "typescript": "نجاح",
+    "viteBuild": "نجاح، ملف CSS واحد",
+    "dotnetBuild": "0 تحذير / 0 خطأ",
+    "dotnetTests": "404 ناجحة / 0 فاشلة",
+    "browserShots": 18,
+    "browserPageerrors": 0,
+    "externalRequests": 0,
+    "consoleErrors": 8,
+    "badResponses": 8,
+    "failedRequests": 0,
+    "routeSmoke": "56 مسارًا لكل من الطالب والمالك: 0 صفحة فارغة، 0 خطأ، 0 طبقة تصميم قديمة، 0 تجاوز أفقي",
+    "mobileOverflow390": 0,
+    "reducedMotion": "animation none",
+    "bilingualAuthored": "نص عربي وإنجليزي مختلفان من تأليف المحتوى"
+  },
+  "artifacts": {
+    "gallery": "docs/testing-0.10/معاينة-الشاشات-0.10.html",
+    "validation": "docs/testing-0.10/VALIDATION-AR.md",
+    "designDoc": "docs/RayatSecure-010-AR.md",
+    "routeSmoke": "docs/testing-0.10/route-smoke.json",
+    "browserSmoke": "docs/testing-0.10/smoke-results.json",
+    "portability": "docs/PORTABILITY-0.10-AR.md",
+    "portabilityCheck": "docs/testing-0.10/portability-check.json"
+  },
+  "limits": [
+    "لم يُختبر تشغيل Windows الأصلي أو خدمة/مُحدّث/SETUP",
+    "لم يُدعَّ WCAG 2.2 AA كامل أو تكبير 200% أو تنقّل لوحة مفاتيح شامل",
+    "لم يُختبر حمل 100–300 مستخدم أو رحلات المستخدم الكاملة",
+    "لم يُنجز تدقيق شامل لكل عناصر U01–U48",
+    "لا مطابقة بكسلية مع صور جهة ثالثة",
+    "سُجّلت 8 أخطاء console و8 استجابات HTTP غير 2xx/3xx في جلسة المتصفح، منها المتوقع لصلاحيات/z منع الصفحة الواحدة؛ لم تُدعَّ صفرية الأخطاء",
+    "المسارات الفارغة في قاعدة المعاينة (مثل /paths) تعرض حالة فارغة رصينة ولا تُملأ ببيانات وهمية",
+    "إصلاح قابلية النقل اختُبر بمنطق ASP.NET Core على Linux؛ لم يُنفَّذ PowerShell/.cmd/HTTPS/SETUP على Windows حقيقي داخل بيئة التحقق.",
+    "بعد إزالة manifests لا تُدعَّ مفاوضة ضغط static-web-assets التلقائية؛ السيرفر يخدم الملفات العادية وملفات .gz مباشرة."
+  ],
+  "portabilityFix": {
+    "reportedError": "System.IO.DirectoryNotFoundException: C:\\home\\user\\CyberLabs-project\\project\\CyberLabs\\backend\\src\\CyberLabs.Api\\wwwroot\\ at WebApplication.CreateBuilder / Program.cs:line 13",
+    "rootCause": "runtime/CyberLabs.Api.staticwebassets.runtime.json contained absolute Linux ContentRoots from the build machine; Windows resolved them under C:\\home\\user.",
+    "changes": [
+      "Removed runtime/*.staticwebassets*.json from the distributable runtime; runtime/wwwroot is the real content source.",
+      "scripts/build.ps1 removes machine-specific manifests after publish.",
+      "scripts/sync-wwwroot.py removes stale manifests after copying frontend/dist.",
+      "scripts/start-local.ps1 and scripts/start-lan.ps1 remove stale manifests before launch.",
+      "scripts/prepare-runtime.py copies portable binaries and refuses absolute build paths.",
+      "scripts/check-portability.py verifies the fix; docs/testing-0.10/portability-check.json records the result.",
+      "scripts/build-package.py refuses to package static-web-assets manifests or absolute build paths; its delivery destination is derived from the project location."
+    ],
+    "unchanged": [
+      "backend .cs/API/DB/permissions/routes",
+      "0.10 UI and R2 controls",
+      "SETUP/UPDATE and LAN/Production configuration"
+    ],
+    "validation": {
+      "development5080": "started; / = 200; Hosting environment: Development",
+      "development5081": "25/25 plain wwwroot files byte-identical with Accept-Encoding: gzip, br; 25/25 direct .gz files byte-identical",
+      "production5080": "started; /, CSS, JS, brand image and /api/health = 200",
+      "browser": "landing formal monolith present and student login reached /student with 0 pageerrors",
+      "runtimeJsonAbsolutePaths": 0,
+      "runtimeStaticWebAssetsManifests": 0,
+      "nativeWindowsExecuted": false,
+      "freshExtractedZip5082": "started in Development from /tmp/cyberlabs-portability/CyberLabs/runtime; 25/25 plain files byte-identical; /, /api/health, CSS/JS, brand and .gz = 200; student login reached /student with 0 pageerrors"
+    },
+    "compressionNote": "UseStaticFiles serves uncompressed physical files; .gz/.br neighbours remain for direct requests or a fronting server. Automatic static-web-assets compression negotiation is not claimed."
+  }
+}

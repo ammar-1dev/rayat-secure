@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const c=await b.newContext({viewport:{width:1440,height:900},locale:'ar'});
+await c.addInitScript(()=>{try{localStorage.setItem('rayat_tours_seen_v1','all')}catch{}});
+const p=await c.newPage(); const errs=[];
+p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,150));});
+p.on('response',r=>{if(r.url().includes('/api/auth/login'))console.log('LOGIN RESP:',r.status());});
+await p.goto('http://127.0.0.1:5082/login',{waitUntil:'domcontentloaded'});
+await p.waitForTimeout(4000);
+await p.locator('input[type=text]').first().fill('student');
+await p.locator('input[type=password]').first().fill('Passw0rd!2026');
+await p.locator('button[type=submit]').first().click().catch(e=>console.log('CLICK ERR'));
+await p.waitForTimeout(6000);
+console.log('URL:',p.url());
+const txt=(await p.locator('body').innerText()).replace(/\s+/g,' ').trim();
+console.log('نص الصفحة:',txt.slice(0,200));
+console.log('ERR:',errs.slice(0,2));
+await b.close();

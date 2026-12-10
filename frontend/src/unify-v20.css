@@ -1,0 +1,515 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   RayatSecure 17.4.50 — UNIFY v20
+   توحيد كل الواجهات مع الهوية الجديدة (Premium Cyber HUD) المعتمدة في 17.4.49
+   المبني على: #0B1120 · سماوي #8FF3FF / #22D3EE / #12B6CC · زجاج + blur
+   هذا الملف *طبقة موحِّدة* فوق بقية الأنماط — لا يغيّر أي منطق أو بيانات.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) رموز الهوية الموحّدة ─────────────────────────────────────────── */
+:root{
+  /* خلفيات داكنة مبنية على #0B1120 */
+  --u-bg:#070C17;
+  --u-surface:#0B1120;
+  --u-surface-2:#101c31;
+  --u-soft:#132238;
+  --u-hover:#16283f;
+
+  --u-cyan:#8FF3FF;
+  --u-cyan-2:#22D3EE;
+  --u-cyan-3:#12B6CC;
+  --u-cyan-dim:rgba(143,243,255,.16);
+  --u-cyan-line:rgba(143,243,255,.22);
+  --u-cyan-glow:rgba(34,211,238,.38);
+
+  --u-text:#E6EEF8;
+  --u-muted:#8FA3BF;
+  --u-line:rgba(143,163,191,.22);
+  --u-line-soft:rgba(143,163,191,.13);
+
+  --u-pass:#5EEAD4; --u-pass-bg:rgba(20,83,78,.45);
+  --u-warn:#FFD16A; --u-warn-bg:rgba(88,66,20,.42);
+  --u-fail:#FF9DB0; --u-fail-bg:rgba(90,32,48,.5);
+
+  --u-r-sm:10px; --u-r-md:14px; --u-r-lg:20px; --u-r-xl:26px;
+  --u-shadow:0 18px 46px rgba(2,7,15,.55),0 1px 0 rgba(232,242,255,.06) inset;
+  --u-shadow-sm:0 8px 22px rgba(2,7,15,.4);
+  --u-focus:0 0 0 3px rgba(143,243,255,.28);
+
+  /* اربط رموز polish-r8 بالهوية الجديدة (أهم خطوة — هذه هي التي تُستخدم في كل شاشة) */
+  --vg-bg:var(--u-bg);
+  --vg-surface:var(--u-surface);
+  --vg-surface-2:var(--u-surface-2);
+  --vg-soft:var(--u-soft);
+  --vg-text:var(--u-text);
+  --vg-muted:var(--u-muted);
+  --vg-line:var(--u-line);
+  --vg-hover:var(--u-hover);
+  --r8-blue:var(--u-cyan);          /* كان أزرق شاحب → سماوي الهوية */
+  --r8-blue-fill:var(--u-cyan-3);
+  --r8-selected-bg:rgba(18,182,204,.18);
+  --r8-selected-text:var(--u-cyan);
+  --r8-outline:var(--u-line);
+  --r8-fail:var(--u-fail);   --r8-fail-bg:var(--u-fail-bg);
+  --r8-pass:var(--u-pass);   --r8-pass-bg:var(--u-pass-bg);
+  --r8-warning:var(--u-warn);--r8-warning-bg:var(--u-warn-bg);
+  --r8-shadow:var(--u-shadow);
+  --vg-royal:var(--u-cyan);
+  --learn-blue:var(--u-cyan);
+  --learn-rose:var(--u-fail);
+  --control-focus:var(--u-cyan);
+  --control-line:var(--u-line);
+  --control-surface:var(--u-surface);
+  --border:var(--u-line);
+  --bg:var(--u-bg);
+  --text:var(--u-text);
+  --muted:var(--u-muted);
+  --surface:var(--u-surface);
+  --hover:var(--u-hover);
+  --soft:var(--u-soft);
+}
+
+html[data-theme="light"]{
+  --u-bg:#F4F7FC;
+  --u-surface:#FFFFFF;
+  --u-surface-2:#EEF4FB;
+  --u-soft:#E8F0FA;
+  --u-hover:#E2ECF8;
+  --u-cyan:#0E7490;
+  --u-cyan-2:#0891B2;
+  --u-cyan-3:#0E7490;
+  --u-cyan-dim:rgba(8,145,178,.10);
+  --u-cyan-line:rgba(8,145,178,.26);
+  --u-cyan-glow:rgba(8,145,178,.20);
+  --u-text:#0F172A;
+  --u-muted:#5A6B84;
+  --u-line:rgba(100,116,139,.30);
+  --u-line-soft:rgba(100,116,139,.17);
+  --u-pass:#047857; --u-pass-bg:#E7F8EF;
+  --u-warn:#805300; --u-warn-bg:#FFF4D7;
+  --u-fail:#9E2144; --u-fail-bg:#FFECED;
+  --u-shadow:0 14px 34px rgba(15,23,42,.10),0 1px 0 #fff inset;
+  --u-shadow-sm:0 6px 18px rgba(15,23,42,.08);
+  --u-focus:0 0 0 3px rgba(8,145,178,.22);
+
+  --vg-bg:var(--u-bg);--vg-surface:var(--u-surface);--vg-surface-2:var(--u-surface-2);
+  --vg-soft:var(--u-soft);--vg-text:var(--u-text);--vg-muted:var(--u-muted);
+  --vg-line:var(--u-line);--vg-hover:var(--u-hover);
+  --r8-blue:var(--u-cyan);--r8-blue-fill:var(--u-cyan-3);
+  --r8-selected-bg:rgba(8,145,178,.12);--r8-selected-text:#0E7490;
+  --r8-outline:var(--u-line);
+  --r8-fail:var(--u-fail);--r8-fail-bg:var(--u-fail-bg);
+  --r8-pass:var(--u-pass);--r8-pass-bg:var(--u-pass-bg);
+  --r8-warning:var(--u-warn);--r8-warning-bg:var(--u-warn-bg);
+  --r8-shadow:var(--u-shadow);
+  --vg-royal:var(--u-cyan);--learn-blue:var(--u-cyan);--learn-rose:var(--u-fail);
+  --control-focus:var(--u-cyan);--control-line:var(--u-line);--control-surface:var(--u-surface);
+  --border:var(--u-line);--bg:var(--u-bg);--text:var(--u-text);--muted:var(--u-muted);
+  --surface:var(--u-surface);--hover:var(--u-hover);--soft:var(--u-soft);
+}
+
+/* ── 2) الأرضية والخلفية الموحّدة لكل الشاشات ──────────────────────────── */
+body{
+  background:
+    radial-gradient(1200px 620px at 88% -8%, rgba(34,211,238,.10), transparent 62%),
+    radial-gradient(1000px 560px at 6% 106%, rgba(143,243,255,.06), transparent 62%),
+    var(--u-bg) !important;
+  color:var(--u-text);
+  -webkit-font-smoothing:antialiased;
+}
+.app{background:transparent!important}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(1100px 560px at 88% -8%, rgba(8,145,178,.09), transparent 62%),
+    radial-gradient(900px 520px at 6% 106%, rgba(14,116,144,.06), transparent 62%),
+    var(--u-bg) !important;
+}
+
+/* شبكة تقنية خفيفة على خلفية العمل — توقيع الهوية */
+.app .workspace::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(143,243,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143,243,255,.028) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(120% 90% at 50% 0,#000 30%,transparent 78%);
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 0,#000 30%,transparent 78%);
+}
+html[data-theme="light"] .app .workspace::before{
+  background-image:
+    linear-gradient(rgba(100,116,139,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,116,139,.055) 1px, transparent 1px);
+}
+.app .workspace{position:relative;z-index:1}
+
+/* ── 3) الترويسة (شريط علوي زجاجي) ──────────────────────────────────────── */
+.app .vg-header{
+  background:linear-gradient(180deg,rgba(11,17,32,.92),rgba(8,13,24,.86))!important;
+  border-bottom:1px solid var(--u-cyan-line)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:0 10px 34px rgba(2,7,15,.5)!important;
+}
+html[data-theme="light"] .app .vg-header{
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(248,250,252,.90))!important;
+  box-shadow:0 8px 26px rgba(15,23,42,.08)!important;
+}
+.app .vg-header a:hover,.app .vg-header button:hover{color:var(--u-cyan)!important}
+
+/* ── 4) البطاقات والأسطح ────────────────────────────────────────────────── */
+.app .vg-surface,
+.app .r8-lab-card.vg-surface,
+.app .panel,
+.app .card{
+  background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.018)),var(--u-surface)!important;
+  border:1px solid var(--u-line)!important;
+  border-radius:var(--u-r-lg)!important;
+  box-shadow:var(--u-shadow)!important;
+}
+html[data-theme="light"] .app .vg-surface,
+html[data-theme="light"] .app .r8-lab-card.vg-surface,
+html[data-theme="light"] .app .panel,
+html[data-theme="light"] .app .card{
+  background:var(--u-surface)!important;
+}
+.app .vg-surface:hover{border-color:var(--u-cyan-line)!important}
+.app .r8-lab-card.vg-surface:hover{
+  border-color:var(--u-cyan)!important;
+  box-shadow:0 14px 40px rgba(34,211,238,.16),var(--u-shadow)!important;
+  transform:translateY(-3px);
+}
+
+/* ── 5) الأزرار — نظام موحّد: أساسي سماوي مصمت / ثانوي شبح ──────────────── */
+.app button.primary,
+.app .btn.primary,
+.app button[type="submit"].primary,
+.app a.primary,
+.app .vg-btn-primary{
+  background:linear-gradient(180deg,var(--u-cyan),var(--u-cyan-2) 62%,var(--u-cyan-3))!important;
+  color:#04141C!important;
+  border:1px solid rgba(143,243,255,.5)!important;
+  border-radius:12px!important;
+  font-weight:700!important;
+  box-shadow:0 8px 22px rgba(34,211,238,.28),0 1px 0 rgba(255,255,255,.35) inset!important;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease!important;
+}
+.app button.primary:hover,
+.app .btn.primary:hover,
+.app button[type="submit"].primary:hover,
+.app a.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 12px 30px rgba(34,211,238,.42),0 1px 0 rgba(255,255,255,.4) inset!important;
+  filter:brightness(1.05);
+}
+.app button.secondary,
+.app .btn.secondary,
+.app button.ghost,
+.app .btn.ghost,
+.app a.secondary{
+  background:rgba(255,255,255,.02)!important;
+  color:var(--u-text)!important;
+  border:1px solid rgba(143,163,191,.4)!important;
+  border-radius:12px!important;
+  transition:border-color .14s ease,color .14s ease,background .14s ease!important;
+}
+.app button.secondary:hover,
+.app .btn.secondary:hover,
+.app button.ghost:hover,
+.app a.secondary:hover{
+  border-color:var(--u-cyan)!important;
+  color:var(--u-cyan)!important;
+  background:rgba(143,243,255,.07)!important;
+}
+html[data-theme="light"] .app button.primary,
+html[data-theme="light"] .app .btn.primary,
+html[data-theme="light"] .app a.primary{
+  background:linear-gradient(180deg,#22D3EE,#0891B2 65%,#0E7490)!important;
+  color:#FFFFFF!important;border-color:rgba(8,145,178,.45)!important;
+  box-shadow:0 8px 20px rgba(8,145,178,.24)!important;
+}
+html[data-theme="light"] .app button.secondary,
+html[data-theme="light"] .app .btn.secondary,
+html[data-theme="light"] .app button.ghost,
+html[data-theme="light"] .app a.secondary{
+  background:#fff!important;color:var(--u-text)!important;border-color:var(--u-line)!important;
+}
+.app button:focus-visible,.app a:focus-visible,.app input:focus-visible,
+.app select:focus-visible,.app textarea:focus-visible{
+  outline:none!important;
+  box-shadow:var(--u-focus)!important;
+  border-color:var(--u-cyan)!important;
+}
+
+/* ── 6) الحقول ──────────────────────────────────────────────────────────── */
+.app input,.app select,.app textarea{
+  background:rgba(255,255,255,.028)!important;
+  border:1px solid var(--u-line)!important;
+  border-radius:11px!important;
+  color:var(--u-text)!important;
+  transition:border-color .14s ease,box-shadow .14s ease!important;
+}
+.app input:hover,.app select:hover,.app textarea:hover{border-color:rgba(143,243,255,.4)!important}
+html[data-theme="light"] .app input,
+html[data-theme="light"] .app select,
+html[data-theme="light"] .app textarea{background:#fff!important}
+
+/* ── 7) العناوين والفصل البصري ──────────────────────────────────────────── */
+.app h1,.app h2{letter-spacing:-.02em}
+.app h1{text-shadow:0 0 26px rgba(143,243,255,.22)}
+html[data-theme="light"] .app h1{text-shadow:none}
+.app .page-title,.app .vg-hero h1{color:var(--u-text)}
+
+/* ── 8) التبويبات/الشرائح ───────────────────────────────────────────────── */
+.app .tabs button,
+.app .seg button,
+.app .chip{
+  border-radius:999px!important;
+  border:1px solid var(--u-line)!important;
+  transition:all .14s ease!important;
+}
+.app .tabs button.active,
+.app .seg button.active,
+.app .chip.active{
+  background:rgba(143,243,255,.13)!important;
+  border-color:var(--u-cyan-line)!important;
+  color:var(--u-cyan)!important;
+  box-shadow:0 0 18px rgba(34,211,238,.2)!important;
+}
+
+/* ── 9) الجداول ─────────────────────────────────────────────────────────── */
+.app table{background:transparent!important}
+.app table th{
+  background:rgba(143,243,255,.05)!important;
+  color:var(--u-cyan)!important;
+  border-bottom:1px solid var(--u-cyan-line)!important;
+  font-weight:700;
+}
+.app table td{border-bottom:1px solid var(--u-line-soft)!important}
+.app table tbody tr:hover{background:rgba(143,243,255,.045)!important}
+
+/* ── 10) الشريط الجانبي ومسارات التنقل ──────────────────────────────────── */
+.app .vg-sidebar,.app .sidebar,.app aside.nav{
+  background:rgba(11,17,32,.82)!important;
+  border-inline-end:1px solid var(--u-cyan-line)!important;
+  backdrop-filter:blur(12px)!important;
+}
+.app .vg-sidebar a.active,.app .sidebar a.active{
+  background:rgba(143,243,255,.11)!important;
+  color:var(--u-cyan)!important;
+  box-shadow:inset 3px 0 0 var(--u-cyan)!important;
+}
+html[data-theme="light"] .app .vg-sidebar,
+html[data-theme="light"] .app .sidebar{background:rgba(255,255,255,.9)!important}
+
+/* ── 11) شريط التقدم والعناصر الدقيقة ──────────────────────────────────── */
+.app progress,.app .progress-bar,.app .vg-progress{
+  background:rgba(143,163,191,.16)!important;border-radius:99px!important;overflow:hidden!important;
+}
+.app progress::-webkit-progress-value,
+.app .progress-bar>i,.app .vg-progress>i{
+  background:linear-gradient(90deg,var(--u-cyan-3),var(--u-cyan-2),var(--u-cyan))!important;
+  box-shadow:0 0 14px rgba(34,211,238,.5)!important;
+}
+.app .badge,.app .pill,.app .tag{
+  border-radius:999px!important;border:1px solid var(--u-cyan-line)!important;
+  background:rgba(143,243,255,.08)!important;color:var(--u-cyan)!important;
+}
+
+/* ── 12) الرسائل والتنبيهات ─────────────────────────────────────────────── */
+.app .notice,.app .alert,.app .toast,.app .banner{
+  border-radius:var(--u-r-md)!important;border:1px solid var(--u-line)!important;
+  background:var(--u-surface-2)!important;
+}
+.app .alert.success,.app .notice.success{border-color:rgba(94,234,212,.4)!important;background:var(--u-pass-bg)!important}
+.app .alert.error,.app .notice.error{border-color:rgba(255,157,176,.4)!important;background:var(--u-fail-bg)!important}
+.app .alert.warning,.app .notice.warning{border-color:rgba(255,209,106,.4)!important;background:var(--u-warn-bg)!important}
+
+/* ── 13) النوافذ المنبثقة واللوحات ──────────────────────────────────────── */
+.app [role="dialog"],.app .modal,.app .dialog{
+  background:linear-gradient(155deg,rgba(13,21,38,.98),rgba(8,13,24,.99))!important;
+  border:1px solid var(--u-cyan-line)!important;
+  border-radius:var(--u-r-xl)!important;
+  box-shadow:0 34px 90px rgba(0,0,0,.66),0 0 0 1px rgba(143,243,255,.08) inset!important;
+}
+html[data-theme="light"] .app [role="dialog"],
+html[data-theme="light"] .app .modal,
+html[data-theme="light"] .app .dialog{
+  background:#fff!important;border-color:var(--u-line)!important;
+}
+
+/* ── 14) التمرير الموحّد ────────────────────────────────────────────────── */
+*{scrollbar-width:thin;scrollbar-color:rgba(143,243,255,.28) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,rgba(143,243,255,.34),rgba(18,182,204,.26));
+  border-radius:99px;border:2px solid transparent;background-clip:padding-box;
+}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,rgba(143,243,255,.5),rgba(18,182,204,.4));background-clip:padding-box}
+
+/* ── 15) الأيقونات والروابط ─────────────────────────────────────────────── */
+.app a{color:var(--u-cyan);text-decoration:none}
+.app a:hover{text-decoration:underline;text-underline-offset:3px}
+.app svg{stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 16) حالات فارغة ────────────────────────────────────────────────────── */
+.app .empty,.app .empty-state{
+  border:1px dashed var(--u-cyan-line)!important;
+  border-radius:var(--u-r-lg)!important;
+  background:rgba(143,243,255,.03)!important;
+  color:var(--u-muted)!important;
+}
+
+/* ── 17) صفحات الدخول/التسجيل — يجب أن تبهر ─────────────────────────────── */
+.app .login-page,.app .auth-page,.login-shell{
+  background:
+    radial-gradient(900px 520px at 78% -12%,rgba(34,211,238,.16),transparent 62%),
+    radial-gradient(760px 460px at 12% 108%,rgba(143,243,255,.10),transparent 60%),
+    var(--u-bg)!important;
+}
+.login-card,.auth-card{
+  background:linear-gradient(155deg,rgba(13,21,38,.96),rgba(8,13,24,.98))!important;
+  border:1px solid var(--u-cyan-line)!important;
+  border-radius:var(--u-r-xl)!important;
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(143,243,255,.07) inset!important;
+}
+
+/* ── 18) شاشة الاختبار — تبقى كما اعتمدناها في 17.4.49 (لا نلمسها) ──────── */
+/* (لا شيء هنا — lxp3.css يتولى الأمر بتفاصيله) */
+
+/* ── 19) الاستجابة ──────────────────────────────────────────────────────── */
+@media (max-width:820px){
+  .app .workspace main{padding:14px 14px 20px!important}
+  .app .vg-header{padding:10px 14px!important}
+  .app .vg-surface,.app .r8-lab-card.vg-surface{border-radius:var(--u-r-md)!important}
+  .app h1{font-size:clamp(20px,5.4vw,26px)!important}
+  .app [role="dialog"],.app .modal{border-radius:18px!important}
+}
+
+/* ── 20) تقليل الحركة ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ── 21) أزرار بطاقات المختبرات (.ck-*) — يجب أن تُقرأ كأزرار لا كنص ─────── */
+.app .ck-card .ck-ghost{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  min-height:42px!important;padding:0 18px!important;
+  border-radius:12px!important;font-weight:700!important;font-size:13.5px!important;
+  color:#04141C!important;
+  background:linear-gradient(180deg,var(--u-cyan),var(--u-cyan-2) 62%,var(--u-cyan-3))!important;
+  border:1px solid rgba(143,243,255,.45)!important;
+  box-shadow:0 8px 20px rgba(34,211,238,.26),0 1px 0 rgba(255,255,255,.3) inset!important;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease!important;
+}
+.app .ck-card .ck-ghost:hover{
+  transform:translateY(-1px);filter:brightness(1.06);
+  box-shadow:0 12px 28px rgba(34,211,238,.4),0 1px 0 rgba(255,255,255,.36) inset!important;
+}
+.app .ck-card .ck-ghost svg{stroke:#04141C!important}
+.app .ck-card .ck-ws{
+  width:42px!important;min-width:42px!important;min-height:42px!important;
+  border-radius:12px!important;border:1px solid rgba(143,163,191,.4)!important;
+  color:var(--u-cyan)!important;background:rgba(255,255,255,.02)!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  transition:all .14s ease!important;
+}
+.app .ck-card .ck-ws:hover{
+  border-color:var(--u-cyan)!important;background:rgba(143,243,255,.09)!important;
+  box-shadow:0 0 18px rgba(34,211,238,.24)!important;
+}
+/* البطاقة نفسها: صورة/رأس داكن أنيق + حد متوهج عند التحويم */
+.app .ck-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}
+.app .ck-card:hover{transform:translateY(-3px)!important}
+.app .ck-card .ck-tags span{
+  border-radius:999px!important;border:1px solid var(--u-line)!important;
+  background:rgba(143,243,255,.05)!important;color:var(--u-muted)!important;
+}
+html[data-theme="light"] .app .ck-card .ck-ghost{
+  background:linear-gradient(180deg,#22D3EE,#0891B2 65%,#0E7490)!important;
+  color:#fff!important;border-color:rgba(8,145,178,.4)!important;
+  box-shadow:0 8px 20px rgba(8,145,178,.22)!important;
+}
+html[data-theme="light"] .app .ck-card .ck-ghost svg{stroke:#fff!important}
+html[data-theme="light"] .app .ck-card .ck-ws{background:#fff!important;border-color:var(--u-line)!important}
+
+/* ── 22) شارات الحالة في البطاقات — ألوان الهوية ────────────────────────── */
+.app .ck-badge,.app .ck-kind,.app .ck-card [class*="badge"]{
+  border-radius:999px!important;font-weight:600!important;
+  border:1px solid var(--u-cyan-line)!important;background:rgba(143,243,255,.09)!important;color:var(--u-cyan)!important;
+}
+
+/* ── 23) الشريط الجانبي للأدوات (لقطة الاختبار/التشغيل) ─────────────────── */
+.app .lx-fabs button,.app .lx-fabs a{
+  border-radius:14px!important;border:1px solid var(--u-line)!important;
+  background:rgba(11,17,32,.86)!important;color:var(--u-muted)!important;
+  backdrop-filter:blur(10px)!important;transition:all .14s ease!important;
+}
+.app .lx-fabs button:hover,.app .lx-fabs a:hover{
+  color:var(--u-cyan)!important;border-color:var(--u-cyan)!important;
+  box-shadow:0 0 18px rgba(34,211,238,.26)!important;
+}
+html[data-theme="light"] .app .lx-fabs button,
+html[data-theme="light"] .app .lx-fabs a{background:rgba(255,255,255,.94)!important;color:var(--u-muted)!important}
+
+/* ── 24) شريط محاولة الاختبار (attempt-bar) — لمسة الهوية ──────────────── */
+.app .attempt-bar{
+  background:linear-gradient(180deg,rgba(13,21,38,.92),rgba(8,13,24,.9))!important;
+  border:1px solid var(--u-line)!important;border-radius:14px!important;
+}
+html[data-theme="light"] .app .attempt-bar{background:#fff!important}
+
+/* ── 25) مؤشرات التبويب النشطة في الترويسة ─────────────────────────────── */
+.app .vg-header a[aria-current="page"],
+.app .vg-header .active{
+  color:var(--u-cyan)!important;
+  background:rgba(143,243,255,.10)!important;
+  border-radius:10px!important;
+  box-shadow:0 0 0 1px var(--u-cyan-line) inset!important;
+}
+
+/* ── 26) شعارات الشارات (Hall of Fame / لوحة الصدارة) ──────────────────── */
+.app .podium-card,.app .hall-card{
+  border:1px solid var(--u-cyan-line)!important;border-radius:var(--u-r-lg)!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--u-surface)!important;
+}
+.app .podium-card.is-first,.app .hall-card.is-first{
+  border-color:rgba(255,209,106,.5)!important;
+  box-shadow:0 16px 44px rgba(255,209,106,.16),var(--u-shadow)!important;
+}
+
+/* ── 27) تصحيح الأولوية: زر «استكشف اللاب» داخل .r8-catalog.cockpit ───────── */
+.app .r8-catalog.cockpit .ck-card .ck-ghost,
+.app .r8-catalog .ck-card .ck-ghost,
+.r8-catalog.cockpit .ck-card .ck-ghost{
+  color:#04141C!important;
+  background:linear-gradient(180deg,var(--u-cyan),var(--u-cyan-2) 62%,var(--u-cyan-3))!important;
+  border:1px solid rgba(143,243,255,.45)!important;
+  height:42px!important;
+  font-size:13.5px!important;font-weight:700!important;
+  box-shadow:0 8px 20px rgba(34,211,238,.26),0 1px 0 rgba(255,255,255,.3) inset!important;
+}
+.app .r8-catalog.cockpit .ck-card .ck-ghost svg{stroke:#04141C!important;width:16px!important;height:16px!important}
+.app .r8-catalog.cockpit .ck-card .ck-ghost:hover{
+  color:#04141C!important;filter:brightness(1.06);
+  box-shadow:0 12px 28px rgba(34,211,238,.4),0 1px 0 rgba(255,255,255,.36) inset!important;
+}
+html[data-theme="light"] .app .r8-catalog.cockpit .ck-card .ck-ghost,
+html[data-theme="light"] .r8-catalog.cockpit .ck-card .ck-ghost{
+  color:#FFFFFF!important;
+  background:linear-gradient(180deg,#22D3EE,#0891B2 65%,#0E7490)!important;
+  border-color:rgba(8,145,178,.42)!important;
+  box-shadow:0 8px 20px rgba(8,145,178,.22)!important;
+}
+html[data-theme="light"] .app .r8-catalog.cockpit .ck-card .ck-ghost svg{stroke:#FFFFFF!important}
+html[data-theme="light"] .app .r8-catalog.cockpit .ck-card .ck-ghost:hover{
+  color:#fff!important;background:linear-gradient(180deg,#38E0F6,#0E9AB8 65%,#0B6279)!important;
+}
+/* زر مساحة العمل بجانبه */
+.app .r8-catalog.cockpit .ck-card .ck-ws{
+  width:42px!important;height:42px!important;min-width:42px!important;
+  border-radius:12px!important;border:1px solid rgba(143,163,191,.4)!important;
+  color:var(--u-cyan)!important;background:rgba(255,255,255,.02)!important;
+}
+html[data-theme="light"] .app .r8-catalog.cockpit .ck-card .ck-ws{
+  background:#fff!important;border-color:var(--u-line)!important;color:#0E7490!important;
+}

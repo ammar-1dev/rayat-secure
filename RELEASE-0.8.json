@@ -1,0 +1,62 @@
+{
+  "release": "0.8.0",
+  "displayVersion": "0.8",
+  "codename": "Content Studio",
+  "date": "2026-11-08",
+  "basedOn": {
+    "package": "CyberLabs-0.7-Audit-Ready-Windows.zip",
+    "sha256": "27271CC792A37AF8607EF267F30F5EF5C0019D674C9D24C2208C71F9303E1734",
+    "entries": 961
+  },
+  "target": "Windows x64 without Docker (runtime published, native execution not certified)",
+  "databaseSchemaChanged": false,
+  "migrationRequired": false,
+  "features": [
+    "Lab cover image upload inside the creation wizard, next to name and description",
+    "Editable lab metadata in the existing jsonb Definition: difficulty, skills, prerequisites, objectives, tools, notes, cover",
+    "Images for sections, questions and options in the builder, player, preview and unified workspace",
+    "Unified Content Studio hub enumerating every editable entity with its API and fields",
+    "Advanced full-definition JSON editor with server-side validation",
+    "Pre-publish lab quality report with 8 checks, readiness score and actionable findings",
+    "Skill Matrix, mistake review without answer keys, smart learning paths",
+    "HMAC-signed certificates with unique number, QR and public verification page",
+    "Doctor analytics dashboard and platform operations centre built on the audit trail",
+    "Event-driven notification centre with shell bell and configurable types",
+    "Safe maintenance mode blocking only registration and publishing",
+    "Automatic lab version snapshots on create/save, manual snapshots and restore",
+    "Unified per-lab workspace: objectives, tools, resources, tasks, progress, notes, attempts",
+    "16 new structured audit actions (114 total) with D03-D15 catalogue entries",
+    "Isolated studio state under <root>/.local/studio, never inside wwwroot",
+    "Frontend rebuilt with Node 24.11.1 and copied to both wwwroots"
+  ],
+  "deferredByUserDecision": [
+    "Isolated hands-on labs / containers / Docker",
+    "Permission-limited AI assistant / external AI provider key"
+  ],
+  "deferredTo10": [
+    "Optional anonymous peer review",
+    "Playwright browser journeys for the new UI",
+    "100 to 300 concurrent-user load certification"
+  ],
+  "tests": {
+    "solutionBuild": "0 warnings, 0 errors",
+    "unitTests": 404,
+    "newStudioUnitTests": 12,
+    "release07IntegrationChecks": 103,
+    "release07IntegrationRange": "99-108 checks across independent fresh roots (one earlier run: 107)",
+    "auditIntegrationChecks": 97,
+    "auditLiveChainValid": true,
+    "auditOfflineChainValid": true,
+    "frontendBuild": "Vite 8.3.3 success, 1652 modules, Node v24.11.1",
+    "frontendBuildWarnings": "one pre-existing chunk-size advisory (index > 500 kB)",
+    "manifestVerification": "regenerated from tree and verified with sha256sum -c",
+    "nativeWindowsExecuted": false,
+    "nativeUpdaterExecuted": false,
+    "rarAndDpapiExecuted": false,
+    "backupIntegrationExecuted": false,
+    "playwrightJourneysExecuted": false,
+    "capacity100To300Certified": false,
+    "zeroPressureGuaranteed": false
+  },
+  "platformLimitsNote": "All executed tests ran on Linux with real PostgreSQL 17.11 and real HTTP. Native Windows .cmd/service/DPAPI/DACL/RAR, Backup.Integration, Playwright journeys and 100-300 user load were NOT executed and are not claimed."
+}

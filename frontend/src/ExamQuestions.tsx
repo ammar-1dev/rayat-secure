@@ -1,0 +1,95 @@
+import { useAutoTour } from "./tours";
+import { TOUR_EXAM } from "./tour-data";
+import {useEffect,useRef} from 'react';
+import {createPortal} from 'react-dom';
+import {Bookmark,BookmarkCheck,ChevronLeft,ChevronRight,Check,Send,Circle,ShieldCheck,Lock} from 'lucide-react';
+import {questionFooterAction} from './assessmentPresentation';
+import {answeredPercent} from './interfacePresentation';
+import {AssetImage} from './AssetPicker';
+
+export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,setOptionsShown,reviewIds,setReviewIds,currentId,setCurrentId,onSubmit}:any){
+  useAutoTour(TOUR_EXAM);
+ const stage=useRef<HTMLDivElement>(null);
+ // Keep navigation in view; long questions remain readable in the paper's own scroll area.
+ // No browser fullscreen API, monitoring event suppression, timer or server-state changes.
+ useEffect(()=>{
+  const element=stage.current;if(!element)return;
+  let frame=0,live=true;
+  const fit=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+   if(!live)return;
+   const top=element.getBoundingClientRect().top+window.scrollY;
+   const height=Math.max(280,Math.floor(innerHeight-Math.max(0,top)-18));
+   element.style.setProperty('--r8-exam-height',height+'px');
+  })};
+  window.scrollTo({top:0,behavior:'instant'});fit();
+  const observer=new ResizeObserver(fit);
+  for(const selector of ['.vg-header','.learner-page>.page-heading','.lesson-section-heading','.attempt-bar','.r7-lesson-toolbar']){
+   const node=document.querySelector(selector);if(node)observer.observe(node);
+  }
+  window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+  document.fonts?.ready.then(()=>{if(live)fit()});
+  return()=>{live=false;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)};
+ },[attempt.id]);
+ // ساعة الـHUD: تُحسب محليًا من expiresAt فقط (بلا تأثير على منطق الوقت أو الحفظ)
+ useEffect(()=>{
+  if(!attempt?.expiresAt)return;
+  const end=new Date(attempt.expiresAt).getTime();
+  const fmt=()=>{const s=Math.max(0,Math.floor((end-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+  const tick=()=>{const v=fmt();document.querySelectorAll('[data-exam-clock]').forEach(n=>{if(n.textContent!==v)n.textContent=v})};
+  tick();const id=setInterval(tick,1000);
+  return()=>clearInterval(id);
+ },[attempt?.expiresAt]);
+ const qs=attempt.questions||[],index=Math.max(0,qs.findIndex((q:any)=>q.id===currentId)),question=qs[index];
+ if(!question)return null;
+ const marked=reviewIds.includes(question.id),answered=qs.filter((q:any)=>answers[q.id]?.length).length;
+ return <>
+ <div ref={stage} className="assessment-stage r8-assessment-stage">
+  <aside className="exam-question-map" aria-label="خريطة أسئلة الاختبار" data-tour="e-rules">
+   <header><h3>خريطة الأسئلة</h3><p>أجبت عن <bdi>{answered} / {qs.length}</bdi></p></header>
+   <div className="question-map-progress" aria-hidden="true"><i style={{width:answeredPercent(answered,qs.length)+'%'}}/></div>
+   <nav aria-label="الانتقال إلى سؤال">{qs.map((q:any,i:number)=><button type="button" key={q.id} disabled={disabled} className={(q.id===question.id?'current ':'')+(answers[q.id]?.length?'answered ':'')+(reviewIds.includes(q.id)?'marked':'')} aria-current={q.id===question.id?'step':undefined} aria-label={'السؤال '+(i+1)+(answers[q.id]?.length?'، مجاب':'، غير مجاب')+(reviewIds.includes(q.id)?'، للمراجعة':'')} onClick={()=>setCurrentId(q.id)}>{i+1}{reviewIds.includes(q.id)&&<Bookmark size={9}/>}</button>)}</nav>
+   <div className="question-map-legend"><span><Check size={11}/>مجاب</span><span><Bookmark size={11}/>للمراجعة</span><span><Circle size={9}/>غير مجاب</span></div>
+   <small>الحالة ليست تصحيحًا.</small>
+  </aside>
+  <section className="exam-paper">
+   <header className="exam-paper-head"><span>السؤال <bdi>{index+1} / {qs.length}</bdi></span><button type="button" className={'question-bookmark'+(marked?' active':'')} aria-pressed={marked} disabled={disabled} onClick={()=>setReviewIds((ids:string[])=>ids.includes(question.id)?ids.filter(id=>id!==question.id):[...ids,question.id])}>{marked?<BookmarkCheck size={17}/>:<Bookmark size={17}/>} {marked?'محدد للمراجعة':'علامة للمراجعة'}</button></header>
+   <div className="question" key={question.id} tabIndex={0} data-tour="e-questions" aria-label={'محتوى السؤال '+(index+1)}>
+    <h3><span>{index+1}</span>{attempt.monitoring?.splitView&&optionsShown[question.id]?'نص السؤال مخفي أثناء عرض الخيارات':question.text}</h3>
+    {question.imageAssetId&&(!attempt.monitoring?.splitView||!optionsShown[question.id])&&<AssetImage id={question.imageAssetId} className="question-image" alt="صورة السؤال"/>}
+    {question.type==='MultipleChoice'&&<small className="question-type-note">يمكنك اختيار أكثر من إجابة.</small>}
+    {attempt.monitoring?.splitView&&<button type="button" className="split-question-action" onClick={()=>setOptionsShown((x:any)=>({...x,[question.id]:!x[question.id]}))}>{optionsShown[question.id]?'العودة إلى السؤال':'إظهار خيارات الإجابة'}</button>}
+    <div className="question-options">{(!attempt.monitoring?.splitView||optionsShown[question.id])?question.options.map((o:any,j:number)=>{
+     const selected=answers[question.id]?.includes(o.id)||false;
+     return <label className={'answer-option '+(selected?'checked':'')} key={o.id}>
+      <input disabled={disabled} type={question.type==='MultipleChoice'?'checkbox':'radio'} name={question.id} checked={selected} onChange={e=>setAnswers((a:any)=>({...a,[question.id]:question.type==='MultipleChoice'?e.target.checked?[...(a[question.id]||[]),o.id]:(a[question.id]||[]).filter((id:string)=>id!==o.id):[o.id]}))}/>
+      <span className="option-letter" aria-hidden="true">{selected?<Check size={16}/>:['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل'][j]}</span>
+      <span className="option-copy">{o.text}</span><span className="option-selected-label" aria-hidden="true">{selected?'اختيارك':''}</span>
+      {o.imageAssetId&&<AssetImage id={o.imageAssetId} className="option-image" alt="صورة الخيار"/>}
+     </label>
+    }):<p className="split-question-note">اعرض الخيارات للإجابة.</p>}</div>
+   </div>
+   <footer className="exam-paper-nav">
+    <button type="button" className="exam-nav-btn is-prev" disabled={disabled||index===0} onClick={()=>setCurrentId(qs[index-1].id)}><ChevronRight size={16}/>السؤال السابق</button>
+    <div className="exam-nav-progress" role="group" aria-label="مؤشر إتمام الحل">
+      <span className="exam-nav-progress-label">مؤشر إتمام الحل</span>
+      <div className="exam-nav-progress-track" aria-hidden="true"><i style={{width:answeredPercent(answered,qs.length)+'%'}}/></div>
+      <bdi className="exam-nav-progress-count">{answered} / {qs.length}</bdi>
+    </div>
+    {questionFooterAction(index,qs.length)==='submit'?<button type="button" data-tour="e-submit" className="primary exam-submit exam-nav-btn is-next" disabled={disabled||!onSubmit} onClick={onSubmit}>تسليم الاختبار كاملًا<Send size={16}/></button>:<button type="button" className="question-next exam-nav-btn is-next" disabled={disabled} onClick={()=>setCurrentId(qs[index+1].id)}>السؤال التالي<ChevronLeft size={16}/></button>}
+   </footer>
+  </section>
+ </div>
+ {/* ═══ شريط حالة بيئة الاختبار (HUD) — يُرسم في body عبر Portal ═══ */}
+ {createPortal(
+  <div className="exam-hud" role="status" aria-live="polite">
+   <span className="exam-hud-chip is-secure"><i className="exam-hud-dot" aria-hidden="true"/>SECURE EXAM MODE: ACTIVE</span>
+   <span className="exam-hud-sep" aria-hidden="true"/>
+   <span className="exam-hud-chip is-time"><Lock size={13} aria-hidden="true"/><span className="exam-hud-label">TIME REMAINING</span><bdi dir="ltr" className="exam-hud-mono" data-exam-clock>{'--:--'}</bdi></span>
+   <span className="exam-hud-sep" aria-hidden="true"/>
+   <span className="exam-hud-chip is-anticheat"><ShieldCheck size={14} aria-hidden="true"/>ANTI-CHEAT: ENABLED</span>
+   <span className="exam-hud-sep" aria-hidden="true"/>
+   <span className="exam-hud-chip is-progress"><bdi>{answered}</bdi> / <bdi>{qs.length}</bdi> <span className="exam-hud-label">ANSWERED</span></span>
+  </div>,
+  document.body)}
+ </>;
+}

@@ -1,0 +1,25 @@
+{
+  "release": "17.3.4",
+  "date": "2026-11-29",
+  "type": "fix",
+  "summary": "فحص شامل لكل المسارات: إصلاح 9 أعطال عرض (TypeError) + دعم دور Doctor في المعاينة + مسارات skills ناقصة",
+  "fixed": [
+    "AdminPages/Library/WelcomeSettings/AdvancedAdmin/Studio: الـAPI يعيد كائناً فيه items والكود يتوقع مصفوفة ⇒ TypeError ⇒ شاشة تعذّر العرض. عولجت 10 مواضع بحماية Array.isArray",
+    "LearningJourney/ExamResults: exams.length و attempts.length و content.sections.length على undefined ⇒ TypeError. عولجت 3 مواضع",
+    "Skills: q.data.skills/items/next/certificates/missing.length على undefined ⇒ عطل في /skills/matrix و /skills/recommend و /skills/review. عولجت 6 مواضع",
+    "api/skills/recommend و /api/skills/matrix كانا يعيدان items فارغة بلا الحقول التي تتوقعها الواجهة",
+    "دور Doctor كان غير مدعوم في خادم المعاينة ⇒ /assignments/new محجوب عن الأستاذ. أُضيف Doctor + Instructor",
+    "حماية Player.tsx: s.test مفقود كان يُسقط قسم الاختبار (من 17.3.3)"
+  ],
+  "verified": [
+    "فحص Playwright لـ57 مساراً × 5 أدوار: 52 سليم + 5 سلوك مقصود",
+    "تسجيل الدخول: /login → /student عبر POST /api/auth/login",
+    "اللاب: 5 أقسام، القسم العملي يُفتح بمكونات محاكاة، خريطة اللاب، جولة إرشادية",
+    "9 مسارات API كلها 200",
+    "runtime/wwwroot مزامن 74/74"
+  ],
+  "policy": {
+    "labs": "مشفّرة — AES-GCM + PBKDF2",
+    "simulations": "بلا تشفير — JSON واضح"
+  }
+}

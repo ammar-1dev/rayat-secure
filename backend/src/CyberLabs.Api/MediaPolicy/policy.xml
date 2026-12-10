@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policymap>
+  <!-- No external processes, filters, remote fetchers, indirect @file reads or document coders. -->
+  <policy domain="delegate" rights="none" pattern="*" />
+  <policy domain="filter" rights="none" pattern="*" />
+  <policy domain="path" rights="none" pattern="@*" />
+  <policy domain="coder" rights="none" pattern="*" />
+  <policy domain="coder" rights="read|write" pattern="{JPEG,JPG,PNG,PNG8,PNG24,PNG32,PNG48,PNG64,GIF,WEBP,BMP,BMP2,BMP3,TIFF,TIFF64,ICO,ICON,HEIC,AVIF,SVG,MSVG,XC,MVG}" />
+  <policy domain="resource" name="width" value="16KP" />
+  <policy domain="resource" name="height" value="16KP" />
+  <policy domain="resource" name="memory" value="256MiB" />
+  <policy domain="resource" name="map" value="0" />
+  <policy domain="resource" name="disk" value="0" />
+  <policy domain="resource" name="thread" value="2" />
+</policymap>

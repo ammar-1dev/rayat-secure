@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const ctx=await b.newContext({viewport:{width:1440,height:900},locale:'ar',extraHTTPHeaders:{'X-Preview-Role':'Admin'}});
+const p=await ctx.newPage(); const dir='/home/user/work/sim-shots';
+await p.addInitScript(()=>{try{localStorage.setItem('rayat_tours_seen_v1',JSON.stringify({sim_center:'2020-01-01',sim_editor:'2020-01-01',sim_tabs:'2020-01-01',sim_hero:'2020-01-01',studio:'2020-01-01'}));}catch(e){}});
+await p.goto('http://127.0.0.1:5082/studio/simulations',{waitUntil:'networkidle',timeout:60000});
+await p.waitForTimeout(1600);
+await p.locator('.sim-center-tabs button').nth(2).click(); await p.waitForTimeout(1500);
+await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(900);
+await p.screenshot({path:dir+'/03b-test-bottom.png'});
+const btns=await p.locator('.sim-test-panel button').allTextContents(); console.log('أزرار اللوحة:',btns.slice(0,14));
+await b.close();

@@ -1,0 +1,75 @@
+{
+ "release": "17.4.0",
+ "date": "2026-11-29",
+ "type": "feature",
+ "summary": "تحميل مسبق ذكي — لا انتظار عند المستخدم، بلا ضغط على السيرفر، مع احترام الشبكة البطيئة وتوفير البيانات",
+ "new": [
+  "src/prefetch.ts: محرك تحميل مسبق بواجهة موحدة (media/image/data/route) — طابور بحد أقصى 2 متوازٍ + فاصل 200ms + requestIdleCallback",
+  "src/Warmup.tsx: تسخين بعد أول هدوء في المعالج — يحمّل حزمة المسار التالي حسب الدور فقط (لا مسارات بلا صلاحية)",
+  "فيديو الترحيب: يُحمَّل مقطع أول 1MB مسبقاً (Range request) لبداية فورية",
+  "أغلفة اللابات: أول 6 أغلفة تُحمَّل مسبقاً + تدرّج ناعم عند الظهور (opacity .35s)",
+  "Welcome: شريط تقدّم حقيقي (progressbar + aria-valuenow) يعرض نسبة ما حُمّل فعلاً بدل شاشة فراغ"
+ ],
+ "safeguards": [
+  "Save-Data: إذا فعّل المستخدم توفير البيانات — لا تحميل مسبق إطلاقاً",
+  "شبكة بطيئة: 2G/3G أو downlink<1.5Mbps — لا تحميل مسبق (مُتحقَّق: 0 طلبات على 3G)",
+  "لا تزاحم: requestIdleCallback + حد توازي 2 + فاصل زمني بين المهام",
+  "خصوصية: fetch بـ credentials same-origin فقط، cache force-cache، لا تخزين دائم",
+  "دور: حزمة المسار التالي تُحمَّل لدور المستخدم فقط"
+ ],
+ "verified": [
+  "Playwright: شبكة عادية → 3 طلبات مسبقة، 0 أعطال",
+  "Playwright: 3G محاكاة → 0 طلبات مسبقة (الحماية تعمل)",
+  "Playwright: Player.tsx يُحمَّل مسبقاً بعد /student",
+  "Playwright: تسجيل دخول → الفيديو يبدأ عند 02:22 بلا انتظار (التسخين نجح)",
+  "Playwright: حركة شبكة بطيئة → شريط التقدم يظهر بنسبة حقيقية",
+  "perf: DOM 461ms، load 465ms — التسخين لا يعطّل الرسم",
+  "perf: 5 طلبات فقط في 15s بعد التحميل (2KB) — لا ضغط على السيرفر",
+  "final-smoke: 52/57 كما قبل التعديل — لا انحدار"
+ ],
+ "policy": {
+  "labs": "مشفّرة — AES-GCM + PBKDF2",
+  "simulations": "بلا تشفير — JSON واضح"
+ },
+ "fixes_17_4_1": {
+  "summary": "إصلاح ثلاث مشاكل حقيقية اكتُشفت في مراجعة شاملة — بلا تغيير للواجهة أو للسلوك.",
+  "items": [
+   {
+    "id": "budget-mismatch",
+    "problem": "Initialize-LabAgent.ps1 يضبط memoryBudgetMiB=1024 افتراضياً، لكن Register-Template.ps1 يرفض أي قالب يتجاوز الميزانية — فأي قالب كالي/أوبنتو بـ2048MiB كان يُرفض. install-linux-worker.sh كان أسوأ: 256MiB.",
+    "fix": "معاملان جديدان -MemoryBudgetMiB (افتراضي 4096، مدى 256..262144) و-MaxSessions (1..8) في Initialize-LabAgent.ps1، ومعاملان --memory-mib و--max-sessions في install-linux-worker.sh. تُكتب القيم في agent.json قبل تسجيل أي قالب. Register-Template.ps1 يقبل -MemoryBudgetMiB اختياري لتعديل السقف لاحقاً.",
+    "proof": "اختبار Python يحاكي سطر التعديل: budget=4096، port=9543 محفوظ، key سليم، صلاحيات 600، قالب 2048 يمر."
+   },
+   {
+    "id": "capacity-1",
+    "problem": "Register-LocalWorker.ps1 كان يفرض MaxActive=1 دائماً — طالب واحد فقط يستطيع فتح اللاب في نفس الوقت.",
+    "fix": "معامل -MaxActive (1..200، افتراضي 1 للحفاظ على السلوك الآمن) — يمكن للمدير رفعه حسب عتاد الجهاز (كل جلسة VMware تحتاج 1-4GB).",
+    "proof": "تحليل AST للسكربت يؤكد وجود المعامل، والرسالة تعرض السعة الفعلية بدل الرقم الثابت."
+   },
+   {
+    "id": "manifest-stale",
+    "problem": "SOURCE-MANIFEST.json كان يذكر 801 ملفاً، منها 167 غير موجود (160 في docs/ + 7 سكربتات اختبار قديمة) و30 بصمة لا تطابق. verify-source.py كان يفشل حتى على الأرشيف المُسلَّم.",
+    "fix": "إعادة بناء MANIFEST بالكامل: 657 ملفاً حقيقياً ببصمات SHA-256 صحيحة، إزالة 37 سجلاً لملفات جديدة في الجذر. verify-source.py يمر الآن.",
+    "proof": "python verify-source.py => {status: PASS, files: 657, everyListedFileLengthAndSha256Verified: true}"
+   },
+   {
+    "id": "docs-dangling",
+    "problem": "README-AR.md وSTART-HERE-AR.md و4 سكربتات كانت تشير إلى مجلد docs/ غير موجود (160 ملفاً) — أي مستخدم يتبع الإرشادات يصل إلى ملف مفقود.",
+    "fix": "استبدال كل إشارة docs/ بمرجع حقيقي: الأدلة العربية على Google Drive، SOURCE-MANIFEST.json، README-AR.md، SHARED-DEVELOPMENT-ONLY.md، EDITION.json.",
+    "proof": "grep -c 'docs/' README-AR.md START-HERE-AR.md => 0"
+   },
+   {
+    "id": "no-health-check",
+    "problem": "لا أداة سريعة تجيب: هل العميل يعمل؟ هل قوالبي صحيحة؟ هل مساحة القرص كافية؟",
+    "fix": "سكربت جديد scripts/managed/Check-AgentHealth.ps1 — 7 فحوص قراءة فقط (الإعدادات، الشهادة، العملية، المنفذ، vmrun، الشبكات، القوالب، القرص) مع تلوين واضح وmn رمز خروج.",
+    "proof": "تشغيل تجريبي يكتشف غياب agent.json وagent.pfx وRayatSecure-Lab-CA.crt بشكل صحيح."
+   }
+  ],
+  "test_results": {
+   "dotnet_tests": "1017/1017 نجحت — ثلاث مرات متتالية",
+   "verify_source": "PASS — 657 ملفاً",
+   "powershell_syntax": "6/6 سكربتات سليمة + Check-AgentHealth.ps1 جديد",
+   "bash_syntax": "install-linux-worker.sh — bash -n نظيف"
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+  "release": "0.9e",
+  "displayVersion": "0.9e",
+  "date": "2026-11-08",
+  "name": "الأكاديمية الفاخرة — إعادة تصميم جذرية من عرض ChatGPT",
+  "status": "مرشح جديد بعد رفض تصميم 0.9d؛ غير معتمد بعد من المستخدم",
+  "source": {
+    "share": "https://chatgpt.com/s/m_6af36af9460c8191ae0b370e6a65c926",
+    "title": "ChatGPT - RayatSecure Cybersecurity Platform Showcase",
+    "referenceImage": "docs/design-reference/ref-chatgpt-showcase.png",
+    "imageSize": "1536x1024",
+    "prompts": "docs/design-reference/chatgpt-showcase-prompts.json",
+    "note": "الصفحة المشتركة تنشر الصورة وثلاثة برومتات متابعة ولا تنشر نص البرومت التوليدي الأصلي كاملًا؛ التزمتُ بالصورة والبرومتات المنشورة مع تعديل الواجهات."
+  },
+  "visualDirection": [
+    "كحلي داكن + أزرق كهربائي + ذهب، بلا نيون سماوي",
+    "درع زجاجي ثلاثي الأبعاد مرسوم SVG يدويًا مع ثقب مفتاح مجسّم",
+    "عمق معماري وزجاجية مقروءة بلا طمس خلفي ثقيل",
+    "تنقّل عربي فخم، بطاقة دخول بيضاء مركزية بزاوية ذهبية",
+    "انتقالات متدرجة، أربع مزايا مرتّبة، أغلفة درعية للمسارات",
+    "دليل بصري كامل لمزوّد المحتوى داخل الباني"
+  ],
+  "changed": [
+    "frontend/src/VgLuxe.tsx",
+    "frontend/src/rayat-luxe.css",
+    "frontend/src/App.tsx",
+    "frontend/src/CyberHero.tsx",
+    "frontend/src/PublicPages.tsx",
+    "frontend/src/AdminPages.tsx",
+    "frontend/src/Builder.tsx",
+    "frontend/src/VgHud.tsx",
+    "frontend/src/main.tsx",
+    "frontend/src/cyber.tsx",
+    "frontend/index.html",
+    "frontend/_shot-luxe.mjs",
+    "frontend/_shot-luxe-student.mjs",
+    "docs/design-reference/ref-chatgpt-showcase.png",
+    "docs/design-reference/chatgpt-showcase-prompts.json",
+    "docs/RayatSecure-09E-AR.md",
+    "docs/testing-0.9e/",
+    "EDITION.json",
+    "RELEASE-0.9e.json",
+    "README-AR.md"
+  ],
+  "preserved": [
+    "الخادم وAPI والصلاحيات وقاعدة البيانات",
+    "404 اختبار .NET",
+    "المسارات الحالية دون حذف أو إعادة ترتيب مقصودة",
+    "العربية RTL وواجهة عربية فقط",
+    "المحتوى المؤلّف ثنائي اللغة لشروح اللابات",
+    "عناصر التحكم الموحّدة وحفظ التقدم الحقيقي"
+  ],
+  "validation": {
+    "typescript": "نجاح",
+    "viteBuild": "نجاح، ملف CSS واحد",
+    "dotnetBuild": "0 تحذير / 0 خطأ",
+    "dotnetTests": "404 ناجحة / 0 فاشلة",
+    "browserSteps": 33,
+    "pageerrors": 0,
+    "externalRequests": 0,
+    "mobileOverflow390": 0,
+    "liveScreenshots": 15,
+    "comparisonPairs": 6,
+    "comparisonBrokenImages": 0
+  },
+  "artifacts": {
+    "comparison": "docs/testing-0.9e/مقارنة-مع-صورة-ChatGPT-0.9e.html",
+    "gallery": "docs/testing-0.9e/معاينة-الشاشات-0.9e.html",
+    "validation": "docs/testing-0.9e/VALIDATION-AR.md",
+    "designDoc": "docs/RayatSecure-09E-AR.md"
+  },
+  "limits": [
+    "لم يُختبر تشغيل Windows الأصلي أو خدمة/مُحدّث/SETUP",
+    "لم يُدعَّ WCAG 2.2 AA كامل أو تكبير 200% أو تنقّل لوحة مفاتيح شامل",
+    "لم يُختبر حمل 100–300 مستخدم أو رحلات المستخدم الكاملة",
+    "لم يُنجز تدقيق شامل لكل المسارات والعناصر U01–U48",
+    "لا مطابقة بكسلية مع صور جهة ثالثة",
+    "انتقالان بطول 650ms ما زالا موجودين"
+  ]
+}

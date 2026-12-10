@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72" role="img" aria-label="RayatSecure — Break limits. Master cybersecurity.">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#267BFF"/><stop offset="1" stop-color="#55B7FF"/></linearGradient>
+  <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  
+  
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#267BFF"/><stop offset="1" stop-color="#55B7FF"/></linearGradient>
+  <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  
+  <path d="M32 4 55 17v30L32 60 9 47V17Z" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round" filter="url(#gl)"/>
+  <path d="M20 21h9l6 14 6-14h9L38 45h-6Z" fill="url(#g)" filter="url(#gl)"/>
+  <path d="M35 12 26 31h7l-3 16 12-22h-8l3-13Z" fill="#19E0C1" opacity=".95"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#267BFF" stroke-width=".7" opacity=".28"/>
+
+  <text x="84" y="39" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="800" letter-spacing="0.6" fill="#F2F6FC">Rayat<tspan fill="#55B7FF">Secure</tspan></text>
+  <text x="85" y="56" font-family="Segoe UI,Arial,sans-serif" font-size="8" letter-spacing="1.15" fill="#8797AD">BREAK LIMITS · MASTER CYBERSECURITY</text>
+</svg>

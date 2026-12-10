@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "key": "router-first-app",
+  "version": "1.0.0",
+  "name": "تهيئة واجهة الراوتر",
+  "engine": "Router",
+  "instructions": "اختر R1. ادخل وضع الإعداد، واضبط GigabitEthernet0/0 بعنوان10.10.10.1 وقناع255.255.255.0 ثم فعّل الواجهة. افحص الاتصال بالعنوان10.10.10.2.\nالتلميح: enable ثم configure terminal. نتائج ping في هذا الإصدار لاتصال IPv4 المباشر المدعوم فقط.",
+  "goals": [
+    {
+      "id": "db0c0b6f-fce2-4fd8-a2d4-e003c7b6b3db",
+      "title": "ضبط عنوان واجهة R1",
+      "kind": "RouterAddress",
+      "path": "",
+      "expected": "10.10.10.1/24",
+      "device": "R1",
+      "port": "GigabitEthernet0/0"
+    },
+    {
+      "id": "63c6da8d-4053-4319-b8a4-a23e72934dc4",
+      "title": "تفعيل واجهة R1",
+      "kind": "RouterUp",
+      "path": "",
+      "expected": "",
+      "device": "R1",
+      "port": "GigabitEthernet0/0"
+    }
+  ]
+}

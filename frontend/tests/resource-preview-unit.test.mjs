@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {boundedPreview} from '../src/resourcePreview.ts';
+const response=(chunks,{length,type='application/pdf',onCancel=()=>{}}={})=>new Response(new ReadableStream({start(c){for(const chunk of chunks)c.enqueue(new Uint8Array(chunk));c.close()},cancel:onCancel}),{headers:{'content-type':type,...(length===undefined?{}:{'content-length':String(length)})}});
+test('small known-length preview retains bytes and MIME',async()=>{const blob=await boundedPreview(response([[1,2,3]],{length:3}),3);assert.equal(blob.size,3);assert.equal(blob.type,'application/pdf');assert.deepEqual([...new Uint8Array(await blob.arrayBuffer())],[1,2,3])});
+test('unknown-length chunked preview is bounded by actual bytes',async()=>assert.equal(await boundedPreview(response([[1,2],[3,4]]),3),null));
+test('an excessive Content-Length cancels before any body is read',async()=>{let canceled=false;const r=new Response(new ReadableStream({cancel(){canceled=true}}),{headers:{'content-length':'100'}});assert.equal(await boundedPreview(r,5),null);assert.equal(canceled,true)});
+test('a dishonest short Content-Length cannot bypass actual limit',async()=>assert.equal(await boundedPreview(response([[1,2],[3,4]],{length:1}),3),null));
+test('a pending oversized stream is canceled, not fully buffered',async()=>{let canceled=false;const r=new Response(new ReadableStream({start(c){c.enqueue(new Uint8Array(20))},cancel(){canceled=true}}));assert.equal(await boundedPreview(r,8),null);assert.equal(canceled,true);assert.equal(r.body.locked,false)});
+test('stream errors propagate and release the reader lock',async()=>{const r=new Response(new ReadableStream({start(c){c.error(new DOMException('Aborted','AbortError'))}}));await assert.rejects(boundedPreview(r,5),e=>e.name==='AbortError');assert.equal(r.body.locked,false)});
+test('empty preview is supported without a locked body',async()=>{const r=new Response(null);const b=await boundedPreview(r,5);assert.equal(b.size,0)});

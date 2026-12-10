@@ -1,0 +1,397 @@
+{
+  "release": "17.4.50-RayatSecure-Rebrand",
+  "date": "2026-11-29",
+  "edition": "RayatSecure — full shared-catalog development build (complete brand rebuild)",
+  "basedOn": "Exact original full R15 archive SHA256 44f4c7ef493ef77d338c570c8868a1a099b000ea4c51df878a74cdda6b698efb; complete accessories and original entry points preserved",
+  "designReference": {
+    "name": "RayatSecure-Final-Design-AR.pdf",
+    "pages": 48,
+    "sha256": "d8092927e2bfd12ab7907296ed4241c45f5dc87d5afff1da87758f4a8a12e063",
+    "distribution": "Historical external reference, deleted at user request; not a runtime dependency or included attachment"
+  },
+  "design": "Coordinated sage-day/dark refinement, moderate illustrated guide, actionable continuation, compact overview and geometric cards; no from-scratch redesign",
+  "welcome": "UNCHANGED byte-for-byte: Welcome.tsx and SlideSkip.tsx match R14; no click/tap skipping added.",
+  "policy": "Same-document reading dialog preserves mounted form; real policy/audit-envelope collision fixed without weakening server consent checks",
+  "runtime": "Windows API/Transfer/Recovery/worker framework-dependent .NET10; Linux worker additional; Windows self-contained trimmed connector/.NET10.0.13",
+  "uiLanguage": "Arabic RTL UI; single authored-content language toggle for the whole current section",
+  "databaseMigrationsAdded": true,
+  "nativeWindowsTested": false,
+  "qaReport": "docs/qa-r16/acceptance.json",
+  "revisionGuide": "START-HERE-AR.md",
+  "releaseNotes": "FULL-PLATFORM.json",
+  "portability": "No build-machine staticwebassets manifests or absolute build paths in runtime JSON; native Windows acceptance still required",
+  "privacy": "Raw reference PDFs, learning indexes and private grading indexes remain private; safe student projections; no persisted chat transcript from the new feature. Selected welcome retains its deliberate existing public behavior.",
+  "backupCaveat": "Preserve DB/storage/settings/keys/certificates/Studio and separately the complete private worker state/templates. Live platform backup does not automatically archive real target VM disks or worker keys.",
+  "migration": "20261127124459_EnvironmentCenterR16",
+  "findingsMatrix": "docs/SHARED-NATIVE-ACCEPTANCE-AR.md",
+  "academicModel": {
+    "Bachelor": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "Diploma": [
+      1,
+      2
+    ],
+    "independentStudyProgram": true,
+    "legacyYearsRemapped": false
+  },
+  "sameTab": "Policy and resource dialogs; explicit external navigation only in this window; no new tabs",
+  "auditReference": {
+    "name": "RayatSecure-UI-UX-Audit-R2-AR.pdf",
+    "pages": 30,
+    "findings": 35,
+    "sha256": "b2408be169368d8333388828fa72e9094f746b4caca8d718ce37520efa0d3d4c"
+  },
+  "newMigrationsInR4": false,
+  "newMigrationsInR5": false,
+  "player": {
+    "continuousSection": true,
+    "oneLanguageToggle": true,
+    "rightMapLeftAssistant": true,
+    "independentDoubleArrowToggles": true,
+    "centerResizesWithPanels": true,
+    "onePanelAtNarrowWidths": true,
+    "allMandatoryReviewItemsRequired": true,
+    "serverPersistedReviewItemEvidence": true,
+    "viewportEndExposureIsClientSideSelfReview": true,
+    "mediaCenteredWithColoredFrames": true,
+    "centeredPlayBlurredPreview": true,
+    "perVideoRequiredPercent": "1–100, legacy default100",
+    "publicationRejectsQuestionsAfterThreshold": true,
+    "allVideoQuestionsRequired": true,
+    "videoCorrectAnswerImmediateResume": true,
+    "noNormalVideoSuccessContinueScreen": true,
+    "assistantLauncher": "In-flow lesson tool, not floating over reading; hidden during active assessment",
+    "indexLauncher": "fixed physical right edge double arrows",
+    "translation": "one authored-section toggle above the explanation",
+    "independentPanelsRetained": true,
+    "authoredReviewChildTranslations": true,
+    "activeExamReloadResumeWithoutNewDeadline": true
+  },
+  "verification": "docs/qa-r15/verification.json",
+  "newMigrationsInR6": true,
+  "newMigrationsInR7": false,
+  "studentProfile": {
+    "approvedIdentityReadOnly": true,
+    "administrativeCorrectionsOnly": true,
+    "studentPersonalMediaUpload": false,
+    "platformBackgroundChoicesOnly": true,
+    "passwordAndSessionsRetained": true
+  },
+  "newMigrationsInR9": false,
+  "newMigrationsInR10": true,
+  "migrationsAddedInThisRelease": [
+    "20261126150502_ManagedEnvironmentsR15"
+  ],
+  "studentGuide": {
+    "version": 1,
+    "topics": 6,
+    "beforeFirstExamTimer": true,
+    "persistentIdempotentAcknowledgement": true,
+    "cancellationStartsNothing": true,
+    "activeAttemptNotInterrupted": true,
+    "doesNotPauseRoomClock": true
+  },
+  "studentGroups": {
+    "managementScope": {
+      "Doctor": "own",
+      "Admin": "own and all Doctor groups; no Admin peer or SuperAdmin edits",
+      "SuperAdmin": "all, including peers"
+    },
+    "creationDefaults": {
+      "Admin": false,
+      "Doctor": false,
+      "Student": "never eligible",
+      "SuperAdmin": "root authority retained"
+    },
+    "creationDelegation": {
+      "SuperAdmin": [
+        "Admin",
+        "Doctor"
+      ],
+      "Admin": [
+        "Doctor"
+      ],
+      "Doctor": [],
+      "Student": []
+    },
+    "viewAndUse": "Authorized active nonstudent staff may inspect/use all active groups and member lists, independent of edit/creation grants",
+    "revocation": "No new creation; existing groups, own management and historical fixed targets preserved",
+    "maxUniqueMembers": 1000,
+    "maxGroupsPerSelection": 50,
+    "revisionConflict": 409,
+    "delete": "archive; preserve historical participation"
+  },
+  "continuation": "Exact unmet image, child review, parent reading, end exposure, video, practice, task or exam location/reason/action; no relaxation of server completion gates",
+  "archiveFormat": "One complete standard ZIP wrapped in XZ; unpack XZ then ZIP; no previous release needed for operation",
+  "sharedTargeting": {
+    "consumers": [
+      "manual notifications",
+      "rooms",
+      "coursework"
+    ],
+    "resolver": "TargetingService",
+    "sharedUi": "TargetPicker",
+    "multipleGroupsPlusIndividuals": true,
+    "serverUnionDeduplication": true,
+    "nonpersistingMemberPreview": true,
+    "draftRefresh": "explicit only, never live propagation",
+    "sentPublishedAudience": "fixed snapshot; later group edits do not add/remove recipients",
+    "startedRoomsLocked": true,
+    "studentPeerAudienceExposure": false
+  },
+  "interactiveNotifications": {
+    "manualSystemDistinct": true,
+    "extensibleTypesAndSafeIcons": true,
+    "systemIconReserved": true,
+    "replyKinds": [
+      "None",
+      "TrueFalse",
+      "SingleChoice",
+      "MultipleChoice",
+      "FreeText"
+    ],
+    "reviewAndFinalConfirmRequired": true,
+    "finalReplyOnce": true,
+    "identicalRetry": "same saved receipt",
+    "differentRetryStatus": 409,
+    "senderResults": "Authorized organized per-student read/reply results with search and status filter",
+    "ownerSwitch": "block new sends/replies; preserve history reads",
+    "categoryManagementPolicy": "Implementation default, not an extra confirmed user decision: own / Admin own+Doctor / root all; system categories Admin/root"
+  },
+  "courseworkTargeting": {
+    "newRecords": "membership AND existing10-digit code",
+    "legacyRecords": "AudienceId null; existing code-only access, submissions and results are not silently restricted",
+    "publishedAudience": "immutable snapshot",
+    "omittedDraftTargeting": "never downgrades an already-targeted draft",
+    "realLegacyAndTargetedSmallFileSubmissionTest": true
+  },
+  "newMigrationsInR11": true,
+  "backupFormatRelease": "0.14.0",
+  "status": "Complete independent source/runtime/documentation; native Windows and target-network acceptance required",
+  "simulationPlugins": {
+    "engines": [
+      "Linux",
+      "Windows",
+      "Router"
+    ],
+    "engineVersion": "1",
+    "trustedCompiledAdaptersOnly": true,
+    "realVmPerLearner": false,
+    "authorCreatesEnvironmentAndAppInUi": true,
+    "privateLibraryByDefault": true,
+    "explicitAuthorSharing": true,
+    "activityUsesSnapshots": true,
+    "launchInsideLessonContent": true,
+    "multipleIndependentActivitiesPerSection": true,
+    "lessonAndApplicationTogether": true,
+    "draggableResizableMaximizeMinimize": true,
+    "copyOutAllowed": true,
+    "pasteBlockedInUiNotAntiCheatGuarantee": true,
+    "clockPolicies": [
+      "Wall",
+      "Active"
+    ],
+    "durationMinutes": [
+      1,
+      1440
+    ],
+    "serverEnforcedExpiry": true,
+    "expiryMessage": "انتهى الوقت المسموح لك",
+    "refreshGrantsNewTime": false,
+    "parentAssessmentAndRoomClockAlwaysWins": true,
+    "practicalAssessmentUsesExistingAttemptsGradingMonitoring": true,
+    "guideBeforeFirstAttemptAndTimer": true,
+    "portableEncryptedExtensions": [
+      ".rayatvm",
+      ".rayatapp",
+      ".rayatplugin"
+    ],
+    "newSimulatorTypeRequiresTrustedEngineImplementation": true,
+    "limits": "Bounded educational models, not full Linux/Windows/network forwarding emulation.",
+    "terminalPresentation": {
+      "inlinePromptInScrollback": true,
+      "nativeCaretAndWrappedInput": true,
+      "decorativeInnerControlsOnly": true,
+      "outerWorkspaceControlsRemainFunctional": true,
+      "draftRestoredAfterHistory": true,
+      "copySelectionPreserved": true,
+      "newRealShellAccess": false
+    }
+  },
+  "newMigrationsInR12": false,
+  "localLearning": {
+    "enabledForOldLabs": false,
+    "samePanel": "Existing clickable clarifications above chat",
+    "independentClarificationsAndChat": true,
+    "runtimeNetworkRequired": false,
+    "runtimeModelsDownloaded": false,
+    "generativeModel": false,
+    "retriever": "BM25+CharacterTrigrams+RRF/v1",
+    "grader": "RayatSecure-Rubric-1",
+    "grading": "full_score_on_pass",
+    "modelAnswerAloneDoesNotGenerateRubric": true,
+    "semanticEssayGrading": false,
+    "knownFalsePositiveAndFalseNegativeExamplesPublished": true,
+    "limits": {
+      "referencesPerLab": 4,
+      "pdfMiB": 10,
+      "pagesPerReference": 100,
+      "charactersPerReference": 200000,
+      "activeSearches": 4,
+      "queuedSearches": 32,
+      "pendingPerUser": 1,
+      "searchServerDeadlineSeconds": 8,
+      "searchClientDeadlineSeconds": 9.5,
+      "cacheMiB": 16
+    },
+    "native4GBWindowsCertified": false,
+    "research": "docs/R13-RESEARCH-AR.md"
+  },
+  "newMigrationsInR13": false,
+  "backupCompatibility": {
+    "portable": [
+      "0.5.7",
+      "0.5.8",
+      "0.6.0",
+      "0.6.1",
+      "0.7.0",
+      "0.11.0",
+      "0.12.0",
+      "0.13.0",
+      "0.14.0"
+    ],
+    "live": [
+      "0.6.0",
+      "0.6.1",
+      "0.7.0",
+      "0.11.0",
+      "0.12.0",
+      "0.13.0",
+      "0.14.0"
+    ]
+  },
+  "currentBackupRegression": {
+    "passed": 102,
+    "privateReferencesAndRubricsRestored": true,
+    "managedAssignmentsAndAbsoluteDeadlineRestored": true,
+    "nativeWindowsExecuted": false,
+    "evidence": "docs/qa-r15/backup-restore.json"
+  },
+  "assemblyVersion": "0.14.0",
+  "native4GBWindowsCertified": false,
+  "historicalR13Metadata": "docs/history/EDITION-RayatSecure-R13-HISTORY.json",
+  "reporting": {
+    "datasets": [
+      "students",
+      "groups",
+      "memberships",
+      "rooms",
+      "room-members",
+      "results",
+      "attempts",
+      "exam-archive"
+    ],
+    "formats": [
+      "pdf",
+      "xlsx"
+    ],
+    "archiveChoicesBeforeExport": [
+      "combined",
+      "individual-student-files-in-zip"
+    ],
+    "combinedPdf": "Each student begins on a new page and may continue. Selected identity repeats in the header.",
+    "combinedXlsx": "Guide worksheet plus a separate worksheet per student.",
+    "archiveSource": "Actual saved attempt question/option order, final selections and recorded correction/raw grades; never a newer bank.",
+    "historicalEvidence": "Empty JSON remains unknown, not fabricated. Current identity is explicitly a report-time snapshot.",
+    "staffOnly": true,
+    "doctorExamScope": "Owned rooms only; group visibility is not examination authorization.",
+    "pdfArabicFonts": "Original OFL IBM Arabic fonts embedded in API assembly; no OS fonts or web downloads. Missing glyphs refuse PDF and recommend XLSX instead of silently substituting text.",
+    "offline": true,
+    "limits": {
+      "rows": 5000,
+      "studentsPerArchive": 250,
+      "questions": 10000,
+      "textCharacters": 4000000,
+      "outputMiB": 64,
+      "cachedJobs": 6,
+      "perUserJobs": 3,
+      "pendingPerUser": 1,
+      "ttlHours": 6,
+      "imageCount": 64,
+      "sourceImageMiB": 16,
+      "convertedImageMiB": 32,
+      "freeDiskReserveMiB": 256
+    },
+    "derivedCacheIsNotBackup": true,
+    "gradeOrClockChanges": false,
+    "pdfACertified": false,
+    "digitallySigned": false,
+    "evidence": "docs/qa-r15/reporting-http.json"
+  },
+  "deploymentGuide": "docs/MANAGED-DEPLOYMENT-AR.md",
+  "futureVPNPlan": "docs/FUTURE-VPN-AR.md",
+  "managedEnvironments": {
+    "perLearnerCopy": true,
+    "fixedPoolAssignment": "Balanced or Random; refresh/reset cannot reroll",
+    "defaultContinuousMinutes": 120,
+    "parentDeadlineWins": true,
+    "web": "Authenticated dedicated-host HTTPS gateway",
+    "tools": "Portable credentialed loopback SOCKS5 and approved TCP only",
+    "VPNRequired": false,
+    "unsupported": [
+      "UDP",
+      "ICMP",
+      "raw SYN"
+    ],
+    "defaultGlobalCapacity": 1,
+    "defaultWorkerCapacity": 1,
+    "RAMTargetGiB": 8,
+    "concurrent30VMsVerified": false,
+    "multipleWeightedFlagsWithinOneTask": true,
+    "nativeTargetExecutionVerified": false
+  },
+  "qaCounts": {
+    "backendUnits": 957,
+    "frontendUnits": 327,
+    "browser": 43,
+    "managedHTTP": 24,
+    "workerSafety": 12,
+    "connectorTLSAndSOCKS": 11,
+    "legacyReportingHTTP": 36,
+    "legacyReportingSafety": 20,
+    "backupRestoreIntegration": 102,
+    "updateScriptMocks": 8,
+    "powershellSyntaxScripts": 30,
+    "legacyTablesPreserved": 60,
+    "legacyRowsPreserved": 19830,
+    "real120MinuteSoak": false,
+    "nativeWindows": false,
+    "nativeVMwareOrDockerTargets": false,
+    "linuxTemplateRegistrationCLI": 4,
+    "deliveredRecoveryCLIRarVerification": true
+  },
+  "newMigrationsInR15": true,
+  "nativeDeploymentApproved": false,
+  "nativeWindowsNote": "VMware حقيقي لم يُختبر بعد. الاختبارات 1017/1017 كلها على محاكيات داخلية. قائمة القبول R15 في VmwareTemplateR15Tests.cs تحتاج تنفيذاً فعلياً على جهاز Windows مع Workstation 17.",
+  "lastReview": "2026-11-29",
+  "lastReviewFixes": "5 إصلاحات: ميزانية الذاكرة، السعة، MANIFEST، إشارات docs، أداة الفحص الصحية",
+  "brand": {
+    "name": "RayatSecure",
+    "removedLegacyName": true,
+    "assets": "brand/ (rayat-*), welcome videos rebuilt with RayatSecure end-cards",
+    "fonts": "RayatSecure Arabic (internal family names)",
+    "connectors": "RayatSecure-Connect.exe",
+    "headers": "X-RayatSecure-Tab",
+    "health": "RayatSecure_READY"
+  },
+  "rebuilt": {
+    "binaries": ".NET 10 win-x64 publish (API/Transfer/Recovery/LabAgent win+linux/Connector)",
+    "frontend": "vite production build",
+    "videos": "2 welcome films re-cut with RayatSecure closing scene",
+    "samplePackages": "3 .rayatplugin re-encrypted with RayatSecure magic (RSecBK01)"
+  }
+}

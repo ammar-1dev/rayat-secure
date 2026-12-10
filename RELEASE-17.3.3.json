@@ -1,0 +1,26 @@
+{
+  "release": "17.3.3",
+  "date": "2026-11-29",
+  "type": "fix",
+  "summary": "إصلاح تعطّل قسم الاختبار + إعادة بناء مسارات API المفقودة + إزالة HTML خام + مزامنة runtime/wwwroot",
+  "fixed": [
+    "قسم الاختبار كان يُسقط الصفحة كاملة: s.test.minutes بلا حماية ⇒ TypeError ⇒ شاشة «تعذّر عرض هذا القسم». عولج بـ test افتراضي في Player.tsx",
+    "المحاولة كانت تُنشأ بلا أسئلة ⇒ ExamQuestions يعيد null ⇒ data-tour لجولة الاختبار لا تظهر. عولج بإضافة questions[] + currentQuestionId للاستجابة",
+    "HTML خام <code>pwd</code> يظهر في نص القسم — من كتلة مكررة في preview-api.mjs. حُذفت نهائياً (0 متبقٍ)",
+    "إعادة بناء /api/play/runs/:id و /api/manage/labs/:id و POST sections/:id/attempts بعد تلف الملف"
+  ],
+  "verified": [
+    "vite build ✓ 1.07s",
+    "curl GET /api/play/runs/x ⇒ 200، modules:2، questions:4، blocks:3، HTML:0",
+    "curl GET /api/manage/labs/y ⇒ 200، modules:2",
+    "curl POST sections/s5/attempts ⇒ 200، questions:4",
+    "Playwright: قسم الاختبار يُعرض + 4 أسئلة + خريطة أسئلة + مؤقت",
+    "Playwright: TOUR_EXAM 3/3 خطوات (قبل أن تبدأ / الأسئلة / التسليم)",
+    "data-tour exam ظاهرة: e-rules، e-questions، e-submit",
+    "runtime/wwwroot: 74/74 ملفاً مطابقاً SHA، 0 فروق، 66 gz + 66 br"
+  ],
+  "policy": {
+    "labs": "مشفّرة — AES-GCM + PBKDF2",
+    "simulations": "بلا تشفير — JSON واضح"
+  }
+}

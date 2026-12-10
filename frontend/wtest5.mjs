@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const c=await b.newContext({viewport:{width:1440,height:900},locale:'ar',extraHTTPHeaders:{'X-Preview-Role':'Student'}});
+await c.addInitScript(()=>{try{localStorage.setItem('rayat_tours_seen_v1','all');localStorage.removeItem('rayat_welcome_seen');sessionStorage.clear()}catch{}});
+const p=await c.newPage();
+await p.goto('http://127.0.0.1:5082/student',{waitUntil:'domcontentloaded',timeout:30000});
+await p.waitForTimeout(9000);
+const r=await p.evaluate(()=>({overlay:!!document.querySelector('.vg-welcome-overlay'),bar:!!document.querySelector('.vg-welcome-progress'),video:!!document.querySelector('.vg-welcome-film video'),hint:(document.querySelector('.vg-welcome-hint')||{}).textContent||''}));
+console.log(JSON.stringify(r));
+await p.screenshot({path:'/home/user/work/welcome-new.png'});
+await b.close();

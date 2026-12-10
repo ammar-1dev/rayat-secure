@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "key": "linux-first-app",
+  "version": "1.0.0",
+  "name": "ملفك الأول والتحدي",
+  "engine": "Linux",
+  "instructions": "استكشف ملفات البيئة. أنشئ report.txt داخل /home/student واكتب فيه ready. ابحث عن ملف الفلاغ في مجلد .vault ثم سلّم الفلاغ. يمكنك استخدام help لعرض الأوامر.",
+  "goals": [
+    {
+      "id": "f928224e-9b6a-4020-aae2-13dea778630c",
+      "title": "إنشاء تقرير يحتوي ready",
+      "kind": "FileContains",
+      "path": "/home/student/report.txt",
+      "expected": "ready",
+      "device": "",
+      "port": ""
+    },
+    {
+      "id": "862557ae-e4c0-4e60-aa9f-255ace1e84a1",
+      "title": "العثور على الفلاغ وتسليمه",
+      "kind": "Flag",
+      "path": "",
+      "expected": "",
+      "device": "",
+      "port": ""
+    }
+  ]
+}

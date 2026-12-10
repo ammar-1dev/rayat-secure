@@ -1,0 +1,74 @@
+{
+  "release": "0.9d",
+  "displayVersion": "0.9d",
+  "codename": "Immersive HUD — radical interface redesign",
+  "date": "2026-11-08",
+  "status": "applied to the whole platform UI; awaiting user visual approval",
+  "basedOn": {
+    "server": "0.8 Content Studio — unchanged",
+    "edition": "0.9c-R2 (control layer) — retained as history",
+    "design": "uploads/image-1.png … image-5.png and docs/design-reference/ref-*.webp"
+  },
+  "userRequest": "لا لا اريد ان تغير الواجهات تغير جذري كامل بحيث يكون حديث وليس هكذا لو سمحت بحيث يكون شبيه الصور الي رسلتلك اكثر قدر ممكن",
+  "target": "Windows x64 without Docker (runtime published; native Windows execution not certified)",
+  "databaseSchemaChanged": false,
+  "migrationRequired": false,
+  "structuralChanges": [
+    "Shell rebuilt: wide 245px text sidebar replaced by a 66px icon rail; compact 58px command bar",
+    "Landing/login/register/verify now full-bleed with no admin chrome, matching reference images 5 and 4",
+    "New VgHud.tsx: immersive hexagon lattice, circuit traces, glowing nodes, glowing octagon shield, real-data SVG gauge, public top navigation",
+    "New rayat-hud.css loaded last: glass HUD panels with chamfered corners and corner accents, neon beveled buttons, KPI tiles, dense dashboard layout",
+    "Admin and student dashboards gained real-data gauges and HUD tiles; no invented metrics",
+    "Login split card now has white inputs and a glowing cyan shield as in the reference"
+  ],
+  "preserved": [
+    "every route",
+    "backend/API/authorization/scoring/timers/audit",
+    "404 unit tests",
+    "Arabic-only RTL UI",
+    "authored bilingual lab explanations",
+    "hand-drawn SVG only, no external assets",
+    "R2 custom controls (VgFileField/VgProgress)"
+  ],
+  "verification": {
+    "dotnetBuild": "0 warnings / 0 errors (re-run after 0.9d)",
+    "unitTests": "404/404 passed",
+    "typescript": "tsc -b clean",
+    "vite": "single CSS bundle, build OK",
+    "liveBrowser": "33 steps on PostgreSQL 17: 0 pageerrors, 0 external requests, 0 application errors; 4 expected guest 401 refresh responses plus an occasional transient 409 page-lease response during rapid navigation",
+    "nativeControls": "9-route scan: 0 native <progress>, 0 visible native file inputs, 0 Choose File text",
+    "screens": "docs/testing-0.9d/ (11 live screenshots + reference comparison gallery + screenshot gallery)"
+  },
+  "notCertified": [
+    "WCAG 2.2 AA / keyboard / 200% zoom audit",
+    "complete Playwright business journeys",
+    "native Windows .cmd / DPAPI / DACL / RAR execution",
+    "100-300 concurrent user load test",
+    "exact timing certification (two 650ms transitions remain)",
+    "pixel-identical match to third-party reference mockups"
+  ],
+  "referenceImages": {
+    "source": "the same images uploaded from the ChatGPT conversations",
+    "uploads": [
+      "image-1.png",
+      "image-2.png",
+      "image-3.png",
+      "image-4.png",
+      "image-5.png",
+      "image-6.png (rejected before-state)"
+    ],
+    "references": [
+      "ref-landing.webp",
+      "ref-landing-collage.webp",
+      "ref-login.webp",
+      "ref-admin-dark.webp",
+      "ref-admin-light.webp",
+      "ref-analytics.webp",
+      "ref-builder.webp",
+      "ref-terminal.webp",
+      "ref-neon-buttons.webp"
+    ],
+    "comparison": "docs/testing-0.9d/مقارنة-مع-صور-ChatGPT.html — 15 side-by-side pairs, embedded data URIs, no network",
+    "note": "Visual reference only; these third-party images are never loaded by the product UI and are not shipped as product assets."
+  }
+}

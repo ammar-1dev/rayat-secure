@@ -1,0 +1,1258 @@
+/* ═══════════════════════════════════════════════════════════════
+   RayatSecure 17.4.44 — صفحة الدرس التفاعلية · تحسين world-class
+   (CSS خام بقيم مكافئة لأصناف Tailwind المطلوبة في المواصفة)
+   ═══════════════════════════════════════════════════════════════ */
+
+:root{
+  --lxp2-navy:#0B1120;
+  --lxp2-cyan:#22D3EE;
+  --lxp2-cyan-soft:rgba(34,211,238,.10);
+  --lxp2-cyan-line:rgba(34,211,238,.28);
+  --lxp2-ink:#E8EEF7;
+  --lxp2-muted:#8FA3BF;
+  --lxp2-drawer-w:392px;   /* عرض ثابت للوحة — يستخدمه الحشو الأيمن للمحتوى */
+  --lxp2-rail-z:40;        /* الشريط العمودي */
+  --lxp2-drawer-z:50;      /* اللوحات تعلو كل شيء عدا الأزرار */
+  --lxp2-fab-z:60;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1) قواعد «لا تداخل» — الحشو يمنع كل تلامس بين النص والشريط
+   ───────────────────────────────────────────────────────────── */
+/* main: pr-12 … lg:pr-8 · px-6 py-8 على وعاء القراءة */
+.app .learner-page .lx-layout{
+  padding-inline-start:96px;   /* مساحة الأزرار العائمة يسارًا */
+  padding-inline-end:64px;     /* pr-12: مساحة الشريط العمودي يمينًا */
+  transition:padding-inline-end .34s cubic-bezier(.22,1,.36,1);
+}
+@media (min-width:1280px){
+  .app .learner-page .lx-layout{padding-inline-end:52px} /* lg:pr-8 */
+}
+.app .learner-page .learner-document{
+  padding:32px 24px 34px;                /* px-6 py-8 */
+  max-width:768px;                       /* max-w-3xl */
+  margin-inline:auto;                    /* mx-auto */
+}
+@media (min-width:768px){
+  .app .learner-page .learner-document{padding:36px 40px 40px}
+}
+
+/* عند فتح لوحة: المحتوى يزيح نفسه يمينًا قليلًا + يعتم/يتضبب بنعومة */
+.app .learner-page .lx-main{
+  transition:transform .34s cubic-bezier(.22,1,.36,1),
+             opacity .3s ease,filter .3s ease;
+  will-change:transform;
+}
+.app .learner-page.lxp-dim .lx-main{
+  transform:translateX(26px);
+  opacity:.32;
+  filter:saturate(.6) blur(1.4px);
+  pointer-events:none;      /* لا يمكن التفاعل مع خلفية معتمة */
+}
+@media (max-width:820px){
+  .app .learner-page.lxp-dim .lx-main{transform:translateX(10px)}
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2) منطقة القراءة — إيقاع رأسي ثابت (mb-8) ووسوم وسائط
+   ───────────────────────────────────────────────────────────── */
+.app .learner-page .continuous-blocks{gap:32px;margin-top:20px}   /* space-y-8 */
+.app .learner-page .rich-text p{margin-block:0 16px}
+.app .learner-page .rich-text p+p{margin-top:0}
+.app .learner-page .rich-text :is(ul,ol){margin-block:0 20px}
+.app .learner-page .rich-text li{margin-block:8px}
+.app .learner-page .lesson-figure,
+.app .learner-page .video-canvas,
+.app .learner-page .focus-widget,
+.app .learner-page .code-block,
+.app .learner-page pre{
+  margin-block:24px;
+}
+/* الوسائط: rounded-xl + إطار سماوي خفيف + ظل يفصلها عن الخلفية */
+.app .learner-page .lesson-figure,
+.app .learner-page .video-canvas{
+  border-radius:12px;
+  border:1px solid rgba(34,211,238,.30);
+  background:var(--lxp2-navy);
+  box-shadow:0 14px 36px -18px rgba(0,0,0,.85),
+             0 0 0 1px rgba(34,211,238,.06),
+             0 22px 60px -40px rgba(34,211,238,.45);
+  overflow:hidden;
+}
+.app .learner-page .video-canvas video,
+.app .learner-page .lesson-figure img{border-radius:11px}
+.app .learner-page pre,
+.app .learner-page .code-block{
+  border-radius:12px;
+  border:1px solid rgba(34,211,238,.28);
+  box-shadow:0 14px 34px -20px rgba(0,0,0,.9);
+}
+/* مساحة تنفّس خلف آخر عنصر قبل زر القراءة */
+.app .learner-page .continuous-lesson .reading-card{padding-bottom:10px}
+
+/* زر «تم القراءة» — Ghost افتراضيًا، يمتلئ سماويًا متوهجًا عند الإتمام */
+.app .lx-read-row{
+  margin-top:22px;padding-top:14px;
+  border-top:1px solid rgba(34,211,238,.12);
+  flex-wrap:wrap;row-gap:8px;
+}
+.app .lx-read-btn{
+  padding:9px 16px;border-radius:10px;
+  background:transparent;                       /* ghost */
+  border:1px solid rgba(34,211,238,.45);
+  color:var(--lxp2-cyan);
+  box-shadow:none;
+}
+.app .lx-read-btn:hover:not(:disabled){
+  background:rgba(34,211,238,.07);
+  border-color:var(--lxp2-cyan);
+  box-shadow:0 0 18px -4px rgba(34,211,238,.55);
+  transform:none;
+}
+/* علامة الصح: مخطط دائري قبل، دائرة مصمتة عند الإتمام */
+.app .lx-read-tick{
+  border:1.5px solid rgba(34,211,238,.55);
+  background:transparent;color:transparent;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.app .lx-read-btn:hover:not(:disabled) .lx-read-tick{
+  color:rgba(34,211,238,.65);border-color:rgba(34,211,238,.8);
+}
+.app .lx-read-btn.is-done{
+  color:#03151c;
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 62%,#12b6cc);
+  border-color:rgba(190,250,255,.7);
+  box-shadow:0 0 0 1px rgba(34,211,238,.35),
+             0 0 22px rgba(34,211,238,.55),
+             0 10px 30px -14px rgba(34,211,238,.85);
+}
+.app .lx-read-btn.is-done .lx-read-tick{
+  background:#03151c;color:#8FF3FF;border-color:#03151c;
+}
+.app .lx-read-meta{margin-inline-start:auto;order:0}
+
+/* ─────────────────────────────────────────────────────────────
+   3) الأزرار العائمة — 48×48، أيقونة مركزية، hover scale-105 + توهج
+   ───────────────────────────────────────────────────────────── */
+.app .lx-fabs{left:20px;gap:12px}
+.app .lx-fab{
+  width:48px;height:48px;min-width:48px;
+  display:grid!important;place-items:center;
+  border-radius:14px;
+  background:rgba(11,17,32,.62);
+  border:1px solid rgba(34,211,238,.26);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),
+             0 12px 26px -18px rgba(0,0,0,.95);
+  transition:transform .18s ease,box-shadow .22s ease,
+             border-color .18s ease,background .18s ease;
+}
+.app .lx-fab>svg{
+  margin:0!important;width:22px;height:22px;
+  filter:drop-shadow(0 0 7px rgba(34,211,238,.5));
+}
+/* الاسم يتموضع في طبقة عائمة بدل توسيع الزر */
+.app .lx-fab>span{
+  position:absolute;
+  inset-inline-start:calc(100% + 10px);
+  top:50%;transform:translateY(-50%) translateX(-4px);
+  padding:6px 11px;border-radius:9px;border:1px solid rgba(34,211,238,.26);
+  background:rgba(11,17,32,.94);backdrop-filter:blur(10px);
+  font-size:11.5px;font-weight:700;color:var(--lxp2-cyan);
+  white-space:nowrap;opacity:0;pointer-events:none;
+  margin:0!important;
+  box-shadow:0 10px 26px -16px rgba(0,0,0,.95);
+  transition:opacity .16s ease,transform .18s ease;
+}
+.app .lx-fab:hover,.app .lx-fab:focus-visible{
+  width:48px;                                   /* لا يتوسّع */
+  transform:scale(1.05);                        /* hover:scale-105 */
+  border-color:var(--lxp2-cyan);
+  background:rgba(34,211,238,.13);
+  box-shadow:0 0 0 1px rgba(34,211,238,.3),
+             0 0 26px -4px rgba(34,211,238,.7),
+             0 14px 30px -18px rgba(0,0,0,.95);
+}
+.app .lx-fab:hover>span,.app .lx-fab:focus-visible>span{
+  opacity:1;transform:translateY(-50%) translateX(0);
+}
+.app .lx-fab.is-open{
+  transform:scale(1.05);
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 60%,#12b6cc);
+  color:#03151c;border-color:rgba(190,250,255,.7);
+  box-shadow:0 0 26px rgba(34,211,238,.6),
+             0 12px 28px -14px rgba(34,211,238,.9);
+}
+.app .lx-fab:disabled:hover{transform:none;width:48px;background:rgba(11,17,32,.62);box-shadow:none;border-color:rgba(34,211,238,.2)}
+/* زر اللغة بنفس المقاس والمركزية */
+.app .lx-fab-lang{margin-top:0}
+.app .lx-fab-lang button,.app .lx-fab-lang a{
+  width:48px;height:48px;min-height:48px;padding:0;
+  display:grid;place-items:center;border-radius:14px;
+  font-size:11px;font-weight:800;letter-spacing:.2px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:transform .18s ease,box-shadow .2s ease,background .18s ease;
+}
+.app .lx-fab-lang button:hover,.app .lx-fab-lang a:hover{
+  transform:scale(1.05);box-shadow:0 0 22px -6px rgba(34,211,238,.65);
+}
+@media (max-width:820px){
+  .app .lx-fabs{left:50%;top:auto;bottom:14px;transform:translateX(-50%);flex-direction:row;gap:10px}
+  .app .learner-page .lx-layout{padding-inline:14px;padding-bottom:96px}
+  .app .lx-fab,.app .lx-fab-lang button,.app .lx-fab-lang a{width:46px;height:46px;min-width:46px}
+  .app .lx-fab>span{display:none}
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4) اللوحات — z-50، خلفية navy صلبة، رأس وبطاقة متسقة
+   ───────────────────────────────────────────────────────────── */
+.app .learner-page .lx-drawer,
+.app .learner-page #lab-map-panel,
+.app .learner-page #lab-help-panel{
+  z-index:var(--lxp2-drawer-z)!important;
+  background:linear-gradient(180deg,rgba(13,21,38,.985),rgba(8,13,24,.99))!important;
+  border:1px solid rgba(34,211,238,.22)!important;
+  box-shadow:0 0 0 1px rgba(34,211,238,.05),
+             34px 0 90px -40px rgba(0,0,0,.98)!important;
+}
+/* ملاحظة: لا نضع transform على .lx-layout لأنه يكسر position:fixed
+   (اللوحات والأزرار تُنقل الآن إلى body عبر React Portal).
+   الإزاحة الناعمة تحدث على .lx-main فقط. */
+/* لا تترك اللوحة تغطي شريط التنقل العام */
+.app .learner-page .lx-drawer,
+.app .learner-page #lab-map-panel,
+.app .learner-page #lab-help-panel{top:72px!important;bottom:16px!important}
+
+/* التمرير داخل اللوحة أنيق ومقنّن */
+.app .learner-page .lx-drawer-body,
+.app .learner-page #lab-map-panel .lab-map-grid,
+.app .learner-page #lab-help-panel .r9-panel-scroll{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+  padding-inline:18px;
+}
+.app .learner-page .lx-drawer-body::-webkit-scrollbar,
+.app .learner-page #lab-map-panel .lab-map-grid::-webkit-scrollbar,
+.app .learner-page #lab-help-panel .r9-panel-scroll::-webkit-scrollbar{width:6px}
+.app .learner-page .lx-drawer-body::-webkit-scrollbar-thumb,
+.app .learner-page #lab-map-panel .lab-map-grid::-webkit-scrollbar-thumb,
+.app .learner-page #lab-help-panel .r9-panel-scroll::-webkit-scrollbar-thumb{
+  background:rgba(34,211,238,.28);border-radius:3px;
+}
+/* رأس موحّد */
+.app .learner-page .lx-drawer-head,
+.app .learner-page #lab-map-panel .foldout-heading,
+.app .learner-page #lab-help-panel .foldout-heading{
+  padding:16px 18px 14px!important;
+  background:linear-gradient(180deg,rgba(34,211,238,.06),transparent);
+  border-bottom:1px solid rgba(34,211,238,.14)!important;
+}
+.app .learner-page .lx-drawer-head h2,
+.app .learner-page #lab-map-panel .foldout-heading h2,
+.app .learner-page #lab-help-panel .foldout-heading h2{
+  font-size:16px!important;font-weight:800;
+  color:#F2F9FF!important;
+  text-shadow:0 0 20px rgba(34,211,238,.3);
+}
+.app .learner-page .lx-drawer-head .eyebrow,
+.app .learner-page #lab-map-panel .foldout-heading .eyebrow,
+.app .learner-page #lab-help-panel .foldout-heading .eyebrow{
+  color:rgba(34,211,238,.85)!important;letter-spacing:.6px;
+}
+.app .learner-page .lx-drawer-x{
+  width:32px!important;height:32px!important;min-width:32px!important;
+  border-radius:10px!important;
+  color:rgba(143,163,191,.85)!important;
+  border:1px solid rgba(34,211,238,.22)!important;
+  background:rgba(34,211,238,.04)!important;
+  transition:.16s ease!important;
+}
+.app .learner-page .lx-drawer-x:hover{
+  color:#03151c!important;background:var(--lxp2-cyan)!important;
+  border-color:var(--lxp2-cyan)!important;
+  box-shadow:0 0 18px -4px rgba(34,211,238,.8);
+}
+
+/* ── 4أ) شات المساعد: هوية جديدة بهيكل رأس/متن/إدخال ثابت ── */
+.app .learner-page #lab-help-panel .foldout-heading .icon{
+  width:30px;height:30px;border-radius:10px;
+  background:linear-gradient(150deg,rgba(34,211,238,.22),rgba(34,211,238,.06));
+  border:1px solid rgba(34,211,238,.35);
+  color:var(--lxp2-cyan)!important;
+  box-shadow:0 0 16px -6px rgba(34,211,238,.7);
+}
+
+/* أفاتار هندسي متوهج بجانب ردود البوت */
+.lxp2-orb{
+  flex:none;width:30px;height:30px;display:grid;place-items:center;
+  clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  background:linear-gradient(160deg,#8FF3FF,#22D3EE 48%,#0e7f92);
+  box-shadow:0 0 18px rgba(34,211,238,.75);
+  filter:drop-shadow(0 0 8px rgba(34,211,238,.6));
+}
+.lxp2-orb:before{
+  content:'';width:11px;height:11px;
+  clip-path:polygon(50% 0%,100% 100%,0% 100%);
+  background:rgba(4,18,26,.85);
+}
+.lxp2-bot-row{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.lxp2-bot-bubble{flex:1;min-width:0}
+
+/* غلّف الودجت داخل اللوحة: رأس ثابت + متن يتمرر + إدخال مثبّت أسفل */
+.app .learner-page #lab-help-panel .r9-panel-scroll{
+  display:flex!important;flex-direction:column;gap:0;
+  padding:0!important;overflow:hidden!important;min-height:0;
+}
+.app .learner-page #lab-help-panel .ll-chat{
+  display:flex;flex-direction:column;flex:1;min-height:0;
+  margin:0!important;padding:0!important;border:0!important;
+  height:100%;
+}
+.app .learner-page #lab-help-panel .ll-chat-head{
+  flex:none;gap:11px;padding:13px 16px!important;
+  border-bottom:1px solid rgba(34,211,238,.12);
+  background:rgba(11,17,32,.6);
+}
+.app .learner-page #lab-help-panel .ll-chat-head>.ll-icon{
+  width:34px;height:34px;border-radius:10px;
+  color:var(--lxp2-cyan);border-color:rgba(34,211,238,.3);
+  background:rgba(34,211,238,.08);
+}
+.app .learner-page #lab-help-panel .ll-chat-head h3{font-size:13.5px;color:#F2F9FF}
+.app .learner-page #lab-help-panel .ll-chat-head p{font-size:10.5px;color:var(--lxp2-muted)}
+.app .learner-page #lab-help-panel .ll-offline{font-size:10px;color:#22D3EE}
+.app .learner-page #lab-help-panel .ll-offline i{background:#10B981;box-shadow:0 0 8px #10B981}
+/* المتن: يتمرر وحده */
+.app .learner-page #lab-help-panel .ll-messages,
+.app .learner-page #lab-help-panel .ll-chat-welcome{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+}
+.app .learner-page #lab-help-panel .ll-chat-welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:26px 18px;max-height:none;
+}
+.app .learner-page #lab-help-panel .ll-chat-welcome>strong{font-size:14px;color:#F2F9FF}
+.app .learner-page #lab-help-panel .ll-chat-welcome p{font-size:12px;line-height:2;max-width:30ch}
+/* أسئلة مقترحة: حَبّات pill بحدود سماوية رفيعة وخلفية داكنة، تلتف ولا تفيض */
+.app .learner-page #lab-help-panel .ll-prompt-chips{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+  max-width:100%;padding-inline:2px;
+}
+.app .learner-page #lab-help-panel .ll-prompt-chips>button{
+  display:inline-flex;align-items:center;gap:6px;
+  max-width:100%;min-height:30px;padding:6px 13px;
+  border-radius:999px;
+  background:rgba(11,17,32,.85);
+  border:1px solid rgba(34,211,238,.3);
+  color:#CFE9F5;font-size:11.5px;font-weight:600;
+  white-space:normal;text-align:center;overflow-wrap:anywhere;
+  transition:.16s ease;
+}
+.app .learner-page #lab-help-panel .ll-prompt-chips>button:hover{
+  border-color:var(--lxp2-cyan);color:#fff;
+  background:rgba(34,211,238,.12);
+  box-shadow:0 0 16px -6px rgba(34,211,238,.75);
+}
+/* فقاعة الطالب */
+.app .learner-page #lab-help-panel .ll-user-message{
+  margin-inline-start:24px;
+  background:rgba(34,211,238,.10);
+  border:1px solid rgba(34,211,238,.24);
+  border-radius:14px 14px 4px 14px;
+  font-size:12.5px;line-height:1.9;
+}
+.app .learner-page #lab-help-panel .ll-reference-answer{
+  margin-top:0;font-size:12.5px;line-height:2;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(34,211,238,.12);
+  border-radius:14px 14px 14px 4px;
+  padding:11px 13px;
+}
+.app .learner-page #lab-help-panel .ll-reference-answer>small{color:var(--lxp2-cyan);font-size:10.5px}
+.app .learner-page #lab-help-panel .ll-exchange{margin-block:14px}
+/* الإدخال: مثبّت أسفل اللوحة بتصميم داكن وسهم إرسال متوهج */
+.app .learner-page #lab-help-panel .ll-chat-compose{
+  flex:none;margin:0!important;border-radius:0!important;
+  border:0!important;border-top:1px solid rgba(34,211,238,.14)!important;
+  padding:11px 14px 12px!important;
+  background:linear-gradient(180deg,rgba(8,13,24,.6),rgba(8,13,24,.98));
+  box-shadow:0 -14px 30px -22px rgba(0,0,0,.95);
+  position:sticky;bottom:0;
+}
+.app .learner-page #lab-help-panel .ll-chat-compose>label{
+  display:none; /* النص الإرشادي يكفي */
+}
+.app .learner-page #lab-help-panel .ll-chat-compose>textarea{
+  min-height:52px;max-height:120px;padding:8px 2px;
+  font-size:12.5px;line-height:1.8;resize:none;
+  color:#EAF4FA;
+}
+.app .learner-page #lab-help-panel .ll-chat-compose>textarea::placeholder{color:#5F7691}
+.app .learner-page #lab-help-panel .ll-chat-compose button[type="submit"],
+.app .learner-page #lab-help-panel .ll-chat-compose .primary{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:36px;padding:7px 14px;border-radius:10px;
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 60%,#12b6cc);
+  color:#03151c;font-weight:800;font-size:12px;border:0;
+  box-shadow:0 0 20px -6px rgba(34,211,238,.9);
+}
+.app .learner-page #lab-help-panel .ll-chat-compose button[type="submit"] svg{
+  filter:drop-shadow(0 0 6px rgba(34,211,238,.9));
+}
+.app .learner-page #lab-help-panel .ll-chat-compose button[type="submit"]:disabled{
+  opacity:.45;box-shadow:none;
+}
+.app .learner-page #lab-help-panel .ll-chat-compose small{font-size:10px;color:#5F7691}
+.app .learner-page #lab-help-panel .ll-chat-note{
+  flex:none;padding:7px 14px 10px;margin:0;
+  font-size:10.5px;color:#5F7691;
+  border-top:1px solid rgba(34,211,238,.07);
+  background:rgba(8,13,24,.98);
+}
+.app .learner-page #lab-help-panel .ll-chat-note svg{color:rgba(34,211,238,.7)}
+
+/* ── 4ب) لوحة التمارين: بطاقات أوضح ── */
+.app .learner-page .lx-drawer .practice-panel{margin:0}
+.app .learner-page .lx-drawer .practice-heading{
+  padding:12px 0 10px;border-bottom:1px solid rgba(34,211,238,.12);
+}
+.app .learner-page .lx-drawer .practice-question{
+  border:1px solid rgba(34,211,238,.14);
+  background:rgba(255,255,255,.022);
+  border-radius:12px;padding:13px;margin-block:12px;
+}
+.app .learner-page .lx-drawer .practice-question textarea,
+.app .learner-page .lx-drawer .practice-question input{
+  background:rgba(8,13,24,.7);border-color:rgba(34,211,238,.22);
+  font-size:12.5px;line-height:1.85;
+}
+.app .learner-page .lx-drawer .practice-question textarea:focus,
+.app .learner-page .lx-drawer .practice-question input:focus{
+  border-color:rgba(34,211,238,.65);
+  box-shadow:0 0 0 3px rgba(34,211,238,.08);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5) الوضع الفاتح — نفس البنية والأولويات
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="light"] .app .lx-fab,
+body.light .app .lx-fab{
+  background:rgba(255,255,255,.92);
+  border-color:rgba(0,128,128,.28);
+  color:#0d7f8e;
+}
+html[data-theme="light"] .app .lx-fab>span,
+body.light .app .lx-fab>span{
+  background:rgba(255,255,255,.98);color:#0d7f8e;
+  border-color:rgba(0,128,128,.28);
+}
+html[data-theme="light"] .app .lx-fab.is-open,
+body.light .app .lx-fab.is-open{color:#fff;background:linear-gradient(180deg,#22a9bd,#0d7f8e)}
+html[data-theme="light"] .app .lx-read-btn,
+body.light .app .lx-read-btn{
+  background:transparent;color:#08697a;border-color:rgba(8,105,122,.45);
+}
+html[data-theme="light"] .app .lx-read-btn:hover:not(:disabled),
+body.light .app .lx-read-btn:hover:not(:disabled){background:rgba(0,128,128,.06);border-color:#08697a}
+html[data-theme="light"] .app .lx-read-btn.is-done,
+body.light .app .lx-read-btn.is-done{
+  background:linear-gradient(180deg,#22a9bd,#08697a);color:#fff;
+  box-shadow:0 0 20px -6px rgba(8,105,122,.7);
+}
+html[data-theme="light"] .app .lx-read-btn.is-done .lx-read-tick,
+body.light .app .lx-read-btn.is-done .lx-read-tick{background:#fff;color:#08697a;border-color:#fff}
+html[data-theme="light"] .app .learner-page .lx-drawer,
+html[data-theme="light"] .app .learner-page #lab-map-panel,
+html[data-theme="light"] .app .learner-page #lab-help-panel,
+body.light .app .learner-page .lx-drawer,
+body.light .app .learner-page #lab-map-panel,
+body.light .app .learner-page #lab-help-panel{
+  background:linear-gradient(180deg,rgba(252,254,255,.99),rgba(246,250,252,.995))!important;
+  border-color:rgba(0,128,128,.2)!important;
+  box-shadow:34px 0 80px -46px rgba(6,42,56,.45)!important;
+}
+html[data-theme="light"] .app .learner-page .lx-drawer-head h2,
+html[data-theme="light"] .app .learner-page #lab-map-panel .foldout-heading h2,
+html[data-theme="light"] .app .learner-page #lab-help-panel .foldout-heading h2,
+body.light .app .learner-page .lx-drawer-head h2,
+body.light .app .learner-page #lab-map-panel .foldout-heading h2,
+body.light .app .learner-page #lab-help-panel .foldout-heading h2{color:#062a38!important}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-prompt-chips>button,
+body.light .app .learner-page #lab-help-panel .ll-prompt-chips>button{
+  background:#fff;border-color:rgba(0,128,128,.3);color:#08697a;
+}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-user-message,
+body.light .app .learner-page #lab-help-panel .ll-user-message{
+  background:rgba(0,128,128,.07);border-color:rgba(0,128,128,.22);color:#0b3140;
+}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-reference-answer,
+body.light .app .learner-page #lab-help-panel .ll-reference-answer{
+  background:#fff;border-color:rgba(0,128,128,.16);color:#1d3a48;
+}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-chat-compose,
+body.light .app .learner-page #lab-help-panel .ll-chat-compose{
+  background:linear-gradient(180deg,rgba(255,255,255,.6),#fff);
+  border-top-color:rgba(0,128,128,.16)!important;
+}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-chat-compose>textarea,
+body.light .app .learner-page #lab-help-panel .ll-chat-compose>textarea{color:#12313f}
+html[data-theme="light"] .app .learner-page #lab-help-panel .ll-chat-note,
+body.light .app .learner-page #lab-help-panel .ll-chat-note{
+  background:#fff;color:#4a6a7a;border-top-color:rgba(0,128,128,.1);
+}
+html[data-theme="light"] .app .learner-page .lesson-figure,
+html[data-theme="light"] .app .learner-page .video-canvas,
+body.light .app .learner-page .lesson-figure,
+body.light .app .learner-page .video-canvas{
+  background:#0b1420;border-color:rgba(0,128,128,.3);
+  box-shadow:0 16px 40px -22px rgba(6,42,56,.45);
+}
+html[data-theme="light"] .app .learner-page .lx-main{direction:inherit}
+
+/* ─────────────────────────────────────────────────────────────
+   استجابة عامة
+   ───────────────────────────────────────────────────────────── */
+@media (max-width:1100px){
+  .app .learner-page .learner-document{max-width:720px}
+}
+@media (max-width:820px){
+  .app .learner-page .learner-document{
+    max-width:100%;padding:22px 16px 24px;border-radius:16px;
+  }
+  .app .learner-page .lx-layout{padding-inline-end:14px}
+  .app .lx-read-meta{margin-inline-start:0;order:2;flex-basis:100%}
+  .app .learner-page .lesson-figure,
+  .app .learner-page .video-canvas{margin-block:18px;border-radius:10px}
+  .app .learner-page .lx-drawer,
+  .app .learner-page #lab-map-panel,
+  .app .learner-page #lab-help-panel{top:58px!important;bottom:74px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .app .learner-page .lx-main,
+  .app .learner-page .lx-layout,
+  .app .lx-fab,
+  .app .learner-page .lx-drawer{transition:none!important}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   اللوحات منقولة إلى body عبر Portal — قواعد بديلة بلا سلف
+   (لأن .learner-page لم تعد أبًا للوحات)
+   ═══════════════════════════════════════════════════════════════ */
+/* سرير التموضع للوحات الثلاث */
+body > #lab-help-panel,
+body > #lab-map-panel,
+body > #lab-practice-panel{
+  position:fixed!important;
+  inset-block:72px 16px!important;
+  inset-inline-start:10px!important;
+  width:min(392px,92vw)!important;
+  max-height:none!important;
+  z-index:50!important;
+  display:flex!important;flex-direction:column!important;
+  border:1px solid rgba(34,211,238,.22)!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+  background:linear-gradient(180deg,rgba(13,21,38,.985),rgba(8,13,24,.99))!important;
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 0 0 1px rgba(34,211,238,.05),
+             34px 0 90px -40px rgba(0,0,0,.98)!important;
+  transform:translateX(-104%);opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .28s ease;
+  grid-area:auto!important;position:fixed!important;
+}
+body > #lab-help-panel[hidden],
+body > #lab-map-panel[hidden],
+body > #lab-practice-panel[hidden]{display:flex!important}
+body > #lab-help-panel:not([hidden]),
+body > #lab-map-panel:not([hidden]),
+body > #lab-practice-panel:not([hidden]){
+  transform:translateX(0);opacity:1;pointer-events:auto;
+}
+/* منطقة التمرير داخل كل لوحة */
+body > #lab-map-panel > .lab-map-grid,
+body > #lab-help-panel > .r9-panel-scroll,
+body > #lab-practice-panel > .lx-drawer-body{
+  flex:1;min-height:0;overflow-y:auto;
+  position:static!important;max-height:none!important;
+  padding:14px 18px 20px!important;
+}
+/* ترويسة موحّدة */
+body > #lab-map-panel > .foldout-heading,
+body > #lab-help-panel > .foldout-heading,
+body > #lab-practice-panel > .lx-drawer-head,
+body > #lab-practice-panel > .lx-drawer-head{
+  flex:none;margin:0!important;
+  padding:15px 18px 13px!important;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  background:linear-gradient(180deg,rgba(34,211,238,.07),transparent);
+  border-bottom:1px solid rgba(34,211,238,.14)!important;
+}
+body > #lab-map-panel > .foldout-heading h2,
+body > #lab-help-panel > .foldout-heading h2,
+body > #lab-practice-panel > .lx-drawer-head h2{
+  font-size:16px!important;font-weight:800;color:#F2F9FF!important;margin:3px 0 0;
+  text-shadow:0 0 20px rgba(34,211,238,.3);
+}
+body > #lab-map-panel > .foldout-heading .eyebrow,
+body > #lab-help-panel > .foldout-heading .eyebrow,
+body > #lab-practice-panel > .lx-eyebrow{
+  color:rgba(34,211,238,.85)!important;font-size:10px;letter-spacing:.6px;
+}
+body > #lab-map-panel > .foldout-heading p,
+body > #lab-help-panel > .foldout-heading p{
+  font-size:10.5px!important;color:#8FA3BF!important;margin:4px 0 0;line-height:1.7;
+}
+/* زر إغلاق موحّد — فوق كل شيء داخل الترويسة */
+body > #lab-map-panel > .foldout-heading > .icon,
+body > #lab-help-panel > .foldout-heading > .icon,
+body > #lab-practice-panel > .lx-drawer-head > .lx-drawer-x{
+  position:relative;z-index:2;
+  width:32px;height:32px;min-width:32px;display:grid;place-items:center;
+  border-radius:10px;cursor:pointer;padding:0;flex:none;
+  color:#9FB4CE!important;
+  border:1px solid rgba(34,211,238,.24)!important;
+  background:rgba(34,211,238,.05)!important;
+  transition:.16s ease;
+}
+body > #lab-map-panel > .foldout-heading > .icon:hover,
+body > #lab-help-panel > .foldout-heading > .icon:hover,
+body > #lab-practice-panel > .lx-drawer-head > .lx-drawer-x:hover{
+  color:#03151c!important;background:#22D3EE!important;border-color:#22D3EE!important;
+  box-shadow:0 0 18px -4px rgba(34,211,238,.85);
+}
+body > #lab-map-panel > .foldout-heading > .icon svg,
+body > #lab-help-panel > .foldout-heading > .icon svg,
+body > #lab-practice-panel > .lx-drawer-head > .lx-drawer-x svg{width:18px;height:18px;stroke:currentColor}
+
+/* شجرة الخريطة داخل الجذر */
+body > #lab-map-panel .tree-item{
+  width:100%;display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:right;
+  padding:9px 11px;margin-bottom:3px;border-radius:9px;
+  border:1px solid transparent;background:transparent;
+  color:#9FB4CE;font-size:12.5px;line-height:1.6;transition:.16s ease;
+}
+body > #lab-map-panel .tree-item:hover{background:rgba(34,211,238,.07);color:#E8EEF7}
+body > #lab-map-panel .tree-item.selected{
+  color:#04141c;background:linear-gradient(150deg,#8FF3FF,#22D3EE 60%,#12b6cc);
+  box-shadow:0 10px 26px -14px rgba(34,211,238,.9);
+}
+body > #lab-map-panel .tree-item svg{width:16px;height:16px;flex:none;color:currentColor;opacity:.9}
+body > #lab-map-panel .module-title{
+  font-size:11px;letter-spacing:.4px;color:rgba(143,230,242,.85);
+  padding:12px 4px 7px;margin-top:2px;
+  border-top:1px solid rgba(34,211,238,.12);
+}
+body > #lab-map-panel .module-title:first-child{border-top:0;padding-top:2px}
+
+/* الشات داخل الجذر */
+body > #lab-help-panel > .r9-panel-scroll{padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column}
+body > #lab-help-panel .ll-chat{
+  display:flex;flex-direction:column;flex:1;min-height:0;height:100%;
+  margin:0!important;padding:0!important;border:0!important;
+}
+body > #lab-help-panel .ll-chat-head{
+  flex:none;gap:11px;padding:12px 16px!important;
+  border-bottom:1px solid rgba(34,211,238,.12);
+  background:rgba(11,17,32,.55);
+}
+body > #lab-help-panel .ll-chat-head h3{font-size:13.5px;color:#F2F9FF}
+body > #lab-help-panel .ll-chat-head p{font-size:10.5px;color:#8FA3BF}
+body > #lab-help-panel .ll-chat-head>.ll-icon{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  color:#22D3EE;border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.08);
+}
+body > #lab-help-panel .ll-offline{color:#22D3EE;font-size:10px}
+body > #lab-help-panel .ll-messages,
+body > #lab-help-panel .ll-chat-welcome{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body > #lab-help-panel .ll-chat-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px}
+body > #lab-help-panel .ll-chat-welcome>strong{font-size:14px;color:#F2F9FF}
+body > #lab-help-panel .ll-chat-welcome p{font-size:12px;line-height:2;color:#8FA3BF;max-width:30ch}
+body > #lab-help-panel .ll-prompt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+body > #lab-help-panel .ll-prompt-chips>button{
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;
+  padding:6px 13px;border-radius:999px;
+  background:rgba(11,17,32,.85);border:1px solid rgba(34,211,238,.3);
+  color:#CFE9F5;font-size:11.5px;font-weight:600;white-space:normal;
+  overflow-wrap:anywhere;text-align:center;transition:.16s ease;
+}
+body > #lab-help-panel .ll-prompt-chips>button:hover{
+  border-color:#22D3EE;color:#fff;background:rgba(34,211,238,.14);
+  box-shadow:0 0 16px -6px rgba(34,211,238,.8);
+}
+body > #lab-help-panel .ll-user-message{
+  margin-inline-start:24px;background:rgba(34,211,238,.10);
+  border:1px solid rgba(34,211,238,.24);border-radius:14px 14px 4px 14px;
+  font-size:12.5px;line-height:1.9;padding:10px 12px;
+}
+body > #lab-help-panel .ll-reference-answer{
+  margin:0;font-size:12.5px;line-height:2;padding:11px 13px;
+  background:rgba(255,255,255,.025);border:1px solid rgba(34,211,238,.12);
+  border-radius:14px 14px 14px 4px;
+}
+body > #lab-help-panel .ll-reference-answer>small{color:#22D3EE;font-size:10.5px}
+body > #lab-help-panel .ll-exchange{margin-block:14px}
+body > #lab-help-panel .ll-citation{border-color:rgba(34,211,238,.16);border-radius:10px}
+body > #lab-help-panel .ll-chat-compose{
+  flex:none;position:sticky;bottom:0;margin:0!important;border-radius:0!important;
+  border:0!important;border-top:1px solid rgba(34,211,238,.14)!important;
+  padding:11px 14px 12px!important;
+  background:linear-gradient(180deg,rgba(8,13,24,.55),rgba(8,13,24,.98));
+  box-shadow:0 -14px 30px -22px rgba(0,0,0,.95);
+}
+body > #lab-help-panel .ll-chat-compose>label{display:none}
+body > #lab-help-panel .ll-chat-compose>textarea{
+  min-height:52px;max-height:120px;padding:8px 2px;resize:none;
+  font-size:12.5px;line-height:1.8;color:#EAF4FA;background:transparent!important;border:0!important;
+}
+body > #lab-help-panel .ll-chat-compose>textarea::placeholder{color:#5F7691}
+body > #lab-help-panel .ll-chat-compose button{
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  padding:7px 14px;border-radius:10px;font-size:12px;font-weight:800;
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 60%,#12b6cc);
+  color:#03151c;border:0;box-shadow:0 0 20px -6px rgba(34,211,238,.9);
+}
+body > #lab-help-panel .ll-chat-note{
+  flex:none;padding:7px 14px 10px;margin:0;font-size:10.5px;color:#5F7691;
+  border-top:1px solid rgba(34,211,238,.07);background:rgba(8,13,24,.98);
+}
+/* التمارين داخل الجذر */
+body > #lab-practice-panel .practice-question{
+  border:1px solid rgba(34,211,238,.14);background:rgba(255,255,255,.022);
+  border-radius:12px;padding:13px;margin-block:12px;
+}
+body > #lab-practice-panel .practice-question textarea,
+body > #lab-practice-panel .practice-question input{
+  background:rgba(8,13,24,.7);border-color:rgba(34,211,238,.22);
+  font-size:12.5px;line-height:1.85;width:100%;
+}
+body > #lab-practice-panel .practice-heading{
+  padding:12px 0 10px;border-bottom:1px solid rgba(34,211,238,.12);
+}
+body > #lab-practice-panel .practice-heading h3{font-size:15px;color:#F2F9FF}
+body > #lab-practice-panel .lx-drawer-note,
+body > #lab-practice-panel .practice-lead{font-size:11.5px;line-height:1.9;color:#8FA3BF}
+
+/* الوضع الفاتح للجذر */
+html[data-theme="light"] body > #lab-help-panel,
+html[data-theme="light"] body > #lab-map-panel,
+html[data-theme="light"] body > #lab-practice-panel,
+body.light > #lab-help-panel,
+body.light > #lab-map-panel,
+body.light > #lab-practice-panel{
+  background:linear-gradient(180deg,rgba(252,254,255,.99),rgba(246,250,252,.995))!important;
+  border-color:rgba(0,128,128,.2)!important;
+}
+html[data-theme="light"] body > #lab-help-panel > .foldout-heading h2,
+html[data-theme="light"] body > #lab-map-panel > .foldout-heading h2,
+html[data-theme="light"] body > #lab-practice-panel > .lx-drawer-head h2,
+body.light > #lab-help-panel > .foldout-heading h2,
+body.light > #lab-map-panel > .foldout-heading h2,
+body.light > #lab-practice-panel > .lx-drawer-head h2{color:#062a38!important}
+html[data-theme="light"] body > #lab-help-panel .ll-user-message,
+body.light > #lab-help-panel .ll-user-message{
+  background:rgba(0,128,128,.07);border-color:rgba(0,128,128,.22);color:#0b3140;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-reference-answer,
+body.light > #lab-help-panel .ll-reference-answer{
+  background:#fff;border-color:rgba(0,128,128,.16);color:#1d3a48;
+}
+html[data-theme="light"] body > #lab-help-panel .ll-prompt-chips>button,
+body.light > #lab-help-panel .ll-prompt-chips>button{background:#fff;border-color:rgba(0,128,128,.3);color:#08697a}
+html[data-theme="light"] body > #lab-help-panel .ll-chat-compose,
+body.light > #lab-help-panel .ll-chat-compose{background:linear-gradient(180deg,rgba(255,255,255,.7),#fff)}
+html[data-theme="light"] body > #lab-map-panel .tree-item,
+body.light > #lab-map-panel .tree-item{color:#3e5a68}
+html[data-theme="light"] body > #lab-map-panel .tree-item.selected,
+body.light > #lab-map-panel .tree-item.selected{color:#fff;background:linear-gradient(150deg,#22a9bd,#0d7f8e)}
+
+@media (max-width:820px){
+  body > #lab-help-panel,
+  body > #lab-map-panel,
+  body > #lab-practice-panel{
+    inset-block:58px 74px!important;
+    inset-inline:10px!important;width:auto!important;
+  }
+}
+
+/* فرض الموضع يسارًا — يتغلب على أنماط قديمة تستخدم right/auto */
+body > #lab-help-panel,
+body > #lab-map-panel,
+body > #lab-practice-panel{
+  left:10px!important;
+  right:auto!important;
+  inset-inline-start:10px!important;
+  inset-inline-end:auto!important;
+  top:72px!important;
+  bottom:16px!important;
+  height:auto!important;
+  margin:0!important;
+  float:none!important;
+  clear:none!important;
+}
+body > #lab-help-panel:not([hidden]),
+body > #lab-map-panel:not([hidden]),
+body > #lab-practice-panel:not([hidden]){display:flex!important}
+@media (max-width:820px){
+  body > #lab-help-panel,
+  body > #lab-map-panel,
+  body > #lab-practice-panel{left:10px!important;right:10px!important;width:auto!important;top:58px!important;bottom:74px!important}
+}
+
+/* الحل النهائي للاتجاه: خصائص فيزيائية صريحة تتقدم على أي inset منطقي */
+body > #lab-help-panel,
+body > #lab-map-panel,
+body > #lab-practice-panel{
+  position:fixed!important;
+  left:10px!important;
+  right:auto!important;
+  top:72px!important;
+  bottom:16px!important;
+  width:min(392px,92vw)!important;
+  max-width:392px!important;
+  z-index:50!important;
+}
+body > #lab-help-panel[hidden],
+body > #lab-map-panel[hidden],
+body > #lab-practice-panel[hidden]{
+  display:flex!important;
+  transform:translateX(-104%)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body > #lab-help-panel:not([hidden]),
+body > #lab-map-panel:not([hidden]),
+body > #lab-practice-panel:not([hidden]){
+  display:flex!important;
+  transform:translateX(0)!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+@media (max-width:820px){
+  body > #lab-help-panel,
+  body > #lab-map-panel,
+  body > #lab-practice-panel{
+    left:10px!important;right:10px!important;width:auto!important;max-width:none!important;
+    top:58px!important;bottom:74px!important;
+  }
+}
+
+/* ═══ إصلاحات التوزيع داخل لوحة المساعد ═══ */
+/* 1) إخفاء الترويسة الداخلية المكررة (الترويسة الظاهرة تكفي) */
+body > #lab-help-panel .ll-chat-head{display:none!important}
+/* 2) منطقة التوضيحات محدودة الارتفاع وقابلة للتمرير، والشات يأخذ الباقي */
+body > #lab-help-panel .r9-panel-scroll{
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;padding:0!important;
+}
+body > #lab-help-panel .clarification-sidebar{
+  flex:none;max-height:40%;overflow-y:auto;overscroll-behavior:contain;
+  margin:0!important;border:0!important;border-bottom:1px solid rgba(34,211,238,.12)!important;
+  padding:12px 16px 14px!important;border-radius:0!important;background:transparent!important;
+  scrollbar-width:thin;
+}
+body > #lab-help-panel .clarification-sidebar .assistant-heading{
+  margin:0 0 10px!important;gap:9px!important;
+}
+body > #lab-help-panel .clarification-sidebar .assistant-heading h3{font-size:12.5px!important}
+body > #lab-help-panel .clarification-sidebar .assistant-heading small{font-size:10px!important;line-height:1.7}
+body > #lab-help-panel .clarification-sidebar .assistant-orb{
+  width:30px;height:30px;display:grid;place-items:center;flex:none;
+  border-radius:9px;font-size:13px;
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);color:#22D3EE;
+}
+body > #lab-help-panel .clarification-list{gap:8px!important}
+body > #lab-help-panel .clarification-list button,
+body > #lab-help-panel .clarification-list > *{
+  border-radius:10px!important;font-size:11.5px!important;line-height:1.8!important;
+}
+body > #lab-help-panel .ll-chat{flex:1 1 auto!important;min-height:0!important}
+/* 3) الترحيب في الأعلى بدل الوسط (يقضي على الفراغ) */
+body > #lab-help-panel .ll-chat-welcome{
+  flex:1 1 auto!important;min-height:0!important;
+  justify-content:flex-start!important;padding:22px 18px 16px!important;
+  overflow-y:auto!important;
+}
+body > #lab-help-panel .ll-chat-welcome>svg{margin-bottom:12px;color:#22D3EE;opacity:.85}
+body > #lab-help-panel .ll-chat-welcome>strong{margin-bottom:2px}
+/* 4) صندوق الإرسال: يمنع أي قص */
+body > #lab-help-panel .ll-chat-compose>div{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
+}
+body > #lab-help-panel .ll-chat-compose button{
+  max-width:100%;white-space:nowrap;flex:none;
+}
+body > #lab-help-panel .ll-chat-compose small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ═══ إزاحة/اعتماد المحتوى عند فتح اللوحة (آمن الآن بعد Portal) ═══ */
+.app .learner-page .lx-layout{
+  transition:transform .34s cubic-bezier(.22,1,.36,1),
+             opacity .3s ease,filter .3s ease;
+}
+.app .learner-page.lxp-dim .lx-layout{
+  transform:translateX(30px);
+  opacity:.34;
+  filter:saturate(.6) blur(1.2px);
+  pointer-events:none;
+}
+/* منع التعتيم المزدوج على المستند نفسه */
+.app .learner-page.lxp-dim .learner-document{
+  opacity:1!important;filter:none!important;
+}
+@media (max-width:820px){
+  .app .learner-page.lxp-dim .lx-layout{transform:translateX(12px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .app .learner-page .lx-layout{transition:none!important}
+}
+
+/* ═══ زر اللغة: يتسع لنصه بدل قصّه ═══ */
+.app .lx-fab-lang button,.app .lx-fab-lang a{
+  width:auto!important;min-width:48px!important;height:48px!important;
+  padding:0 12px!important;white-space:nowrap!important;
+  font-size:11px!important;letter-spacing:0!important;
+}
+@media (max-width:820px){
+  .app .lx-fab-lang button,.app .lx-fab-lang a{
+    width:46px!important;min-width:46px!important;padding:0 6px!important;font-size:9.5px!important;
+  }
+}
+
+/* ═══ تثبيت ارتفاع بطاقة الشات كامل المساحة المتبقية ═══ */
+body > #lab-help-panel .r9-panel-scroll > .clarification-sidebar{
+  flex:0 0 auto!important;
+  max-height:38%!important;
+}
+body > #lab-help-panel .r9-panel-scroll > .ll-chat{
+  flex:1 1 0%!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  width:100%!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+  border:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+body > #lab-help-panel .ll-chat > .ll-messages,
+body > #lab-help-panel .ll-chat > .ll-chat-welcome{
+  flex:1 1 0%!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  height:auto!important;
+  max-height:none!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-compose,
+body > #lab-help-panel .ll-chat > .ll-chat-note,
+body > #lab-help-panel .ll-chat > .ll-chat-working{
+  flex:0 0 auto!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-compose{
+  position:static!important;
+  border-top:1px solid rgba(34,211,238,.14)!important;
+  background:linear-gradient(180deg,rgba(12,19,33,.7),rgba(8,13,24,.99))!important;
+}
+body > #lab-help-panel .ll-chat-welcome{
+  justify-content:flex-start!important;
+  align-items:center!important;
+  padding:24px 18px 18px!important;
+}
+/* حشوة سفلية للوحة كي لا يلتصق الذيل بالحد */
+body > #lab-help-panel{padding-bottom:0!important}
+
+/* ═══ الحل البنيوي: clarification-sidebar هو الأب الحقيقي للشات ═══ */
+body > #lab-help-panel .r9-panel-scroll > .clarification-sidebar{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:0!important;max-height:none!important;
+  overflow:hidden!important;
+  padding:12px 16px 0!important;
+  gap:0!important;
+}
+/* القسم العلوي (العنوان + قائمة التوضيحات) ثابت ومحدود */
+body > #lab-help-panel .clarification-sidebar > .assistant-heading{
+  flex:0 0 auto!important;margin:0 0 9px!important;
+}
+body > #lab-help-panel .clarification-sidebar > .clarification-list{
+  flex:0 1 auto!important;
+  max-height:186px;overflow-y:auto;overscroll-behavior:contain;
+  display:flex!important;flex-direction:column;gap:8px!important;
+  padding-bottom:10px!important;
+  border-bottom:1px solid rgba(34,211,238,.10);
+  scrollbar-width:thin;
+}
+/* الشات: يملأ باقي المساحة */
+body > #lab-help-panel .clarification-sidebar > .ll-chat{
+  flex:1 1 0%!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-welcome,
+body > #lab-help-panel .ll-chat > .ll-messages{
+  flex:1 1 0%!important;min-height:0!important;overflow-y:auto!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-welcome{
+  justify-content:flex-start!important;align-items:center!important;
+  padding:18px 6px 14px!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-compose{
+  flex:0 0 auto!important;margin:0 -16px!important;
+  padding:10px 16px 11px!important;border-radius:0!important;
+  border-top:1px solid rgba(34,211,238,.14)!important;
+  background:linear-gradient(180deg,rgba(12,19,33,.72),rgba(8,13,24,.99))!important;
+}
+body > #lab-help-panel .ll-chat > .ll-chat-note{
+  flex:0 0 auto!important;margin:0 -16px!important;padding:7px 16px 10px!important;
+  border-top:1px solid rgba(34,211,238,.07)!important;
+}
+
+/* ═══ إصلاح زر «تم القراءة»: حدود ثابتة، ✓ داخل الزر، بلا فيض ═══ */
+.app .lx-read-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.app .lx-read-btn{
+  box-sizing:border-box!important;
+  min-height:38px;max-width:100%;
+  padding:8px 16px!important;
+  overflow:hidden;
+  display:inline-flex;align-items:center;gap:9px;
+  white-space:nowrap;
+  clip-path:none;
+}
+.app .lx-read-btn *{box-sizing:border-box}
+.app .lx-read-btn .lx-read-tick{
+  width:20px!important;height:20px!important;min-width:20px!important;
+  display:inline-grid!important;place-items:center;
+  font-size:12px;line-height:1;
+  margin:0!important;
+  box-shadow:none!important;
+  animation:none!important;
+}
+.app .lx-read-btn.is-done{animation:none!important}
+.app .lx-read-btn.is-done .lx-read-tick{
+  animation:lxp-tick .38s cubic-bezier(.22,1.3,.4,1) both!important;
+  transform-origin:center;
+}
+/* إلغاء أي ::after/::before قديم يضيف إطارًا متحركًا */
+.app .lx-read-btn:after,.app .lx-read-btn:before{content:none!important;display:none!important}
+/* الضغط على الزر أثناء is-done: بلا تحول */
+.app .lx-read-btn:disabled{cursor:default;transform:none!important}
+
+/* إصلاح الموثوقية: إلغاء الفقس والتقليص واستخدام box لضمان عدم الفيض */
+.app .lx-read-btn{
+  clip-path:none!important;
+  overflow:visible!important;
+  contain:layout style!important;
+}
+.app .lx-read-btn > span:not(.lx-read-tick){
+  flex:0 0 auto;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  min-width:max-content!important;
+  display:inline-block;
+}
+.app .lx-read-btn.is-done .lx-read-tick{animation:none!important}
+.app .lx-read-tick{
+  animation:none!important;
+  transition:none!important;
+}
+
+/* ═══ السبب الجذري: توهج box-shadow داخلي على زر overflow:hidden ═══ */
+/* نُبقي الفيض مرئيًا ونصمّم التوهج بـ filter خارجي هادئ */
+.app .lx-read-btn{
+  overflow:visible!important;
+  box-shadow:none!important;
+  background-clip:padding-box!important;
+  border-radius:11px!important;
+}
+.app .lx-read-btn.is-done{
+  border:1px solid rgba(150,245,255,.55)!important;
+  background:linear-gradient(180deg,#8FF3FF,#22D3EE 62%,#12b6cc)!important;
+  box-shadow:
+    0 0 0 1px rgba(34,211,238,.28),
+    0 6px 20px -8px rgba(34,211,238,.75)!important;
+  filter:none!important;
+}
+/* التوهج الناعم عبر طبقة خارجية شفافة لا تدخل الزر */
+.app .lx-read-btn.is-done{position:relative;isolation:isolate}
+.app .lx-read-btn.is-done:after{
+  content:''!important;display:block!important;
+  position:absolute;inset:-6px;z-index:-1;border-radius:16px;
+  background:radial-gradient(60% 80% at 50% 50%,rgba(34,211,238,.35),transparent 72%);
+  filter:blur(9px);pointer-events:none;
+}
+.app .lx-read-btn .lx-read-tick{
+  border-radius:50%!important;
+  box-shadow:none!important;
+  background:#03151c!important;color:#8FF3FF!important;
+  border:0!important;
+  width:21px!important;height:21px!important;min-width:21px!important;
+  display:inline-grid!important;place-items:center;
+  font-weight:900;font-size:12px;
+}
+.app .lx-read-btn > span:not(.lx-read-tick){
+  color:inherit;
+  text-shadow:none!important;
+  background:none!important;
+  border:0!important;
+  padding:0!important;
+}
+
+/* ═══ إزالة أي حلقة تركيز/توهج على زر القراءة ═══ */
+.app .lx-read-btn,
+.app .lx-read-btn:focus,
+.app .lx-read-btn:focus-visible,
+.app .lx-read-btn:active,
+.app .lx-read-btn:disabled{
+  outline:none!important;
+  outline-offset:0!important;
+  -webkit-tap-highlight-color:transparent;
+  text-shadow:none!important;
+}
+.app .lx-read-btn > span:not(.lx-read-tick){
+  text-decoration:none!important;
+  -webkit-text-stroke:0!important;
+  text-shadow:none!important;
+  background:transparent!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;
+  padding:0!important;margin:0!important;
+  filter:none!important;
+  font-weight:800;
+}
+.app .lx-read-btn > .lx-read-tick{
+  text-shadow:none!important;outline:none!important;box-shadow:none!important;
+}
+/* لا pseudo إضافي */
+.app .lx-read-btn *:before,.app .lx-read-btn *:after{content:none!important}
+
+/* ═══ تبسيط نهائي: ✓ نصية نقية، بلا أي دائرة أو حدود ═══ */
+.app .lx-read-btn .lx-read-tick,
+.app .lx-read-btn.is-done .lx-read-tick{
+  background:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:none!important;
+  width:auto!important;height:auto!important;min-width:0!important;
+  display:inline!important;
+  font-size:15px!important;font-weight:900;line-height:1;
+  color:inherit!important;
+  padding:0!important;margin:0!important;
+  opacity:1;
+  -webkit-text-stroke:0!important;
+}
+.app .lx-read-btn.is-done{
+  box-shadow:0 6px 18px -10px rgba(34,211,238,.85)!important;
+  filter:none!important;
+}
+.app .lx-read-btn.is-done:after{content:none!important}
+
+/* حلقة تركيز وصولية أنيقة بدل الحلقة الطافية */
+.app .lx-read-btn:focus-visible{
+  outline:2px solid rgba(143,243,255,.9)!important;
+  outline-offset:3px!important;
+}
+
+/* ═══ إصلاحات الموبايل ═══ */
+@media (max-width:820px){
+  /* 1) مساحة سفلية كافية حتى لا تغطي الأزرار النص */
+  .app .learner-page .lx-layout{
+    padding-bottom:118px!important;padding-inline:14px!important;
+  }
+  .app .learner-page .learner-document{padding-bottom:36px!important}
+  /* 2) شريط الأزرار: خلفية صلبة تحته */
+  .app .lx-fabs{
+    bottom:12px;left:50%!important;transform:translateX(-50%)!important;
+    padding:8px 10px;border-radius:16px;
+    background:rgba(8,13,24,.92);
+    border:1px solid rgba(34,211,238,.2);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 -8px 30px -18px rgba(0,0,0,.9);
+    gap:9px;align-items:center;
+  }
+  .app .lx-fab.is-open{transform:none}
+  /* 3) تصحيح البطاقة العلوية (شارة النقاط) — لا قص */
+  .app .learner-page .lesson-section-heading{
+    flex-wrap:wrap;gap:10px;
+  }
+  .app .learner-page .lesson-section-heading .badge{
+    align-self:flex-start;margin:0;font-size:10.5px;padding:4px 10px;
+    order:0;
+  }
+  .app .learner-page .lesson-section-heading > div{min-width:0;flex:1}
+  .app .learner-page .lesson-section-heading h2{
+    font-size:clamp(19px,5.2vw,23px)!important;
+    line-height:1.5!important;
+    overflow-wrap:anywhere;
+  }
+  .app .learner-page .lesson-section-heading .eyebrow{
+    display:block;font-size:10.5px;margin-bottom:2px;
+  }
+  /* 4) عناوين الكتل */
+  .app .learner-page .reading-card-title{font-size:17px!important;line-height:1.6}
+  .app .learner-page .rich-text{font-size:15.5px;line-height:2}
+  /* 5) زر القراءة أصغر قليلًا */
+  .app .lx-read-btn{font-size:12px!important;padding:7px 13px!important;min-height:36px}
+  .app .lx-read-meta{font-size:10px}
+}
+
+/* ═══ إصلاح الموبايل: عرض الزر + خلفية الأزرار الصلبة ═══ */
+@media (max-width:820px){
+  .app .learner-page .lx-read-btn{
+    width:auto!important;
+    max-width:max-content!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+    display:inline-flex!important;
+    justify-content:center;
+  }
+  .app .learner-page .lx-read-row{
+    display:flex!important;align-items:center;justify-content:space-between;
+    gap:10px;flex-wrap:wrap;
+  }
+  /* خلفية معتمة وصلبة لشريط الأزرار */
+  .app .lx-fabs{
+    background:#0a1120!important;
+    border:1px solid rgba(34,211,238,.26)!important;
+    box-shadow:0 -10px 34px -16px rgba(0,0,0,.98),
+               inset 0 1px 0 rgba(255,255,255,.05)!important;
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    padding:9px 11px!important;border-radius:17px!important;
+  }
+  /* أزل التدرج القديم الذي كان يغطي النص */
+  .app .lx-fabs:before{display:none!important;content:none!important}
+  .app .lx-fab,.app .lx-fab-lang button,.app .lx-fab-lang a{
+    background:rgba(12,20,34,.96)!important;
+    border-color:rgba(34,211,238,.3)!important;
+  }
+  .app .lx-fab.is-open{
+    background:linear-gradient(180deg,#8FF3FF,#22D3EE 60%,#12b6cc)!important;
+    border-color:rgba(190,250,255,.7)!important;
+  }
+}
+
+/* ═══ أزرار الموبايل: صلبة تمامًا وبلا شفافية ═══ */
+@media (max-width:820px){
+  .app .lx-fab,
+  .app .lx-fab-lang button,
+  .app .lx-fab-lang a{
+    background:#0e1829!important;
+    border:1px solid rgba(34,211,238,.34)!important;
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.95),
+               inset 0 1px 0 rgba(255,255,255,.06)!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  .app .lx-fab>svg,
+  .app .lx-fab-lang svg{opacity:1!important;color:#22D3EE!important}
+  .app .lx-fab.is-open{
+    background:linear-gradient(180deg,#8FF3FF,#22D3EE 62%,#12b6cc)!important;
+    border-color:rgba(190,250,255,.75)!important;
+  }
+  .app .lx-fab.is-open>svg{color:#03151c!important}
+  /* منع توهج الأزرار من تغطية النص */
+  .app .lx-fabs{z-index:80!important}
+  .app .lx-fab:hover,.app .lx-fab:focus-visible{transform:none}
+}

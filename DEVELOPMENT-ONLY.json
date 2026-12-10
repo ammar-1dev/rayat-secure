@@ -1,0 +1,11 @@
+{
+  "kind": "shared-catalog-complete-cross-published-windows-build",
+  "scope": "isolated development and software testing only",
+  "notAnInstaller": true,
+  "noDeploymentAuthorized": true,
+  "sharedDisabledByDefault": true,
+  "migration": "20261127124459_EnvironmentCenterR16",
+  "nativeAcceptanceRequiredBeforeActivation": true,
+  "includesPublishedRuntime": true,
+  "noOldReleaseRequired": true
+}

@@ -1,0 +1,62 @@
+{
+  "patch": "full-logging-and-auditing",
+  "appliedTo": "CyberLabs / RayatSecure 0.7.0",
+  "appliedAt": "2026-11-08",
+  "basePackageSha256": "27BB887021B413EC0393BBA360476F795BD7E193939E870541FF2964BBB3A305",
+  "diagrams": ["D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "D13", "D14", "D15"],
+  "actionCount": 98,
+  "catalogEntries": 98,
+  "sinks": ["Audits table (append-only trigger)", "isolated NDJSON SHA-256 hash chain"],
+  "storage": "<project-root>/.local/audit (never inside wwwroot)",
+  "ownerEndpoints": [
+    "GET /api/manage/audit/events",
+    "GET /api/manage/audit/summary",
+    "GET /api/manage/audit/coverage",
+    "GET /api/manage/audit/verify",
+    "GET /api/manage/audit/health",
+    "GET /api/manage/audit/export",
+    "POST /api/manage/audit/self-test"
+  ],
+  "security": {
+    "plaintextPasswordsLogged": false,
+    "fullTokensLogged": false,
+    "queryRedacted": true,
+    "publiclyServed": false,
+    "hashFingerprintsRetainedAsEvidence": true,
+    "tamperEvidence": "per-line PrevHash/Hash chain carried across day/rotation files"
+  },
+  "newSourceFiles": [
+    "backend/src/CyberLabs.Api/Auditing/AuditEvent.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditCatalog.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditSanitizer.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditOptions.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditFileStore.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditRecorder.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditMiddleware.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditEndpoints.cs",
+    "backend/src/CyberLabs.Api/Auditing/AuditPressureMonitor.cs",
+    "backend/tests/CyberLabs.Tests/AuditTests.cs",
+    "backend/tests/CyberLabs.Audit.Integration/CyberLabs.Audit.Integration.csproj",
+    "backend/tests/CyberLabs.Audit.Integration/Program.cs",
+    "docs/AUDIT-LOGGING-AR.md",
+    "docs/AUDIT-TESTING-AR.md"
+  ],
+  "verification": {
+    "build": "0 warnings, 0 errors (9 projects)",
+    "unitTests": "392 passed, 0 failed",
+    "release07Integration": "SUCCESS 105 checks (99-108 across repeated fresh-root runs), EXIT=0, zero fail lines",
+    "auditIntegration": "SUCCESS 97 audit checks, EXIT=0",
+    "liveChain": "valid=true",
+    "offlineChain": "clean=valid, single-line edit=invalid",
+    "secretLeakRows": 0
+  },
+  "executedOn": "Linux / .NET 10.0.100 / PostgreSQL 17.11",
+  "notExecuted": [
+    "native Windows .cmd and updater",
+    "Rar.exe, DPAPI/DACL, Windows service",
+    "CyberLabs.Backup.Integration (requires RayatSecure_TEST_RAR and RayatSecure_TEST_PG_BIN)",
+    "frontend npm build (Node >=24.11.1 required)",
+    "Playwright browser journeys and 100-300 user load"
+  ],
+  "notes": "No atlas file was attached with the change request; the attached project is CyberLabs/RayatSecure 0.7, not Cyber Banker. Implementation follows the actual source tree and the D03-D15 references in the request."
+}

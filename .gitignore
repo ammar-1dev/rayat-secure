@@ -1,0 +1,36 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+release/
+.local/
+*.pfx
+*.dump
+*.log
+**/appsettings.Local.json
+
+# بيانات التشغيل والنقل لا تُرفع إلى GitHub حتى لو كان المستودع خاصاً.
+runtime/
+**/*.age
+**/*.clbackup*
+**/transfer-key.txt
+**/cloud-secrets.txt
+.env
+
+# 0.6 private local backup data
+.vault/
+**/*.rayatplugin
+**/*.rar
+
+backups/
+storage/
+
+# Generated UI/test outputs; the packaged ready UI lives in runtime/wwwroot.
+backend/src/CyberLabs.Api/wwwroot/
+**/*.tsbuildinfo
+**/test-results/
+**/playwright-report/
+**/playwright-artifacts/
+
+# Raw .NET test reports may contain private test context.
+**/TestResults/

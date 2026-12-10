@@ -1,0 +1,12 @@
+﻿RayatSecure / CyberLabs — R16 على أساس نسخة R15 الأصلية الكاملة
+
+فك XZ ثم ZIP كاملًا، في مجلد جديد منفصل.
+ابدأ بملف START-HERE-AR.md ثم VERIFY-PACKAGE.cmd.
+لا تشغّل SETUP فوق تثبيت قائم، ولا تعِد تهيئة F أو العامل.
+
+الدليل الشامل الأصلي محفوظ: docs\CyberLabs-Guide-AR.html
+ملحق التعديل الأخير: docs\R16-Update-Guide-AR.html
+مقارنة كل ملفات الأساس: docs\qa-r16\base-preservation.json
+نتائج الاختبارات الحالية: docs\qa-r16\acceptance.json
+
+الملفات كاملة، لكن نشر Windows/VMware الأصلي والتفعيل يحتاجان قبولًا وإذنًا منفصلين.

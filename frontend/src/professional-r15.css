@@ -1,0 +1,60 @@
+/* R15: scoped to application work areas. WelcomePortal/SlideSkip are deliberately untouched. */
+.app .results-panel,.app .results-panel>*{min-width:0;max-width:100%}
+.app .results-panel .result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.app .results-panel .button,.app .results-panel button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;justify-content:center}
+.app .cert-grid{min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.app .results-panel .result-metrics>div{min-width:0;overflow-wrap:anywhere}
+.app .results-panel .result-metrics strong,.app .results-panel bdi{white-space:normal;overflow-wrap:anywhere}
+.app .results-panel .actions,.app .results-panel .result-actions{flex-wrap:wrap}
+.app .exam-result,.app .exam-result li,.app .cert-card,.app .cert-head,.app .cert-bottom,.app .cert-verify,.app .cert-verify>*{min-width:0;max-width:100%}
+.app .cert-card code,.app .cert-verify code,.app .cert-bottom code{white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%;display:block}
+.app .cert-bottom{flex-wrap:wrap;gap:14px}.app .cert-bottom>div{min-width:0;flex:1 1 160px}.app .cert-bottom img,.app .cert-verify img{max-width:130px;height:auto;flex-shrink:0}
+.app .cert-verify{overflow-wrap:anywhere}.app .cert-verify h1,.app .cert-verify strong{overflow-wrap:anywhere}
+.app .vg-learning-overview{margin-top:12px;margin-bottom:20px}.app .vg-continue-lens{border-inline-start:3px solid var(--learn-blue,var(--accent));box-shadow:none}
+.app .vg-learner-stats .vg-shape-backdrop{opacity:.32}.app .vg-dashboard-secondary{opacity:.94}
+.app .r15-focus-page{padding-inline:0!important;display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;align-items:start}
+.app .r15-focus-page>.page-heading,.app .r15-focus-page>.heading,.app .r15-focus-page>header{grid-column:1/-1;margin-bottom:12px}
+.app .r15-focus-page>.r7-map-launcher,.app .r15-focus-page>.r7-assistant-launcher{position:static!important;inset:auto!important;min-width:44px!important;width:auto!important;height:auto!important;min-height:44px!important;flex-direction:row!important;border-radius:10px!important;box-shadow:none!important;margin:0 0 10px;padding:9px 13px!important;border-width:1px!important;font-size:14px}
+.app .r15-focus-page>.r7-map-launcher{grid-column:2}.app .r15-focus-page>.r7-assistant-launcher{grid-column:3}
+.app .r15-focus-page>.r7-map-launcher span,.app .r15-focus-page>.r7-assistant-launcher span{font-size:13px!important}
+.app .r15-focus-page>.r7-lesson-toolbar{grid-row:2;grid-column:1;min-height:44px;margin-bottom:10px;padding:6px 12px}
+.app .r15-focus-page>.r6-study-layout{grid-column:1/-1;min-width:0}
+.app .r15-focus-page .lesson{min-width:0;padding:24px 28px;box-shadow:none}
+.app .r15-focus-page .prose,.app .r15-focus-page .rich-text,.app .r15-focus-page .r10-section-intro,.app .r15-focus-page .reading-copy,.app .r15-focus-page .exam-paper .question-text{font-size:18px;line-height:1.95}
+.app .r15-focus-page .exam-paper .option,.app .r15-focus-page .exam-paper .answer-option,.app .r15-focus-page .exam-paper label{font-size:17px;line-height:1.8}
+.app .r15-focus-page .lesson-section-heading{padding-bottom:10px;margin-bottom:12px}
+.app .r15-focus-page>.page-heading p,.app .r15-focus-page>.heading p{max-width:78ch;max-height:5.7em;overflow:auto}
+.app .r15-focus-page.r8-assessment-active>.r7-assistant-launcher{display:none!important}
+.app .r15-focus-page.r8-assessment-active{grid-template-columns:minmax(0,1fr) auto}
+.app .r15-focus-page.r8-assessment-active>.r7-map-launcher{grid-column:2}
+.app:has(.r15-focus-page.r8-assessment-active) .ambient-scene,.app:has(.r15-focus-page.r8-assessment-active) .pointer-halo{display:none}
+.app .author-workspace .builder-layout{align-items:start}.app .builder-tree{min-width:0}.app .author-review{box-shadow:none}
+.app .author-header .actions,.app .builder-toolbar,.app .author-mobile-tabs{flex-wrap:wrap;gap:8px}
+.app .author-stage-nav{gap:8px}.app .author-stage-nav button{min-width:0;box-shadow:none}
+.app .table-wrap{max-width:100%;overflow-x:auto}.app .table-wrap th,.app .table-wrap td{vertical-align:top}
+.app .environment-page{max-width:1200px;margin-inline:auto}.app .env-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.app .env-grid>*{min-width:0}
+.app .env-card,.app .env-player,.app .flag-objective{padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface);min-width:0;margin-block:12px;overflow-wrap:anywhere}
+.app .env-card h3,.app .env-player h3{margin:0 0 10px}.app .env-player .env-countdown{font:600 23px/1.5 monospace;direction:ltr;display:inline-block;padding:5px 12px;border-radius:8px;background:var(--soft)}
+.app .env-summary{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.app .env-summary>*{min-width:0}.app .env-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px}.app .env-meta dd{margin:0;overflow-wrap:anywhere}
+.app .env-player code,.app .env-card code{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;direction:ltr;unicode-bidi:isolate}
+.app .env-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.app .env-actions>*{min-height:44px}
+.app .flag-objective header{display:flex;justify-content:space-between;gap:12px;align-items:start}.app .flag-objective h4{margin:0}.app .flag-objective.is-solved{border-inline-start:4px solid #278166}
+.app .flag-objective input[dir=ltr],.app .flag-objective input[type=password]{font-family:monospace;direction:ltr}.app .flag-objective .flag-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr);gap:12px}
+.app .env-target-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app .env-target-options label{padding:12px;border:1px solid var(--border);border-radius:8px;display:flex;gap:10px;align-items:start}.app .env-target-options input[type=checkbox]{width:auto;min-height:auto;margin-top:6px}
+.app .env-muted{color:var(--muted);font-size:14px}.app .env-warning{border-inline-start:4px solid #b88626;background:var(--soft);padding:12px 16px}
+@media(max-width:780px){.app .r15-focus-page .lesson{padding:19px 17px}.app .r15-focus-page .prose,.app .r15-focus-page .rich-text,.app .r15-focus-page .r10-section-intro{font-size:17px}.app .env-grid,.app .env-target-options{grid-template-columns:1fr}.app .cert-verify{display:flex;flex-direction:column;align-items:stretch}.app .exam-result li{display:flex;flex-wrap:wrap;gap:8px}.app .author-stage-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.app .author-stage-nav small{display:none}}
+@media(max-width:480px){.app .results-panel{padding:16px 12px}.app .results-panel .result-metrics{grid-template-columns:1fr}.app .result-metrics>div{min-width:0}.app .results-panel .result-metrics strong{font-size:24px}.app .cert-bottom{display:flex;flex-direction:column;align-items:start}.app .cert-bottom>div{flex-basis:auto;width:100%}.app .r15-focus-page{grid-template-columns:minmax(0,1fr) auto}.app .r15-focus-page>.r7-map-launcher{grid-column:1;grid-row:2;justify-self:start}.app .r15-focus-page>.r7-assistant-launcher{grid-column:2;grid-row:2}.app .r15-focus-page>.r7-lesson-toolbar{grid-column:1/-1;grid-row:3}.app .r15-focus-page .lesson{padding:16px 13px}.app .r15-focus-page .player-content-progress{max-width:none;flex:1}.app .flag-objective .flag-fields{grid-template-columns:1fr}.app .env-meta{grid-template-columns:1fr;gap:4px}.app .env-meta dd{margin-bottom:8px}.app .env-player,.app .env-card,.app .flag-objective{padding:14px}.app .author-mobile-tabs{position:sticky;top:66px;z-index:20;background:var(--surface);padding:7px 0}.app .table-wrap td .actions{flex-wrap:wrap}}
+
+/* Keep the saved-result explanation in a readable stack, never three squeezed flex columns. */
+.app .results-panel .result-saved-note{display:block;min-width:0;overflow-wrap:anywhere}
+.app .results-panel .result-saved-note h3{margin:0 0 8px}.app .results-panel .result-saved-note p{margin:8px 0 14px}
+.app .r15-author-guide{margin-block:8px 14px}.app .r15-author-guide>summary{min-height:44px;cursor:pointer;padding:10px 12px;color:var(--muted);font-size:14px}
+@media(max-width:480px){.app .results-panel .result-saved-note .button{width:100%;border-radius:10px}.app .author-stages{gap:6px}.app .author-stages button{min-width:0}.app .author-stages small{display:none}}
+
+/* Actual R14 result/certificate markup, including long verification IDs. */
+.app .attempt-result-page,.app .attempt-result-page .result-metrics,.app .attempt-result-page .result-metrics>div{min-width:0;max-width:100%}
+.app .attempt-result-page .result-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.app .attempt-result-page .result-metrics bdi,.app .cert-card .mono,.app .cert-verify .mono{overflow-wrap:anywhere;white-space:normal;word-break:break-word;max-width:100%;display:inline-block}
+.app .r15-author-tools{position:relative;max-width:100%;align-self:center}.app .r15-author-tools summary{min-height:44px;display:flex;align-items:center;cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:9px}.app .r15-author-tools>div{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--panel,var(--surface));border-radius:9px}
+.app .flexible-task-player .flag-objective form{margin-top:12px}.app .flexible-flag-list summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer;min-height:44px;font-weight:600}.app .flexible-flag-list details[open]>summary{margin-bottom:12px}.app .env-target-options small{display:block;margin-top:4px}.app .env-player summary{cursor:pointer;min-height:44px;padding:10px 0}.app .env-player .env-meta{margin-block:12px}.app .env-player header h3{margin:0}.app .environment-page h2,.app .environment-page h3,.app .flexible-task-player h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.app .flexible-task-player .flag-objective header .badge{white-space:normal}.app .flexible-task-player form input{min-width:0;width:100%}.app .task-r15-configuration>.flexible-flag-list{margin-top:14px}
+@media(max-width:480px){.app .attempt-result-page .result-metrics{grid-template-columns:1fr}.app .attempt-result-page .result-metrics strong{font-size:25px}.app .flag-objective header{flex-direction:column}.app .environment-page>.env-summary{align-items:stretch;flex-direction:column}.app .environment-page .field{width:100%}}

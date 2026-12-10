@@ -1,0 +1,2 @@
+import {useEffect,useRef} from 'react';
+export function ReadingEnd({onSeen,ready=true}:{onSeen:()=>void;ready?:boolean}){const ref=useRef<HTMLSpanElement>(null),fn=useRef(onSeen);fn.current=onSeen;useEffect(()=>{if(!ready||!ref.current)return;const observer=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){fn.current();observer.disconnect()}},{threshold:1});observer.observe(ref.current);return()=>observer.disconnect()},[ready]);return <span ref={ref} className="reading-end" aria-hidden="true"/>}
