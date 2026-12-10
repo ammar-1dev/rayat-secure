@@ -23,9 +23,12 @@ public sealed class AuditOptions
     {
         var o = new AuditOptions();
         cfg.GetSection("Audit").Bind(o);
+        // في السحابة: سجلات التدقيق على القرص الدائم (DataRoot) لا جذر الحاوية.
         var root = cfg["Audit:Root"]
                    ?? cfg["Backup:ProjectRoot"]
-                   ?? Path.GetFullPath(Path.Combine(env.ContentRootPath, ".."));
+                   ?? (CyberLabs.Api.CloudDeployment.Enabled(cfg)
+                       ? CyberLabs.Infrastructure.DeploymentSettings.DataRoot(cfg)
+                       : Path.GetFullPath(Path.Combine(env.ContentRootPath, "..")));
         var configured = o.Directory;
         var dir = string.IsNullOrWhiteSpace(configured)
             ? Path.Combine(root, ".local", "audit")

@@ -15,8 +15,11 @@ public sealed class StudioStore
 
     public StudioStore(IConfiguration cfg, IWebHostEnvironment env)
     {
+        // في السحابة: حالة الاستوديو تعيش على القرص الدائم (DataRoot) مثل النسخ والتدقيق.
         var projectRoot = cfg["Studio:Root"] ?? cfg["Backup:ProjectRoot"]
-            ?? Path.GetFullPath(Path.Combine(env.ContentRootPath, ".."));
+            ?? (CyberLabs.Api.CloudDeployment.Enabled(cfg)
+                ? CyberLabs.Infrastructure.DeploymentSettings.DataRoot(cfg)
+                : Path.GetFullPath(Path.Combine(env.ContentRootPath, "..")));
         Root = Path.GetFullPath(Path.Combine(projectRoot, ".local", "studio"));
         var web = Path.GetFullPath(env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"));
         if (Root.StartsWith(web, StringComparison.OrdinalIgnoreCase))

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CyberLabs.Api;
 // Private storage and local format validation only; no antivirus subprocess.
 public sealed class FileVault(IConfiguration cfg,IWebHostEnvironment env) {
- public string Root {get;}=Path.GetFullPath(cfg["Storage:Root"]??Path.Combine(env.ContentRootPath,"..",".local","storage"));
+ public string Root {get;}=Path.GetFullPath(cfg["Storage:Root"]??(CloudDeployment.Enabled(cfg)?Path.Combine(DeploymentSettings.DataRoot(cfg),"storage"):Path.Combine(env.ContentRootPath,"..",".local","storage")));
  public bool IsPrivate=>!Root.StartsWith(Path.GetFullPath(env.WebRootPath??Path.Combine(env.ContentRootPath,"wwwroot")),StringComparison.OrdinalIgnoreCase);
  public string FilePath(MediaAsset a){var path=Path.GetFullPath(Path.Combine(Root,a.StorageKey));Rules.Require(path.StartsWith(Root.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase),"مسار تخزين غير صالح.");return path;}
  public async Task<(string mime,double duration,string sha,long bytes)> Inspect(string path,string purpose,string extension,CancellationToken ct,bool withinHeavy=false){
