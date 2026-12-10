@@ -11,6 +11,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.100-noble AS build
 WORKDIR /src
 COPY Directory.Build.props global.json ./
 COPY backend/ ./backend/
+COPY frontend/src/fonts/ ./frontend/src/fonts/
 COPY --from=web /src/frontend/dist/ ./backend/src/CyberLabs.Api/wwwroot/
 RUN dotnet publish backend/src/CyberLabs.Api -c Release -r linux-x64 --self-contained false -o /published/app \
  && dotnet publish backend/src/CyberLabs.Transfer -c Release -r linux-x64 --self-contained false -o /published/transfer
@@ -18,11 +19,12 @@ RUN dotnet publish backend/src/CyberLabs.Api -c Release -r linux-x64 --self-cont
 # التحديثات التصحيحية لـ.NET10 تأتي من صورة التشغيل؛ لا نستخدم بيئة Development على الإنترنت.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gnupg gosu util-linux age libfontconfig1 libfreetype6 libstdc++6 libgomp1 fonts-dejavu-core \
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends ca-certificates curl gnupg gosu util-linux age libfontconfig1 libfreetype6 libstdc++6 libgomp1 fonts-dejavu-core \
  && mkdir -p /usr/share/postgresql-common/pgdg \
  && curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
  && echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' > /etc/apt/sources.list.d/pgdg.list \
- && apt-get update && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends postgresql-client-18 \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /published/app/ ./
