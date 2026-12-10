@@ -78,7 +78,6 @@ import {
   Loading,
 } from "./ui";
 import {
-  Home,
   LandingRoute,
   LabCatalog,
   Login,

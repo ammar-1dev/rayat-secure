@@ -67,7 +67,7 @@ export function demoLabs(path: string, demo: boolean) {
   }));
   if (kind) items = items.filter(x => x.kind === kind);
   if (diff) items = items.filter(x => x.difficulty === diff);
-  if (search) items = items.filter(x => (x.name + ' ' + x.nameEn + ' ' + x.skills.join(' ')).toLowerCase().includes(search));
+  if (search) items = items.filter(x => (x.name + ' ' + x.nameEn + ' ' + ([] as string[]).concat(x.skills as any).join(' ')).toLowerCase().includes(search));
   return { items, total: items.length, demo: true };
 }
 export function demoBoard() {

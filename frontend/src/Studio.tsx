@@ -26,7 +26,7 @@ export function StudioHome() {
   const q = useData<any[]>("/studio/entities"), {user} = useAuth();
   const admin = ["Admin","SuperAdmin"].includes(user?.role||""), owner=user?.role==="SuperAdmin";
   const [tab, setTab] = useState("المحتوى");
-  const rows:any[] = Array.isArray(q.data)?q.data:(q.data?.items||[]);
+  const rows:any[] = Array.isArray(q.data)?(q.data as any[]):((q.data as any)?.items||[]);
   const visible = rows.filter((x: any) => x.group === tab);
   const byGroup = (g: string) => rows.filter((x: any) => x.group === g).length;
   return (

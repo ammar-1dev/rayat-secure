@@ -192,12 +192,12 @@ export function LabCatalog() {
 
             <div className="ck-cmdbar-filters">
               <div className="ck-cmd-cats" role="group" aria-label="التصنيف">
-                {[["","الكل",<LayoutGrid size={11}/>],["Mixed","لابات تعليمية",<BookOpen size={11}/>],["Exam","اختبارات",<FlaskConical size={11}/>]].map(([v,l,ic])=>
+                {([["","الكل",<LayoutGrid size={11}/>],["Mixed","لابات تعليمية",<BookOpen size={11}/>],["Exam","اختبارات",<FlaskConical size={11}/>]] as [string,string,import("react").ReactElement][]).map(([v,l,ic])=>
                   <button type="button" key={v} className={"ck-pill2"+(kind===v?" on":"")} aria-pressed={kind===v} onClick={()=>setKind(v)}>{ic as any}<span>{l}</span></button>)}
               </div>
               <span className="ck-filter-sep" aria-hidden="true"/>
               <div className="ck-fb-pills" role="group" aria-label="الصعوبة">
-                {[["","كل المستويات",<Layers size={11}/>],["مبتدئ","مبتدئ",<ShieldCheck size={11}/>],["متوسط","متوسط",<Cpu size={11}/>],["متقدم","متقدم",<Flame size={11}/>]].map(([v,l,ic])=>
+                {([["","كل المستويات",<Layers size={11}/>],["مبتدئ","مبتدئ",<ShieldCheck size={11}/>],["متوسط","متوسط",<Cpu size={11}/>],["متقدم","متقدم",<Flame size={11}/>]] as [string,string,import("react").ReactElement][]).map(([v,l,ic])=>
                   <button type="button" key={v as string} className={"ck-pill2 sm"+(filters.difficulty===v?" on":"")} aria-pressed={filters.difficulty===v} onClick={()=>update({difficulty:v as string})}>{ic as any}<span>{l}</span></button>)}
               </div>
               <label className="ck-fb-sort ck-sub-sort" aria-label="الترتيب">
