@@ -296,7 +296,7 @@ export function CyberLanding({ total }: { total: number }) {
   ];
 
   return (
-    <section className="cl" aria-labelledby="cl-title">
+    <section className="cl cl-home" aria-labelledby="cl-title">
       <CyberBackdrop />
 
       {/* شريط الحالة العلوي */}

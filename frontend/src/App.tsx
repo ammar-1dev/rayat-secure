@@ -185,8 +185,10 @@ function Shell() {
       : []),
   ];
   const access = /^\/(login|register)$/.test(location.pathname);
+  /* الرئيسية = شاشة واحدة بلا تمرير: صنف على الجذر كله (ترويسة + محتوى + تذييل) */
+  const home = location.pathname === "/";
   return (
-    <div className={"app " + theme + (calm ? " cyber-calm" : "") + (access ? " vg-access" : "")}>
+    <div className={"app " + theme + (calm ? " cyber-calm" : "") + (access ? " vg-access" : "") + (home ? " home-view" : "")}>
       <AmbientScene access={access} calm={calm}/><PointerHalo calm={calm}/><RouteFocus/>
       <div className="workspace">
         <TopNavigation links={links}/>

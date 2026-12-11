@@ -115,7 +115,7 @@ export function LandingRoute({ total = 0 }: { total?: number }) {
   /* الصفحة الرئيسية = الشاشة السيبرانية فقط. لا قسم إضافي بعدها:
      الانتقال إلى المختبرات متاح من زر «ادخل المختبرات» أعلى الشاشة. */
   return (
-    <div className="r8-catalog is-personal">
+    <div className="r8-catalog is-personal home-route">
       <CyberLanding total={total} />
     </div>
   );

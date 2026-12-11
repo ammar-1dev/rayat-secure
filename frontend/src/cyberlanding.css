@@ -7722,3 +7722,321 @@ html[data-theme=light] .r8-catalog.cockpit .ck-lead-mini .ck-lead-row { backgrou
 }
 .r8-catalog.cockpit .ck-topglass .ck-step .ck-step-av { position: relative; z-index: 2; }
 .r8-catalog.cockpit .ck-topglass .ck-avwrap { position: relative; display: inline-flex; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   66 · الرئيسية في شاشة واحدة (100dvh) — بلا تمرير عمودي
+   --------------------------------------------------------------------------
+   .home-view (h-100dvh · flex-col)                    ← جذر التطبيق للرئيسية فقط
+     ├─ header                ارتفاع ثابت
+     ├─ main (flex:1, min-h:0)  → .home-route → .cl-home (flex-col, space-between)
+     │      cl-topbar · cl-grid (يتمدّد) · cl-journey
+     └─ footer                ارتفاع ثابت
+
+   كل الأرقام clamp() فتصغر تلقائيًا على الشاشات القصيرة قبل أن تقصّ شيئًا.
+   لا تُطبّق على أي صفحة أخرى: محصورة في .home-view / .home-route.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 66.1 · هيكل الشاشة ─────────────────────────────────────────────────── */
+.app.home-view {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.app.home-view .workspace {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.app.home-view .workspace main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(6px, 1vh, 14px) clamp(12px, 1.8vw, 30px) !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.app.home-view .workspace > footer {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  font-size: 11px;
+}
+.app.home-view .home-route {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 66.2 · الشاشة: توزيع الفراغ بين HUD والهيرو والبطاقات ─────────────── */
+.home-view .cl.cl-home {
+  --jpad: clamp(12px, 2.4vh, 26px);   /* حشو أعلى الرحلة (الخط) */
+  --cpad: clamp(8px, 1.2vh, 14px);    /* حشو رأسي داخل البطاقة */
+  --hex:  clamp(42px, 3.4vw, 56px);   /* قطر السداسي */
+
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(4px, .9vh, 12px);
+  overflow: hidden;
+}
+
+/* ── 66.3 · شريط الحالة: نحيف ───────────────────────────────────────────── */
+.home-view .cl .cl-topbar {
+  flex: 0 0 auto;
+  padding: clamp(3px, .6vh, 8px) clamp(12px, 2vw, 40px) 0 !important;
+  gap: 8px 14px;
+  justify-content: flex-start !important; /* في RTL = أعلى اليمين (كما في تصميمك الأصلي) */
+}
+.home-view .cl .cl-tag { font-size: clamp(8.5px, .6vw, 10.5px); letter-spacing: 1.1px; }
+
+/* ── 66.4 · الهيرو: يمتص الفراغ المتبقي ويصغّر عناصره ──────────────────── */
+.home-view .cl .cl-grid {
+  flex: 1 1 auto;
+  min-height: 0 !important;            /* يلغي min-height:74vh/76vh القديمة */
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr) !important;
+  column-gap: clamp(16px, 3vw, 64px) !important;
+  align-items: center !important;
+  padding: clamp(2px, .5vh, 8px) clamp(12px, 2.4vw, 46px) !important;
+}
+/* إلغاء شبكة الـ12 عمودًا القديمة (span 5/span 7) — وإلا أُنشئت أعمدة ضمنية
+   فانزاحت الساعة إلى الوسط وتجاوزت الشبكة عرضها. نحن على عمودين صريحين فقط. */
+.home-view .cl .cl-copy,
+.home-view .cl .cl-side {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+.home-view .cl .cl-copy {
+  justify-self: stretch !important;
+  max-width: none !important;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* العنوان: مضغوط، بلا وميض للكتلة كلها (كان يرمش Title كاملًا) */
+.home-view .cl .cl-title {
+  font-size: clamp(24px, 2.45vw, 44px) !important;
+  line-height: 1.3 !important;
+  letter-spacing: -1px !important;
+  margin: clamp(2px, .6vh, 10px) 0 clamp(4px, .9vh, 10px) !important;
+  min-height: 0 !important;
+  animation: none !important;
+}
+.home-view .cl .cl-sub {
+  font-size: clamp(12px, .82vw, 14.5px) !important;
+  line-height: 1.8 !important;
+  max-width: 48ch !important;
+  margin-bottom: clamp(6px, 1.2vh, 14px) !important;
+}
+.home-view .cl .cl-copy .actions {
+  margin-bottom: clamp(6px, 1.1vh, 12px) !important;
+  gap: 10px !important;
+}
+.home-view .cl .cl-copy .actions > .button {
+  padding: 8px 15px !important;
+  font-size: clamp(11.5px, .78vw, 13px);
+  min-height: 36px;
+}
+.home-view .cl .vg-hero-metrics { margin-top: 0 !important; gap: 6px 10px !important; }
+.home-view .cl .vg-hero-metrics > .vg-metric-chip,
+.home-view .cl .vg-hero-metrics > .vg-stat-safe {
+  padding: 2px 8px !important;
+  font-size: clamp(10px, .7vw, 11.5px);
+}
+.home-view .cl .vg-hero-metrics > .vg-metric-chip b { font-size: clamp(11.5px, .78vw, 13.5px); }
+.home-view .cl .cl-trust { margin-top: clamp(4px, 1vh, 12px) !important; }
+.home-view .cl .cl-trust > span {
+  padding: clamp(3px, .6vh, 7px) 11px !important;
+  font-size: clamp(10px, .68vw, 11px) !important;
+}
+
+/* ── 66.5 · الساعة + الشبكة ─────────────────────────────────────────────── */
+.home-view .cl .cl-side {
+  align-self: stretch;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2px, .8vh, 10px);
+}
+.home-view .cl .clk-widget {
+  flex: 0 0 auto;
+  display: grid !important;
+  /* العمود الأول (النصوص) يمين · الثاني (القرص) أقصى اليسار — كما في الهوية */
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center;
+  gap: clamp(9px, 1.1vw, 16px);
+  padding: 0 !important;
+  border-bottom: 0 !important;
+  width: fit-content;
+  max-width: 100%;
+  /* خاصية فيزيائية صريحة: margin-right:auto يدفع الصندوق لأقصى اليسار مهما كان الاتجاه */
+  align-self: stretch;
+  margin-right: auto !important;
+  margin-left: 0 !important;
+}
+.home-view .cl .clk-status { order: 0; align-items: flex-start; text-align: start; }
+.home-view .cl .clk-dial  { order: 1; }
+.home-view .cl .clk-widget::before { inset: -8px -10px !important; filter: blur(12px); }
+.home-view .cl .cl-side .clk-dial {
+  width: clamp(56px, 5vw, 72px) !important;
+  height: clamp(56px, 5vw, 72px) !important;
+  flex: 0 0 auto !important;
+}
+.home-view .cl .cl-side .clk-core { inset: 20% !important; }
+.home-view .cl .clk-core b { font-size: clamp(10.5px, .86vw, 13.5px) !important; }
+.home-view .cl .clk-core small { font-size: clamp(7px, .52vw, 8.5px) !important; }
+.home-view .cl .clk-status { gap: 2px !important; min-width: 0; }
+.home-view .cl .clk-secure { font-size: clamp(10px, .72vw, 11.5px) !important; }
+.home-view .cl .clk-meta {
+  font-size: clamp(7.5px, .55vw, 9px) !important;
+  letter-spacing: .8px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* الشبكة: تأخذ ما تبقّى من ارتفاع عمودها فقط، ولا تدفع شيئًا */
+.home-view .cl .topo-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.home-view .cl .topo-head,
+.home-view .cl .topo-foot {
+  flex: 0 0 auto;
+  font-size: clamp(7.5px, .54vw, 9px) !important;
+  letter-spacing: 1px !important;
+}
+.home-view .cl .topo-wrap .topo {
+  flex: 0 1 auto;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: auto !important;                 /* يحافظ على نسبة 600:320 */
+  max-height: calc(100% - 2.2em) !important; /* يترك مكان سطري الرأس والتذييل */
+  aspect-ratio: 600 / 320;
+}
+.home-view .cl .cl-side::after { display: none !important; }  /* الشعاع الواصل القديم */
+
+/* ── 66.6 · البطاقات 01–04: أفقية وقصيرة ───────────────────────────────── */
+.home-view .cl .cl-journey {
+  flex: 0 0 auto;
+  position: relative;
+  padding: var(--jpad) clamp(12px, 2.4vw, 46px) 0 !important;
+}
+.home-view .cl .cl-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(8px, 1.3vw, 22px) !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+/* الأفقية: السداسي أولًا (يمين في RTL) ثم النص */
+.home-view .cl .cl-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: clamp(8px, .9vw, 14px) !important;
+  min-height: 0 !important;
+  padding: var(--cpad) clamp(9px, 1vw, 16px) !important;
+  text-align: start;
+}
+.home-view .cl .cl-card > div { flex: 1 1 auto; min-width: 0; }
+.home-view .cl .cl-card .cl-hex {
+  width: var(--hex) !important;
+  height: var(--hex) !important;
+  flex: 0 0 auto !important;
+}
+.home-view .cl .cl-card .cl-hex-ico > svg { width: 46% !important; height: 46% !important; }
+.home-view .cl .cl-card h3 {
+  font-size: clamp(11.5px, .84vw, 14px) !important;
+  margin: 0 0 1px !important;
+  /* يلتف بدل القص: النص العربي الطويل كان يتداخل على 1366 */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4 !important;
+}
+.home-view .cl .cl-card p {
+  font-size: clamp(10px, .72vw, 12px) !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home-view .cl .cl-card .vg-feature-index {
+  top: 4px !important;
+  inset-inline-end: 7px !important;
+  font-size: 8px !important;
+  opacity: .5;
+}
+
+/* الخط الزمني: يمر بمركز الأيقونات تمامًا.
+   مركز السداسي = حشو الرحلة + حشو البطاقة + نصف قطر السداسي. */
+.home-view .cl .cl-rail {
+  top: calc(var(--jpad) + var(--cpad) + var(--hex) / 2) !important;
+  left: clamp(12px, 2.4vw, 46px) !important;
+  right: clamp(12px, 2.4vw, 46px) !important;
+  height: 1px !important;
+  z-index: 0;
+}
+/* النقاط على الخط خارج البطاقات: تُخفى لأنها كانت فوق الأيقونة */
+.home-view .cl .cl-step-dot { display: none !important; }
+
+/* ── 66.7 · سهم الانتقال: خارج التدفق ──────────────────────────────────── */
+.home-view .vg-hero-cue {
+  position: absolute !important;
+  bottom: 1px;
+  margin: 0 !important;
+  width: 26px; height: 26px;
+  opacity: .45;
+}
+
+/* ── 66.8 · شاشات ارتفاعها أقل من 820px (لابتوب) ───────────────────────── */
+@media (max-height: 820px) {
+  .home-view .cl .cl-title { font-size: clamp(22px, 2.2vw, 36px) !important; }
+  .home-view .cl .cl-sub { font-size: clamp(11px, .74vw, 13px) !important; line-height: 1.7 !important; }
+  .home-view .cl .cl-card p { -webkit-line-clamp: 1; }
+  .home-view .cl .cl-trust > span { padding-block: 2px !important; }
+}
+
+/* ── 66.9 · جوال/لوحي: تمرير طبيعي بدل الحبس ────────────────────────────── */
+@media (max-width: 1180px) {
+  .app.home-view { height: auto; overflow: visible; }
+  .app.home-view .workspace { height: auto; overflow: visible; }
+  .app.home-view .workspace main { display: block; }
+  .home-view .cl.cl-home { display: block; }
+  .home-view .cl .cl-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    row-gap: 16px;
+  }
+  .home-view .cl .cl-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .home-view .cl .cl-card h3 { white-space: normal; }
+  .home-view .cl .cl-card p { -webkit-line-clamp: unset; }
+  .home-view .cl .cl-rail { display: none; }
+}
+@media (max-width: 620px) {
+  .home-view .cl .cl-row { grid-template-columns: 1fr !important; }
+}
