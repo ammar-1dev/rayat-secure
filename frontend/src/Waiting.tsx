@@ -4,7 +4,7 @@ import { waitingStore } from "./waiting";
 import { BrandMark } from "./Brand";
 import { LaserLogoLoader } from "./LaserLogoLoader";
 export function BrandLoader({ label }: { label?: string } = {}) {
-  return <LaserLogoLoader size={196} label={label ?? "جاري تحميل البيانات…"} />;
+  return <LaserLogoLoader size={132} label={label} />;
 }
 export function WaitingOverlay() {
   const items = useSyncExternalStore(
@@ -67,7 +67,7 @@ export function WaitingOverlay() {
         ref={panel}
       >
         <h2 id="vg-wait-title" className="sr-only">جارٍ الانتظار</h2>
-        <LaserLogoLoader size={180} label="جاري تحميل البيانات…" />
+        <LaserLogoLoader size={180} />
         <p id="vg-wait-help" className="sr-only" role="status">
           طلبك قيد المعالجة. يستمر الانتظار إذا احتاج الخادم وقتًا أطول؛ لا حاجة
           لتكرار الضغط.

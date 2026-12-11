@@ -105,7 +105,7 @@ export function Guard({
   roles?: string[];
 }) {
   const { user, loading } = useAuth();
-  if (loading) return <Loading />;
+  if (loading) return <LoadingScreen />;
   if (!user) return <Navigate to="/login" replace />;
   if (
     user.mustChangePassword &&
@@ -217,11 +217,18 @@ export function useAction() {
   };
   return { busy, run };
 }
+/** محمّل الشاشة: غلاف زجاجي ثابت يغطي النافذة، الشعار في المنتصف تمامًا.
+ *  للاستخدام على مستوى الصفحة/المسار فقط (Guard · Suspense · حماية الجلسة). */
+export function LoadingScreen({ label }: { label?: string } = {}) {
+  return <LaserLogoLoader size={148} label={label} variant="fullscreen" />;
+}
+
+/** محمّل مضمّن: نفس الشعار متمركزًا داخل مساحة القسم نفسه (لا يغطي الشاشة). */
 export function Loading({ label }: { label?: string } = {}) {
-  // محمّل واحد صغير (رادار + سداسي + جزيئات) بدل الشعار الدوّار الضخم.
+  void label; // لا نصوص إطلاقًا — الشعار وحده
   return (
-    <div className="empty vg-inline-loading vg-cl-slot">
-      <LaserLogoLoader size={132} label={label || "جاري تحميل البيانات…"} />
+    <div className="vg-inline-loading vg-cl-slot">
+      <LaserLogoLoader size={132} />
     </div>
   );
 }
