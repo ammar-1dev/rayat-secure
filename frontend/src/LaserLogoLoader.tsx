@@ -72,7 +72,7 @@ export function LaserLogoLoader({ size = 200, label = 'جاري الانتظار
                 key={'s' + i}
                 d={d}
                 className="vg-laser-stroke"
-                style={{ animationDelay: `${i * 0.28}s`, ['--len' as string]: '2400' }}
+                style={{ ['--len' as string]: '2400' }}
                 pathLength={1}
               />
             ))}

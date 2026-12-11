@@ -1,6 +1,6 @@
 import type { CaptchaProof } from "./Captcha";
 import { BrandLoader } from "./Waiting";
-import { CyberLoader } from "./CyberLoader";
+import { LaserLogoLoader } from "./LaserLogoLoader";
 import React, {
   useState,
   useEffect,
@@ -221,7 +221,7 @@ export function Loading({ label }: { label?: string } = {}) {
   // محمّل واحد صغير (رادار + سداسي + جزيئات) بدل الشعار الدوّار الضخم.
   return (
     <div className="empty vg-inline-loading vg-cl-slot">
-      <CyberLoader label={label || "جاري تحميل البيانات…"} size={104} />
+      <LaserLogoLoader size={132} label={label || "جاري تحميل البيانات…"} />
     </div>
   );
 }
