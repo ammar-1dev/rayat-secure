@@ -7992,16 +7992,70 @@ html[data-theme=light] .r8-catalog.cockpit .ck-lead-mini .ck-lead-row { backgrou
   opacity: .5;
 }
 
-/* الخط الزمني: يمر بمركز الأيقونات تمامًا.
-   مركز السداسي = حشو الرحلة + حشو البطاقة + نصف قطر السداسي. */
-.home-view .cl .cl-rail {
-  top: calc(var(--jpad) + var(--cpad) + var(--hex) / 2) !important;
-  left: clamp(12px, 2.4vw, 46px) !important;
-  right: clamp(12px, 2.4vw, 46px) !important;
-  height: 1px !important;
-  z-index: 0;
+/* ══════════ الخط الزمني: فوق البطاقات، تحت أي نص ══════════
+   في التصميم الأصلي كان الخط أعلى البطاقات (.cl-rail top:31px مقابل
+   padding-top:44px للرحلة). نقلتُه سابقًا إلى منتصف البطاقات فمرّ فوق النص
+   وبدا مشوّهًا — وهذا خطأي. الآن:
+     · الخط أفقي فوق صف البطاقات (منطقة فارغة تمامًا).
+     · يبدأ من مركز أول أيقونة وينتهي عند مركز آخر أيقونة.
+     · نقطة مضيئة على مركز كل أيقونة عموديًا وأفقيًا = يسارها في RTL.
+*/
+.home-view .cl .cl-row {
+  --gap:  clamp(8px, 1.3vw, 22px);
+  --cpx:  clamp(9px, 1vw, 16px);          /* الحشو الأفقي داخل البطاقة */
+  --rail: clamp(7px, 1.1vh, 11px);        /* ارتفاع الخط فوق البطاقات */
+  gap: var(--gap) !important;
+  position: relative;
 }
-/* النقاط على الخط خارج البطاقات: تُخفى لأنها كانت فوق الأيقونة */
+
+/* أُلغي الخط القديم الممتد ولطخته المنزلقة والخط المقطّع في الفجوات */
+.home-view .cl .cl-rail { display: none !important; }
+
+/* الخط نفسه: من مركز أيقونة البداية إلى مركز أيقونة النهاية */
+.home-view .cl .cl-row::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--rail));
+  inset-inline-start: calc(var(--cpx) + var(--hex) / 2);
+  inset-inline-end:   calc(var(--cpx) + var(--hex) / 2);
+  height: 1px;
+  background: linear-gradient(90deg,
+    rgba(124,221,208,0) 0%, rgba(124,221,208,.30) 3%,
+    rgba(124,221,208,.30) 97%, rgba(124,221,208,0) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+/* نقطة على مركز كل أيقونة — تجلس على الخط تمامًا */
+.home-view .cl .cl-card::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--rail) - 2.5px);
+  inset-inline-end: calc(var(--cpx) + var(--hex) / 2 - 2.5px);
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #a8f5ea;
+  box-shadow: 0 0 8px rgba(168,245,234,.75), 0 0 16px rgba(124,221,208,.45);
+  z-index: 1;
+  pointer-events: none;
+  animation: cl-dot-breathe 3.6s ease-in-out infinite;
+}
+.home-view .cl .cl-card:nth-child(2)::after { animation-delay: .5s; }
+.home-view .cl .cl-card:nth-child(3)::after { animation-delay: 1s; }
+.home-view .cl .cl-card:nth-child(4)::after { animation-delay: 1.5s; }
+@keyframes cl-dot-breathe { 50% { opacity: .5; } }
+
+/* الوضع الفاتح: تيل على خلفية فحمية-بيضاء */
+html[data-theme=light] .home-view .cl .cl-row::before {
+  background: linear-gradient(90deg,
+    rgba(0,128,128,0) 0%, rgba(0,128,128,.34) 3%,
+    rgba(0,128,128,.34) 97%, rgba(0,128,128,0) 100%);
+}
+html[data-theme=light] .home-view .cl .cl-card::after {
+  background: #008080;
+  box-shadow: 0 0 7px rgba(0,128,128,.55), 0 0 15px rgba(0,128,128,.30);
+}
+
+/* النقاط القديمة كانت فوق الأيقونة ⇒ أُخفيت */
 .home-view .cl .cl-step-dot { display: none !important; }
 
 /* ── 66.7 · سهم الانتقال: خارج التدفق ──────────────────────────────────── */
