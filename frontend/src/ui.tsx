@@ -1,5 +1,6 @@
 import type { CaptchaProof } from "./Captcha";
 import { BrandLoader } from "./Waiting";
+import { CyberLoader } from "./CyberLoader";
 import React, {
   useState,
   useEffect,
@@ -217,9 +218,23 @@ export function useAction() {
   return { busy, run };
 }
 export function Loading({ label }: { label?: string } = {}) {
+  // محمّل واحد صغير (رادار + سداسي + جزيئات) بدل الشعار الدوّار الضخم.
   return (
-    <div className="empty vg-inline-loading" role="status" aria-label={label || "جاري الانتظار"} aria-busy="true">
-      <BrandLoader label={label || "جاري الانتظار"} />
+    <div className="empty vg-inline-loading vg-cl-slot">
+      <CyberLoader label={label || "جاري تحميل البيانات…"} size={104} />
+    </div>
+  );
+}
+
+/** أجسام هيكلية لعرض شكل المحتوى أثناء وصول بياناته — بدل محمّل ثانٍ. */
+export function LoadingBlock({ lines = 4, height = 16 }: { lines?: number; height?: number }) {
+  return (
+    <div className="vg-block-skeleton" aria-hidden="true">
+      <div className="vg-sk">
+        {Array.from({ length: lines }).map((_, i) => (
+          <span key={i} className="vg-sk-row" style={{ height, width: i === lines - 1 && lines > 1 ? '62%' : '100%' }} />
+        ))}
+      </div>
     </div>
   );
 }

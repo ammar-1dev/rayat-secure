@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { waitingStore } from "./waiting";
 import { BrandMark } from "./Brand";
 import { LaserLogoLoader } from "./LaserLogoLoader";
+import { CyberLoader } from "./CyberLoader";
 export function BrandLoader({ label }: { label?: string } = {}) {
   return <LaserLogoLoader size={196} label={label ?? "جاري الانتظار"} />;
 }
@@ -67,7 +68,7 @@ export function WaitingOverlay() {
         ref={panel}
       >
         <h2 id="vg-wait-title" className="sr-only">جارٍ الانتظار</h2>
-        <BrandLoader label="جاري الانتظار" />
+        <CyberLoader label="جاري الاتصال الآمن…" size={170} variant="overlay" />
         <p id="vg-wait-help" className="sr-only" role="status">
           طلبك قيد المعالجة. يستمر الانتظار إذا احتاج الخادم وقتًا أطول؛ لا حاجة
           لتكرار الضغط.

@@ -40,6 +40,7 @@ import {
   SearchInput,
   Pager,
   date,
+  LoadingBlock,
 } from "./ui";
 export function AdminDashboard() {
   useAutoTour(TOUR_DASHBOARD);
@@ -48,10 +49,10 @@ export function AdminDashboard() {
   return <>
     <RegistrationSetupNotice/>
     <Heading eyebrow="مركز التحكّم" title="لوحة الإدارة" text="نظرة واضحة على التعلّم، المحتوى، والمستخدمين."><Link className="button primary" to="/admin/labs"><Plus size={16}/> إدارة المحتوى</Link></Heading>
-    {q.loading?<Loading/>:q.error?<ErrorBox text={q.error} retry={q.reload}/>:<div className="stats vg-admin-stats" data-tour="stats">{[
+    {q.loading?<LoadingBlock lines={3} height={44}/>:q.error?<ErrorBox text={q.error} retry={q.reload}/>:<div className="stats vg-admin-stats" data-tour="stats">{[
       ['students','الطلاب',Users,'حسابات الطلاب المسجّلة'],['pending','بانتظار الموافقة',UserCheck,'طلبات تحتاج مراجعتك'],['labs','اللابات',FlaskConical,'المحتوى العام غير المؤرشف'],['rooms','الغرف',DoorOpen,'كل الغرف المسجّلة'],
     ].map(([key,text,Icon,note]:any)=><div className="vg-surface" key={key}><ShapeBackdrop kind="lens"/><span><Icon size={15}/>{text}</span><strong dir="ltr">{s[key]??'—'}</strong><small>{note}</small></div>)}</div>}
-    {analytics.loading?<Loading/>:analytics.error?<ErrorBox text={analytics.error} retry={analytics.reload}/>:a&&<div className="vg-admin-overview" data-tour="chart"><AreaChart title="تطوّر الأداء الأسبوعي" labels={(a.trend||[]).map((x:any)=>new Date(x.week).toLocaleDateString('ar-YE',{day:'numeric',month:'short'}))} series={[{label:'متوسط النتائج',values:(a.trend||[]).map((x:any)=>Number(x.average)||0)}]} unit="%" ceiling={100}/><SegmentRing title="نتائج التقييمات" unit="محاولة" items={[{label:'ناجحة',value:passed},{label:'لم تتجاوز حد النجاح',value:Math.max(0,attempts-passed),color:'#b3a4e4'}]}/></div>}
+    {analytics.loading?<LoadingBlock lines={6} height={22}/>:analytics.error?<ErrorBox text={analytics.error} retry={analytics.reload}/>:a&&<div className="vg-admin-overview" data-tour="chart"><AreaChart title="تطوّر الأداء الأسبوعي" labels={(a.trend||[]).map((x:any)=>new Date(x.week).toLocaleDateString('ar-YE',{day:'numeric',month:'short'}))} series={[{label:'متوسط النتائج',values:(a.trend||[]).map((x:any)=>Number(x.average)||0)}]} unit="%" ceiling={100}/><SegmentRing title="نتائج التقييمات" unit="محاولة" items={[{label:'ناجحة',value:passed},{label:'لم تتجاوز حد النجاح',value:Math.max(0,attempts-passed),color:'#b3a4e4'}]}/></div>}
     <div className="vg-dashboard-secondary"><MetricBars label="حجم المنصة" items={[{label:'الطلاب',value:Number(s.students||0)},{label:'اللابات',value:Number(s.labs||0)},{label:'الغرف',value:Number(s.rooms||0)},{label:'تجارب عامة مكتملة',value:Number(s.completed||0)}]}/><section className="vg-next-note"><span className="eyebrow">أولوياتك اليوم</span><h2>مساحة أفضل، بخطوة واضحة.</h2><p>راجع الطلبات، وأضف محتوى يصنع فرقًا. المؤشرات هنا تُقرأ من بيانات المنصة الفعلية.</p><div className="actions"><Link className="button secondary" to="/admin/users"><Users size={16}/> الحسابات والموافقات</Link><Link className="button secondary" to="/admin/reports">التقارير <Eye size={16}/></Link></div></section></div>
     <div className="two-col vg-admin-actions"><section className="panel"><span className="eyebrow">المحتوى التعليمي</span><h2>ابنِ تجربة تُحدث فرقًا</h2><p>أنشئ لابات واختبارات، واضبط ميزانية النقاط وشروط النجاح قبل النشر.</p><Link className="button primary" to="/admin/labs">إدارة اللابات <FlaskConical size={16}/></Link></section><section className="panel"><span className="eyebrow">القرارات التعليمية</span><h2>من المؤشر إلى الخطوة التالية</h2><p>تعرّف على مواضع التعثّر، وادعم طلابك ببيانات المحاولات الفعلية.</p><Link className="button secondary" to="/analytics">التحليلات التفصيلية <Eye size={16}/></Link></section></div>
   </>;

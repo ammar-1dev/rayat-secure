@@ -88,9 +88,10 @@ export function CyberLoader({ size, label = 'جارٍ التحقق من الات
       </div>
 
       {label && (
-        <p className="vg-cl-label" dir="rtl">
+        <p className="vg-cl-label vg-cl-term" dir="rtl">
+          <span className="vg-cl-prompt" aria-hidden="true">›</span>
           <span className="vg-cl-label-text">{label}</span>
-          <span className="vg-cl-ellipsis" aria-hidden="true"><i /><i /><i /></span>
+          <span className="vg-cl-caret" aria-hidden="true">_</span>
         </p>
       )}
     </div>

@@ -355,3 +355,58 @@ html[data-motion=reduced] .vg-cl-sweep-tip { animation: none !important; }
 /* ══════════ حجم أصغر داخل مشغّل فيديو الترحيب ══════════ */
 .vg-welcome-loading .vg-cyberloader { --cl-size: 168px; }
 .vg-welcome-loading .vg-cl-stage { margin: 0 auto; }
+
+/* ===== ترقيات 2026-12: موضع المحمّل داخل الصفحات + الأجسام الهيكلية =====
+   الغاية: محمّل واحد فقط ظاهر في أي شاشة. الأقسام التي تنتظر بياناتها
+   تعرض هيكلًا نابضًا (Skeleton) لا محمّلًا ثانيًا. */
+.vg-inline-loading.vg-cl-slot {
+  min-height: 0 !important;
+  padding: 30px 12px;
+  display: grid;
+  place-items: center;
+  border: 0 !important;
+  background: transparent !important;
+}
+.vg-inline-loading.vg-cl-slot .vg-cyberloader { --cl-size: 104px; }
+
+/* جسم هيكلي خفيف */
+.vg-block-skeleton {
+  padding: 20px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 128, 128, .16);
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(8, 47, 73, .05);
+}
+html[data-theme=dark] .vg-block-skeleton {
+  background: rgba(12, 24, 41, .55);
+  border-color: rgba(124, 221, 208, .16);
+  box-shadow: none;
+}
+.vg-sk { display: grid; gap: 11px; }
+.vg-sk-row {
+  display: block; border-radius: 9px;
+  background: linear-gradient(100deg, rgba(0, 128, 128, .08) 8%, rgba(0, 128, 128, .20) 18%, rgba(0, 128, 128, .08) 33%);
+  background-size: 220% 100%;
+  animation: vgSkShimmer 1.5s ease-in-out infinite;
+}
+html[data-theme=dark] .vg-sk-row {
+  background: linear-gradient(100deg, rgba(124, 221, 208, .08) 8%, rgba(124, 221, 208, .20) 18%, rgba(124, 221, 208, .08) 33%);
+  background-size: 220% 100%;
+}
+@keyframes vgSkShimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .vg-sk-row { animation: none !important; } }
+
+/* سطر طرفية تقني: خط أحادي المسافة + مؤشر وميض _ بدل النقاط المتحركة */
+.vg-cl-label.vg-cl-term {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  font-size: 13px; letter-spacing: .2px;
+  direction: rtl;
+}
+.vg-cl-label.vg-cl-term .vg-cl-prompt { color: var(--cl-accent, #008080); font-weight: 700; }
+.vg-cl-label.vg-cl-term .vg-cl-caret {
+  color: var(--cl-accent, #008080); font-weight: 700;
+  animation: vgClBlink 1.05s steps(1) infinite;
+}
+@keyframes vgClBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vg-cl-caret { animation: none !important; } }
