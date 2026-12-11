@@ -60,19 +60,18 @@ export function LaserLogoLoader({ size = 200, label = 'جاري الانتظار
             </filter>
           </defs>
 
-          {/* تعبئة نهائية تظهر عند اكتمال الرسم */}
-          <g className="vg-laser-fill" fill={`url(#${uid}fill)`}>
-            {ALL.map((d, i) => <path key={'f' + i} d={d} />)}
+          {/* الطبقة الأساسية: الشعار خافت وثابت في الخلفية */}
+          <g className="vg-laser-base">
+            {ALL.map((d, i) => <path key={'b' + i} d={d} />)}
           </g>
 
-          {/* خطوط الليزر */}
-          <g className="vg-laser-strokes" filter={`url(#${uid}glow)`}>
+          {/* الضوء المتجول: مقطع مضيء يجري على كل مسار باستمرار */}
+          <g className="vg-laser-strokes">
             {ALL.map((d, i) => (
               <path
                 key={'s' + i}
                 d={d}
                 className="vg-laser-stroke"
-                style={{ ['--len' as string]: '2400' }}
                 pathLength={1}
               />
             ))}

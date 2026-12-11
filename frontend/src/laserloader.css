@@ -85,21 +85,58 @@ html:not([data-theme=light]) .vg-laser {
   animation: ll-fill 3.6s ease-in-out infinite;
 }
 
-/* خطوط الليزر */
-.vg-laser-stroke {
+/* ══ الطبقة 1: الشعار نفسه — خافت وثابت في الخلفية ══ */
+.vg-laser-base path {
   fill: none;
   stroke: var(--ll-laser);
-  stroke-width: 7;
+  stroke-width: 2;
+  opacity: .20;
   stroke-linejoin: miter;
   stroke-linecap: square;
-  /* pathLength=1 يجعل التقدم موحدًا مهما اختلف طول المسار */
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ll-draw 3.6s cubic-bezier(.45, 0, .25, 1) infinite;
 }
-/* وميض النيون بعد اكتمال الرسم */
-.vg-laser-strokes {
-  animation: ll-flash 3.6s ease-in-out infinite;
+html[data-theme=dark] .vg-laser-base path { stroke: #67e8f9; opacity: .16; }
+
+/* ══ الطبقة 2: الضوء المتجول — مقطع مضيء يجري على المسار ══
+   dasharray = مقطع قصير (0.14) + فراغ طويل (0.86) ⇒ «شعاع» واحد يتحرك.
+   dashoffset من 1 → -1.14 = ضوء يمرّ من البداية إلى النهاية ثم يعيد. */
+.vg-laser-stroke {
+  fill: none;
+  stroke: var(--ll-beam, #00ffff);
+  stroke-width: 7;
+  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-dasharray: .14 .86;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 8px var(--ll-beam, #00ffff)) drop-shadow(0 0 16px rgba(0,255,255,.55));
+  animation: ll-beam 2.6s cubic-bezier(.5, .05, .4, 1) infinite;
+}
+/* الوضع الفاتح: نفس الفيروز اللامع مقبول فوق الأبيض */
+.vg-laser { --ll-beam: #00d5e8; }
+html[data-theme=dark] .vg-laser { --ll-beam: #00ffff; }
+
+.vg-laser-stroke:nth-child(1) { animation-delay: 0s; }
+.vg-laser-stroke:nth-child(2) { animation-delay: .18s; }
+.vg-laser-stroke:nth-child(3) { animation-delay: .36s; }
+.vg-laser-stroke:nth-child(4) { animation-delay: .54s; }
+
+@keyframes ll-beam {
+  0%   { stroke-dashoffset: 1;     opacity: 0; }
+  6%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { stroke-dashoffset: -1.14; opacity: 0; }   /* خرج من الطرف = تلاشٍ */
+}
+
+/* رأس الضوء (نقطة الليزر) يتحرك مع الشعاع */
+.vg-laser-head {
+  fill: var(--ll-beam, #00ffff);
+  filter: drop-shadow(0 0 8px var(--ll-beam, #00ffff));
+  opacity: 0;
+  animation: ll-head-beam 2.6s cubic-bezier(.5, .05, .4, 1) infinite;
+}
+@keyframes ll-head-beam {
+  0%, 5% { opacity: 0; }
+  10%, 84% { opacity: .95; }
+  95%, 100% { opacity: 0; }
 }
 
 /* نقطة الليزر (رأس الرسم) */
@@ -151,19 +188,6 @@ html[data-theme=light] .vg-laser { --ll-laser: #008080; --ll-laser-hot: #0c9c9c;
 
 /* ── نمط «الثعبان» (Snaking): كل مسار ينطلق بعد انتهاء سابقه تقريبًا
       لتبدو الخطوط كأنها خيط واحد يتدفق بين الهندسة ثم يتلاشى ويعيد. */
-.vg-laser-cycle .vg-laser-stroke { animation: ll-draw-snake 2.9s cubic-bezier(.55,.12,.35,1) infinite; }
-.vg-laser-cycle .vg-laser-stroke:nth-child(1) { animation-delay: 0s; }
-.vg-laser-cycle .vg-laser-stroke:nth-child(2) { animation-delay: .30s; }
-.vg-laser-cycle .vg-laser-stroke:nth-child(3) { animation-delay: .60s; }
-.vg-laser-cycle .vg-laser-stroke:nth-child(4) { animation-delay: .90s; }
-@keyframes ll-draw-snake {
-  0%   { stroke-dashoffset: 1;    opacity: 0; }
-  8%   { opacity: 1; }
-  42%  { stroke-dashoffset: 0;    opacity: 1; }   /* اكتمل الرسم */
-  62%  { stroke-dashoffset: 0;    opacity: 1; }
-  86%  { stroke-dashoffset: -1;   opacity: .10; } /* يتدفق خارجًا ثم يتلاشى */
-  100% { stroke-dashoffset: -1;   opacity: 0; }
-}
 
 /* ── الحركات ────────────────────────────────────────────── */
 @keyframes ll-spinner {
@@ -231,7 +255,7 @@ html[data-theme=light] .vg-laser { --ll-laser: #008080; --ll-laser-hot: #0c9c9c;
 
 /* ── إتاحة ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .vg-laser-stroke { animation: none !important; stroke-dashoffset: 0; }
+  .vg-laser-stroke { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
   .vg-laser-fill { animation: none !important; opacity: .55; }
   .vg-laser-strokes, .vg-laser-head, .vg-laser-particles > i,
   .vg-laser-ring, .vg-laser-aura { animation: none !important; }
@@ -239,7 +263,7 @@ html[data-theme=light] .vg-laser { --ll-laser: #008080; --ll-laser-hot: #0c9c9c;
   .vg-laser-particles > i { opacity: .35; transform: rotate(var(--a)) translateX(32%); }
   .vg-laser-label { animation: none !important; opacity: 1; }
 }
-html[data-motion=reduced] .vg-laser-stroke { animation: none !important; stroke-dashoffset: 0; }
+html[data-motion=reduced] .vg-laser-stroke { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
 html[data-motion=reduced] .vg-laser-fill { animation: none !important; opacity: .55; }
 html[data-motion=reduced] .vg-laser-particles > i,
 html[data-motion=reduced] .vg-laser-ring,
