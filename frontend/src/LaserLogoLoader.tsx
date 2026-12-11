@@ -38,16 +38,7 @@ export function LaserLogoLoader({ size = 200, label = 'جاري الانتظار
       aria-live="polite" aria-busy="true"
     >
       <div className="vg-laser-stage" aria-hidden="true">
-        {/* هالة خلفية ناعمة */}
-        <i className="vg-laser-aura" />
-
-        {/* حلقات HUD خفيفة */}
-        <i className="vg-laser-ring r1" />
-        <i className="vg-laser-ring r2" />
-        {/* علامة الانتظار المتقطعة — تدور دورة كاملة في ثانية */}
-        <i className="vg-laser-spinner" />
-
-        {/* الشعار يُرسم */}
+        {/* الشعار: طبقة خافتة + ضوء متجول */}
         <svg className="vg-laser-mark" viewBox="0 0 608 608" fill="none">
           <defs>
             <linearGradient id={`${uid}fill`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="608">
@@ -77,22 +68,8 @@ export function LaserLogoLoader({ size = 200, label = 'جاري الانتظار
             ))}
           </g>
 
-          {/* نقطة الليزر الرأسية */}
-          <circle className="vg-laser-head" r="7" />
         </svg>
-
-        {/* جسيمات تطفو للخارج */}
-        <div className="vg-laser-particles">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <i key={i} style={{ ['--i' as string]: i }} />
-          ))}
-        </div>
       </div>
-
-      <p className="vg-laser-label" dir="rtl">
-        {label}
-        <span className="vg-laser-cursor" aria-hidden="true">_</span>
-      </p>
     </div>
   );
 }

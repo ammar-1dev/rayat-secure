@@ -51,24 +51,6 @@ html:not([data-theme=light]) .vg-laser {
   animation: ll-aura 3.6s ease-in-out infinite;
 }
 
-/* حلقات HUD هادئة */
-.vg-laser-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid var(--ll-ring);
-  pointer-events: none;
-}
-.vg-laser-ring.r1 { inset: 2%; border-style: dashed; animation: ll-spin 24s linear infinite; }
-.vg-laser-ring.r2 { inset: 13%; border-style: dotted; opacity: .7; animation: ll-spin 32s linear infinite reverse; }
-/* علامة الانتظار المرئية: قوس متدرّج يدور دورة واحدة في ثانية — يوضّح أن هناك عملًا جاريًا */
-.vg-laser-spinner {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 3px solid transparent;
-  border-top-color: var(--ll-laser);
-  border-right-color: var(--ll-laser-hot);
-  animation: ll-spinner 1s linear infinite;
-  pointer-events: none;
-}
 
 /* ── الشعار ─────────────────────────────────────────────── */
 .vg-laser-mark {
@@ -100,6 +82,7 @@ html[data-theme=dark] .vg-laser-base path { stroke: #67e8f9; opacity: .16; }
    dasharray = مقطع قصير (0.14) + فراغ طويل (0.86) ⇒ «شعاع» واحد يتحرك.
    dashoffset من 1 → -1.14 = ضوء يمرّ من البداية إلى النهاية ثم يعيد. */
 .vg-laser-stroke {
+  /* محمّل وظيفي: يعمل دائمًا حتى لو كان نظام المستخدم يقلّل الحركة */
   fill: none;
   stroke: var(--ll-beam, #00ffff);
   stroke-width: 7;
@@ -255,7 +238,7 @@ html[data-theme=light] .vg-laser { --ll-laser: #008080; --ll-laser-hot: #0c9c9c;
 
 /* ── إتاحة ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .vg-laser-stroke { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+  /* الشعاع مستثنى: يبقى متحركًا لأنه مؤشر حالة وظيفي */
   .vg-laser-fill { animation: none !important; opacity: .55; }
   .vg-laser-strokes, .vg-laser-head, .vg-laser-particles > i,
   .vg-laser-ring, .vg-laser-aura { animation: none !important; }
@@ -263,7 +246,7 @@ html[data-theme=light] .vg-laser { --ll-laser: #008080; --ll-laser-hot: #0c9c9c;
   .vg-laser-particles > i { opacity: .35; transform: rotate(var(--a)) translateX(32%); }
   .vg-laser-label { animation: none !important; opacity: 1; }
 }
-html[data-motion=reduced] .vg-laser-stroke { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+
 html[data-motion=reduced] .vg-laser-fill { animation: none !important; opacity: .55; }
 html[data-motion=reduced] .vg-laser-particles > i,
 html[data-motion=reduced] .vg-laser-ring,
@@ -333,8 +316,6 @@ html[data-theme=light] .vg-wait-overlay {
   to   { transform: rotate(360deg); }
 }
 /* الحلقات تتحرك في الاتجاه المعاكس لتقوية الإحساس الدائري */
-.vg-laser-ring.r1 { animation-duration: 16s !important; }
-.vg-laser-ring.r2 { animation-duration: 22s !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .vg-laser-mark { animation: none !important; }
