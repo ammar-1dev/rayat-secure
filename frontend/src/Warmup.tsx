@@ -71,7 +71,7 @@ export function Warmup() {
             if (chosen?.url) prefetchMedia(chosen.url);
           })
           .catch(() => { /* صامت */ });
-      }, 10000);
+      }, 1500);
 
       // ٥) أغلفة اللابات — صور فقط، وتُترك للمتصفح يقرر التوقيت.
       later(() => {

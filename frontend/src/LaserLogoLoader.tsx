@@ -44,6 +44,8 @@ export function LaserLogoLoader({ size = 200, label = 'جاري الانتظار
         {/* حلقات HUD خفيفة */}
         <i className="vg-laser-ring r1" />
         <i className="vg-laser-ring r2" />
+        {/* علامة الانتظار المتقطعة — تدور دورة كاملة في ثانية */}
+        <i className="vg-laser-spinner" />
 
         {/* الشعار يُرسم */}
         <svg className="vg-laser-mark" viewBox="0 0 608 608" fill="none">

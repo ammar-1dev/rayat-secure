@@ -60,6 +60,15 @@ html:not([data-theme=light]) .vg-laser {
 }
 .vg-laser-ring.r1 { inset: 2%; border-style: dashed; animation: ll-spin 24s linear infinite; }
 .vg-laser-ring.r2 { inset: 13%; border-style: dotted; opacity: .7; animation: ll-spin 32s linear infinite reverse; }
+/* علامة الانتظار المرئية: قوس متدرّج يدور دورة واحدة في ثانية — يوضّح أن هناك عملًا جاريًا */
+.vg-laser-spinner {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--ll-laser);
+  border-right-color: var(--ll-laser-hot);
+  animation: ll-spinner 1s linear infinite;
+  pointer-events: none;
+}
 
 /* ── الشعار ─────────────────────────────────────────────── */
 .vg-laser-mark {
@@ -136,6 +145,14 @@ html:not([data-theme=light]) .vg-laser {
 }
 
 /* ── الحركات ────────────────────────────────────────────── */
+@keyframes ll-spinner {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes ll-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 @keyframes ll-draw {
   0%        { stroke-dashoffset: 1; opacity: 1; }
   47%       { stroke-dashoffset: 0; opacity: 1; }   /* ≈1.7s */

@@ -99,14 +99,14 @@ function WelcomeScreen({ name, onClose, source }: { name: string; onClose: () =>
       <h1 id="welcome-title" className="sr-only">أهلًا {name.split(' ')[0]} في RayatSecure</h1>
       <p id="welcome-description" className="sr-only">فيديو ترحيبي صامت يعمل تلقائيًا بملء الشاشة حتى نهايته أو التخطي. اسحب المقبض لليسار. بلوحة المفاتيح يمكنك التركيز على المقبض والضغط على Enter أو Space أو End، أو استخدام Escape.</p>
       <div className="vg-welcome-film">
-        {selected && <video key={selected.url + retry} ref={video} src={selected.url} autoPlay muted playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback noplaybackrate" preload="auto" onEnded={onClose} onError={() => { setFailed(true); setBlocked(false); setBuffering(false); }} onPlaying={() => { setBlocked(false); setBuffering(false); }} onWaiting={() => setBuffering(true)} aria-label={selected.title + ' — فيديو صامت بملء الشاشة'}/>}
+        {selected && <video key={selected.url + retry} ref={video} src={selected.url} poster={selected.url === "/brand/welcome-kinetic-silent.mp4" ? "/brand/poster-kinetic.jpg" : "/brand/poster-orbit.jpg"} autoPlay muted playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback noplaybackrate" preload="auto" onEnded={onClose} onError={() => { setFailed(true); setBlocked(false); setBuffering(false); }} onPlaying={() => { setBlocked(false); setBuffering(false); }} onWaiting={() => setBuffering(true)} aria-label={selected.title + ' — فيديو صامت بملء الشاشة'}/>}
         {(!selected || buffering && !failed && !blocked) && (
           <div className="vg-welcome-loading" role="status" aria-live="polite" aria-label={'تجهيز فيديو الترحيب' + (progress ? ' — ' + progress + '%' : '')}>
             <BrandLoader />
             <div className="vg-welcome-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="نسبة تجهيز الفيديو">
               <i style={{ width: Math.max(4, progress) + '%' }} />
             </div>
-            <span className="vg-welcome-hint">{progress > 0 ? 'يُجهَّز الفيديو — ' + progress + '%' : 'جارٍ تجهيز الفيديو…'}</span>
+            <span className="vg-welcome-hint">{progress > 0 ? 'اكتمل التحميل ' + progress + '%' : 'يبدأ التشغيل فورًا'}</span>
           </div>
         )}
         {failed && <div className="vg-welcome-problem" role="alert"><p>تعذّر تحميل الفيديو. يمكنك إعادة المحاولة أو سحب شريط التخطي.</p><button type="button" className="vg-welcome-retry" onClick={retryVideo}><RotateCcw size={18}/> إعادة المحاولة</button></div>}

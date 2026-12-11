@@ -120,7 +120,9 @@ app.Use(async(c,next)=>{
 app.UseWhen(c=>!c.Request.Path.StartsWithSegments("/api"),branch=>branch.UseResponseCompression());
 var staticOptions=new StaticFileOptions{OnPrepareResponse=ctx=>{
  var name=ctx.File.Name;var hashed=ctx.Context.Request.Path.StartsWithSegments("/assets")&&System.Text.RegularExpressions.Regex.IsMatch(name,@"-[A-Za-z0-9_-]{8,}\.");
- ctx.Context.Response.Headers.CacheControl=hashed?"public,max-age=31536000,immutable":"no-cache";
+ // فيلم الترحيب وبوستراته ثابتة الاسم: تُخزَّن طويلًا حتى لا يعيد التنزيل كل دخول.
+ var stableMedia=ctx.Context.Request.Path.StartsWithSegments("/brand")&&(name.EndsWith(".mp4",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webp",StringComparison.OrdinalIgnoreCase));
+ ctx.Context.Response.Headers.CacheControl=hashed?"public,max-age=31536000,immutable":stableMedia?"public,max-age=31536000":"no-cache";
 }};
 app.UseDefaultFiles();app.UseStaticFiles(staticOptions);
 app.MapGet("/api/health",async(AppDb db)=>{try{return await db.Database.CanConnectAsync()&&!(await db.Database.GetPendingMigrationsAsync()).Any()?Results.Ok(new{status="ok",database="ok"}):Results.Json(new{status="unavailable"},statusCode:503);}catch{return Results.Json(new{status="unavailable"},statusCode:503);}});
