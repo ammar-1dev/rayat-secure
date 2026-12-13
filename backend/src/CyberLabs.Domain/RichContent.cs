@@ -58,9 +58,21 @@ public static class ContentRules {
  public static string[] Warnings(Lab l,Definition d){var minutes=d.Sections().Sum(s=>s.ExpectedMinutes+(s.Type=="SectionTest"?s.Test.Minutes:0)+s.Blocks.Sum(b=>b.DurationSeconds)/60);return minutes>l.Minutes?["مجموع الزمن التفصيلي يتجاوز المدة التقديرية للّاب؛ هذا تنبيه لا يمنع النشر."]:[];}
  public static double AdvanceVideo(VideoProgress v,double position,double duration,double? checkpoint,DateTime now){
  var elapsed=Math.Max(0,(now-v.LastHeartbeatAt).TotalSeconds);var allowance=Math.Min(12,elapsed*1.1);Rules.Require(double.IsFinite(position)&&position>=0&&position<=duration+.5,"موضع الفيديو غير صالح.");
- Rules.Require(position<=v.VerifiedSeconds+allowance+.05,"تقدم المشاهدة أسرع من الزمن المسموح.","VIDEO_SEEK_BLOCKED",409);
+ /* 17.4.58 — سباق عند سؤال الفيديو:
+    العميل يُوقف الفيديو تمامًا عند ثانية السؤال ثم يرسل نبضة فورية بالموضع نفسه.
+    كان «سماح التقدم» مشتقًا من الزمن المنقضي منذ آخر نبضة فقط؛ ولو جاءت النبضة
+    بعد أقل من نصف ثانية من سابقة كان السماح ~0 بينما الموضع تقدم خطوة طبيعية،
+    فترفض VIDEO_SEEK_BLOCKED وتبقى VerifiedSeconds أقل من ثانية السؤال -> كل إجابة
+    تُرفض بـ CHECKPOINT_NOT_REACHED («شاهد حتى سؤال الفيديو أولًا») مهما اختار الطالب.
+    الحل: الوصول إلى ثانية السؤال بالضبط حالة معروفة خادميًا (جدار لا يمكن تجاوزه)
+    تُثبَّت ما دام الفارق عن آخر مشاهدة متحققة داخل نافذة النبضة (2.5s) — فلا يفتح
+    ذلك باب القفز من البداية إلى السؤال، ولا يترك الطالب عالقًا أمام سؤال لا يُقبل. */
+ var nearCheckpoint=checkpoint.HasValue&&position>=checkpoint.Value-.5&&position<=checkpoint.Value+.5&&checkpoint.Value-v.VerifiedSeconds<=2.5;
+ if(!nearCheckpoint)Rules.Require(position<=v.VerifiedSeconds+allowance+.05,"تقدم المشاهدة أسرع من الزمن المسموح.","VIDEO_SEEK_BLOCKED",409);
  if(checkpoint.HasValue)Rules.Require(position<=checkpoint.Value+.5,"أجب عن سؤال الفيديو قبل المتابعة.","CHECKPOINT_REQUIRED",409);
- var verified=Math.Min(position,Math.Min(duration,v.VerifiedSeconds+allowance));if(checkpoint.HasValue)verified=Math.Min(verified,checkpoint.Value);return Math.Max(v.VerifiedSeconds,verified);
+ var verified=Math.Min(position,Math.Min(duration,v.VerifiedSeconds+allowance));if(checkpoint.HasValue)verified=Math.Min(verified,checkpoint.Value);
+ if(nearCheckpoint&&checkpoint.HasValue)verified=checkpoint.Value;   /* بلوغ حائط السؤال يثبت الموضع — بحد أقصى فارق النبضة وليس قفزًا حرًا */
+ return Math.Max(v.VerifiedSeconds,verified);
  }
 }
 

@@ -299,6 +299,14 @@ function VerifiedVideo({
   const [checkpointNotice, setCheckpointNotice] = useState("");
   /* 17.4.56 — تحقق inline (لا منتظر عام)، وتنبيه ذاتي الإخفاء بدل رسالة عالقة */
   const [checking, setChecking] = useState(false);
+  /* 17.4.58 — كشف فشل التحقق: إن كانت الإجابة صحيحة خادميًا فلا شيء هنا؛
+     أما إذا بقي السؤال مفتوحًا (خطأ/شبكة/سباق) فيُفعّل زر التحقق مرة أخرى.
+     كان العطل: سبينر يظهر ويختفي في نفس التصيير لأن setChecking(false) في finally
+     تُجمَّع مع setChecking(true) قبل أول طلاء — فيبدو الزر «معطلًا» بلا سبب. */
+  const [attemptFailed, setAttemptFailed] = useState(false);
+  const [checkpointPassed, setCheckpointPassed] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
   const { push: toast, toasts } = useToasts(3000);
   /* 17.4.57 — تجميد الفيديو بلا تغذية راجعة.
      isBuffering يبدأ true (المصدر لم يُحمّل بعد)، يضبطه waiting/canplay/playing/pause.
@@ -477,6 +485,8 @@ function VerifiedVideo({
             v.currentTime = cp.seconds;
             setCheckpointNotice("");
             setSelected([]);
+            setCheckpointPassed(false);
+            setAttemptFailed(false);
             setCheckpoint(cp);
             beat();
           }
@@ -520,7 +530,7 @@ function VerifiedVideo({
       {checkpoint && !disabled && (
         <div className="video-quiz-overlay" role="presentation">
           <form
-            className="checkpoint-question vq-card"
+            className={"checkpoint-question vq-card" + (checkpointPassed ? " is-passed" : "")}
             data-checkpoint-id={checkpoint.id}
             tabIndex={-1}
             role="dialog"
@@ -530,24 +540,35 @@ function VerifiedVideo({
               e.preventDefault();
               if (checking || !selected.length) return;
               setChecking(true);
+              setAttemptFailed(false);
               try {
                 await busyBeat.current;
                 await beat();
                 const x = await api(root + "/checkpoints/" + checkpoint.id, "POST", { optionIds: selected });
                 if (!x.correct) {
                   setError("");
+                  setAttemptFailed(true);
                   toast("الإجابة غير صحيحة — راجع الخيارات وحاول مجددًا.", "error", 3000);
                   return;
                 }
                 setPassed((p) => (p.includes(checkpoint.id) ? p : [...p, checkpoint.id]));
                 setError("");
-                setCheckpointNotice("إجابة صحيحة — يستمر الفيديو تلقائيًا.");
-                toast("إجابة صحيحة ✓", "success", 2200);
-                resumeRequested.current = true;
-                setCheckpoint(null);
-                setSelected([]);
+                /* 17.4.58 — إغلاق متدرّج: أظهر «إجابة صحيحة» داخل البطاقة 1.5s
+                   (المستخدم يقرأ التأكيد) ثم تُغلق وتستأنف المشاهدة تلقائيًا.
+                   قبل ذلك كانت تُغلق فورًا في غياب أي إقرار بصري. */
+                setCheckpointPassed(true);
+                toast("إجابة صحيحة ✓", "success", 1500);
                 onChange();
+                closeTimer.current = setTimeout(() => {
+                  closeTimer.current = null;
+                  setCheckpointPassed(false);
+                  setCheckpointNotice("إجابة صحيحة — يستمر الفيديو تلقائيًا.");
+                  resumeRequested.current = true;
+                  setCheckpoint(null);
+                  setSelected([]);
+                }, 1500);
               } catch (err) {
+                setAttemptFailed(true);
                 toast((err as Error).message || "تعذر التحقق من الإجابة.", "error", 3000);
               } finally {
                 setChecking(false);   // finally: لا دوّار عالق
@@ -578,6 +599,7 @@ function VerifiedVideo({
                 return (
                   <label className={"answer-option vq-option" + (on ? " is-selected" : "")} key={o.id}>
                     <input
+                      disabled={checkpointPassed}
                       required={checkpoint.question.type !== "MultipleChoice"}
                       type={checkpoint.question.type === "MultipleChoice" ? "checkbox" : "radio"}
                       name={checkpoint.id}
@@ -613,8 +635,15 @@ function VerifiedVideo({
               })}
             </div>
             <footer className="vq-foot">
-              <button className="primary vq-submit" disabled={checking || !selected.length}>
-                {checking ? (
+              <button
+                className="primary vq-submit"
+                disabled={checking || checkpointPassed || !selected.length}
+              >
+                {checkpointPassed ? (
+                  <>
+                    <Check size={16} strokeWidth={3} aria-hidden="true" /> إجابة صحيحة
+                  </>
+                ) : checking ? (
                   <>
                     <LoaderCircle size={15} className="vq-spin" aria-hidden="true" /> جاري التحقق…
                   </>
@@ -622,7 +651,11 @@ function VerifiedVideo({
                   <>تحقق من الإجابة</>
                 )}
               </button>
-              <small className="vq-hint">يُوقف الفيديو عند السؤال حتى تُجيب.</small>
+              <small className="vq-hint">
+                {attemptFailed
+                  ? "جرّب إجابة أخرى ثم «تحقق من الإجابة» — النموذج لم يُقفل."
+                  : "يُوقف الفيديو عند السؤال حتى تُجيب."}
+              </small>
             </footer>
           </form>
         </div>

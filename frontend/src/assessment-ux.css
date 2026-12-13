@@ -466,3 +466,64 @@ html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: n
   .video-buffering, .video-buffering .vq-spin, .toast-timer { animation: none; }
   .toast-timer { display: none; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.58 — سؤال الفيديو: ملء الشاشة فوق كل شيء + نغمة نجاح + أعمدة لا تنكسر
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) التراكب داخل وضع ملء الشاشة ──
+   في الصورة: البطاقة والمحتوى يظهران فوق بعضهما لأن قواعد fullscreen تخصّ
+   .verified-video فقط، وتراكب السؤال z-index:30 داخل سياق stacking مختلف.
+   الآن: طبقة الملء تعلو لوحة المتصفح (9999) وتمركز البطاقة، والبطاقة تحتفظ
+   بنسبتها 16/9 قدر الإمكان ولا تتجاوز منطقة العرض. */
+.verified-video:fullscreen { background: #050d17; }
+.verified-video:fullscreen .video-quiz-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  align-items: center; padding: 16px;
+  background: rgba(3, 8, 16, .72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.verified-video:fullscreen .vq-card {
+  max-height: calc(100dvh - 32px);
+  width: min(720px, 100%);
+}
+.verified-video:fullscreen .video-buffering { z-index: 5; }
+
+/* ── 2) نغمة «صحيحة» خلال الـ1.5s قبل الإغلاق التلقائي ── */
+.vq-card.is-passed {
+  border-color: rgba(52, 211, 153, .7) !important;
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(52, 211, 153, .25), 0 0 34px -8px rgba(52, 211, 153, .75) !important;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.vq-card.is-passed .vq-option.is-selected {
+  border-color: rgba(52, 211, 153, .9) !important;
+  background: rgba(52, 211, 153, .14) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .2), 0 0 26px -8px rgba(52, 211, 153, .9) !important;
+}
+.vq-card.is-passed .vq-option.is-selected .vq-radio {
+  background: linear-gradient(160deg, #6EE7B7, #34D399 65%, #10B981);
+  border-color: rgba(110, 231, 183, .95);
+  box-shadow: 0 0 14px -2px rgba(52, 211, 153, .95);
+  color: #04141C;
+}
+.vq-submit:has(svg[data-lucide="check"]),
+.vq-card.is-passed .vq-submit {
+  background: linear-gradient(160deg, #8FF3C9, #34D399 60%, #10B981) !important;
+  color: #04141C !important;
+  box-shadow: 0 10px 26px -12px rgba(52, 211, 153, .9) !important;
+}
+html[data-theme="light"] .vq-card.is-passed { border-color: #059669 !important; box-shadow: 0 26px 70px -34px rgba(5, 150, 105, .5), 0 0 0 1px rgba(5, 150, 105, .18) !important; }
+html[data-theme="light"] .vq-card.is-passed .vq-option.is-selected { border-color: #059669 !important; background: #D1FAE5 !important; }
+
+/* ── 3) الجوال: 90% من العرض، حشو 2rem على الحاشية (طلب UX) ── */
+@media (max-width: 640px) {
+  .vq-card { width: 90%; margin-inline: auto; padding: 1.25rem; }
+  .video-quiz-overlay { padding: 12px 0 16px; }
+  .vq-card h3 { font-size: 15.5px; }
+}
+@media (min-width: 641px) {
+  .vq-card { max-width: 600px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vq-card.is-passed, .vq-card.is-passed .vq-option.is-selected { transition: none; }
+}

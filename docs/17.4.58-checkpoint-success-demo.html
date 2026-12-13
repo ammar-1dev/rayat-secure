@@ -1,0 +1,393 @@
+<!doctype html><html dir="rtl" lang="ar" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>17.4.58 — سؤال الفيديو: نجاح وإغلاق</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081020;color:#E8F1FA;font-family:'El Messiri','Segoe UI',sans-serif;padding:20px}
+.wrap{max-width:1060px;margin:auto}h1{font-size:18px;margin:0 0 2px}
+.sub{color:#8FA6BC;font-size:12.5px;margin:0 0 14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar button{font:inherit;font-size:12px;padding:7px 13px;border-radius:9px;cursor:pointer;background:rgba(34,211,238,.1);color:#9FEEFF;border:1px solid rgba(34,211,238,.4)}
+.bar button.on{background:#22D3EE;color:#04141C;font-weight:700}
+.stage{position:relative;height:520px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,#12374d,#0a1a29 55%,#08141f);display:grid;place-items:center;color:#2f5068;font-size:12.5px;border:1px solid #1d3048}
+.primary{font:inherit;font-weight:700;border:0;border-radius:10px;cursor:pointer;color:#04141C;background:linear-gradient(160deg,#8FF3FF,#22D3EE 60%,#12B6CC);padding:10px 18px;box-shadow:0 10px 26px -12px rgba(34,211,238,.9)}
+.primary:disabled{opacity:.7;cursor:not-allowed}
+.checkpoint-question{margin:0}.checkpoint-ar{margin:2px 0 10px;font-size:13.5px;color:#AFC3D6}
+.option-ar{font-size:11.5px;color:#93A7BB}.answer-option{font:inherit}
+.fs-note{position:absolute;top:10px;inset-inline-start:12px;font-size:11px;color:#67E8F9;background:rgba(11,17,32,.7);border:1px solid rgba(34,211,238,.35);padding:3px 9px;border-radius:99px}
+</style>
+<style>/* ════════════════════════════════════════════════════════════════════════
+   17.4.56 — سؤال الفيديو كتراكب زجاجي + دوّار مضمّن + تنبيهات سيبرانية
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) التراكب فوق الفيديو ── */
+.verified-video { position: relative; }
+.video-quiz-overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 18px 18px 22px;
+  background: linear-gradient(180deg, rgba(11, 17, 32, 0) 0%, rgba(11, 17, 32, .35) 42%, rgba(11, 17, 32, .78) 100%);
+  animation: vqFade .2s ease-out;
+}
+@keyframes vqFade { from { opacity: 0 } to { opacity: 1 } }
+
+.vq-card {
+  width: min(720px, 100%); max-height: min(78%, 560px); overflow: auto;
+  padding: 18px 20px 16px; border-radius: 16px;
+  background: rgba(11, 17, 32, .85);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 211, 238, .34);
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(34, 211, 238, .08), inset 0 1px 0 rgba(255, 255, 255, .07);
+  animation: vqRise .24s cubic-bezier(.2, .9, .3, 1.1);
+  scrollbar-width: thin;
+}
+@keyframes vqRise { from { opacity: 0; transform: translateY(16px) scale(.985) } to { opacity: 1; transform: none } }
+
+html[data-theme="light"] .vq-card {
+  background: rgba(255, 255, 255, .93);
+  border-color: rgba(8, 145, 178, .34);
+  box-shadow: 0 26px 70px -34px rgba(11, 25, 44, .55), inset 0 1px 0 #fff;
+}
+
+.vq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.vq-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; color: #CFFAFE;
+  background: rgba(34, 211, 238, .12); border: 1px solid rgba(34, 211, 238, .38);
+}
+html[data-theme="light"] .vq-badge { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .3); }
+
+/* الدوّار المضمّن — لا شاشة كاملة ولا تعطيل للصفحة */
+.vq-inline {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: #67E8F9;
+}
+html[data-theme="light"] .vq-inline { color: #0E7490; }
+.vq-spin { animation: vqSpin .8s linear infinite; }
+@keyframes vqSpin { to { transform: rotate(360deg) } }
+
+.vq-card h3 {
+  margin: 6px 0 4px; font-family: var(--vg-font-ar-body, 'El Messiri', sans-serif);
+  font-size: 17px; font-weight: 700; line-height: 1.6; color: #F2F9FF;
+}
+html[data-theme="light"] .vq-card h3 { color: #0B192C; }
+.vq-card .checkpoint-ar { margin: 2px 0 10px; font-size: 13.5px; color: #AFC3D6; }
+html[data-theme="light"] .vq-card .checkpoint-ar { color: #475569; }
+.vq-card > p { font-size: 12px; color: #93A7BB; margin: 0 0 10px; }
+html[data-theme="light"] .vq-card > p { color: #64748B; }
+
+/* ── 2) الخيارات: تحديد فوري متوهج (Optimistic) ── */
+.vq-options { display: grid; gap: 8px; margin: 10px 0 14px; }
+.vq-option {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 11px 14px; border-radius: 11px; cursor: pointer;
+  background: rgba(255, 255, 255, .035); border: 1px solid rgba(150, 170, 190, .26);
+  font-size: 13.5px; color: #DCE7F3; line-height: 1.6;
+  transition: background .15s ease, border-color .15s ease, box-shadow .2s ease, transform .12s ease;
+}
+html[data-theme="light"] .vq-option { background: #F8FAFC; border-color: #E2E8F0; color: #1E293B; }
+.vq-option:hover { border-color: rgba(34, 211, 238, .5); background: rgba(34, 211, 238, .05); }
+.vq-option > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+/* الحالة المحددة فورًا عند النقر — دون انتظار الخادم */
+.vq-option.is-selected {
+  border-color: rgba(34, 211, 238, .85) !important;
+  background: rgba(34, 211, 238, .12) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, .18), 0 0 24px -8px rgba(34, 211, 238, .9);
+  transform: translateY(-1px);
+}
+html[data-theme="light"] .vq-option.is-selected {
+  border-color: #0E7490 !important; background: #E0F7F4 !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, .14), 0 0 20px -10px rgba(8, 145, 178, .7);
+}
+.vq-option:focus-within { outline: 2px solid rgba(34, 211, 238, .7); outline-offset: 2px; }
+
+/* نقطة اختيار مخصصة */
+.vq-radio {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none;
+  border: 1.5px solid rgba(150, 170, 190, .5); background: rgba(255, 255, 255, .04);
+  color: #04141C; transition: background .16s ease, border-color .16s ease, box-shadow .2s ease;
+}
+html[data-theme="light"] .vq-radio { background: #fff; border-color: #94A3B8; }
+.vq-option.is-selected .vq-radio {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 62%, #12B6CC);
+  border-color: rgba(143, 243, 255, .9);
+  box-shadow: 0 0 14px -2px rgba(34, 211, 238, .9);
+}
+html[data-theme="light"] .vq-option.is-selected .vq-radio { background: linear-gradient(160deg, #0E7490, #0891B2); border-color: #0E7490; color: #fff; }
+
+/* ── 3) تذييل النموذج ── */
+.vq-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vq-submit { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding-inline: 20px; }
+.vq-hint { font-size: 11px; color: #7C92AA; }
+html[data-theme="light"] .vq-hint { color: #64748B; }
+
+/* الجوال: التراكب يتمدد */
+@media (max-width: 640px) {
+  .video-quiz-overlay { padding: 10px 10px 14px; align-items: flex-end; }
+  .vq-card { max-height: 88%; padding: 14px 14px 12px; border-radius: 13px; }
+  .vq-card h3 { font-size: 15px; }
+  .vq-option { padding: 10px 11px; font-size: 12.5px; }
+}
+
+/* ══ 4) التنبيهات السيبرانية (Toast) ══════════════════════════════════════ */
+.cy-toasts {
+  position: fixed; top: 18px; inset-inline-end: 18px; z-index: 1400;
+  display: flex; flex-direction: column; gap: 9px; width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.cy-toast {
+  position: relative; display: flex; align-items: flex-start; gap: 10px; overflow: hidden;
+  padding: 12px 13px 14px; border-radius: 12px; pointer-events: auto;
+  font-size: 12.5px; font-weight: 600; line-height: 1.6;
+  background: rgba(13, 10, 18, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  animation: cyToastIn .26s cubic-bezier(.2, .9, .3, 1.1);
+}
+@keyframes cyToastIn { from { opacity: 0; transform: translateY(-10px) scale(.97) } to { opacity: 1; transform: none } }
+
+/* خطأ: أحمر نيون متوهج */
+.cy-toast.tone-error {
+  color: #FFB3C4; border: 1px solid rgba(255, 64, 108, .55);
+  box-shadow: 0 0 0 1px rgba(255, 64, 108, .12), 0 18px 44px -20px rgba(255, 20, 60, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.cy-toast.tone-error .cy-toast-icon { color: #FF4D6D; filter: drop-shadow(0 0 7px rgba(255, 77, 109, .85)); }
+.cy-toast.tone-error .cy-toast-text { color: #FFD1DC; }
+html[data-theme="light"] .cy-toast.tone-error { background: #FFF1F4; border-color: #F43F5E; color: #9F1239; }
+html[data-theme="light"] .cy-toast.tone-error .cy-toast-text { color: #9F1239; }
+
+.cy-toast.tone-success {
+  color: #A7F3D0; border: 1px solid rgba(52, 211, 153, .5);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, .1), 0 18px 44px -20px rgba(16, 185, 129, .5);
+}
+.cy-toast.tone-success .cy-toast-icon { color: #34D399; filter: drop-shadow(0 0 6px rgba(52, 211, 153, .8)); }
+html[data-theme="light"] .cy-toast.tone-success { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+
+.cy-toast.tone-info { color: #A5F3FC; border: 1px solid rgba(34, 211, 238, .45); }
+.cy-toast.tone-info .cy-toast-icon { color: #22D3EE; }
+
+.cy-toast-icon { flex: none; margin-top: 1px; }
+.cy-toast-text { min-width: 0; flex: 1; }
+.cy-toast-close {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; opacity: .6; cursor: pointer; transition: opacity .15s ease, background .15s ease;
+}
+.cy-toast-close:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+
+/* شريط العد التنازلي — يعرض متى سيختفي التنبيه */
+.cy-toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.cy-toast.tone-error .cy-toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .8); }
+.cy-toast.tone-success .cy-toast-timer { background: linear-gradient(90deg, #34D399, #6EE7B7); box-shadow: 0 0 10px rgba(52, 211, 153, .7); }
+.cy-toast.tone-info .cy-toast-timer { background: linear-gradient(90deg, #22D3EE, #67E8F9); }
+@keyframes cyToastTimer { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+/* التمرير يوقف العد التنازلي (pauseOnHover) */
+.cy-toast:hover .cy-toast-timer { animation-play-state: paused; }
+
+@media (max-width: 640px) {
+  .cy-toasts { top: auto; bottom: 14px; inset-inline: 12px; width: auto; }
+  .cy-toast { animation: cyToastUp .26s cubic-bezier(.2, .9, .3, 1.1); }
+  @keyframes cyToastUp { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-quiz-overlay, .vq-card, .cy-toast, .vq-spin { animation: none; }
+  .cy-toast-timer { animation-duration: inherit; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.57 — تجميد الفيديو بلا تغذية راجعة + تنبيه لا يبقى عالقًا + تخطيط مرن
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) غلاف تحميل الفيديو: فوق الصورة تمامًا، لا يعطّل أدوات التحكم ── */
+.video-buffering {
+  position: absolute; inset: 0; z-index: 12;
+  display: grid; place-content: center; justify-items: center; gap: 10px;
+  pointer-events: none;   /* النقر يمر إلى <video> فلا يبدو «مجمدًا» */
+  color: #CFFAFE; font-size: 12px; letter-spacing: .2px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(4, 12, 22, .55), rgba(4, 12, 22, .18));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: vqFade .18s ease-out;
+}
+.video-buffering .vq-spin {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  color: #67E8F9; background: rgba(11, 17, 32, .72);
+  border: 1px solid rgba(34, 211, 238, .4);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 28px -6px rgba(34, 211, 238, .8);
+}
+.video-buffering small { color: #A5E9F5; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html[data-theme="light"] .video-buffering { color: #0E7490; background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .66), rgba(244, 247, 249, .28)); }
+html[data-theme="light"] .video-buffering .vq-spin { color: #0E7490; background: rgba(255, 255, 255, .9); border-color: rgba(8, 145, 178, .4); }
+html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: none; }
+
+/* ── 2) زر المركز أثناء بدء التشغيل (سبينر بدل سهم التشغيل) ── */
+.video-center-play:disabled { cursor: progress; }
+.video-center-play .vq-spin { animation-duration: .9s; }
+
+/* ── 3) شريط عدّ تنازلي في التنبيه العام (ToastProvider) ──
+   نفس مدّة الإخفاء الفعلية 3000ms — يُرسم من ui.tsx عبر animationDuration */
+.toasts .toast { position: relative; overflow: hidden; padding-bottom: 17px; }
+.toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  background: linear-gradient(90deg, #22D3EE, #67E8F9);
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.toasts .toast.bad .toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .75); }
+.toasts .toast:hover .toast-timer { animation-play-state: paused; }
+
+/* ── 4) تخطيط السؤال+الفيديو المرن ──
+   المرحلة شبكة: عمود الفيديو 1fr + خريطة الأسئلة 300px فوق 1000px،
+   وتنطوي إلى صف واحد (الخريطة فوق الورقة) تحت ذلك — دون أي تكدّس.
+   المقاسات كلها مشتقة من الشبكة لا من عرض ثابت، فلا تراكب عند أي عرض. */
+@media (min-width: 1001px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) 300px; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: sticky; top: 96px; align-self: start;
+    /* لا overflow:hidden هنا وإلا تعطّل sticky — التمرير الداخلي لـnav فقط */
+    max-height: calc(100dvh - 116px); overflow: visible;
+  }
+  .app .r8-assessment-stage > .exam-question-map nav { overflow: auto; max-height: calc(100dvh - 260px); }
+}
+.video-canvas { width: 100%; }
+/* 17.4.57 — ملاحظة مهمة: هذه المنصة تستخدم Tailwind Preflight، وفيه
+   img,video{max-width:100%;height:auto}. لذلك لا نفرض aspect-ratio على <video>
+   نفسه (عنصر استبدال بمقاسات جوهرية): المتصفح يحجز مساحة الفيديو فور معرفة
+   الأبعاد عبر preload="auto" + width:100% + max-height، ونمنع القفزة بحد أدنى
+   للارتفاع أثناء الحجز. الغلاف .video-canvas هو ما نؤمّن له نسبة 16:9 بحدّ أقصى. */
+.learner-page .video-canvas video {
+  display: block; width: 100%; height: auto; min-height: 190px;
+  max-height: 62vh; object-fit: contain; background: #07101c;
+}
+.learner-page .video-canvas { aspect-ratio: 16 / 9; max-height: 62vh; }
+.learner-page .video-canvas:has(video[controls]) { aspect-ratio: auto; }
+.learner-page .video-canvas:fullscreen video,
+.learner-page .verified-video:fullscreen .video-canvas video { max-height: 100%; }
+
+@media (max-width: 640px) {
+  .learner-page .video-canvas video { max-height: 46vh; }
+  .video-buffering .vq-spin { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-buffering, .video-buffering .vq-spin, .toast-timer { animation: none; }
+  .toast-timer { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.58 — سؤال الفيديو: ملء الشاشة فوق كل شيء + نغمة نجاح + أعمدة لا تنكسر
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) التراكب داخل وضع ملء الشاشة ──
+   في الصورة: البطاقة والمحتوى يظهران فوق بعضهما لأن قواعد fullscreen تخصّ
+   .verified-video فقط، وتراكب السؤال z-index:30 داخل سياق stacking مختلف.
+   الآن: طبقة الملء تعلو لوحة المتصفح (9999) وتمركز البطاقة، والبطاقة تحتفظ
+   بنسبتها 16/9 قدر الإمكان ولا تتجاوز منطقة العرض. */
+.verified-video:fullscreen { background: #050d17; }
+.verified-video:fullscreen .video-quiz-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  align-items: center; padding: 16px;
+  background: rgba(3, 8, 16, .72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.verified-video:fullscreen .vq-card {
+  max-height: calc(100dvh - 32px);
+  width: min(720px, 100%);
+}
+.verified-video:fullscreen .video-buffering { z-index: 5; }
+
+/* ── 2) نغمة «صحيحة» خلال الـ1.5s قبل الإغلاق التلقائي ── */
+.vq-card.is-passed {
+  border-color: rgba(52, 211, 153, .7) !important;
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(52, 211, 153, .25), 0 0 34px -8px rgba(52, 211, 153, .75) !important;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.vq-card.is-passed .vq-option.is-selected {
+  border-color: rgba(52, 211, 153, .9) !important;
+  background: rgba(52, 211, 153, .14) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .2), 0 0 26px -8px rgba(52, 211, 153, .9) !important;
+}
+.vq-card.is-passed .vq-option.is-selected .vq-radio {
+  background: linear-gradient(160deg, #6EE7B7, #34D399 65%, #10B981);
+  border-color: rgba(110, 231, 183, .95);
+  box-shadow: 0 0 14px -2px rgba(52, 211, 153, .95);
+  color: #04141C;
+}
+.vq-submit:has(svg[data-lucide="check"]),
+.vq-card.is-passed .vq-submit {
+  background: linear-gradient(160deg, #8FF3C9, #34D399 60%, #10B981) !important;
+  color: #04141C !important;
+  box-shadow: 0 10px 26px -12px rgba(52, 211, 153, .9) !important;
+}
+html[data-theme="light"] .vq-card.is-passed { border-color: #059669 !important; box-shadow: 0 26px 70px -34px rgba(5, 150, 105, .5), 0 0 0 1px rgba(5, 150, 105, .18) !important; }
+html[data-theme="light"] .vq-card.is-passed .vq-option.is-selected { border-color: #059669 !important; background: #D1FAE5 !important; }
+
+/* ── 3) الجوال: 90% من العرض، حشو 2rem على الحاشية (طلب UX) ── */
+@media (max-width: 640px) {
+  .vq-card { width: 90%; margin-inline: auto; padding: 1.25rem; }
+  .video-quiz-overlay { padding: 12px 0 16px; }
+  .vq-card h3 { font-size: 15.5px; }
+}
+@media (min-width: 641px) {
+  .vq-card { max-width: 600px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vq-card.is-passed, .vq-card.is-passed .vq-option.is-selected { transition: none; }
+}
+</style>
+<style>/* محاكاة وضع ملء الشاشة داخل العرض */ .stage.fs{border-radius:0}</style>
+</head><body><div class="wrap">
+<h1>17.4.58 — سؤال الفيديو: «إجابة صحيحة» ثم إغلاق 1.5s + ملء الشاشة فوق كل شيء</h1>
+<p class="sub">جرّب «صحيح» لترى البطاقة الخضراء والنص داخل الزر، ثم انتظر 1.5 ثانية لترى الإغلاق التلقائي. «خطأ» يترك النموذج مفتوحًا مع تنبيه.</p>
+<div class="bar">
+<button onclick="answer(true)">✓ إجابة صحيحة (تغلق بعد 1.5s)</button>
+<button onclick="answer(false)">✗ إجابة خاطئة</button>
+<button id="fsb" onclick="fs()">⛶ محاكاة ملء الشاشة</button>
+<button onclick="restart()">↺ إعادة</button>
+<span id="st" style="font-size:11.5px;color:#8FA6BC;align-self:center">الحالة: مفتوح</span>
+</div>
+<div class="stage" id="stage"><span id="vid">▶ الفيديو متوقف عند السؤال</span>
+<div class="video-quiz-overlay" id="ov"><form class="checkpoint-question vq-card" id="card" role="dialog" aria-modal="true" aria-label="سؤال الفيديو" onsubmit="return false">
+<header class="vq-head"><span class="vq-badge">سؤال الفيديو · 5 نقاط</span>
+<span class="vq-inline" id="sp" role="status" style="visibility:hidden"><span class="vq-spin" style="display:inline-flex">◌</span> جاري التحقق…</span></header>
+<h3>Segmentation puts servers into separate zones. True or false?</h3>
+<p class="checkpoint-ar">تقسيم الشبكات يضع الخوادم في مناطق منفصلة. صح أم خطأ؟</p>
+<div class="vq-options">
+<label class="answer-option vq-option" id="op1" onclick="sel(0)"><input type="radio" name="q"><span class="vq-radio">✓</span><span>صح</span></label>
+<label class="answer-option vq-option" id="op2" onclick="sel(1)"><input type="radio" name="q"><span class="vq-radio">✓</span><span>خطأ</span></label>
+</div>
+<footer class="vq-foot"><button class="primary vq-submit" id="go" type="button" onclick="verify()">تحقق من الإجابة</button>
+<small class="vq-hint" id="hint">يُوقف الفيديو عند السؤال حتى تُجيب.</small></footer>
+</form></div></div>
+<div class="cy-toasts" id="toasts"></div>
+</div>
+<script>
+var pick=-1,busy=false,passed=false,timer=null;
+function paint(){
+  [0,1].forEach(function(i){var el=document.getElementById('op'+(i+1));
+    el.classList.toggle('is-selected',i===pick);
+    el.querySelector('.vq-radio').innerHTML=(i===pick)?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#04141C" stroke-width="3.6"><path d="M20 6 9 17l-5-5"/></svg>':'';});
+  var b=document.getElementById('go');
+  b.disabled=busy||passed||pick<0;
+  b.innerHTML=passed?'✓ إجابة صحيحة':(busy?'<span class="vq-spin" style="display:inline-grid;vertical-align:-3px;margin-inline-end:6px">◌</span> جاري التحقق…':'تحقق من الإجابة');
+  document.getElementById('card').classList.toggle('is-passed',passed);
+}
+function sel(i){if(busy||passed)return;pick=i;paint();}
+function verify(){ if(busy||passed||pick<0)return; busy=true;paint();
+  setTimeout(function(){busy=false;answer(pick===0);},700); }
+function answer(ok){
+  var st=document.getElementById('st');
+  if(!ok){ paint(); toast('الإجابة غير صحيحة — راجع الخيارات وحاول مجددًا.'); document.getElementById('hint').textContent='جرّب إجابة أخرى ثم «تحقق من الإجابة» — النموذج لم يُقفل.'; return; }
+  passed=true;paint();st.textContent='الحالة: صحيحة — تُغلق بعد 1.5s';toast('إجابة صحيحة ✓','ok',1500);
+  clearTimeout(timer);timer=setTimeout(function(){
+    document.getElementById('ov').style.display='none';st.textContent='الحالة: أُغلقت واستؤنف الفيديو';
+    document.getElementById('vid').textContent='▶ الفيديو يستأنف تلقائيًا';},1500);
+}
+function restart(){clearTimeout(timer);pick=-1;busy=false;passed=false;
+  document.getElementById('ov').style.display='';document.getElementById('st').textContent='الحالة: مفتوح';
+  document.getElementById('vid').textContent='▶ الفيديو متوقف عند السؤال';document.getElementById('hint').textContent='يُوقف الفيديو عند السؤال حتى تُجيب.';paint();}
+function fs(){var s=document.getElementById('stage');s.classList.toggle('fs');document.getElementById('fsb').classList.toggle('on');}
+function toast(txt,kind,ms){ms=ms||3000;var w=document.getElementById('toasts');
+  var d=document.createElement('div');d.className='cy-toast '+(kind==='ok'?'tone-success':'tone-error');
+  d.innerHTML='<span class="cy-toast-icon">'+(kind==='ok'?'✓':'⚠')+'</span><span class="cy-toast-text">'+txt+'</span><button class="cy-toast-close">✕</button><i class="cy-toast-timer" style="animation-duration:'+ms+'ms"></i>';
+  d.querySelector('.cy-toast-close').onclick=function(){d.remove()};w.appendChild(d);setTimeout(function(){d.remove()},ms);}
+paint();
+</script></body></html>
