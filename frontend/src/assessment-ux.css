@@ -435,7 +435,10 @@ html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: n
    وتنطوي إلى صف واحد (الخريطة فوق الورقة) تحت ذلك — دون أي تكدّس.
    المقاسات كلها مشتقة من الشبكة لا من عرض ثابت، فلا تراكب عند أي عرض. */
 @media (min-width: 1001px) {
-  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) 300px; }
+  /* 17.4.59 — الجذر: الترتيب في RTL يبدأ من اليمين. كانت القيمة «1fr 300px» تضع
+     الورقة في عمود 300px وتترك الخريطة تملك العرض كله => «المركز فارغ».
+     الآن: عمود الخريطة أولًا (يمين) بعرض 300px، ثم الورقة (المركز). */
+  .app .r8-assessment-stage { grid-template-columns: 300px minmax(0, 1fr); }
   .app .r8-assessment-stage > .exam-question-map {
     position: sticky; top: 96px; align-self: start;
     /* لا overflow:hidden هنا وإلا تعطّل sticky — التمرير الداخلي لـnav فقط */
@@ -526,4 +529,188 @@ html[data-theme="light"] .vq-card.is-passed .vq-option.is-selected { border-colo
 }
 @media (prefers-reduced-motion: reduce) {
   .vq-card.is-passed, .vq-card.is-passed .vq-option.is-selected { transition: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.59 — صفحة الاختبار: عمود خريطة يمينًا، ورقة مركزية، تذييل واضح
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) ورقة السؤال: بطاقة زجاجية نظيفة بحدّ أدنى للارتفاع ── */
+.app .r8-assessment-stage > .exam-paper {
+  min-width: 0;                 /* لا تتجاوز عمود الشبكة أبدًا */
+  display: flex; flex-direction: column;
+}
+.app .r8-assessment-stage .exam-paper .question { min-width: 0; }
+
+/* شارة نوع السؤال */
+.question-type-chip {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin-bottom: 8px; padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  color: #67E8F9; background: rgba(34, 211, 238, .1);
+  border: 1px solid rgba(34, 211, 238, .32);
+}
+html[data-theme="light"] .question-type-chip { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .28); }
+
+/* ── 2) الخيارات: بطاقات كبيرة، تحديد سماوي متوهج، علامة على يمين كل خيار ── */
+.app .r8-assessment-stage .question-options .answer-option {
+  position: relative;
+  min-height: 58px;
+  border-radius: 13px;
+  transition: border-color .16s ease, background .16s ease, box-shadow .2s ease, transform .12s ease;
+}
+.app .r8-assessment-stage .question-options .answer-option:hover {
+  border-color: rgba(34, 211, 238, .55);
+  background: rgba(34, 211, 238, .055);
+  transform: translateY(-1px);
+}
+.app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: rgba(34, 211, 238, .92) !important;
+  background: rgba(34, 211, 238, .13) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, .18), 0 0 26px -10px rgba(34, 211, 238, .85) !important;
+}
+.app .r8-assessment-stage .question-options .answer-option.checked .option-letter {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 62%, #12B6CC);
+  color: #04141C; border-color: rgba(143, 243, 255, .9);
+  box-shadow: 0 0 14px -2px rgba(34, 211, 238, .85);
+}
+html[data-theme="light"] .app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: #0891B2 !important; background: #E0F7F4 !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, .14), 0 0 20px -12px rgba(8, 145, 178, .6) !important;
+}
+/* الراديو/العلامة على يمين الخيار (order في RTL) */
+.app .r8-assessment-stage .question-options .answer-option .option-letter { order: -1; }
+
+/* ── 3) خريطة الأسئلة: دوائر مرقّمة بلون الحالة ── */
+.app .r8-assessment-stage .exam-question-map nav button {
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  border-radius: 50%;
+  background: rgba(143, 163, 191, .08);        /* غير مجاب: رمادي */
+  border: 1px solid rgba(143, 163, 191, .28);
+  color: #9FB3C8; font-weight: 600;
+}
+.app .r8-assessment-stage .exam-question-map nav button.answered {
+  background: rgba(52, 211, 153, .16);          /* مجاب: أخضر */
+  border-color: rgba(52, 211, 153, .62);
+  color: #6EE7B7;
+}
+.app .r8-assessment-stage .exam-question-map nav button.current {
+  background: #22D3EE;                          /* الحالي: سماوي ممتلئ */
+  border-color: #22D3EE; color: #04141C; font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .22), 0 0 18px -4px rgba(34, 211, 238, .9);
+}
+.app .r8-assessment-stage .exam-question-map nav button.current.answered {
+  background: #22D3EE; color: #04141C;
+}
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button { background: #EEF2F7; border-color: #CBD5E1; color: #475569; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.answered { background: #D1FAE5; border-color: #059669; color: #047857; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.current { background: #0891B2; border-color: #0891B2; color: #fff; }
+
+/* بطاقة العدّاد داخل الخريطة (للشاشات الضيقة) */
+.exam-map-timer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 4px 0 10px; padding: 7px 12px; border-radius: 11px;
+  font-size: 11.5px; color: #A5E9F5;
+  background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .28);
+}
+.exam-map-timer bdi { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: #67E8F9; }
+.exam-map-timer.is-low { color: #FFB3C4; background: rgba(255, 64, 108, .09); border-color: rgba(255, 64, 108, .45); animation: examLowPulse 1.6s ease-in-out infinite; }
+.exam-map-timer.is-low bdi { color: #FF4D6D; }
+html[data-theme="light"] .exam-map-timer { color: #0E7490; background: rgba(8, 145, 178, .07); border-color: rgba(8, 145, 178, .25); }
+html[data-theme="light"] .exam-map-timer bdi { color: #0891B2; }
+html[data-theme="light"] .exam-map-timer.is-low { color: #9F1239; background: #FFF1F4; border-color: #F43F5E; }
+
+/* ── 4) التذييل: السابق (شبح) + التالي (سماوي ممتلئ) + تسليم (حدّ أحمر) ── */
+.app .r8-assessment-stage .exam-paper-nav {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-top: 12px;
+}
+.exam-nav-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.exam-nav-btn.is-next:not(:disabled) {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+  color: #04141C; border-color: transparent; font-weight: 700;
+  box-shadow: 0 10px 24px -14px rgba(34, 211, 238, .95);
+}
+.exam-nav-btn.is-next:disabled { opacity: .45; }
+.exam-submit-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent; color: #FF8FA3;
+  border: 1px solid rgba(255, 64, 108, .55); border-radius: 10px;
+  min-height: 38px; padding-inline: 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background .15s ease, box-shadow .2s ease;
+}
+.exam-submit-ghost:hover { background: rgba(255, 64, 108, .12); box-shadow: 0 0 18px -6px rgba(255, 64, 108, .75); }
+html[data-theme="light"] .exam-submit-ghost { color: #BE123C; border-color: #F43F5E; }
+.exam-last-hint { flex-basis: 100%; font-size: 11px; color: #8FA6BC; margin-top: 2px; }
+
+/* ── 5) العدّاد: نبض أحمر في آخر 5 دقائق ── */
+@keyframes examLowPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(255,64,108,.15); } 50% { box-shadow: 0 0 0 2px rgba(255,64,108,.4), 0 0 22px -6px rgba(255,64,108,.7); } }
+.exam-hud-mono.is-low { color: #FF4D6D !important; animation: examLowPulse 1.6s ease-in-out infinite; }
+
+/* ── 6) الجوال/التابلت: عمود واحد، خريطة مطوية، شريط عائم ── */
+.exam-map-toggle { display: none; }
+
+@media (max-width: 1000px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; gap: 12px !important; }
+  .app .r8-assessment-stage > .exam-paper { height: auto !important; max-height: none !important; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: static !important; max-height: none !important; order: -1;
+    padding: 14px;
+  }
+  .exam-map-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 40px; margin-bottom: 8px;
+    border-radius: 10px; border: 1px solid rgba(34, 211, 238, .3);
+    background: rgba(34, 211, 238, .07); color: #9FEEFF;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .app .r8-assessment-stage .exam-question-map nav { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open nav { display: flex; }
+  .app .r8-assessment-stage .exam-question-map .question-map-legend,
+  .app .r8-assessment-stage .exam-question-map > small { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open .question-map-legend { display: flex; }
+
+  /* الشريط العائم أسفل الشاشة */
+  .exam-mobile-fab {
+    /* 17.4.59 — فوق شريط الحالة السفلي (exam-hud) وليس فوقه تراكبًا */
+    position: fixed; z-index: 1201; bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 16px;
+    background: rgba(11, 17, 32, .92);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(34, 211, 238, .28);
+    box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .95);
+  }
+  .exam-mobile-fab button {
+    display: grid; place-items: center; min-width: 46px; min-height: 44px;
+    border-radius: 11px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, .04); color: #CFE4F5; cursor: pointer;
+  }
+  .exam-mobile-fab button:disabled { opacity: .38; }
+  .exam-mobile-fab .fab-count {
+    min-width: 76px; color: #67E8F9; font-weight: 700; font-size: 12.5px;
+    border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .09);
+    font-variant-numeric: tabular-nums;
+  }
+  .exam-mobile-fab .fab-submit {
+    color: #04141C; background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+    border-color: transparent;
+  }
+  /* مساحة أسفل الصفحة كي لا يحجب الشريط زر التسليم */
+  .learner-page.r8-assessment-active { padding-bottom: 138px; }
+  .exam-hud { z-index: 1190; }
+  .app .r8-assessment-stage .exam-paper-nav { padding-bottom: 4px; }
+}
+@media (min-width: 1001px) { .exam-mobile-fab { display: none; } }
+
+@media (max-width: 640px) {
+  .app .r8-assessment-active .exam-paper > .question { padding: 16px 4px !important; }
+  .app .r8-assessment-stage .exam-paper-nav { gap: 7px; }
+  .app .r8-assessment-stage .exam-paper-nav .exam-nav-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .exam-nav-actions { width: 100%; display: grid; grid-template-columns: 1fr auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-map-timer.is-low, .exam-hud-mono.is-low { animation: none; }
 }

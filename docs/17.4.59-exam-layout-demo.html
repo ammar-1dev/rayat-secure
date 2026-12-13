@@ -1,0 +1,786 @@
+<!doctype html><html dir="rtl" lang="ar" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>17.4.59 — صفحة الاختبار</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070e19;color:#E8F1FA;font-family:'El Messiri','Segoe UI',sans-serif;padding:16px}
+.wrap{max-width:1300px;margin:auto}
+h1{font-size:17px;margin:0 0 2px}.sub{color:#8FA6BC;font-size:12px;margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar button{font:inherit;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;background:rgba(34,211,238,.1);color:#9FEEFF;border:1px solid rgba(34,211,238,.4)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12px;color:#8FA6BC}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid #24374f;background:#0d1a2b;color:#CFE4F5;font-size:11.5px}
+.pill.red{color:#FF8FA3;border-color:rgba(255,64,108,.5);background:rgba(255,64,108,.08)}
+.assessment-stage{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.exam-question-map{position:sticky;top:12px;background:#0c1626;border:1px solid #1f3149;border-radius:18px;padding:16px}
+.exam-question-map h3{font-size:15px;margin:0 0 2px;color:#67E8F9}
+.exam-question-map p{font-size:12px;color:#8FA6BC;margin:0 0 8px}
+.exam-question-map nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.exam-question-map nav button{font:inherit;cursor:pointer}
+.question-map-progress{height:5px;background:#1a2b40;border-radius:9px;overflow:hidden}.question-map-progress i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#8FF3FF)}
+.question-map-legend{display:flex;gap:12px;font-size:11px;color:#8FA6BC;margin-top:10px}
+.exam-paper{background:linear-gradient(180deg,rgba(11,17,32,.72),rgba(8,13,24,.86));border:1px solid #1f3149;border-radius:22px;padding:20px 22px;min-width:0;display:flex;flex-direction:column;box-shadow:0 26px 70px -40px #000}
+.exam-paper-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#8FA6BC;padding-bottom:12px;border-bottom:1px solid #1b2b40}
+.question-bookmark{font:inherit;font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid #2a3d57;background:transparent;color:#9FB3C8;cursor:pointer}
+.question-bookmark.active{color:#FDE68A;border-color:#CA8A04}
+.question{padding:26px 6px;min-height:300px}
+.question h3{font-size:18px;line-height:1.9;margin:0 0 20px;display:flex;gap:9px;align-items:flex-start}
+.question h3>span{background:#132338;color:#67E8F9;border-radius:6px;padding:0 8px;font-size:13px}
+.question-ar{font-size:14px;color:#AFC3D6;margin:-8px 0 18px}
+.question-options{display:grid;gap:12px}
+.answer-option{display:flex;align-items:center;gap:13px;padding:15px 18px;border-radius:13px;border:1px solid #24374f;background:rgba(255,255,255,.028);cursor:pointer;font-size:14px}
+.answer-option input{display:none}
+.option-letter{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #2f4761;color:#9FB3C8;font-size:12.5px;flex:none}
+.option-copy{flex:1;line-height:1.75}
+.option-ar{font-size:12px;color:#8FA6BC}
+.exam-paper-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #1b2b40;margin-top:16px}
+.exam-nav-btn{font:inherit;font-size:12.5px;min-height:40px;padding:0 15px;border-radius:10px;border:1px solid #2a3d57;background:transparent;color:#CFE4F5;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.exam-nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.is-prev{border-style:dashed}
+.exam-nav-progress{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;font-size:11px;color:#8FA6BC}
+.exam-nav-progress-track{flex:1;height:4px;background:#1a2b40;border-radius:9px;overflow:hidden}
+.exam-nav-progress-track i{display:block;height:100%;background:#22D3EE}
+.exam-mobile-fab{display:none}
+.exam-hud{position:fixed;bottom:12px;inset-inline-start:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:99px;background:rgba(9,15,26,.92);border:1px solid #1f3149;font-size:10.5px;color:#9FB3C8;letter-spacing:.4px;z-index:900}
+.exam-hud-chip{display:inline-flex;gap:6px;align-items:center}
+.exam-hud-mono{font-variant-numeric:tabular-nums;color:#CFE4F5;font-weight:700}
+@media(max-width:1000px){.assessment-stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>/* ════════════════════════════════════════════════════════════════════════
+   17.4.56 — سؤال الفيديو كتراكب زجاجي + دوّار مضمّن + تنبيهات سيبرانية
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) التراكب فوق الفيديو ── */
+.verified-video { position: relative; }
+.video-quiz-overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 18px 18px 22px;
+  background: linear-gradient(180deg, rgba(11, 17, 32, 0) 0%, rgba(11, 17, 32, .35) 42%, rgba(11, 17, 32, .78) 100%);
+  animation: vqFade .2s ease-out;
+}
+@keyframes vqFade { from { opacity: 0 } to { opacity: 1 } }
+
+.vq-card {
+  width: min(720px, 100%); max-height: min(78%, 560px); overflow: auto;
+  padding: 18px 20px 16px; border-radius: 16px;
+  background: rgba(11, 17, 32, .85);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(34, 211, 238, .34);
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(34, 211, 238, .08), inset 0 1px 0 rgba(255, 255, 255, .07);
+  animation: vqRise .24s cubic-bezier(.2, .9, .3, 1.1);
+  scrollbar-width: thin;
+}
+@keyframes vqRise { from { opacity: 0; transform: translateY(16px) scale(.985) } to { opacity: 1; transform: none } }
+
+html[data-theme="light"] .vq-card {
+  background: rgba(255, 255, 255, .93);
+  border-color: rgba(8, 145, 178, .34);
+  box-shadow: 0 26px 70px -34px rgba(11, 25, 44, .55), inset 0 1px 0 #fff;
+}
+
+.vq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.vq-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; color: #CFFAFE;
+  background: rgba(34, 211, 238, .12); border: 1px solid rgba(34, 211, 238, .38);
+}
+html[data-theme="light"] .vq-badge { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .3); }
+
+/* الدوّار المضمّن — لا شاشة كاملة ولا تعطيل للصفحة */
+.vq-inline {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: #67E8F9;
+}
+html[data-theme="light"] .vq-inline { color: #0E7490; }
+.vq-spin { animation: vqSpin .8s linear infinite; }
+@keyframes vqSpin { to { transform: rotate(360deg) } }
+
+.vq-card h3 {
+  margin: 6px 0 4px; font-family: var(--vg-font-ar-body, 'El Messiri', sans-serif);
+  font-size: 17px; font-weight: 700; line-height: 1.6; color: #F2F9FF;
+}
+html[data-theme="light"] .vq-card h3 { color: #0B192C; }
+.vq-card .checkpoint-ar { margin: 2px 0 10px; font-size: 13.5px; color: #AFC3D6; }
+html[data-theme="light"] .vq-card .checkpoint-ar { color: #475569; }
+.vq-card > p { font-size: 12px; color: #93A7BB; margin: 0 0 10px; }
+html[data-theme="light"] .vq-card > p { color: #64748B; }
+
+/* ── 2) الخيارات: تحديد فوري متوهج (Optimistic) ── */
+.vq-options { display: grid; gap: 8px; margin: 10px 0 14px; }
+.vq-option {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 11px 14px; border-radius: 11px; cursor: pointer;
+  background: rgba(255, 255, 255, .035); border: 1px solid rgba(150, 170, 190, .26);
+  font-size: 13.5px; color: #DCE7F3; line-height: 1.6;
+  transition: background .15s ease, border-color .15s ease, box-shadow .2s ease, transform .12s ease;
+}
+html[data-theme="light"] .vq-option { background: #F8FAFC; border-color: #E2E8F0; color: #1E293B; }
+.vq-option:hover { border-color: rgba(34, 211, 238, .5); background: rgba(34, 211, 238, .05); }
+.vq-option > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+/* الحالة المحددة فورًا عند النقر — دون انتظار الخادم */
+.vq-option.is-selected {
+  border-color: rgba(34, 211, 238, .85) !important;
+  background: rgba(34, 211, 238, .12) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, .18), 0 0 24px -8px rgba(34, 211, 238, .9);
+  transform: translateY(-1px);
+}
+html[data-theme="light"] .vq-option.is-selected {
+  border-color: #0E7490 !important; background: #E0F7F4 !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, .14), 0 0 20px -10px rgba(8, 145, 178, .7);
+}
+.vq-option:focus-within { outline: 2px solid rgba(34, 211, 238, .7); outline-offset: 2px; }
+
+/* نقطة اختيار مخصصة */
+.vq-radio {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none;
+  border: 1.5px solid rgba(150, 170, 190, .5); background: rgba(255, 255, 255, .04);
+  color: #04141C; transition: background .16s ease, border-color .16s ease, box-shadow .2s ease;
+}
+html[data-theme="light"] .vq-radio { background: #fff; border-color: #94A3B8; }
+.vq-option.is-selected .vq-radio {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 62%, #12B6CC);
+  border-color: rgba(143, 243, 255, .9);
+  box-shadow: 0 0 14px -2px rgba(34, 211, 238, .9);
+}
+html[data-theme="light"] .vq-option.is-selected .vq-radio { background: linear-gradient(160deg, #0E7490, #0891B2); border-color: #0E7490; color: #fff; }
+
+/* ── 3) تذييل النموذج ── */
+.vq-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vq-submit { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding-inline: 20px; }
+.vq-hint { font-size: 11px; color: #7C92AA; }
+html[data-theme="light"] .vq-hint { color: #64748B; }
+
+/* الجوال: التراكب يتمدد */
+@media (max-width: 640px) {
+  .video-quiz-overlay { padding: 10px 10px 14px; align-items: flex-end; }
+  .vq-card { max-height: 88%; padding: 14px 14px 12px; border-radius: 13px; }
+  .vq-card h3 { font-size: 15px; }
+  .vq-option { padding: 10px 11px; font-size: 12.5px; }
+}
+
+/* ══ 4) التنبيهات السيبرانية (Toast) ══════════════════════════════════════ */
+.cy-toasts {
+  position: fixed; top: 18px; inset-inline-end: 18px; z-index: 1400;
+  display: flex; flex-direction: column; gap: 9px; width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.cy-toast {
+  position: relative; display: flex; align-items: flex-start; gap: 10px; overflow: hidden;
+  padding: 12px 13px 14px; border-radius: 12px; pointer-events: auto;
+  font-size: 12.5px; font-weight: 600; line-height: 1.6;
+  background: rgba(13, 10, 18, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  animation: cyToastIn .26s cubic-bezier(.2, .9, .3, 1.1);
+}
+@keyframes cyToastIn { from { opacity: 0; transform: translateY(-10px) scale(.97) } to { opacity: 1; transform: none } }
+
+/* خطأ: أحمر نيون متوهج */
+.cy-toast.tone-error {
+  color: #FFB3C4; border: 1px solid rgba(255, 64, 108, .55);
+  box-shadow: 0 0 0 1px rgba(255, 64, 108, .12), 0 18px 44px -20px rgba(255, 20, 60, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.cy-toast.tone-error .cy-toast-icon { color: #FF4D6D; filter: drop-shadow(0 0 7px rgba(255, 77, 109, .85)); }
+.cy-toast.tone-error .cy-toast-text { color: #FFD1DC; }
+html[data-theme="light"] .cy-toast.tone-error { background: #FFF1F4; border-color: #F43F5E; color: #9F1239; }
+html[data-theme="light"] .cy-toast.tone-error .cy-toast-text { color: #9F1239; }
+
+.cy-toast.tone-success {
+  color: #A7F3D0; border: 1px solid rgba(52, 211, 153, .5);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, .1), 0 18px 44px -20px rgba(16, 185, 129, .5);
+}
+.cy-toast.tone-success .cy-toast-icon { color: #34D399; filter: drop-shadow(0 0 6px rgba(52, 211, 153, .8)); }
+html[data-theme="light"] .cy-toast.tone-success { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+
+.cy-toast.tone-info { color: #A5F3FC; border: 1px solid rgba(34, 211, 238, .45); }
+.cy-toast.tone-info .cy-toast-icon { color: #22D3EE; }
+
+.cy-toast-icon { flex: none; margin-top: 1px; }
+.cy-toast-text { min-width: 0; flex: 1; }
+.cy-toast-close {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; opacity: .6; cursor: pointer; transition: opacity .15s ease, background .15s ease;
+}
+.cy-toast-close:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+
+/* شريط العد التنازلي — يعرض متى سيختفي التنبيه */
+.cy-toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.cy-toast.tone-error .cy-toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .8); }
+.cy-toast.tone-success .cy-toast-timer { background: linear-gradient(90deg, #34D399, #6EE7B7); box-shadow: 0 0 10px rgba(52, 211, 153, .7); }
+.cy-toast.tone-info .cy-toast-timer { background: linear-gradient(90deg, #22D3EE, #67E8F9); }
+@keyframes cyToastTimer { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+/* التمرير يوقف العد التنازلي (pauseOnHover) */
+.cy-toast:hover .cy-toast-timer { animation-play-state: paused; }
+
+@media (max-width: 640px) {
+  .cy-toasts { top: auto; bottom: 14px; inset-inline: 12px; width: auto; }
+  .cy-toast { animation: cyToastUp .26s cubic-bezier(.2, .9, .3, 1.1); }
+  @keyframes cyToastUp { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-quiz-overlay, .vq-card, .cy-toast, .vq-spin { animation: none; }
+  .cy-toast-timer { animation-duration: inherit; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.57 — تجميد الفيديو بلا تغذية راجعة + تنبيه لا يبقى عالقًا + تخطيط مرن
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) غلاف تحميل الفيديو: فوق الصورة تمامًا، لا يعطّل أدوات التحكم ── */
+.video-buffering {
+  position: absolute; inset: 0; z-index: 12;
+  display: grid; place-content: center; justify-items: center; gap: 10px;
+  pointer-events: none;   /* النقر يمر إلى <video> فلا يبدو «مجمدًا» */
+  color: #CFFAFE; font-size: 12px; letter-spacing: .2px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(4, 12, 22, .55), rgba(4, 12, 22, .18));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: vqFade .18s ease-out;
+}
+.video-buffering .vq-spin {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  color: #67E8F9; background: rgba(11, 17, 32, .72);
+  border: 1px solid rgba(34, 211, 238, .4);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 28px -6px rgba(34, 211, 238, .8);
+}
+.video-buffering small { color: #A5E9F5; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html[data-theme="light"] .video-buffering { color: #0E7490; background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .66), rgba(244, 247, 249, .28)); }
+html[data-theme="light"] .video-buffering .vq-spin { color: #0E7490; background: rgba(255, 255, 255, .9); border-color: rgba(8, 145, 178, .4); }
+html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: none; }
+
+/* ── 2) زر المركز أثناء بدء التشغيل (سبينر بدل سهم التشغيل) ── */
+.video-center-play:disabled { cursor: progress; }
+.video-center-play .vq-spin { animation-duration: .9s; }
+
+/* ── 3) شريط عدّ تنازلي في التنبيه العام (ToastProvider) ──
+   نفس مدّة الإخفاء الفعلية 3000ms — يُرسم من ui.tsx عبر animationDuration */
+.toasts .toast { position: relative; overflow: hidden; padding-bottom: 17px; }
+.toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  background: linear-gradient(90deg, #22D3EE, #67E8F9);
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.toasts .toast.bad .toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .75); }
+.toasts .toast:hover .toast-timer { animation-play-state: paused; }
+
+/* ── 4) تخطيط السؤال+الفيديو المرن ──
+   المرحلة شبكة: عمود الفيديو 1fr + خريطة الأسئلة 300px فوق 1000px،
+   وتنطوي إلى صف واحد (الخريطة فوق الورقة) تحت ذلك — دون أي تكدّس.
+   المقاسات كلها مشتقة من الشبكة لا من عرض ثابت، فلا تراكب عند أي عرض. */
+@media (min-width: 1001px) {
+  /* 17.4.59 — الجذر: الترتيب في RTL يبدأ من اليمين. كانت القيمة «1fr 300px» تضع
+     الورقة في عمود 300px وتترك الخريطة تملك العرض كله => «المركز فارغ».
+     الآن: عمود الخريطة أولًا (يمين) بعرض 300px، ثم الورقة (المركز). */
+  .app .r8-assessment-stage { grid-template-columns: 300px minmax(0, 1fr); }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: sticky; top: 96px; align-self: start;
+    /* لا overflow:hidden هنا وإلا تعطّل sticky — التمرير الداخلي لـnav فقط */
+    max-height: calc(100dvh - 116px); overflow: visible;
+  }
+  .app .r8-assessment-stage > .exam-question-map nav { overflow: auto; max-height: calc(100dvh - 260px); }
+}
+.video-canvas { width: 100%; }
+/* 17.4.57 — ملاحظة مهمة: هذه المنصة تستخدم Tailwind Preflight، وفيه
+   img,video{max-width:100%;height:auto}. لذلك لا نفرض aspect-ratio على <video>
+   نفسه (عنصر استبدال بمقاسات جوهرية): المتصفح يحجز مساحة الفيديو فور معرفة
+   الأبعاد عبر preload="auto" + width:100% + max-height، ونمنع القفزة بحد أدنى
+   للارتفاع أثناء الحجز. الغلاف .video-canvas هو ما نؤمّن له نسبة 16:9 بحدّ أقصى. */
+.learner-page .video-canvas video {
+  display: block; width: 100%; height: auto; min-height: 190px;
+  max-height: 62vh; object-fit: contain; background: #07101c;
+}
+.learner-page .video-canvas { aspect-ratio: 16 / 9; max-height: 62vh; }
+.learner-page .video-canvas:has(video[controls]) { aspect-ratio: auto; }
+.learner-page .video-canvas:fullscreen video,
+.learner-page .verified-video:fullscreen .video-canvas video { max-height: 100%; }
+
+@media (max-width: 640px) {
+  .learner-page .video-canvas video { max-height: 46vh; }
+  .video-buffering .vq-spin { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-buffering, .video-buffering .vq-spin, .toast-timer { animation: none; }
+  .toast-timer { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.58 — سؤال الفيديو: ملء الشاشة فوق كل شيء + نغمة نجاح + أعمدة لا تنكسر
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) التراكب داخل وضع ملء الشاشة ──
+   في الصورة: البطاقة والمحتوى يظهران فوق بعضهما لأن قواعد fullscreen تخصّ
+   .verified-video فقط، وتراكب السؤال z-index:30 داخل سياق stacking مختلف.
+   الآن: طبقة الملء تعلو لوحة المتصفح (9999) وتمركز البطاقة، والبطاقة تحتفظ
+   بنسبتها 16/9 قدر الإمكان ولا تتجاوز منطقة العرض. */
+.verified-video:fullscreen { background: #050d17; }
+.verified-video:fullscreen .video-quiz-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  align-items: center; padding: 16px;
+  background: rgba(3, 8, 16, .72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.verified-video:fullscreen .vq-card {
+  max-height: calc(100dvh - 32px);
+  width: min(720px, 100%);
+}
+.verified-video:fullscreen .video-buffering { z-index: 5; }
+
+/* ── 2) نغمة «صحيحة» خلال الـ1.5s قبل الإغلاق التلقائي ── */
+.vq-card.is-passed {
+  border-color: rgba(52, 211, 153, .7) !important;
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(52, 211, 153, .25), 0 0 34px -8px rgba(52, 211, 153, .75) !important;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.vq-card.is-passed .vq-option.is-selected {
+  border-color: rgba(52, 211, 153, .9) !important;
+  background: rgba(52, 211, 153, .14) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .2), 0 0 26px -8px rgba(52, 211, 153, .9) !important;
+}
+.vq-card.is-passed .vq-option.is-selected .vq-radio {
+  background: linear-gradient(160deg, #6EE7B7, #34D399 65%, #10B981);
+  border-color: rgba(110, 231, 183, .95);
+  box-shadow: 0 0 14px -2px rgba(52, 211, 153, .95);
+  color: #04141C;
+}
+.vq-submit:has(svg[data-lucide="check"]),
+.vq-card.is-passed .vq-submit {
+  background: linear-gradient(160deg, #8FF3C9, #34D399 60%, #10B981) !important;
+  color: #04141C !important;
+  box-shadow: 0 10px 26px -12px rgba(52, 211, 153, .9) !important;
+}
+html[data-theme="light"] .vq-card.is-passed { border-color: #059669 !important; box-shadow: 0 26px 70px -34px rgba(5, 150, 105, .5), 0 0 0 1px rgba(5, 150, 105, .18) !important; }
+html[data-theme="light"] .vq-card.is-passed .vq-option.is-selected { border-color: #059669 !important; background: #D1FAE5 !important; }
+
+/* ── 3) الجوال: 90% من العرض، حشو 2rem على الحاشية (طلب UX) ── */
+@media (max-width: 640px) {
+  .vq-card { width: 90%; margin-inline: auto; padding: 1.25rem; }
+  .video-quiz-overlay { padding: 12px 0 16px; }
+  .vq-card h3 { font-size: 15.5px; }
+}
+@media (min-width: 641px) {
+  .vq-card { max-width: 600px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vq-card.is-passed, .vq-card.is-passed .vq-option.is-selected { transition: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.59 — صفحة الاختبار: عمود خريطة يمينًا، ورقة مركزية، تذييل واضح
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) ورقة السؤال: بطاقة زجاجية نظيفة بحدّ أدنى للارتفاع ── */
+.app .r8-assessment-stage > .exam-paper {
+  min-width: 0;                 /* لا تتجاوز عمود الشبكة أبدًا */
+  display: flex; flex-direction: column;
+}
+.app .r8-assessment-stage .exam-paper .question { min-width: 0; }
+
+/* شارة نوع السؤال */
+.question-type-chip {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin-bottom: 8px; padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  color: #67E8F9; background: rgba(34, 211, 238, .1);
+  border: 1px solid rgba(34, 211, 238, .32);
+}
+html[data-theme="light"] .question-type-chip { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .28); }
+
+/* ── 2) الخيارات: بطاقات كبيرة، تحديد سماوي متوهج، علامة على يمين كل خيار ── */
+.app .r8-assessment-stage .question-options .answer-option {
+  position: relative;
+  min-height: 58px;
+  border-radius: 13px;
+  transition: border-color .16s ease, background .16s ease, box-shadow .2s ease, transform .12s ease;
+}
+.app .r8-assessment-stage .question-options .answer-option:hover {
+  border-color: rgba(34, 211, 238, .55);
+  background: rgba(34, 211, 238, .055);
+  transform: translateY(-1px);
+}
+.app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: rgba(34, 211, 238, .92) !important;
+  background: rgba(34, 211, 238, .13) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, .18), 0 0 26px -10px rgba(34, 211, 238, .85) !important;
+}
+.app .r8-assessment-stage .question-options .answer-option.checked .option-letter {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 62%, #12B6CC);
+  color: #04141C; border-color: rgba(143, 243, 255, .9);
+  box-shadow: 0 0 14px -2px rgba(34, 211, 238, .85);
+}
+html[data-theme="light"] .app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: #0891B2 !important; background: #E0F7F4 !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, .14), 0 0 20px -12px rgba(8, 145, 178, .6) !important;
+}
+/* الراديو/العلامة على يمين الخيار (order في RTL) */
+.app .r8-assessment-stage .question-options .answer-option .option-letter { order: -1; }
+
+/* ── 3) خريطة الأسئلة: دوائر مرقّمة بلون الحالة ── */
+.app .r8-assessment-stage .exam-question-map nav button {
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  border-radius: 50%;
+  background: rgba(143, 163, 191, .08);        /* غير مجاب: رمادي */
+  border: 1px solid rgba(143, 163, 191, .28);
+  color: #9FB3C8; font-weight: 600;
+}
+.app .r8-assessment-stage .exam-question-map nav button.answered {
+  background: rgba(52, 211, 153, .16);          /* مجاب: أخضر */
+  border-color: rgba(52, 211, 153, .62);
+  color: #6EE7B7;
+}
+.app .r8-assessment-stage .exam-question-map nav button.current {
+  background: #22D3EE;                          /* الحالي: سماوي ممتلئ */
+  border-color: #22D3EE; color: #04141C; font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .22), 0 0 18px -4px rgba(34, 211, 238, .9);
+}
+.app .r8-assessment-stage .exam-question-map nav button.current.answered {
+  background: #22D3EE; color: #04141C;
+}
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button { background: #EEF2F7; border-color: #CBD5E1; color: #475569; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.answered { background: #D1FAE5; border-color: #059669; color: #047857; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.current { background: #0891B2; border-color: #0891B2; color: #fff; }
+
+/* بطاقة العدّاد داخل الخريطة (للشاشات الضيقة) */
+.exam-map-timer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 4px 0 10px; padding: 7px 12px; border-radius: 11px;
+  font-size: 11.5px; color: #A5E9F5;
+  background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .28);
+}
+.exam-map-timer bdi { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: #67E8F9; }
+.exam-map-timer.is-low { color: #FFB3C4; background: rgba(255, 64, 108, .09); border-color: rgba(255, 64, 108, .45); animation: examLowPulse 1.6s ease-in-out infinite; }
+.exam-map-timer.is-low bdi { color: #FF4D6D; }
+html[data-theme="light"] .exam-map-timer { color: #0E7490; background: rgba(8, 145, 178, .07); border-color: rgba(8, 145, 178, .25); }
+html[data-theme="light"] .exam-map-timer bdi { color: #0891B2; }
+html[data-theme="light"] .exam-map-timer.is-low { color: #9F1239; background: #FFF1F4; border-color: #F43F5E; }
+
+/* ── 4) التذييل: السابق (شبح) + التالي (سماوي ممتلئ) + تسليم (حدّ أحمر) ── */
+.app .r8-assessment-stage .exam-paper-nav {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-top: 12px;
+}
+.exam-nav-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.exam-nav-btn.is-next:not(:disabled) {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+  color: #04141C; border-color: transparent; font-weight: 700;
+  box-shadow: 0 10px 24px -14px rgba(34, 211, 238, .95);
+}
+.exam-nav-btn.is-next:disabled { opacity: .45; }
+.exam-submit-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent; color: #FF8FA3;
+  border: 1px solid rgba(255, 64, 108, .55); border-radius: 10px;
+  min-height: 38px; padding-inline: 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background .15s ease, box-shadow .2s ease;
+}
+.exam-submit-ghost:hover { background: rgba(255, 64, 108, .12); box-shadow: 0 0 18px -6px rgba(255, 64, 108, .75); }
+html[data-theme="light"] .exam-submit-ghost { color: #BE123C; border-color: #F43F5E; }
+.exam-last-hint { flex-basis: 100%; font-size: 11px; color: #8FA6BC; margin-top: 2px; }
+
+/* ── 5) العدّاد: نبض أحمر في آخر 5 دقائق ── */
+@keyframes examLowPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(255,64,108,.15); } 50% { box-shadow: 0 0 0 2px rgba(255,64,108,.4), 0 0 22px -6px rgba(255,64,108,.7); } }
+.exam-hud-mono.is-low { color: #FF4D6D !important; animation: examLowPulse 1.6s ease-in-out infinite; }
+
+/* ── 6) الجوال/التابلت: عمود واحد، خريطة مطوية، شريط عائم ── */
+.exam-map-toggle { display: none; }
+
+@media (max-width: 1000px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; gap: 12px !important; }
+  .app .r8-assessment-stage > .exam-paper { height: auto !important; max-height: none !important; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: static !important; max-height: none !important; order: -1;
+    padding: 14px;
+  }
+  .exam-map-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 40px; margin-bottom: 8px;
+    border-radius: 10px; border: 1px solid rgba(34, 211, 238, .3);
+    background: rgba(34, 211, 238, .07); color: #9FEEFF;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .app .r8-assessment-stage .exam-question-map nav { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open nav { display: flex; }
+  .app .r8-assessment-stage .exam-question-map .question-map-legend,
+  .app .r8-assessment-stage .exam-question-map > small { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open .question-map-legend { display: flex; }
+
+  /* الشريط العائم أسفل الشاشة */
+  .exam-mobile-fab {
+    position: fixed; z-index: 1200; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 16px;
+    background: rgba(11, 17, 32, .92);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(34, 211, 238, .28);
+    box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .95);
+  }
+  .exam-mobile-fab button {
+    display: grid; place-items: center; min-width: 46px; min-height: 44px;
+    border-radius: 11px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, .04); color: #CFE4F5; cursor: pointer;
+  }
+  .exam-mobile-fab button:disabled { opacity: .38; }
+  .exam-mobile-fab .fab-count {
+    min-width: 76px; color: #67E8F9; font-weight: 700; font-size: 12.5px;
+    border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .09);
+    font-variant-numeric: tabular-nums;
+  }
+  .exam-mobile-fab .fab-submit {
+    color: #04141C; background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+    border-color: transparent;
+  }
+  /* مساحة أسفل الصفحة كي لا يحجب الشريط زر التسليم */
+  .learner-page.r8-assessment-active { padding-bottom: 92px; }
+  .app .r8-assessment-stage .exam-paper-nav { padding-bottom: 4px; }
+}
+@media (min-width: 1001px) { .exam-mobile-fab { display: none; } }
+
+@media (max-width: 640px) {
+  .app .r8-assessment-active .exam-paper > .question { padding: 16px 4px !important; }
+  .app .r8-assessment-stage .exam-paper-nav { gap: 7px; }
+  .app .r8-assessment-stage .exam-paper-nav .exam-nav-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .exam-nav-actions { width: 100%; display: grid; grid-template-columns: 1fr auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-map-timer.is-low, .exam-hud-mono.is-low { animation: none; }
+}
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.59 — صفحة الاختبار: عمود خريطة يمينًا، ورقة مركزية، تذييل واضح
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) ورقة السؤال: بطاقة زجاجية نظيفة بحدّ أدنى للارتفاع ── */
+.app .r8-assessment-stage > .exam-paper {
+  min-width: 0;                 /* لا تتجاوز عمود الشبكة أبدًا */
+  display: flex; flex-direction: column;
+}
+.app .r8-assessment-stage .exam-paper .question { min-width: 0; }
+
+/* شارة نوع السؤال */
+.question-type-chip {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin-bottom: 8px; padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  color: #67E8F9; background: rgba(34, 211, 238, .1);
+  border: 1px solid rgba(34, 211, 238, .32);
+}
+html[data-theme="light"] .question-type-chip { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .28); }
+
+/* ── 2) الخيارات: بطاقات كبيرة، تحديد سماوي متوهج، علامة على يمين كل خيار ── */
+.app .r8-assessment-stage .question-options .answer-option {
+  position: relative;
+  min-height: 58px;
+  border-radius: 13px;
+  transition: border-color .16s ease, background .16s ease, box-shadow .2s ease, transform .12s ease;
+}
+.app .r8-assessment-stage .question-options .answer-option:hover {
+  border-color: rgba(34, 211, 238, .55);
+  background: rgba(34, 211, 238, .055);
+  transform: translateY(-1px);
+}
+.app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: rgba(34, 211, 238, .92) !important;
+  background: rgba(34, 211, 238, .13) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, .18), 0 0 26px -10px rgba(34, 211, 238, .85) !important;
+}
+.app .r8-assessment-stage .question-options .answer-option.checked .option-letter {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 62%, #12B6CC);
+  color: #04141C; border-color: rgba(143, 243, 255, .9);
+  box-shadow: 0 0 14px -2px rgba(34, 211, 238, .85);
+}
+html[data-theme="light"] .app .r8-assessment-stage .question-options .answer-option.checked {
+  border-color: #0891B2 !important; background: #E0F7F4 !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, .14), 0 0 20px -12px rgba(8, 145, 178, .6) !important;
+}
+/* الراديو/العلامة على يمين الخيار (order في RTL) */
+.app .r8-assessment-stage .question-options .answer-option .option-letter { order: -1; }
+
+/* ── 3) خريطة الأسئلة: دوائر مرقّمة بلون الحالة ── */
+.app .r8-assessment-stage .exam-question-map nav button {
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  border-radius: 50%;
+  background: rgba(143, 163, 191, .08);        /* غير مجاب: رمادي */
+  border: 1px solid rgba(143, 163, 191, .28);
+  color: #9FB3C8; font-weight: 600;
+}
+.app .r8-assessment-stage .exam-question-map nav button.answered {
+  background: rgba(52, 211, 153, .16);          /* مجاب: أخضر */
+  border-color: rgba(52, 211, 153, .62);
+  color: #6EE7B7;
+}
+.app .r8-assessment-stage .exam-question-map nav button.current {
+  background: #22D3EE;                          /* الحالي: سماوي ممتلئ */
+  border-color: #22D3EE; color: #04141C; font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .22), 0 0 18px -4px rgba(34, 211, 238, .9);
+}
+.app .r8-assessment-stage .exam-question-map nav button.current.answered {
+  background: #22D3EE; color: #04141C;
+}
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button { background: #EEF2F7; border-color: #CBD5E1; color: #475569; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.answered { background: #D1FAE5; border-color: #059669; color: #047857; }
+html[data-theme="light"] .app .r8-assessment-stage .exam-question-map nav button.current { background: #0891B2; border-color: #0891B2; color: #fff; }
+
+/* بطاقة العدّاد داخل الخريطة (للشاشات الضيقة) */
+.exam-map-timer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 4px 0 10px; padding: 7px 12px; border-radius: 11px;
+  font-size: 11.5px; color: #A5E9F5;
+  background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .28);
+}
+.exam-map-timer bdi { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: #67E8F9; }
+.exam-map-timer.is-low { color: #FFB3C4; background: rgba(255, 64, 108, .09); border-color: rgba(255, 64, 108, .45); animation: examLowPulse 1.6s ease-in-out infinite; }
+.exam-map-timer.is-low bdi { color: #FF4D6D; }
+html[data-theme="light"] .exam-map-timer { color: #0E7490; background: rgba(8, 145, 178, .07); border-color: rgba(8, 145, 178, .25); }
+html[data-theme="light"] .exam-map-timer bdi { color: #0891B2; }
+html[data-theme="light"] .exam-map-timer.is-low { color: #9F1239; background: #FFF1F4; border-color: #F43F5E; }
+
+/* ── 4) التذييل: السابق (شبح) + التالي (سماوي ممتلئ) + تسليم (حدّ أحمر) ── */
+.app .r8-assessment-stage .exam-paper-nav {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-top: 12px;
+}
+.exam-nav-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.exam-nav-btn.is-next:not(:disabled) {
+  background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+  color: #04141C; border-color: transparent; font-weight: 700;
+  box-shadow: 0 10px 24px -14px rgba(34, 211, 238, .95);
+}
+.exam-nav-btn.is-next:disabled { opacity: .45; }
+.exam-submit-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent; color: #FF8FA3;
+  border: 1px solid rgba(255, 64, 108, .55); border-radius: 10px;
+  min-height: 38px; padding-inline: 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background .15s ease, box-shadow .2s ease;
+}
+.exam-submit-ghost:hover { background: rgba(255, 64, 108, .12); box-shadow: 0 0 18px -6px rgba(255, 64, 108, .75); }
+html[data-theme="light"] .exam-submit-ghost { color: #BE123C; border-color: #F43F5E; }
+.exam-last-hint { flex-basis: 100%; font-size: 11px; color: #8FA6BC; margin-top: 2px; }
+
+/* ── 5) العدّاد: نبض أحمر في آخر 5 دقائق ── */
+@keyframes examLowPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(255,64,108,.15); } 50% { box-shadow: 0 0 0 2px rgba(255,64,108,.4), 0 0 22px -6px rgba(255,64,108,.7); } }
+.exam-hud-mono.is-low { color: #FF4D6D !important; animation: examLowPulse 1.6s ease-in-out infinite; }
+
+/* ── 6) الجوال/التابلت: عمود واحد، خريطة مطوية، شريط عائم ── */
+.exam-map-toggle { display: none; }
+
+@media (max-width: 1000px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; gap: 12px !important; }
+  .app .r8-assessment-stage > .exam-paper { height: auto !important; max-height: none !important; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: static !important; max-height: none !important; order: -1;
+    padding: 14px;
+  }
+  .exam-map-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 40px; margin-bottom: 8px;
+    border-radius: 10px; border: 1px solid rgba(34, 211, 238, .3);
+    background: rgba(34, 211, 238, .07); color: #9FEEFF;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .app .r8-assessment-stage .exam-question-map nav { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open nav { display: flex; }
+  .app .r8-assessment-stage .exam-question-map .question-map-legend,
+  .app .r8-assessment-stage .exam-question-map > small { display: none; }
+  .app .r8-assessment-stage .exam-question-map.is-open .question-map-legend { display: flex; }
+
+  /* الشريط العائم أسفل الشاشة */
+  .exam-mobile-fab {
+    position: fixed; z-index: 1200; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 16px;
+    background: rgba(11, 17, 32, .92);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(34, 211, 238, .28);
+    box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .95);
+  }
+  .exam-mobile-fab button {
+    display: grid; place-items: center; min-width: 46px; min-height: 44px;
+    border-radius: 11px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, .04); color: #CFE4F5; cursor: pointer;
+  }
+  .exam-mobile-fab button:disabled { opacity: .38; }
+  .exam-mobile-fab .fab-count {
+    min-width: 76px; color: #67E8F9; font-weight: 700; font-size: 12.5px;
+    border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .09);
+    font-variant-numeric: tabular-nums;
+  }
+  .exam-mobile-fab .fab-submit {
+    color: #04141C; background: linear-gradient(160deg, #8FF3FF, #22D3EE 60%, #12B6CC);
+    border-color: transparent;
+  }
+  /* مساحة أسفل الصفحة كي لا يحجب الشريط زر التسليم */
+  .learner-page.r8-assessment-active { padding-bottom: 92px; }
+  .app .r8-assessment-stage .exam-paper-nav { padding-bottom: 4px; }
+}
+@media (min-width: 1001px) { .exam-mobile-fab { display: none; } }
+
+@media (max-width: 640px) {
+  .app .r8-assessment-active .exam-paper > .question { padding: 16px 4px !important; }
+  .app .r8-assessment-stage .exam-paper-nav { gap: 7px; }
+  .app .r8-assessment-stage .exam-paper-nav .exam-nav-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .exam-nav-actions { width: 100%; display: grid; grid-template-columns: 1fr auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-map-timer.is-low, .exam-hud-mono.is-low { animation: none; }
+}
+
+/* الدائرة على يمين الخيار — تثبيت بصري */
+.app .r8-assessment-stage .question-options .answer-option{flex-direction:row-reverse;justify-content:flex-end}
+.app .r8-assessment-stage .question-options .answer-option .option-copy{flex:1;text-align:right}
+</style></head><body><div class="wrap app">
+<h1>17.4.59 — صفحة الاختبار: عمود خريطة يمين، ورقة مركز، تذييل واضح</h1>
+<p class="sub">قلّص النافذة: تحت 1000px تُطوى الخريطة ويظهر شريط تنقّل عائم. زر «آخر 5 دقائق» يجعل العدّاد ينبض أحمر.</p>
+<div class="bar"><button onclick="last5()">آخر 5 دقائق (نبض)</button><button onclick="th()">تبديل الثيم</button></div>
+<div class="top"><span class="pill">قدمك الـلب 1/7</span><span class="pill red">جلسة مراقبة</span><span class="pill" style="margin-inline-start:auto">محاولة 2</span></div>
+<div class="assessment-stage r8-assessment-stage" id="stage">
+ <aside class="exam-question-map" id="map">
+  <button type="button" class="exam-map-toggle" id="mtog" onclick="document.getElementById('map').classList.toggle('is-open')">إظهار الخريطة</button>
+  <h3>خريطة الأسئلة</h3><p>أجبت عن <bdi id="cnt">1 / 6</bdi></p>
+  <div class="exam-map-timer" id="timer"><span>الوقت المتبقي</span><bdi dir="ltr" id="tv">9:22</bdi></div>
+  <div class="question-map-progress"><i id="mp" style="width:16%"></i></div>
+  <nav id="nav"></nav>
+  <div class="question-map-legend"><span>◉ مجاب</span><span>◾ للمراجعة</span><span>○ غير مجاب</span></div>
+  <small>الحالة ليست تصحيحًا.</small>
+ </aside>
+ <section class="exam-paper">
+  <header class="exam-paper-head"><span>السؤال <bdi>1 / 6</bdi></span><button class="question-bookmark" onclick="this.classList.toggle('active')">علامة للمراجعة</button></header>
+  <div class="question">
+   <span class="question-type-chip">صح أو خطأ</span>
+   <h3><span>1</span>تقسيم الشبكات يضع الخوادم في مناطق منفصلة. صح أم خطأ؟</h3>
+   <p class="question-ar">Segmentation puts servers into separate zones. True or false?</p>
+   <div class="question-options" id="opts">
+    <label class="answer-option" onclick="pick(this)"><input type="radio" name="q"><span class="option-letter">أ</span><span class="option-copy">صح<br><span class="option-ar">True</span></span></label>
+    <label class="answer-option" onclick="pick(this)"><input type="radio" name="q"><span class="option-letter">ب</span><span class="option-copy">خطأ<br><span class="option-ar">False</span></span></label>
+    <label class="answer-option" onclick="pick(this)"><input type="radio" name="q"><span class="option-letter">ج</span><span class="option-copy">لا ينطبق<br><span class="option-ar">Not applicable</span></span></label>
+   </div>
+  </div>
+  <footer class="exam-paper-nav">
+   <button class="exam-nav-btn is-prev" disabled>السؤال السابق</button>
+   <div class="exam-nav-progress"><span>مؤشر إتمام الحل</span><div class="exam-nav-progress-track"><i style="width:16%"></i></div><bdi>1 / 6</bdi></div>
+   <div class="exam-nav-actions">
+     <button class="exam-nav-btn is-next">السؤال التالي</button>
+     <button class="exam-submit-ghost" onclick="confirm('تأكيد تسليم الاختبار كاملًا؟')">تسليم الاختبار</button>
+   </div>
+  </footer>
+ </section>
+</div>
+<div class="exam-mobile-fab"><button disabled>›</button><button class="fab-count">1 / 6</button><button>‹</button><button class="fab-submit">➤</button></div>
+<div class="exam-hud"><span class="exam-hud-chip">SECURE EXAM MODE</span><span>|</span><span class="exam-hud-chip">TIME <bdi class="exam-hud-mono" id="hv">9:22</bdi></span><span>|</span><span class="exam-hud-chip">1 / 6 ANSWERED</span></div>
+</div>
+<script>
+function pick(el){[].forEach.call(document.querySelectorAll('#opts .answer-option'),o=>o.classList.remove('checked'));
+  el.classList.add('checked');el.querySelector('.option-letter').textContent='✓';}
+function last5(){
+  ['timer','hv'].forEach(id=>document.getElementById(id).classList.add('is-low'));
+  document.getElementById('tv').textContent='4:37';document.getElementById('hv').textContent='4:37';
+}
+function th(){var h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='light'?'dark':'light');}
+var nav=document.getElementById('nav');
+for(var i=1;i<=6;i++){var b=document.createElement('button');b.textContent=i;
+  b.className=(i===1?'current ':'')+(i<=1?'answered':'');nav.appendChild(b);}
+</script></body></html>

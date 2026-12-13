@@ -30,7 +30,9 @@ test('1) التنبيه: مهلة إخفاء لكل الأنماط — لا "if 
 });
 
 test('2) التخطيط: شبكة عمود+Lateral 300px وتنطوي — بلا عرض ثابت يولّد تراكبًا', () => {
-  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*300px/);
+  /* 17.4.59 — corrigé : في RTL يجب أن يسبق عمود الخريطة (يمين) الورقة (مركز)؛
+     الترتيب المعكوس كان يُسحق الورقة إلى 300px ويُظهر «المركز الفارغ». */
+  assert.match(css, /grid-template-columns:\s*300px\s*minmax\(0,\s*1fr\)/);
   assert.match(css, /@media \(min-width: 1001px\)/);
   assert.match(css, /\.learner-page \.video-canvas video[\s\S]{0,200}width:\s*100%/);
   assert.match(css, /max-height:\s*62vh/);
