@@ -10,6 +10,92 @@
    لا منطق هنا — ألوان ورموز فقط. المكوّنات لا تحمل أي hex.
    ════════════════════════════════════════════════════════════════════ */
 
+/* ── 0) نظام الخطوط الموحد (17.4.49) — التطبيق عبر متغيرات ──────────
+   كل الخطوط محلية (woff2 في src/fonts) فلا طلب شبكة وقت التشغيل.
+   عربي: Rakkas للعناوين · El Messiri للنص/الواجهة
+   إنجليزي: Michroma للشعار · Rajdhani للـHUD · Share Tech Mono للطرفية · Inter للنص */
+:root {
+  --vg-font-ar-display: 'Rakkas', 'El Messiri', serif;
+  --vg-font-ar-body:    'El Messiri', 'Segoe UI', Tahoma, sans-serif;
+  --vg-font-en-logo:    'Michroma', sans-serif;
+  --vg-font-en-tech:    'Rajdhani', 'Space Grotesk', sans-serif;
+  --vg-font-en-mono:    'Share Tech Mono', ui-monospace, monospace;
+  --vg-font-en-body:    'Inter', 'Segoe UI', sans-serif;
+  /* توافقيات قديمة تشير للخطوط الجديدة */
+  --vg-font-mono:       var(--vg-font-en-mono);
+}
+
+/* ── 0b) تطبيق الخطوط على الجذور — يفوز على كل الطبقات القديمة ───── */
+:root,
+body,
+button,
+input,
+select,
+textarea,
+.app {
+  font-family: var(--vg-font-ar-body);
+}
+/* العناوين العربية الكبرى: Rakkas — وزن 400 فقط، line-height:1.2 */
+h1,
+h2,
+.cl-title,
+.page-heading h1,
+.ck-cmd-title h1,
+.formal-auth h1,
+.formal-register-form .page-heading h1,
+.library-header h1,
+.vg-path-heading h1,
+.sa-title {
+  font-family: var(--vg-font-ar-display);
+  font-weight: 400;
+  line-height: 1.2;
+}
+h3,
+h4 {
+  font-family: var(--vg-font-ar-body);
+  font-weight: 600;
+}
+/* الشعار الإنجليزي */
+.vg-wordmark-text,
+.vg-wordmark b,
+.vg-wordmark span > b {
+  font-family: var(--vg-font-en-logo);
+  letter-spacing: .04em;
+}
+/* HUD والأرقام التقنية */
+.cl-tag,
+.clk-core b,
+.clk-core small,
+.clk-meta,
+.cl-trust i,
+.cb-bits span,
+.ck-eyebrow,
+.ck-pill2,
+.vg-wordmark small,
+.ck-step-pts,
+.vg-metric-chip b,
+.ck-cmd-stats b {
+  font-family: var(--vg-font-en-tech);
+}
+/* الطرفية والكود */
+code,
+pre,
+kbd,
+samp,
+.code-float code,
+.room-code strong,
+.rich-code,
+[class*="terminal"],
+[class*="mono"] {
+  font-family: var(--vg-font-en-mono);
+}
+/* النص الإنجليزي العادي */
+[lang="en"],
+:lang(en),
+.en-body {
+  font-family: var(--vg-font-en-body);
+}
+
 /* ── 1) الوضع الداكن (الافتراضي) ─────────────────────────────────── */
 :root,
 html[data-theme="dark"],

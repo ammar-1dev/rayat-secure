@@ -31,7 +31,7 @@ html[data-theme=light] .learner-page .rich-text span[data-authored-color]{color:
 .learner-page .lab-map-panel,.learner-page .lab-help-panel{scroll-margin-top:20px}.app:has(.learner-page) .toasts{bottom:110px}.app .learner-page .r6-study-layout>.lab-help-panel{border-top-color:var(--learn-cyan)}
 /* Single place for login's wait time: its disabled action button, with no washed-out opacity. */
 .app .auth-form .login-submit.is-counting{opacity:1;background:#183c58;border-color:#247498;color:#fff0c4;cursor:wait;justify-content:center;gap:12px;font-size:14px;min-height:52px;box-shadow:none;pointer-events:none}
-.app .auth-form .login-submit.is-counting bdi{font:600 24px/1.3 'Space Grotesk',monospace;color:#ffda78;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.app .auth-form .login-submit.is-counting bdi{font: 600 24px/1.3 var(--vg-font-en-tech);color:#ffda78;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .app .auth-form .login-submit.is-counting svg{color:#ffda78}.app .auth-form .login-retry-note{color:#294b62;font-size:12px;line-height:1.9;padding:5px 0;text-align:center;margin:0}
 .app .student-identity-locked{padding:27px 28px;border:1px solid var(--border);border-inline-start:3px solid var(--learn-cyan);border-radius:29px 5px 29px 5px;background:var(--surface)}
 .student-identity-locked>svg{color:var(--learn-cyan)}.student-identity-locked h2{font-size:21px;color:var(--learn-blue)}.student-identity-locked p{line-height:2;color:var(--muted)}.app .appearance .page-heading h1,.app .appearance h2{color:var(--learn-blue)}

@@ -98,7 +98,7 @@ html[data-theme=light] .vg-hero-scene-globe { mix-blend-mode: multiply; opacity:
 }
 .vg-energy-pill {
   display: inline-flex; align-items: center; gap: 4px;
-  font: 600 10px 'Space Grotesk', sans-serif;
+  font: 600 10px var(--vg-font-en-tech);
   letter-spacing: 1px;
   color: var(--vg-violet);
   padding-inline-start: 8px;
@@ -134,7 +134,7 @@ html[data-theme=light] .vg-hero-r17 h1 em { -webkit-text-fill-color: transparent
   transition: transform .25s var(--r17-ease), border-color .25s;
 }
 .vg-metric-chip:hover { transform: translateY(-2px); border-color: var(--r17-ring); }
-.vg-metric-chip b { font: 600 19px 'Space Grotesk', sans-serif; color: var(--vg-text); letter-spacing: .5px; }
+.vg-metric-chip b { font: 600 19px var(--vg-font-en-tech); color: var(--vg-text); letter-spacing: .5px; }
 .vg-stat-safe { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: color-mix(in srgb, var(--vg-accent) 80%, var(--vg-text)); }
 .vg-hero-cue {
   position: absolute; bottom: 22px; inset-inline-start: 50%; translate: -50% 0;
@@ -147,7 +147,7 @@ html[data-theme=light] .vg-hero-r17 h1 em { -webkit-text-fill-color: transparent
   animation: r17-cue 2.6s var(--r17-ease) infinite;
 }
 @keyframes r17-cue { 0%,100% { translate: -50% 0; opacity: .75 } 50% { translate: -50% 6px; opacity: 1 } }
-.vg-hero-coord { position: absolute; top: 22px; inset-inline-end: 26px; font: 500 9px 'Space Grotesk', sans-serif; letter-spacing: 1.6px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.vg-hero-coord { position: absolute; top: 22px; inset-inline-end: 26px; font: 500 9px var(--vg-font-en-tech); letter-spacing: 1.6px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
 
 /* ---------- صف المزايا الجديد ---------- */
 .vg-feature-r17 {
@@ -183,7 +183,7 @@ html[data-theme=light] .vg-hero-r17 h1 em { -webkit-text-fill-color: transparent
 }
 .vg-feature-r17 h3 { margin: 0 0 5px; font-size: 15px; }
 .vg-feature-r17 p { margin: 0; font-size: 12.5px; line-height: 1.85; }
-.vg-feature-index { position: absolute; top: 14px; inset-inline-end: 16px; font: 600 10px 'Space Grotesk', sans-serif; letter-spacing: 1.4px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.vg-feature-index { position: absolute; top: 14px; inset-inline-end: 16px; font: 600 10px var(--vg-font-en-tech); letter-spacing: 1.4px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
 
 /* ---------- شريط التنقل الزجاجي ---------- */
 .vg-header {
@@ -339,7 +339,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   transition: transform .3s var(--r17-ease), border-color .3s;
 }
 .stats > div:hover, .vg-learner-stats > div:hover { transform: translateY(-3px); border-color: var(--r17-ring) !important; }
-.vg-learner-stats strong, .stats strong { font: 700 26px 'Space Grotesk', sans-serif !important; letter-spacing: -.5px; }
+.vg-learner-stats strong, .stats strong { font: 700 26px var(--vg-font-en-tech) !important; letter-spacing: -.5px; }
 
 /* ---------- شارة الحالة ---------- */
 .badge, .status-badge { border-radius: 999px !important; }

@@ -37,7 +37,7 @@
 .cb-bits-l { left: 0; }
 .cb-bits span {
   position: absolute; top: -8%;
-  font: 500 11px 'Space Grotesk', monospace;
+  font: 500 11px var(--vg-font-en-tech);
   letter-spacing: 3px;
   color: #7cddd0;
   writing-mode: vertical-rl;
@@ -89,7 +89,7 @@ html[data-theme=light] .cb-bits { opacity: .12; }
 }
 .cl-tag {
   display: inline-flex; align-items: center; gap: 7px;
-  font: 500 10.5px 'Space Grotesk', monospace;
+  font: 500 10.5px var(--vg-font-en-tech);
   letter-spacing: 1.4px;
   color: #a9c8d4;
   background: transparent;          /* عائم: لا pill ولا خلفية */
@@ -228,8 +228,8 @@ html[data-theme=light] .clk-widget::before {
   box-shadow: 0 0 18px #7cddd029 inset, 0 0 26px -6px #7cddd040;
   backdrop-filter: blur(3px);
 }
-.clk-core b { font: 600 15px 'Space Grotesk', monospace; color: #d9f7f2; letter-spacing: .5px; }
-.clk-core small { font: 500 9.5px 'Space Grotesk', monospace; color: #7cddd0; letter-spacing: 1.5px; }
+.clk-core b { font: 600 15px var(--vg-font-en-tech); color: #d9f7f2; letter-spacing: .5px; }
+.clk-core small { font: 500 9.5px var(--vg-font-en-tech); color: #7cddd0; letter-spacing: 1.5px; }
 html[data-theme=light] .clk-core { background: radial-gradient(circle at 50% 35%, #eaf7f5d9, #d5ebe7a8 74%); }
 html[data-theme=light] .clk-core b { color: #0f4f4a; }
 html[data-theme=light] .clk-core small { color: #14766e; }
@@ -247,7 +247,7 @@ html[data-theme=light] .clk-secure { color: #0f5f57; }
 }
 @keyframes cl-pulse { 50% { opacity: .35; transform: scale(.82); } }
 .clk-meta {
-  font: 500 10px 'Space Grotesk', monospace;
+  font: 500 10px var(--vg-font-en-tech);
   letter-spacing: 1.2px; color: #8aa6b6; white-space: nowrap;
 }
 .clk-meta b { color: #7cddd0; }
@@ -277,7 +277,7 @@ html[data-theme=light] .topo-wrap::before {
 }
 .topo-head, .topo-foot {
   display: flex; align-items: center; gap: 8px;
-  font: 500 9.5px 'Space Grotesk', monospace;
+  font: 500 9.5px var(--vg-font-en-tech);
   letter-spacing: 1.3px; color: #8fb0be;
 }
 .topo-head b { margin-inline-start: auto; color: #7cddd0; font-weight: 600; }
@@ -389,7 +389,7 @@ html[data-theme=light] .cl-step-dot { background: #12a294; box-shadow: 0 0 10px 
 }
 .cl-trust > span:first-child { border-inline-start: 0; }
 .cl-trust > span > i {
-  font: 600 9px 'Space Grotesk', monospace;
+  font: 600 9px var(--vg-font-en-tech);
   font-style: normal; letter-spacing: 1px;
   color: #7cddd0;
   border: 0;
@@ -545,7 +545,7 @@ html[data-motion=reduced] .cl-cursor { animation: none !important; }
   background: #0b1a28a8;
 }
 .cl-trust > span > i {
-  font: 600 9px 'Space Grotesk', monospace;
+  font: 600 9px var(--vg-font-en-tech);
   font-style: normal; letter-spacing: 1px;
   color: #7cddd0;
   border: 1px solid #7cddd03d;
@@ -723,7 +723,7 @@ html[data-theme=light] .cl .cl-trust > span { border-inline-start-color: #14766e
   background: #7cddd00a;
 }
 .cl .vg-hero-metrics > .vg-metric-chip b {
-  font: 600 14px 'Space Grotesk', monospace;
+  font: 600 14px var(--vg-font-en-tech);
   color: #d9f7f2;
 }
 html[data-theme=light] .cl .vg-hero-metrics > .vg-metric-chip { border-color: #14766e26; background: #14766e0a; }
@@ -916,7 +916,7 @@ html[data-theme=light] .cl .cl-card:hover h3 { color: #0b3a34; text-shadow: none
 .cl .cl-card .vg-feature-index {
   transition: color .25s ease, text-shadow .25s ease;
   color: #63808f;
-  font: 600 11px 'Space Grotesk', monospace;
+  font: 600 11px var(--vg-font-en-tech);
   letter-spacing: .12em;
 }
 .cl .cl-card:hover .vg-feature-index {
@@ -2682,7 +2682,7 @@ html[data-theme=light] .auth-form::before {
   gap: 7px;
   margin: 0 0 12px;
   padding: 5px 11px;
-  font: 600 9.5px/1 'Space Grotesk', monospace;
+  font: 600 9.5px/1 var(--vg-font-en-tech);
   letter-spacing: 1.5px;
   color: #0B192C;
   background: rgba(0,168,168,.10);
@@ -2731,7 +2731,7 @@ html:not([data-theme=light]) .login-secure-badge b { color: #7cddd0; }
 .pwd-bar.lvl-2::before { transform: scaleX(.52); background: #F59E0B; box-shadow: 0 0 6px rgba(245,158,11,.45); }
 .pwd-bar.lvl-3::before { transform: scaleX(.76); background: #84CC16; box-shadow: 0 0 6px rgba(132,204,22,.45); }
 .pwd-bar.lvl-4::before { transform: scaleX(1);   background: #22C55E; box-shadow: 0 0 8px rgba(34,197,94,.55); }
-.pwd-hint { font: 600 9px/1 'Space Grotesk', monospace; letter-spacing: .8px; color: #64748B; white-space: nowrap; }
+.pwd-hint { font: 600 9px/1 var(--vg-font-en-tech); letter-spacing: .8px; color: #64748B; white-space: nowrap; }
 
 /* ── 3 · تركيز الحقول: حد تركوازي متوهج ───────────────────── */
 html[data-theme=light] .auth-form .vg-access-field:focus-within > div {
@@ -7697,11 +7697,11 @@ html[data-theme=light] .r8-catalog.cockpit .ck-topglass .ck-cmd-reset { backgrou
 /* ── 5 · النقاط بخط جدولي + شارة live ── */
 .ck-fame .ck-ptsrow { display: inline-flex; align-items: baseline; gap: 3px; position: relative; }
 .r8-catalog.cockpit .ck-step .ck-step-pts {
-  font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace !important;
+  font-family: var(--vg-font-en-mono) !important;
   letter-spacing: .4px;
 }
 .ck-fame .ck-ptlbl {
-  font-family: ui-monospace, monospace; font-size: 6px; letter-spacing: .8px;
+  font-family: var(--vg-font-en-mono); font-size: 6px; letter-spacing: .8px;
   color: #64748B; text-transform: lowercase; font-weight: 600;
 }
 .ck-fame .ck-live {

@@ -1081,7 +1081,7 @@ body.light .app .lx-read-btn.is-done:disabled{
   letter-spacing:.2px;
 }
 .vg-recovery-ref b{
-  display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;
+  display:inline-block;font-family: var(--vg-font-en-mono);
   font-size:12px;padding:3px 9px;border-radius:7px;margin-inline-start:4px;
   background:rgba(34,211,238,.08);color:#0A7D90;
   border:1px solid rgba(34,211,238,.22);
@@ -1401,7 +1401,7 @@ body.light .app .vg-recovery-btn-ghost:hover{
 }
 .app .r8-assessment-active .exam-timer-label{font-size:10.5px;font-weight:700;color:#8FA3BF;letter-spacing:.4px}
 .app .r8-assessment-active .exam-timer-digits{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  font-family: var(--vg-font-en-mono);
   font-size:23px!important;font-weight:800!important;line-height:1;
   letter-spacing:1.5px;color:#8FF3FF;
   text-shadow:0 0 16px rgba(34,211,238,.85),0 0 40px rgba(34,211,238,.35);
@@ -1496,7 +1496,7 @@ body.light .app .vg-recovery-btn-ghost:hover{
   backdrop-filter:blur(16px) saturate(130%);
   border-top:1px solid rgba(34,211,238,.22);
   box-shadow:0 -14px 40px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.04);
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-family: var(--vg-font-en-mono);
   font-size:10.5px;letter-spacing:.9px;color:#8FA3BF;
 }
 .exam-hud-chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
@@ -1612,7 +1612,7 @@ body.light .exam-hud-sep{background:rgba(10,148,168,.2)}
 /* ═══ 17.4.49-fix — HUD RTL (SECURE يمينًا) + أزرار التنقل تظهر كاملة ═══ */
 .exam-hud{direction:ltr}                 /* الترتيب بصريًا: SECURE → TIME → ANTICHEAT (يمين→يسار) */
 .exam-hud-chip.is-secure,.exam-hud-chip.is-time,.exam-hud-chip.is-anticheat,.exam-hud-chip.is-progress{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-family: var(--vg-font-en-mono);
   direction:ltr;unicode-bidi:isolate;
 }
 /* مساحة سفلية كافية فوق HUD */

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جرد خطوط منصة RayatSecure</title>
+<style>
+  :root{
+    --bg:#0B1120;--surface:#1A2332;--surface2:#22324A;--text:#E6EEF8;--muted:#9FB1C7;
+    --accent:#22D3EE;--line:rgba(150,170,190,.28);--gold:#FCD34D;--green:#5EEAD4;--rose:#FF9DB0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8;padding:28px 32px 60px}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;background:var(--surface)}
+  td code{background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:12px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+  .tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);margin-inline-start:6px}
+  .tag.core{color:var(--green);border-color:var(--green)}
+  .tag.word{color:var(--gold);border-color:var(--gold)}
+  .tag.tech{color:var(--accent);border-color:var(--accent)}
+  .tag.fallback{color:var(--muted)}
+  .sample-ar{font-size:28px;line-height:1.7;margin:8px 0 2px}
+  .sample-meta{font-size:12px;color:var(--muted)}
+  .row{display:grid;grid-template-columns:180px 1fr;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .row:last-child{border:0}
+  .row b{color:var(--muted);font-weight:600;font-size:12px}
+  .warn{background:rgba(252,211,77,.08);border:1px solid rgba(252,211,77,.35);border-radius:10px;padding:12px 16px;font-size:13px;margin:12px 0}
+  .ok{background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.3);border-radius:10px;padding:12px 16px;font-size:13px;margin:12px 0}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+  .steps li{counter-increment:s;position:relative;padding:10px 44px 10px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .steps li:before{content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--surface2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .steps li:last-child{border:0}
+  pre{background:#0E1626;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:12px;direction:ltr;text-align:left;line-height:1.7}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .big{font-size:15px}
+</style>
+</head>
+<body>
+
+<h1>جرد الخطوط الكاملة — منصة RayatSecure</h1>
+<div class="sub">استُخرج من المصدر المباشر (<code dir="ltr">frontend/src/fonts/</code> + <code dir="ltr">@font-face</code>) — الإصدار 17.4.48 · كل الخطوط محلية 100% (لا Google Fonts ولا CDN)</div>
+
+<h2>① الخطوط الأربعة المستخدمة فعليًا</h2>
+
+<div class="card">
+  <div class="sample-ar" style="font-family:'Segoe UI',Tahoma,sans-serif;font-size:16px">هذا النموذج يعرض خط نظامك فقط — الخطوط الفعلية أدناه</div>
+  <div class="sample-meta">لأن هذه المعاينة لا تحمل ملفات الخط، سترى أدناه الاستخدام والأحجام والاستبدال. داخل المنصة الحقيقية تعمل الخطوط كما هو موصوف.</div>
+</div>
+
+<table>
+  <tr><th>#</th><th>اسم العائلة في CSS</th><th>الأصل</th><th>الأوزان</th><th>الحجم</th><th>الملفات</th><th>الدور</th></tr>
+  <tr>
+    <td>1</td>
+    <td><code>'RayatSecure Arabic'</code><span class="tag core">أساسي</span></td>
+    <td>IBM Plex Sans Arabic (OFL 1.1) — نسخة محلية محسّنة، أُعيد تسميتها احترامًا للاسم المحجوز</td>
+    <td>400 / 500 / 600 / 700</td>
+    <td>280 KB (4×woff2)</td>
+    <td><code dir="ltr">ibm-arabic-0..3.woff2</code> + <code dir="ltr">.ttf</code> احتياطي</td>
+    <td>كل النص العربي في الموقع: العناوين، الفقرات، الأزرار، الحقول، الشعارات</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><code>'Space Grotesk'</code><span class="tag tech">تقني</span></td>
+    <td>Space Grotesk (OFL)</td>
+    <td>300 – 700 (variable)</td>
+    <td>48 KB (woff2)</td>
+    <td><code dir="ltr">SpaceGrotesk.woff2</code> + <code dir="ltr">.ttf</code></td>
+    <td>العناصر التقنية/Latin: شريط الحالة، الساعة، LATENCY، HUD، الشارات الرقمية، eyebrows</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><code>'Sora Wordmark'</code><span class="tag word">شعار</span></td>
+    <td>Sora (OFL)</td>
+    <td>100 – 800 (variable)</td>
+    <td>52 KB (woff2)</td>
+    <td><code dir="ltr">Sora.woff2</code></td>
+    <td>نص الشعار <b>RayatSecure</b> في الهيدر والفوتر فقط (<code dir="ltr">.vg-wordmark-text</code>)</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><code>ui-monospace</code> + السلسلة<span class="tag fallback">نظامي</span></td>
+    <td>خط نظام المتصفح (SFMono/Menlo/Consolas)</td>
+    <td>—</td>
+    <td>0 KB</td>
+    <td>لا ملف — يُستخدم مباشرة من النظام</td>
+    <td>الأكواد، الأرقام التقنية، الأرقام الجامعية <code dir="ltr">dir="ltr"</code>، نقاط التجارب</td>
+  </tr>
+</table>
+
+<div class="warn">
+  <b>ملاحظة مهمة عن <code dir="ltr">'JetBrains Mono'</code>:</b> مذكور في <code dir="ltr">cyberlanding.css:7700</code> ضمن سلسلة احتياطية،
+  لكن <b>ملفه غير مضمّن</b> في المشروع — فيقع فورًا على <code dir="ltr">SFMono-Regular</code> ثم <code dir="ltr">ui-monospace</code>.
+  أي أنه لا يظهر أبدًا. إما تضيفه أو تحذفه من السلسلة.
+</div>
+
+<div class="ok">
+  <b>بحث تأكيد:</b> لا يوجد أي <code dir="ltr">@import url(fonts.googleapis…)</code> ولا <code dir="ltr">&lt;link&gt;</code> لـ gstatic.
+  كل الخطوط تُخدم من الخادم نفسه، فلا طلب خارجي ولا تتبع.
+</div>
+
+<h2>② أي خط يُستخدم أين (بالتفصيل)</h2>
+
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:14px;color:var(--green)">RayatSecure Arabic (11 تعريفًا صريحًا)</h3>
+    <div class="row"><b>الجذر</b><span><code dir="ltr">:root{font-family:'RayatSecure Arabic','Segoe UI',Tahoma,sans-serif}</code> — styles.css:2 + formal.css:7</span></div>
+    <div class="row"><b>العناوين</b><span>h1–h4 ترث الجذر تلقائيًا (لا تعريف خاص)</span></div>
+    <div class="row"><b>الأزرار والحقول</b><span><code dir="ltr">button,input,select,textarea{font:inherit}</code></span></div>
+    <div class="row"><b>حقول الدخول</b><span><code dir="ltr">'Space Grotesk','RayatSecure Arabic',sans-serif</code> — الحقل يفضّل Space Grotesk للأحرف اللاتينية ويسقط للعربية</span></div>
+    <div class="row"><b>النصوص الطويلة</b><span><code dir="ltr">.prose</code>، <code dir="ltr">.rich-text</code> — ترث الجذر</span></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:14px;color:var(--accent)">Space Grotesk (33 استخدامًا)</h3>
+    <div class="row"><b>شريط الحالة</b><span><code dir="ltr">.cl-tag</code>، <code dir="ltr">.clk-meta</code> — LATENCY / SYSTEM STATUS</span></div>
+    <div class="row"><b>الساعة</b><span><code dir="ltr">.clk-core b</code>، <code dir="ltr">.clk-core small</code></span></div>
+    <div class="row"><b>HUD وعدادات</b><span><code dir="ltr">.cb-bits</code>، <code dir="ltr">.cl-trust i</code> — أرقام 01/02/03</span></div>
+    <div class="row"><b>شارات الفلترة</b><span><code dir="ltr">.ck-pill2</code>، <code dir="ltr">.ck-eyebrow</code></span></div>
+    <div class="row"><b>الشعار الفرعي</b><span><code dir="ltr">.vg-wordmark small</code></span></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:14px;color:var(--gold)">Sora Wordmark (استخدامان)</h3>
+    <div class="row"><b>الهيدر</b><span><code dir="ltr">.vg-wordmark-text</code> — "RayatSecure"</span></div>
+    <div class="row"><b>الفوتر</b><span>نفس الصنف في تذييل الصفحة</span></div>
+    <div class="row"><b>السلسلة</b><span><code dir="ltr">'Sora Wordmark','Sora','Space Grotesk','Segoe UI',sans-serif</code></span></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:14px;color:var(--muted)">ui-monospace (23 استخدامًا)</h3>
+    <div class="row"><b>الأكواد</b><span><code dir="ltr">.code-float code</code>، <code dir="ltr">.room-code strong</code></span></div>
+    <div class="row"><b>الأرقام التقنية</b><span><code dir="ltr">.attempt-bar b</code>، <code dir="ltr">.ck-step-pts</code></span></div>
+    <div class="row"><b>الشاشات التقنية</b><span><code dir="ltr">security-alert.css</code>، <code dir="ltr">cyberloader.css</code>، <code dir="ltr">lxp3.css</code></span></div>
+  </div>
+</div>
+
+<h2>③ كيف تغيّر أي خط — الطريقة العملية</h2>
+<ol class="steps">
+  <li><b>استبدال الخط العربي (الأكثر تأثيرًا):</b> ضع ملفك الجديد في <code dir="ltr">frontend/src/fonts/</code> بأربعة أوزان (regular/medium/semibold/bold) بصيغة woff2، ثم عدّل <code dir="ltr">fonts.css</code> فقط — لا تلمس أي ملف آخر.</li>
+  <li><b>استبدال خط الشعار:</b> استبدل <code dir="ltr">Sora.woff2</code> بملف بنفس الاسم (أو عدّل السطر 1-6 في <code dir="ltr">r18.css</code>).</li>
+  <li><b>استبدال الخط التقني:</b> استبدل <code dir="ltr">SpaceGrotesk.woff2</code> أو عدّل <code dir="ltr">formal.css:3</code>.</li>
+  <li><b>خطوط الأرقام/المونو:</b> عدّلت 23 قاعدة — الأفضل إضافة <code dir="ltr">@font-face</code> جديدة بنفس اسم <code dir="ltr">ui-monospace</code> أو إضافة عائلة مخصصة واستبدالها بـ grep شامل.</li>
+  <li><b>تحقّق:</b> <code dir="ltr">npx tsc -b &amp;&amp; npx vite build</code> ثم افحص <code dir="ltr">dist/assets/*.woff2</code> لتأكيد أن الملفات الجديدة خرجت.</li>
+</ol>
+
+<h2>④ سكربت جاهز لتغيير الخط العربي كاملًا بضربة واحدة</h2>
+<p style="font-size:13px;color:var(--muted)">مثال: استبدال الخط الحالي بـ <b>Cairo</b> (أو أي خط OFL). عدّل <code dir="ltr">frontend/src/fonts.css</code> فقط:</p>
+<pre>/* fonts.css — استبدال الخط العربي كاملًا */
+@font-face {
+  font-family: 'RayatSecure Arabic';   /* اترك الاسم كما هو — 11 قاعدة تعتمد عليه */
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/cairo-0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/cairo-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/cairo-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/cairo-3.woff2) format('woff2');
+}</pre>
+
+<div class="ok">
+  <b>نصيحة:</b> اترك اسم العائلة <code dir="ltr">'RayatSecure Arabic'</code> كما هو — يُستخدم في 11 موضعًا ويتكرر في
+  <code dir="ltr">formal.css</code> و<code dir="ltr">styles.css</code>. تغيير الاسم يتطلب 11 تعديلًا متزامنًا، بينما تغيير
+  <code dir="ltr">src</code> فقط في <code dir="ltr">fonts.css</code> يكفي لتبديل الشكل كله.
+</div>
+
+<h2>⑤ مشاكل جوهرية يجب معالجتها عند تغيير الخط</h2>
+<div class="warn">
+  <b>1. التحميل المسبق (Preload) مثبّت على أسماء ملفات قديمة:</b> <code dir="ltr">index.html:6-7</code> يحمّل
+  <code dir="ltr">ibm-arabic-0.woff2</code> و<code dir="ltr">-2.woff2</code> بأسماء صريحة. عند تغيير الخط
+  <b>يجب تحديث هذين السطرين</b> وإلا سيُحمّل ملفان غير موجودين في كل زيارة (تحذير في الكونسول + إبطاء).
+</div>
+<div class="warn">
+  <b>2. الوزنان 300 و 800 غير معرّفين:</b> الخط الحالي يعرّف 400/500/600/700 فقط، لكن CSS يستخدم
+  <code dir="ltr">font-weight:300</code> في <code dir="ltr">Space Grotesk</code> و<code dir="ltr">font-weight:800</code> في
+  <code dir="ltr">Sora</code>. المتصفح يُخمّن الأقرب (400/700). عند توفير خط جديد، أضف الأوزان المستخدمة فعليًا.
+</div>
+<div class="warn">
+  <b>3. <code dir="ltr">font-synthesis:none</code> مفعّل:</b> في <code dir="ltr">styles.css:2</code> و<code dir="ltr">formal.css:7</code>.
+  يعني أن المتصفح <b>لن يصنع</b> وزنًا زائفًا. إن لم يكن وزن الخط الجديد موجودًا، سيظهر النص بنفس سمك 400 حتى لو طلبت 700.
+</div>
+<div class="ok">
+  <b>4. الترخيص:</b> اترك ملف <code dir="ltr">LICENSE.txt</code> و<code dir="ltr">DERIVATIVE-NOTICE.txt</code> كما هما حتى تثبت
+  أن الخط الجديد OFL. أي خط آخر يجب أن يوثِّق ترخيصه في <code dir="ltr">frontend/src/fonts/</code>.
+</div>
+
+<h2>⑥ إحصاء سريع</h2>
+<table>
+  <tr><th>المقياس</th><th>القيمة</th></tr>
+  <tr><td>ملفات الخطوط في <code dir="ltr">src/fonts/</code></td><td>14 ملفًا (6 woff2 + 5 ttf + 3 نصوص ترخيص/تنبيه)</td></tr>
+  <tr><td>الحجم الكلي لخطوط woff2 (المشحونة فعلًا)</td><td>380 KB (RayatSecure Arabic 280 + Space Grotesk 48 + Sora 52)</td></tr>
+  <tr><td>الحجم الكلي لخطوط ttf (احتياطي)</td><td>~1.03 MB — غير مشحونة في <code dir="ltr">dist</code></td></tr>
+  <tr><td>عدد <code dir="ltr">@font-face</code> المعرّفة</td><td>6 (4 عربية + 1 تقني + 1 شعار)</td></tr>
+  <tr><td>عدد قواعد <code dir="ltr">font-family</code> في CSS</td><td>~69 قاعدة موزعة على 30 ملفًا</td></tr>
+  <tr><td>خطوط خارجية</td><td><b>صفر</b></td></tr>
+</table>
+
+</body>
+</html>

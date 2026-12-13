@@ -139,7 +139,7 @@
 .r10-group-card{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 13px;border:1px solid color-mix(in srgb,var(--r10-blue) 52%,var(--border));border-radius:var(--r10-radius);background:linear-gradient(130deg,color-mix(in srgb,var(--r10-blue) 6%,var(--surface)),var(--surface));position:relative;min-height:106px}
 .r10-group-card::before{content:'';position:absolute;top:-1px;inset-inline-start:18px;width:48px;height:2px;background:var(--r10-blue);box-shadow:0 0 9px color-mix(in srgb,var(--r10-blue) 25%,transparent)}
 .r10-group-symbol{width:46px;min-width:46px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-inline-end:1px solid var(--border);color:var(--r10-blue)}
-.r10-group-symbol>span{font:600 15px 'Space Grotesk',sans-serif;color:var(--text)}
+.r10-group-symbol>span{font: 600 15px var(--vg-font-en-tech);color:var(--text)}
 .r10-group-card-main{flex:1;min-width:0;overflow-wrap:anywhere}
 .app .r10-group-card h2{font-size:13.5px;line-height:1.7;margin:0 0 5px}
 .app .r10-group-card p{font-size:11px;line-height:1.6;margin:0}

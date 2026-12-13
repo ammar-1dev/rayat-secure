@@ -1,28 +1,198 @@
+/* ════════════════════════════════════════════════════════════════════
+   RayatSecure 17.4.49 — Typography System (local, offline-ready)
+   --------------------------------------------------------------------
+   كل ملفات الخط محلية في src/fonts/ — لا Google Fonts ولا CDN وقت التشغيل.
+   المصادر الأصلية: Google Fonts (OFL 1.1) — التفاصيل في fonts/CREDITS.md
+   ├─ عربي: Rakkas (عناوين) · El Messiri (نص/واجهة)
+   ├─ لاتيني: Michroma (شعار/عناوين إنجليزية) · Rajdhani (HUD تقني)
+   │           Share Tech Mono (طرفية/كود) · Inter (نص إنجليزي عادي)
+   الاستخدام في CSS عبر متغيرات tokens.css:
+     var(--vg-font-ar-display) · var(--vg-font-ar-body)
+     var(--vg-font-en-logo)    · var(--vg-font-en-tech)
+     var(--vg-font-en-mono)    · var(--vg-font-en-body)
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) Rakkas — عناوين الهيرو والأقسام (وزن 400 فقط) ───────────── */
+@font-face {
+  font-family: 'Rakkas';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/rakkas-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Rakkas';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/rakkas-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F,
+                 U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/* ── 2) El Messiri — النص والواجهة العربية (400 · 600 · 700) ─────── */
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/elmessiri-400-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/elmessiri-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/elmessiri-600-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/elmessiri-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/elmessiri-700-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/elmessiri-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+
+/* ── 3) Michroma — الشعار والعناوين الإنجليزية البارزة ──────────── */
+@font-face {
+  font-family: 'Michroma';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/michroma-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+
+/* ── 4) Rajdhani — HUD والأرقام التقنية (500 · 700) ─────────────── */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/rajdhani-500.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/rajdhani-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+
+/* ── 5) Share Tech Mono — النصوص الطرفية/الكود ──────────────────── */
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/share-tech-mono.woff2) format('woff2');
+  unicode-range: U+0000-00FF;
+}
+
+/* ── 6) Inter — النص الإنجليزي العادي (400 · 600) ───────────────── */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/inter-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/inter-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+}
+
+/* ── 7) جسر التوافق: العائلات القديمة تشير للخطوط الجديدة ──────────
+   بذلك تعمل 69 قاعدة CSS قديمة تلقائيًا دون لمسها، ثم نستبدلها
+   تدريجيًا بمتغيرات --vg-font-* في tokens.css.                    */
 @font-face {
   font-family: 'RayatSecure Arabic';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-0.woff2) format('woff2');
+  src: url(./fonts/elmessiri-400-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
   font-family: 'RayatSecure Arabic';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-1.woff2) format('woff2');
+  src: url(./fonts/elmessiri-400-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
   font-family: 'RayatSecure Arabic';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-2.woff2) format('woff2');
+  src: url(./fonts/elmessiri-600-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
   font-family: 'RayatSecure Arabic';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-3.woff2) format('woff2');
+  src: url(./fonts/elmessiri-700-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(./fonts/rajdhani-500.woff2) format('woff2');
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: 'Sora Wordmark';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(./fonts/michroma-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF;
 }

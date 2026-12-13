@@ -157,7 +157,7 @@
 /* التسمية */
 .vg-cl-label {
   margin: 0;
-  font: 500 11px/1.6 'Space Grotesk', 'RayatSecure Arabic', monospace;
+  font: 500 11px/1.6 var(--vg-font-en-tech), var(--vg-font-ar-body);
   letter-spacing: 1.6px;
   color: color-mix(in srgb, var(--cl-cyan) 75%, #fff 25%);
   text-align: center;
@@ -399,7 +399,7 @@ html[data-theme=dark] .vg-sk-row {
 /* سطر طرفية تقني: خط أحادي المسافة + مؤشر وميض _ بدل النقاط المتحركة */
 .vg-cl-label.vg-cl-term {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  font-family: var(--vg-font-en-mono);
   font-size: 13px; letter-spacing: .2px;
   direction: rtl;
 }

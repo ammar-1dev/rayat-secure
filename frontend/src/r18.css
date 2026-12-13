@@ -1,9 +1,4 @@
-@font-face{
-  font-family:'Sora Wordmark';
-  src:url('./fonts/Sora.woff2') format('woff2');
-  font-weight:100 800;
-  font-display:swap;
-}
+/* 17.4.49: يُعرَّف في fonts.css عبر Michroma */
 
 /* ============================================================
    Rayat mark layer (r18.css)
@@ -72,7 +67,7 @@ html[data-theme=light] .vg-brand-mark {
   align-items: baseline;
   direction: ltr;
   unicode-bidi: isolate;
-  font-family: 'Sora Wordmark', 'Sora', 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-family: var(--vg-font-en-logo);
   font-size: 23px;
   line-height: 1;
   letter-spacing: -.2px;
