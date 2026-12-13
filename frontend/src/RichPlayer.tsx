@@ -10,7 +10,8 @@ import { RichText } from "./RichText";
 import { BilingualText, useContentLanguage } from "./Bilingual";
 import { focusContentBlock, contentText, completedBlockCount, pendingReadingBlocks } from "./lessonLayout";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Download, Play, Video } from "lucide-react";
+import { Check, CheckCircle2, Download, Play, Video, LoaderCircle } from "lucide-react";
+import { useToasts } from "./QuizToasts";
 import { api, download } from "./api";
 import { useAction, Field, ErrorBox } from "./ui";
 export function RichLesson({
@@ -296,6 +297,9 @@ function VerifiedVideo({
     live = useRef(true);
   const [hasStarted,setHasStarted]=useState(false),[playing,setPlaying]=useState(false);
   const [checkpointNotice, setCheckpointNotice] = useState("");
+  /* 17.4.56 — تحقق inline (لا منتظر عام)، وتنبيه ذاتي الإخفاء بدل رسالة عالقة */
+  const [checking, setChecking] = useState(false);
+  const { push: toast, toasts } = useToasts(3000);
   const [error, setError] = useState(""),
     [watched, setWatched] = useState(initialWatched || 0),
     [checkpoint, setCheckpoint] = useState<any>(null),
@@ -484,77 +488,118 @@ function VerifiedVideo({
         تشغيل بسرعة طبيعية؛ يُوقَف التقدم عند سؤال الفيديو. الخادم يتحقق من
         الزمن، ولا يمكنه إثبات الانتباه البشري.
       </small>
+      {/* 17.4.56 — السؤال كتراكب زجاجي فوق الفيديو (Netflix-style) */}
       {checkpoint && !disabled && (
-        <form
-          className="checkpoint-question"
-          data-checkpoint-id={checkpoint.id}
-          tabIndex={-1}
-          role="region"
-          aria-label="سؤال الفيديو"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(async () => {
-              await busyBeat.current;
-              await beat();
-              const x = await api(
-                root + "/checkpoints/" + checkpoint.id,
-                "POST",
-                { optionIds: selected },
-              );
-              if (!x.correct) {
-                setError("الإجابة غير صحيحة؛ حاول مجددًا.");
-                return;
+        <div className="video-quiz-overlay" role="presentation">
+          <form
+            className="checkpoint-question vq-card"
+            data-checkpoint-id={checkpoint.id}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="سؤال الفيديو"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (checking || !selected.length) return;
+              setChecking(true);
+              try {
+                await busyBeat.current;
+                await beat();
+                const x = await api(root + "/checkpoints/" + checkpoint.id, "POST", { optionIds: selected });
+                if (!x.correct) {
+                  setError("");
+                  toast("الإجابة غير صحيحة — راجع الخيارات وحاول مجددًا.", "error", 3000);
+                  return;
+                }
+                setPassed((p) => (p.includes(checkpoint.id) ? p : [...p, checkpoint.id]));
+                setError("");
+                setCheckpointNotice("إجابة صحيحة — يستمر الفيديو تلقائيًا.");
+                toast("إجابة صحيحة ✓", "success", 2200);
+                resumeRequested.current = true;
+                setCheckpoint(null);
+                setSelected([]);
+                onChange();
+              } catch (err) {
+                toast((err as Error).message || "تعذر التحقق من الإجابة.", "error", 3000);
+              } finally {
+                setChecking(false);   // finally: لا دوّار عالق
               }
-              setPassed((p) => p.includes(checkpoint.id) ? p : [...p, checkpoint.id]);
-              setError("");
-              setCheckpointNotice("إجابة صحيحة — يستمر الفيديو تلقائيًا.");
-              resumeRequested.current = true;
-              setCheckpoint(null);
-              setSelected([]);
-              onChange();
-            });
-          }}
-        >
-          <>
-              <span className="badge">
+            }}
+          >
+            <header className="vq-head">
+              <span className="vq-badge">
                 سؤال الفيديو · {checkpoint.points} نقطة
               </span>
-              <h3>{checkpoint.question.text}</h3>
-              {String(checkpoint.question.textAr||'').trim()&&<p className="checkpoint-ar" dir="rtl" lang="ar">{checkpoint.question.textAr}</p>}
-              {checkpoint.question.type === "MultipleChoice" && (
-                <p>اختر جميع الإجابات الصحيحة.</p>
+              {checking && (
+                <span className="vq-inline" role="status" aria-live="polite">
+                  <LoaderCircle size={13} className="vq-spin" aria-hidden="true" />
+                  جاري التحقق…
+                </span>
               )}
-              {checkpoint.question.options.map((o: any) => (
-                <label className="answer-option" key={o.id}>
-                  <input
-                    required={checkpoint.question.type !== "MultipleChoice"}
-                    type={
-                      checkpoint.question.type === "MultipleChoice"
-                        ? "checkbox"
-                        : "radio"
-                    }
-                    name={checkpoint.id}
-                    checked={selected.includes(o.id)}
-                    onChange={(e) =>
-                      setSelected((a) =>
-                        checkpoint.question.type === "MultipleChoice"
-                          ? e.target.checked
-                            ? [...a, o.id]
-                            : a.filter((id) => id !== o.id)
-                          : [o.id],
-                      )
-                    }
-                  />
-                  <span>{checkpoint.question.type==='TrueFalse'?({True:'✔ صحيح',False:'✘ خطأ'} as any)[String(o.text).trim()]||o.text:<>{o.text}{String(o.textAr||'').trim()&&<><br/><span className="option-ar" dir="rtl" lang="ar">{o.textAr}</span></>}</>}</span>
-                </label>
-              ))}
-              <button className="primary" disabled={busy || !selected.length}>
-                تحقق من الإجابة
+            </header>
+            <h3>{checkpoint.question.text}</h3>
+            {String(checkpoint.question.textAr || "").trim() && (
+              <p className="checkpoint-ar" dir="rtl" lang="ar">
+                {checkpoint.question.textAr}
+              </p>
+            )}
+            {checkpoint.question.type === "MultipleChoice" && <p>اختر جميع الإجابات الصحيحة.</p>}
+            <div className="vq-options">
+              {checkpoint.question.options.map((o: any) => {
+                const on = selected.includes(o.id);
+                return (
+                  <label className={"answer-option vq-option" + (on ? " is-selected" : "")} key={o.id}>
+                    <input
+                      required={checkpoint.question.type !== "MultipleChoice"}
+                      type={checkpoint.question.type === "MultipleChoice" ? "checkbox" : "radio"}
+                      name={checkpoint.id}
+                      checked={on}
+                      onChange={(e) =>
+                        setSelected((a) =>
+                          checkpoint.question.type === "MultipleChoice"
+                            ? e.target.checked
+                              ? [...a, o.id]
+                              : a.filter((id) => id !== o.id)
+                            : [o.id],
+                        )
+                      }
+                    />
+                    <span className="vq-radio" aria-hidden="true">{on && <Check size={11} strokeWidth={3} />}</span>
+                    <span>
+                      {checkpoint.question.type === "TrueFalse" ? (
+                        ({ True: "✔ صحيح", False: "✘ خطأ" } as any)[String(o.text).trim()] || o.text
+                      ) : (
+                        <>
+                          {o.text}
+                          {String(o.textAr || "").trim() && (
+                            <>
+                              <br />
+                              <span className="option-ar" dir="rtl" lang="ar">{o.textAr}</span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <footer className="vq-foot">
+              <button className="primary vq-submit" disabled={checking || !selected.length}>
+                {checking ? (
+                  <>
+                    <LoaderCircle size={15} className="vq-spin" aria-hidden="true" /> جاري التحقق…
+                  </>
+                ) : (
+                  <>تحقق من الإجابة</>
+                )}
               </button>
-              {error && <ErrorBox text={error} />}
-          </>
-        </form>
+              <small className="vq-hint">يُوقف الفيديو عند السؤال حتى تُجيب.</small>
+            </footer>
+          </form>
+        </div>
       )}
+      {toasts}
     </div>
   );
 }
