@@ -1,7 +1,8 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {Terminal,Play,Clock3,Maximize2,Minimize2,Minus,X,Copy,RotateCcw,Check,ShieldCheck,Grip,Folder,FileText,Network,Monitor,ArrowUp,Move,ChevronLeft,LoaderCircle} from 'lucide-react';
-import {api,request} from './api';
+import {api,request,SIM_DEADLINE_MS} from './api';
+import {simulationInputState,SIM_TIMEOUT_MESSAGE} from './simulationTimeout';
 import {useCyber} from './cyber';
 import {useStudentGuide} from './StudentGuide';
 import {AssessmentGuard} from './AssessmentGuard';
@@ -26,17 +27,60 @@ export function SimulationLauncher({activity,runId,sectionId,activityId,previewS
  </div>;
 }
 export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
- const {theme}=useCyber();const [value,setValue]=useState(initial),[error,setError]=useState(''),[busy,setBusy]=useState(false),[input,setInput]=useState(''),[flag,setFlag]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('terminal'),[mobileTab,setMobileTab]=useState('workspace'),[max,setMax]=useState(false),[minimized,setMinimized]=useState(false),[split,setSplit]=useState(63),[confirming,setConfirming]=useState(false),[seconds,setSeconds]=useState(Math.ceil(initial.remainingSeconds));
+ const {theme}=useCyber();const [value,setValue]=useState(initial),[error,setError]=useState(''),[busy,setBusy]=useState(false),[input,setInput]=useState(''),[flag,setFlag]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('terminal'),[mobileTab,setMobileTab]=useState('workspace'),[max,setMax]=useState(false),[minimized,setMinimized]=useState(false),[split,setSplit]=useState(63),[confirming,setConfirming]=useState(false),[seconds,setSeconds]=useState(Math.ceil(initial.remainingSeconds)),[waitLeft,setWaitLeft]=useState<number|null>(null),[stale,setStale]=useState(false);
  const initialBounds=()=>{const w=Math.min(1220,innerWidth-48),h=Math.min(760,innerHeight-66);return fitSimulation({x:(innerWidth-w)/2,y:(innerHeight-h)/2,w,h});};
  const [bounds,setBounds]=useState<SimBounds>(initialBounds),current=useRef(initial),pending=useRef(false),mounted=useRef(true),clock=useRef({remaining:initial.remainingSeconds,local:performance.now()}),root=useRef<HTMLDivElement>(null),command=useRef<HTMLTextAreaElement>(null),terminal=useRef<HTMLDivElement>(null),prompt=useRef<HTMLLabelElement>(null),end=useRef<HTMLDivElement>(null),followOutput=useRef(true),historyState=useRef(emptyTerminalHistory()),expiryFetch=useRef(false),closing=useRef(false);
  const e=value.activity.environment,app=value.activity.app,closed=simulationClosed(value.status),held=!!value.attempt?.monitoring?.held,locked=closed||seconds<=0||held||!!error;
+ /* 17.4.60 — مصدر واحد لحالة الإدخال. قديمًا: readOnly={busy} دائم + disabled={locked}
+    حيث locked يتضمن !!error => خطأ واحد (حتى مهلة) يقفل الطرفية نهائيًا حتى الإغلاق. */
+ const inputGate=simulationInputState({locked:closed||seconds<=0||held,busy,stale});
  function accept(next:any){if(!mounted.current)return;current.current=next;clock.current={remaining:next.remainingSeconds,local:performance.now()};setValue(next);setSeconds(Math.ceil(next.remainingSeconds));setError('');if(simulationClosed(next.status)){setConfirming(false);onChange();}}
- async function perform(kind:string,extra:any={}){if(pending.current)return;pending.current=true;setBusy(true);try{const next=await api(`/simulations/sessions/${current.current.id}/actions`,'POST',{kind,requestId:crypto.randomUUID(),revision:current.current.revision,input:'',flag:'',...extra});accept(next);return next;}catch(e){if(mounted.current)setError((e as Error).message);return null;}finally{pending.current=false;if(mounted.current)setBusy(false);}}
- async function refreshState(){if(pending.current)return;pending.current=true;setBusy(true);try{accept(await api(`/simulations/sessions/${current.current.id}`));}catch(e){setError((e as Error).message);}finally{pending.current=false;setBusy(false);}}
+ /* 17.4.60 — انتظار محدود دائمًا:
+    - api() الآن يقطع كل /simulations/ عند 10s (SIM_DEADLINE_MS) ويرمي REQUEST_TIMEOUT
+      برسالة صريحة؛ فلا يمكن أن يعلق spinner إلى الأبد.
+    - waitLeft يعطي المستخدم عدّادًا مرئيًا بدل دوّار ثابت بلا معنى.
+    - finally يضمن إخفاء الدوّار وإعادة تفعيل الإدخال في كل المسارات. */
+ async function perform(kind:string,extra:any={}){if(pending.current)return;pending.current=true;setBusy(true);setWaitLeft(Math.ceil(SIM_DEADLINE_MS/1000));
+  const ticker=setInterval(()=>setWaitLeft(left=>left==null?null:Math.max(0,left-1)),1000);
+  try{const next=await api(`/simulations/sessions/${current.current.id}/actions`,'POST',{kind,requestId:crypto.randomUUID(),revision:current.current.revision,input:'',flag:'',...extra});accept(next);return next;}
+  catch(e){
+    const err=e as any;
+    if(mounted.current){
+      /* مهلة => التنفيذ غير مؤكد: نوقف الإرسال حتى تحديث الحالة (لا افتراض حفظ) */
+      if(err?.code==='REQUEST_TIMEOUT'){setStale(true);setError(SIM_TIMEOUT_MESSAGE);}
+      else setError(err?.message||'تعذر تنفيذ الأمر.');
+    }
+    return null;
+  }
+  finally{clearInterval(ticker);pending.current=false;if(mounted.current){setBusy(false);setWaitLeft(null);}}}
+ async function refreshState(){if(pending.current)return;pending.current=true;setBusy(true);
+  try{accept(await api(`/simulations/sessions/${current.current.id}`));setStale(false);}
+  catch(e){setError((e as Error).message);}
+  finally{pending.current=false;setBusy(false);}}
  const performRef=useRef(perform);performRef.current=perform;
+ /* 17.4.60 — نبضة صامتة منفصلة عن perform: كانت Heartbeat كل 10s تمرّ بنفس المسار
+    فتُظهر «busy» وتعطّل الإدخال وتشعل الدوّار دوريًا (وبالتصادم مع أمر المستخدم
+    كان الأمر يُهمَل بصمت لأن pending.current=true). الآن: لا تعطّل شيئًا، ولا تعيد
+    الرسم إلا بعد قبول حالة جديدة، وتتجاهل خطأها المؤقت. */
+ const beat=async()=>{
+  if(!mounted.current||pending.current||simulationClosed(current.current.status))return;
+  try{
+   const next=await api(`/simulations/sessions/${current.current.id}/actions`,'POST',{kind:'Heartbeat',requestId:crypto.randomUUID(),revision:current.current.revision});
+   if(mounted.current&&next&&next.revision>=current.current.revision)accept(next);
+  }catch{/* نبضة صامتة: لا نُفزع المستخدم بسبب انقطاع لحظي */}
+ };
+ const beatRef=useRef(beat);beatRef.current=beat;
  async function close(){if(closing.current||pending.current)return;closing.current=true;const s=current.current;if(!simulationClosed(s.status)){const next=await perform('Pause');if(!next){closing.current=false;return;}}onClose(current.current);}
  const closeRef=useRef(close);closeRef.current=close;
- useEffect(()=>{mounted.current=true;const previous=document.activeElement as HTMLElement;const pasteInput=(event:Event)=>{if(['insertFromPaste','insertFromDrop','insertFromYank'].includes((event as InputEvent).inputType)){event.preventDefault();setNotice('اللصق والإفلات إلى الطرفية غير مسموحين.');}};root.current?.addEventListener('beforeinput',pasteInput,true);requestAnimationFrame(()=>command.current?.focus());const beat=setInterval(()=>{if(!simulationClosed(current.current.status))performRef.current('Heartbeat');},10000);const count=setInterval(()=>setSeconds(simulationClosed(current.current.status)?Math.ceil(current.current.remainingSeconds):remainingSimulation(clock.current.remaining,clock.current.local,performance.now())),250);
+ useEffect(()=>{mounted.current=true;const previous=document.activeElement as HTMLElement;const pasteInput=(event:Event)=>{if(['insertFromPaste','insertFromDrop','insertFromYank'].includes((event as InputEvent).inputType)){event.preventDefault();setNotice('اللصق والإفلات إلى الطرفية غير مسموحين.');}};root.current?.addEventListener('beforeinput',pasteInput,true);requestAnimationFrame(()=>command.current?.focus());const beat=setInterval(()=>{if(!simulationClosed(current.current.status))beatRef.current();},10000);/* 17.4.60 — كان كل نبضة 250ms تستدعي setSeconds بقيمة جديدة حتى وهي ثابتة
+       (remainingSimulation تُرجع كسرًا) => إعادة رسم المحاكي كاملًا 4 مرات/ثانية.
+       الآن: تحديث الحالة فقط عند تغيّر الثواني المعروضة. */
+    const count=setInterval(()=>{
+      const next=simulationClosed(current.current.status)
+        ? Math.ceil(current.current.remainingSeconds)
+        : Math.ceil(remainingSimulation(clock.current.remaining,clock.current.local,performance.now()));
+      setSeconds(prev=>prev===next?prev:next);
+    },250);
   const pagehide=()=>{if(!simulationClosed(current.current.status))request(`/simulations/sessions/${current.current.id}/actions`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'Pause',requestId:crypto.randomUUID(),revision:current.current.revision}),keepalive:true}).catch(()=>{});};window.addEventListener('pagehide',pagehide);
   return()=>{mounted.current=false;clearInterval(beat);clearInterval(count);window.removeEventListener('pagehide',pagehide);root.current?.removeEventListener('beforeinput',pasteInput,true);if(!closing.current)pagehide();previous?.focus();};
  },[]);
@@ -57,10 +101,17 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
   const done=()=>{target.removeEventListener('pointermove',move);target.removeEventListener('pointerup',done);target.removeEventListener('pointercancel',done);};target.addEventListener('pointermove',move);target.addEventListener('pointerup',done);target.addEventListener('pointercancel',done);
  }
  function blockPaste(event:any){event.preventDefault();setNotice('اللصق والإفلات إلى مساحة التطبيق غير مسموحين؛ الكتابة والنسخ متاحان.');}
- async function copyOutput(){const text=(value.transcript||[]).map((t:any)=>(t.input?t.prompt+' '+t.input+'\n':'')+t.output).join('\n');try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(text);setNotice('نُسخت مخرجات الطرفية.');}catch{setNotice('تعذر النسخ التلقائي في هذا المتصفح. حدّد النص الظاهر ثم استخدم نسخ.');}}
+ async function copyOutput(){const text=transcript.map((t:any)=>(t.input?t.prompt+' '+t.input+'\n':'')+t.output).join('\n');try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(text);setNotice('نُسخت مخرجات الطرفية.');}catch{setNotice('تعذر النسخ التلقائي في هذا المتصفح. حدّد النص الظاهر ثم استخدم نسخ.');}}
  function focusTrap(event:React.KeyboardEvent){if(minimized)return;if(pasteKey(event)){blockPaste(event);return;}if(event.key==='Escape'){event.stopPropagation();if(confirming)setConfirming(false);else closeRef.current();return;}if(event.key==='Tab'&&event.target!==command.current){const nodes=root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex="0"]');if(!nodes?.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}
+ /* 17.4.60 — سجل الطرفية: آخر 100 سطر فقط في الـDOM.
+    الخادم يحتفظ بالسجل كاملًا (للأرشيف والتسليم)؛ نحن نحدّ العرض لمنع تضخّم العقد.
+    القص من الأقدم، وعدد الاقتصاص معلوم للمستخدم في التذييل (ليس إخفاءً صامتًا). */
+ const TERMINAL_LIMIT = 100;
+ const rawTranscript:any[]=value.transcript||[];
+ const transcript=rawTranscript.length>TERMINAL_LIMIT?rawTranscript.slice(-TERMINAL_LIMIT):rawTranscript;
+ const trimmed=rawTranscript.length-transcript.length;
  const history=(value.transcript||[]).filter((t:any)=>t.input).map((t:any)=>t.input);
- async function send(){if(!input.trim()||locked||busy)return;const result=await perform('Command',{input});if(result){setInput('');historyState.current=emptyTerminalHistory();command.current?.focus();}}
+ async function send(){if(!input.trim()||!inputGate.enabled)return;const result=await perform('Command',{input});if(result){setInput('');historyState.current=emptyTerminalHistory();command.current?.focus();}}
  const layout=max?{left:8,top:8,width:'calc(100vw - 16px)',height:'calc(100dvh - 16px)'}:{left:bounds.x,top:bounds.y,width:bounds.w,height:bounds.h};
  return createPortal(<div className={'sim-overlay '+theme+(minimized?' is-minimized':'')}>
   <div ref={root} className={'sim-window accent-'+e.accent+(max?' is-max':'')+(minimized?' is-minimized':'')} data-simulation-workspace role={minimized?'region':'dialog'} aria-modal={!minimized} aria-label={app.name+' — المحاكي'} style={layout} onKeyDown={focusTrap} onPaste={blockPaste} onDrop={blockPaste} onDragOver={event=>event.preventDefault()} onBeforeInput={event=>{if(['insertFromPaste','insertFromDrop'].includes((event.nativeEvent as InputEvent).inputType))blockPaste(event);}}>
@@ -98,15 +149,15 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
             {value.serialOut&&value.unlocked&&<code className="sim-status-gate__value" dir="ltr">{value.serialOut}</code>}
           </div>)}
         </div>}
-        {(value.transcript||[]).map((t:any,i:number)=><div className="sim-terminal-entry" key={i}>{t.input&&<div className="sim-terminal-command"><span>{t.prompt}</span> {t.input}</div>}{t.output&&<pre>{t.output}</pre>}</div>)}
+        {trimmed>0&&<div className="sim-terminal-trim" role="status">تم اقتصاص {trimmed} سطرًا أقدم من العرض — السجل الكامل محفوظ على الخادم.</div>}{transcript.map((t:any,i:number)=><div className="sim-terminal-entry" key={i}>{t.input&&<div className="sim-terminal-command"><span>{t.prompt}</span> {t.input}</div>}{t.output&&<pre>{t.output}</pre>}</div>)}
         <form className="sim-command-line" dir="ltr" onSubmit={event=>{event.preventDefault();send();}} aria-label="سطر أوامر الطرفية">
-         <div className="sim-command-edit"><label ref={prompt} htmlFor={'sim-command-'+value.id}>{value.prompt}</label><textarea ref={command} id={'sim-command-'+value.id} aria-label="أمر المحاكاة" aria-describedby={'sim-command-help-'+value.id} rows={1} value={input} disabled={locked} readOnly={busy} aria-busy={busy} maxLength={2000} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="send" onScroll={showPrompt} onChange={event=>{setInput(terminalDraft(event.target.value));historyState.current=emptyTerminalHistory();}} onKeyDown={event=>{
+         <div className="sim-command-edit"><label ref={prompt} htmlFor={'sim-command-'+value.id}>{value.prompt}</label><textarea ref={command} id={'sim-command-'+value.id} aria-label="أمر المحاكاة" aria-describedby={'sim-command-help-'+value.id} rows={1} value={input} disabled={!inputGate.enabled} aria-busy={busy} title={inputGate.reason||undefined} maxLength={2000} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="send" onScroll={showPrompt} onChange={event=>{setInput(terminalDraft(event.target.value));historyState.current=emptyTerminalHistory();}} onKeyDown={event=>{
           if(terminalEnter(event.nativeEvent)){event.preventDefault();send();return;}
           if(event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;
           if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();if(busy)return;const next=moveTerminalHistory(history,historyState.current,event.key==='ArrowUp'?'previous':'next',input);historyState.current=next.state;setInput(next.value);requestAnimationFrame(()=>command.current?.setSelectionRange(next.value.length,next.value.length));}
           if(event.key==='Tab'&&!event.shiftKey&&!busy){const next=completeTerminalCommand(input,e.commands||[]);if(next!==input){event.preventDefault();setInput(next);historyState.current=emptyTerminalHistory();}}
           if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='c'&&!getSelection()?.toString()&&event.currentTarget.selectionStart===event.currentTarget.selectionEnd){event.preventDefault();if(!busy){setInput('');historyState.current=emptyTerminalHistory();}}
-         }}/></div><button type="submit" disabled={locked||busy||!input.trim()} title="تنفيذ الأمر · Enter" aria-label="تنفيذ الأمر">{busy?<LoaderCircle size={14} className="sim-spin"/>:<ChevronLeft size={17}/>}</button>
+         }}/></div><button type="submit" disabled={!inputGate.enabled||!input.trim()} title={inputGate.reason||'تنفيذ الأمر · Enter'} aria-label="تنفيذ الأمر">{busy?<LoaderCircle size={14} className="sim-spin"/>:<ChevronLeft size={17}/>}</button>
         </form><span id={'sim-command-help-'+value.id} className="sim-visually-hidden">اكتب هنا داخل الطرفية. Enter للتنفيذ، والسهمان أعلى وأسفل لسجل الأوامر، وTab لإكمال أمر متاح عند وجود تطابق وحيد. النسخ متاح واللصق ممنوع.</span><div ref={end}/>
        </div>
       </div>
@@ -115,7 +166,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
     <div className="sim-divider" role="separator" aria-orientation="vertical" aria-label="تغيير مساحة الشرح والتطبيق" aria-valuenow={split} aria-valuemin={35} aria-valuemax={76} tabIndex={0} onPointerDown={event=>drag(event,'split')} onKeyDown={event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();setSplit(s=>Math.max(35,Math.min(76,s+(event.key==='ArrowRight'?2:-2))));}}}><span/></div>
     <aside className="sim-instructions" dir="rtl"><div className="sim-instructions-head"><span className="sim-kicker">LEARN. APPLY. VERIFY.</span><h2>{app.name}</h2><p>{engineNames[e.engine]} · محرك {e.engineVersion}</p></div><div className="sim-instructions-scroll"><h3>المهمة</h3><p className="sim-instruction-text">{app.instructions}</p><h3>أهداف التطبيق <span>{value.goals.filter((g:any)=>g.complete).length}/{value.goals.length}</span></h3><ul className="sim-objectives">{value.goals.map((goal:any)=><li key={goal.id} className={goal.complete?'complete':''}><span>{goal.complete?<Check size={13}/>:null}</span>{goal.title}</li>)}</ul>{value.attempt&&<AssessmentGuard attempt={value.attempt} beforeLeave={async()=>{}} onState={monitoring=>setValue((v:any)=>({...v,attempt:{...v.attempt,monitoring}}))}/>}
       {!closed&&value.goals.some((g:any)=>g.flag)&&<label className="sim-flag-field">فلاغ المحاولة<input dir="ltr" aria-label="فلاغ المحاكاة" disabled={locked||busy} value={flag} maxLength={500} placeholder="FLAG{...}" onChange={event=>setFlag(event.target.value)}/></label>}
-      {error&&<div className="sim-error" role="alert"><p>{error}</p><button disabled={busy} onClick={refreshState}>تحديث حالة الجلسة</button><small>إذا انتهت مهلة الاتصال، أغلق العرض وأعد الفتح لاستئناف نفس الرصيد؛ لا تعِد إرسال أمر غير مؤكد.</small><button disabled={busy} onClick={()=>{closing.current=true;onClose(current.current);}}>إغلاق العرض دون افتراض حفظ</button></div>}
+      {error&&<div className={'sim-error'+(stale?' is-timeout':'')} role="alert">{stale&&<strong className="sim-timeout-title">لم يُستلم رد الخادم — الحالة غير معلومة</strong>}<p>{error}</p><button disabled={busy} onClick={refreshState}>تحديث حالة الجلسة</button><small>إذا انتهت مهلة الاتصال، أغلق العرض وأعد الفتح لاستئناف نفس الرصيد؛ لا تعِد إرسال أمر غير مؤكد.</small><button disabled={busy} onClick={()=>{closing.current=true;onClose(current.current);}}>إغلاق العرض دون افتراض حفظ</button></div>}
       {notice&&<p className="sim-notice" role="status">{notice}<button aria-label="إخفاء الملاحظة" onClick={()=>setNotice('')}>×</button></p>}
       {closed||seconds<=0?<div className={'sim-closed-result '+(value.passed?'passed':'')} role="status"><ShieldCheck size={26}/><h3>{value.status==='Expired'||seconds<=0&&value.status!=='Submitted'?'انتهى الوقت المسموح لك':value.passed?'أحسنت، اكتمل التطبيق':'تم تسليم الجلسة'}</h3><p>{closed?`التحقق الخادمي: ${value.percentage}%`:'جارٍ تثبيت حالة الانتهاء من الخادم…'}</p><small>إعادة الفتح لا تعيد الوقت أو تمحو المحاولة. آخر حالة مقبولة محفوظة.</small></div>:<>
        {confirming?<div className="sim-submit-confirm"><h3>تأكيد التسليم النهائي</h3><p>سيُغلق التطبيق وتُفحص حالته على الخادم. لا يمكن استبدال هذا التسليم؛ أي محاولة أخرى تخضع للسياسة المحددة.</p><div><button disabled={busy||locked} className="primary" onClick={async()=>{await perform('Submit',{flag});}}>تأكيد التسليم</button><button disabled={busy} onClick={()=>setConfirming(false)}>مراجعة عملي</button></div></div>:<button className="sim-submit primary" disabled={locked||busy} onClick={()=>setConfirming(true)}><ShieldCheck size={17}/> فحص وتسليم التطبيق</button>}

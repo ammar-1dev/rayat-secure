@@ -714,3 +714,33 @@ html[data-theme="light"] .exam-submit-ghost { color: #BE123C; border-color: #F43
 @media (prefers-reduced-motion: reduce) {
   .exam-map-timer.is-low, .exam-hud-mono.is-low { animation: none; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.60 — المحاكي التفاعلي: مهلة صريحة، لا دوّار أبدي، وسجل طرفية محدود
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* عدّاد الثواني داخل زر التنفيذ أثناء الانتظار (0..10) */
+.sim-wait-secs {
+  font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 700;
+  margin-inline-start: 1px; opacity: .85;
+}
+
+/* لوحة خطأ المهلة: أوضح من خطأ عادي لأن النتيجة غير معلومة */
+.sim-error.is-timeout {
+  border-color: rgba(233, 196, 106, .55) !important;
+  background: rgba(233, 196, 106, .07) !important;
+  color: #F3D9A4 !important;
+}
+.sim-timeout-title { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: .2px; color: #E9C46A; }
+
+/* سطر الاقتصاص في أعلى الطرفية */
+.sim-terminal-trim {
+  margin: 0 0 8px; padding: 6px 10px; border-radius: 8px;
+  font-size: 10.5px; color: #8FA6BC;
+  background: rgba(143, 163, 191, .07);
+  border: 1px dashed rgba(143, 163, 191, .3);
+}
+
+/* الإدخال أثناء الانتظار: يبدو «مشغولًا» بوضوح لا «معطلًا» */
+.sim-command-edit textarea:disabled { opacity: .72; cursor: progress; }
+.sim-command-edit textarea:disabled + button { cursor: progress; }

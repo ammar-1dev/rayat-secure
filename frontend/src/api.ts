@@ -24,7 +24,15 @@ export async function refresh() {
   return refreshPromise;
 }
 export type RequestOptions = RequestInit & { timeoutMs?: number };
-const deadlineMs=(path:string)=>/\/(chunk|content|download)(?:\?|$)|\/uploads\/[^/]+\/complete(?:\?|$)|^\/assets\/upload(?:\?|$)/.test(path)?600000:60000;
+/* 17.4.60 — سياق المحاكاة التفاعلية مهلة قصيرة مقصودة.
+   كان كل نداء داخلها يساوي MELE 60s: أمر في طرفية معلّقة يُبقى «busy» (دوّار + إدخال
+   مقفل) دقيقة كاملة قبل أي رسالة — يبدو كتجمّد أبدي. 10s هو ما يطلبه المستخدم
+   ويترك وقتًا كافيًا لعمليات الخادم الحقيقية (بث دائم للـheartbeat والموضع). */
+const SIM_DEADLINE_MS = 10000;
+export { SIM_DEADLINE_MS };
+const deadlineMs=(path:string)=>
+  /^\/simulations\//.test(path) ? SIM_DEADLINE_MS :
+  (/\/(chunk|content|download)(?:\?|$)|\/uploads\/[^/]+\/complete(?:\?|$)|^\/assets\/upload(?:\?|$)/.test(path)?600000:60000);
 /** The signal remains connected after headers arrive: consuming text/blob is covered too. */
 export async function request(path: string, init: RequestOptions = {}, retry = true): Promise<Response> {
   const blocked=retryUntil(path);if(blocked>Date.now())throw new ApiError("انتظر انتهاء العداد قبل إعادة المحاولة.",429,"RETRY_PENDING","",blocked);
