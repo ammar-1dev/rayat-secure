@@ -16,6 +16,8 @@ import {
   Trash2,
   ArrowUp,
   ArrowDown,
+  LoaderCircle,
+  ArrowUpRight,
 } from "lucide-react";
 import { RichEditor, RichText } from "./RichText";
 import { Field } from "./ui";
@@ -93,12 +95,15 @@ export function FocusBlock({
   block: b,
   sessionKey,
   continuous = false,
-  reviewedIds, onReviewItem, locked=false,
+  reviewedIds, onReviewItem, locked=false, pendingItemId, saveErrorItemId,
 }: {
   block: any;
   sessionKey?: string;
   continuous?: boolean;
   reviewedIds?:string[];onReviewItem?:(id:string,active:boolean)=>void;locked?:boolean;
+  /* 17.4.53 — حالة حفظ الخطوة الجارية: يُظهر دوّارًا داخل المربع بدل «التجمد» */
+  pendingItemId?: string | null;
+  saveErrorItemId?: string | null;
 }) {
   const items = b.focusItems || [],
     ids = items.map((i: any) => i.id),
@@ -201,7 +206,61 @@ export function FocusBlock({
           </footer>
         </>
       )}
-      {b.kind === "Steps" && continuous && <ol className="focus-continuous-steps">{items.map((item: any, i: number) => <li key={item.id} data-review-item-id={item.id} tabIndex={-1}><span className="focus-step-number" aria-hidden="true">{i + 1}</span><div><h4>{item.title}</h4><RichText value={item.text || "لم يُضف وصف لهذه الخطوة."}/>{<label className="step-read-confirm"><input type="checkbox" checked={checked.includes(item.id)} disabled={locked} onChange={e=>onReviewItem?onReviewItem(item.id,e.target.checked):toggle("checked",item.id)}/>اطلعت على هذه الخطوة</label>}</div></li>)}</ol>}
+      {b.kind === "Steps" && continuous && (
+        <div className="cyber-steps">
+          <div className="cyber-steps-head">
+            <span className="cyber-steps-title"><Route size={15} aria-hidden="true"/> خطوات التنفيذ</span>
+            <span className="cyber-steps-count" aria-live="polite">
+              <bdi dir="ltr">{checked.length} / {items.length}</bdi>
+            </span>
+          </div>
+          <VgProgress label="تقدّم الخطوات" value={checked.length} max={Math.max(items.length, 1)}/>
+          <ol className="cyber-steps-list">
+            {items.map((item: any, i: number) => {
+              const done = checked.includes(item.id);
+              const pending = pendingItemId === item.id;
+              const failed = saveErrorItemId === item.id;
+              return (
+                <li
+                  key={item.id}
+                  data-review-item-id={item.id}
+                  tabIndex={-1}
+                  className={'cyber-step' + (done ? ' is-done' : '') + (pending ? ' is-pending' : '') + (failed ? ' has-error' : '')}
+                >
+                  {/* العمود الأيمن: الشارة الدائرية + الخط النازل */}
+                  <div className="cyber-step-rail" aria-hidden="true">
+                    <span className="cyber-step-num">{done ? <Check size={15} strokeWidth={3}/> : i + 1}</span>
+                    {i < items.length - 1 && <i className={'cyber-step-line' + (done ? ' is-filled' : '')}/>}
+                  </div>
+                  <div className="cyber-step-body">
+                    <div className="cyber-step-top">
+                      <h4 className="cyber-step-title">{item.title}</h4>
+                      <label className={'cyber-check' + (pending ? ' is-pending' : '') + (done ? ' is-done' : '')} title={done ? 'إلغاء الإقرار' : 'إقرار الاطلاع'}>
+                        <input type="checkbox" checked={done} disabled={locked || pending}
+                          onChange={e => onReviewItem ? onReviewItem(item.id, e.target.checked) : toggle('checked', item.id)}/>
+                        <span className="cyber-check-box">
+                          {pending ? <LoaderCircle className="cyber-spin" size={14} aria-hidden="true"/>
+                            : done ? <Check size={13} strokeWidth={3.2} aria-hidden="true"/> : null}
+                        </span>
+                        <span className="cyber-check-text">{pending ? 'جارٍ الحفظ…' : 'اطلعت على هذه الخطوة'}</span>
+                      </label>
+                    </div>
+                    <div className="cyber-step-text"><RichText value={item.text || 'لم يُضف وصف لهذه الخطوة.'}/></div>
+                    <div className="cyber-step-foot">
+                      <button type="button" className="cyber-step-link"
+                        aria-label={'الانتقال إلى موضع الخطوة ' + (i + 1)}
+                        onClick={() => document.getElementById('lx-block-' + item.id)?.scrollIntoView({block: 'center', behavior: 'smooth'})}>
+                        اطلع على هذه الخطوة <ArrowUpRight size={13} aria-hidden="true"/>
+                      </button>
+                      {failed && <span className="cyber-step-fail" role="alert">تعذر الحفظ — أعد المحاولة</span>}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
       {b.kind === "Steps" && !continuous && (
         <>
           <div className="focus-steps-nav" aria-label="خطوات الشرح">

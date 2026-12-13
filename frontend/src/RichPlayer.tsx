@@ -42,12 +42,31 @@ export function RichLesson({
   const [savingCount, setSavingCount] = useState(0);
   const [savingTotal, setSavingTotal] = useState(0);
   const [reviewErrors,setReviewErrors]=useState<Record<string,{message:string;itemId:string;active:boolean}>>({});
+  /* 17.4.53 — حفظ الخطوة يجري في الخلفية: دوّار على المربع نفسه دون حظر بقية الواجهة */
+  const [reviewBusy,setReviewBusy]=useState<Record<string,string|null>>({});
   const [seen,setSeen]=useState<string[]>([]),[imageStates,setImageStates]=useState<Record<string,'loaded'|'error'>>({}),[mediaErrors,setMediaErrors]=useState<Record<string,string>>({});
   const blocks = section.blocks || [];
   const reviewed=items.filter(i=>i.kind==='ReviewItem').map(i=>i.itemId);
   const markSeen=(id:string)=>setSeen(ids=>ids.includes(id)?ids:[...ids,id]);
   const readyToRead=(b:any)=>seen.includes(b.id)&&(b.kind!=='Image'||imageStates[b.id]==='loaded')&&(!['Checklist','Steps','Reveal','Accordion'].includes(b.kind)||(b.focusItems||[]).every((i:any)=>reviewed.includes(i.id)));
-  const updateReview=(b:any,itemId:string,active:boolean)=>run(async()=>{setSeen(ids=>ids.filter(id=>id!==b.id));try{await api(`/play/runs/${runId}/sections/${section.id}/blocks/${b.id}/review-items`,'POST',{itemId,active});setReviewErrors(old=>{const next={...old};delete next[b.id];return next});onChange()}catch(error){const message=error instanceof TypeError?'تعذر الاتصال بالخادم. تحقق من الشبكة ثم أعد حفظ هذا العنصر.':(error as Error).message;setReviewErrors(old=>({...old,[b.id]:{message,itemId,active}}));if(error instanceof TypeError)throw new Error(message);throw error}});
+  /* 17.4.53 — كان run() يرفع busy العام فيُلوّن كل أزرار الصفحة ويُعطّل الواجهة
+     أثناء انتظار الشبكة، فيبدو كأن الصفحة تجمّدت. الآن: حالة لكل عنصر + finally مضمون. */
+  const updateReview=(b:any,itemId:string,active:boolean)=>{
+    setReviewBusy(old=>old[b.id]?old:{...old,[b.id]:itemId});
+    setSeen(ids=>ids.filter(id=>id!==b.id));
+    return (async()=>{
+      try{
+        await api(`/play/runs/${runId}/sections/${section.id}/blocks/${b.id}/review-items`,'POST',{itemId,active});
+        setReviewErrors(old=>{const next={...old};delete next[b.id];return next});
+        onChange();
+      }catch(error){
+        const message=error instanceof TypeError?'تعذر الاتصال بالخادم. تحقق من الشبكة ثم أعد حفظ هذا العنصر.':(error as Error).message;
+        setReviewErrors(old=>({...old,[b.id]:{message,itemId,active}}));
+      }finally{
+        setReviewBusy(old=>{const next={...old};delete next[b.id];return next});
+      }
+    })();
+  };
   const effectiveItems = [...items, ...savedReading.map(itemId => ({itemId}))];
   const pending = pendingReadingBlocks(blocks, effectiveItems);
   const completed = completedBlockCount(blocks, effectiveItems);
@@ -68,7 +87,7 @@ export function RichLesson({
         <div className="reading-card-meta"><span className="reading-index">{String(index + 1).padStart(2, '0')}</span><span>{isFocus(b.kind) ? 'مراجعة ذاتية · دون نقاط' : b.kind === 'Video' ? 'فيديو تفاعلي' : b.kind === 'Image' ? 'صورة توضيحية' : b.kind==='Simulation'?'تطبيق بالمحاكاة':'شرح'}</span><span className={'reading-state' + (done ? ' is-complete' : '')}>{done ? <><CheckCircle2 size={15}/>{b.kind==='Simulation'?'اكتمل التطبيق':'تم الاطلاع'}</> : !isFocus(b.kind) ? b.points + ' نقطة' : ''}</span></div>
         {!isFocus(b.kind) && <h3 className="reading-card-title" dir={title.language === 'en' ? 'ltr' : 'rtl'}>{title.text || (b.kind === 'Image' ? 'صورة توضيحية' : b.kind === 'Video' ? 'فيديو الدرس' : 'شرح الدرس')}</h3>}
         {b.kind === 'Simulation' ? <SimulationLauncher activity={b.simulation} runId={runId} sectionId={section.id} activityId={b.id} finished={finished} completed={done} onChange={onChange}/> : b.kind === 'Video' ? <VerifiedVideo runId={runId} sectionId={section.id} block={b} items={items} initialWatched={videos.find((v: any) => v.blockId === b.id)?.verifiedSeconds || 0} done={done} disabled={finished || done} onChange={onChange} onComplete={onChange} onErrorState={(error:string)=>setMediaErrors(old=>old[b.id]===error?old:{...old,[b.id]:error})}/>
-          : isFocus(b.kind) ? <FocusBlock block={focusContentBlock(b,language)} sessionKey={runId + ':' + section.id + ':' + b.id} continuous reviewedIds={done?(b.focusItems||[]).map((i:any)=>i.id):reviewed} onReviewItem={(itemId,active)=>updateReview(b,itemId,active)} locked={done||finished||busy}/>
+          : isFocus(b.kind) ? <FocusBlock block={focusContentBlock(b,language)} sessionKey={runId + ':' + section.id + ':' + b.id} continuous reviewedIds={done?(b.focusItems||[]).map((i:any)=>i.id):reviewed} onReviewItem={(itemId,active)=>updateReview(b,itemId,active)} locked={done||finished} pendingItemId={reviewBusy[b.id]||null} saveErrorItemId={reviewErrors[b.id]?.itemId||null}/>
           : b.kind === 'Text' ? <BilingualText ar={b.text || ''} en={b.textEn}/>
           : <figure className="lesson-figure"><RequiredImage className="lesson-image" src={b.url} alt={title.text || 'صورة تعليمية'} onStatus={status=>setImageStates(old=>old[b.id]===status?old:{...old,[b.id]:status})}/>{text.text && <figcaption dir={text.language === 'en' ? 'ltr' : 'rtl'}><RichText value={text.text}/></figcaption>}</figure>}
         {reviewErrors[b.id]&&<div className="r10-inline-error" role="alert"><strong>لم يُحفظ تفاعل المراجعة في «{title.text}»</strong><p>{reviewErrors[b.id].message}</p><button type="button" className="secondary" disabled={busy} onClick={()=>updateReview(b,reviewErrors[b.id].itemId,reviewErrors[b.id].active)}>إعادة حفظ المراجعة</button></div>}
