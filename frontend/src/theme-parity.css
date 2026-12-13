@@ -13,7 +13,14 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 /* ══ 1) الترويسة: قياس واحد للوضعين ══════════════════════════════════════
-   الداكن كان 60px/7px والنهاري 68px/0 — نُثبّت 60px + 7px في الوضعين. */
+   الداكن كان 60px/7px والنهاري 68px/0 (قاعدة cyberlanding §50 بتحديد 0,2,1).
+   نُثبّت القياس في الوضعين بنفس التحديد تمامًا (html[data-theme] + .app + .vg-header)
+   حتى لا يتفوق أي طرف على الآخر — مصدر واحد للحقيقة. */
+html[data-theme="light"] .app .vg-header,
+html[data-theme="light"] .app .vg-header[class],
+html[data-theme="dark"] .app .vg-header,
+html[data-theme="dark"] .app .vg-header[class],
+html:not([data-theme="light"]) .app .vg-header,
 .app .vg-header,
 .vg-header {
   min-height: 60px !important;
@@ -49,7 +56,13 @@ html[data-theme="light"] .vg-header .icon:hover,
 html[data-theme="light"] .vg-header .cyber-controls button:hover,
 html[data-theme="light"] .vg-header .vg-menu-trigger:hover { color: #00595C !important; }
 
-/* ══ 2) روابط التنقل + زر الدخول: نفس المقاسات في الوضعين حرفيًا ═══════ */
+/* ══ 2) روابط التنقل + زر الدخول: نفس المقاسات في الوضعين حرفيًا ═══════
+   بنفس تحديد cyberlanding §50 (html[data-theme] + .vg-header + .vg-primary-nav)
+   حتى يفوز سطر واحد على قواعد الطرفين. */
+html[data-theme="light"] .vg-header .vg-primary-nav > a,
+html[data-theme="light"] .vg-header .vg-primary-nav > button,
+html[data-theme="dark"] .vg-header .vg-primary-nav > a,
+html[data-theme="dark"] .vg-header .vg-primary-nav > button,
 .app .vg-header .vg-primary-nav > a,
 .app .vg-header .vg-primary-nav > button {
   min-height: 36px !important;
@@ -59,9 +72,13 @@ html[data-theme="light"] .vg-header .vg-menu-trigger:hover { color: #00595C !imp
   line-height: 1 !important;
 }
 @media (min-width: 641px) {
+  html[data-theme="light"] .vg-header .vg-primary-nav,
   .vg-header .vg-primary-nav { gap: 19px !important; height: 36px !important; }
 }
-.app .vg-header .vg-header-login {
+html[data-theme="light"] .vg-header .vg-header-login,
+html[data-theme="light"] .app .vg-header .vg-header-login,
+.app .vg-header .vg-header-login,
+.vg-header .vg-header-login {
   padding: 9px 20px !important;
   min-height: 38px !important;
   height: auto !important;
