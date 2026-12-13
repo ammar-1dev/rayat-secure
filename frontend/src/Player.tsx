@@ -206,12 +206,12 @@ export function Player() {
     completed = done.includes(selected),
     coreDone =
       completed || q.data.items?.some((i: any) => i.itemId === selected),
-    seconds = attempt
-      ? Math.max(
-          0,
-          Math.floor((new Date(attempt.expiresAt).getTime() - now) / 1000),
-        )
-      : 0;
+    /* 17.4.54 — المؤقّت يُقرأ من enforcedExpiry (يعيده الخادم null في المحاكاة الحرة).
+       كان يُقرأ من expiresAt الخام فتُعرض عدّاد منتهٍ حتى في وضع المحاكاة بلا رصد. */
+    seconds =
+      attempt && (attempt as any).enforcedExpiry
+        ? Math.max(0, Math.floor((new Date((attempt as any).enforcedExpiry).getTime() - now) / 1000))
+        : 0;
   const requirements=explainRequirements(s,missing,q.data.items||[],readiness,plainSeen&&(!s.imageAssetId||sectionImageLoaded),sectionImageError);
   const continueSection=()=>run(async()=>{
     setContinueError('');
@@ -584,7 +584,13 @@ export function Player() {
                       <div className="attempt-bar" data-assessment-entry tabIndex={-1}>
                         <strong className="attempt-bar-no">المحاولة {attempt.number}</strong>
                         <small className="attempt-bar-save" hidden={!!attempt.monitoring?.held}>{answerStatus}</small>
-                        {!attempt.submittedAt ? (
+                        {!attempt.submittedAt && !(attempt as any).enforcedExpiry && (
+                          <span className="exam-timer is-free" title="محاكاة حرة: بلا مؤقت ولا رصد">
+                            <Clock3 size={16} aria-hidden="true" />
+                            <span className="exam-timer-label">بلا مؤقت</span>
+                          </span>
+                        )}
+                        {!attempt.submittedAt && (attempt as any).enforcedExpiry ? (
                           <span className={'exam-timer' + (seconds < 60 ? " is-critical" : "")}>
                             <Clock3 size={16} aria-hidden="true" />
                             <span className="exam-timer-label">الوقت المتبقي</span>
@@ -604,7 +610,7 @@ export function Player() {
                             {attempt.percentage}%
                           </span>
                         )}
-                        {!attempt.submittedAt && (()=>{const total=Math.max(1,Math.round((new Date(attempt.expiresAt).getTime()-new Date(attempt.startedAt||attempt.serverTime).getTime())/1000));const pct=Math.max(0,Math.min(100,(seconds/total)*100));return <div className="exam-timer-track" aria-hidden="true"><i style={{width:pct.toFixed(2)+'%'}} className={seconds<60?'is-critical':''}/></div>})()}
+                        {!attempt.submittedAt && (attempt as any).enforcedExpiry && (()=>{const total=Math.max(1,Math.round((new Date((attempt as any).enforcedExpiry).getTime()-new Date(attempt.startedAt||attempt.serverTime).getTime())/1000));const pct=Math.max(0,Math.min(100,(seconds/total)*100));return <div className="exam-timer-track" aria-hidden="true"><i style={{width:pct.toFixed(2)+'%'}} className={seconds<60?'is-critical':''}/></div>})()}
                       </div>
                       <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));setLastViolation(monitoring);if(attempt.monitoring?.held&&!monitoring.held)q.reload();}}/>
                       <div className="exam-batch-note" hidden={!!attempt.submittedAt||!!attempt.monitoring?.held}>الحفظ تلقائي. راجع إجاباتك ثم سلّم من السؤال الأخير.</div>

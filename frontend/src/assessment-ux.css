@@ -199,3 +199,12 @@ html[data-theme="light"] .amode-badge.sim { color: #0B5E57; background: #E0F7F4;
   .banned-modal h2 { font-size: 21px; }
   .amode-opt { font-size: 12px; padding-inline: 9px; }
 }
+
+/* 17.4.54 — شارة «بلا مؤقت» في وضع المحاكاة الحرة */
+.exam-timer.is-free {
+  color: var(--vg-muted, #9FB1C7) !important;
+  background: rgba(148, 163, 184, .08) !important;
+  border: 1px dashed rgba(148, 163, 184, .38) !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .exam-timer.is-free { color: #475569 !important; border-color: #CBD5E1 !important; background: #F1F5F9 !important; }
