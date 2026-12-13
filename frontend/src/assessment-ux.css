@@ -1,0 +1,201 @@
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.52 — UX للتقييم: زر الإنهاء المشروح · نافذة الحظر · وضع التقييم
+   ملف مستقل آخر الاستيراد: لا يمس قواعد موجودة، يضيف فوقها فقط.
+   كل الألوان من متغيرات الثيم (--vg-*) فتتبع الداكن والنهاري تلقائيًا.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 1) زر «إنهاء اللاب» — بلا تعطيل صامت ══════════════════════════════ */
+.app .finish-action { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
+.app .finish-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: stretch; }
+
+/* الحالة المعطلة: باهت + مؤشر منع + يبقى التركيز متاحًا لقارئ الشاشة */
+.app .finish-btn[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+  filter: saturate(.35);
+  box-shadow: none;
+  background: var(--vg-soft, #1D2B40);
+  color: var(--vg-muted, #9FB1C7);
+  border-color: var(--vg-line, rgba(150,170,190,.28));
+}
+html[data-theme="light"] .app .finish-btn[aria-disabled="true"] {
+  background: #EDF2F7; color: #475569; border-color: #CBD5E1;
+}
+/* التلميح عند الهوفر/التركيز — لا يحجب مشاهدة السبب الدائم تحته */
+.app .finish-tip {
+  position: absolute; inset-inline-end: 0; bottom: calc(100% + 9px);
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+  color: #FEF3C7; background: rgba(30, 20, 6, .94);
+  border: 1px solid rgba(252, 211, 77, .45);
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .8);
+  opacity: 0; transform: translateY(4px); pointer-events: none; z-index: 3;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.app .finish-tip::after {
+  content: ''; position: absolute; top: 100%; inset-inline-end: 22px;
+  border: 6px solid transparent; border-top-color: rgba(30, 20, 6, .94);
+}
+.app .finish-wrap:hover .finish-tip,
+.app .finish-wrap:focus-within .finish-tip { opacity: 1; transform: translateY(0); }
+
+/* السبب الدائم + شريط التقدم */
+.app .finish-reason {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0;
+  font-size: 12px; font-weight: 600; color: #FCD34D;
+  max-width: 340px; text-align: end;
+}
+html[data-theme="light"] .app .finish-reason { color: #92400E; }
+.app .finish-progress {
+  display: inline-block; width: 62px; height: 4px; border-radius: 99px;
+  background: rgba(252, 211, 77, .22); overflow: hidden; flex: none;
+}
+.app .finish-progress > i { display: block; height: 100%; border-radius: 99px; background: #FCD34D; transition: width .3s ease; }
+html[data-theme="light"] .app .finish-progress { background: rgba(180, 83, 9, .18); }
+html[data-theme="light"] .app .finish-progress > i { background: #B45309; }
+
+/* الحالة الجاهزة: توهج سماوي (الإنهاء النهائي) */
+.app .finish-btn.is-glow {
+  animation: finishGlow 2.6s ease-in-out infinite;
+  border-color: rgba(190, 250, 255, .65);
+}
+@keyframes finishGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(34,211,238,.28), 0 16px 40px -16px rgba(34,211,238,.85), inset 0 1px 0 rgba(255,255,255,.42); }
+  50%      { box-shadow: 0 0 0 2px rgba(34,211,238,.42), 0 20px 54px -12px rgba(34,211,238,1), inset 0 1px 0 rgba(255,255,255,.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .finish-btn.is-glow { animation: none; }
+}
+
+/* ══ 2) نافذة حظر الجلسة — Glassmorphism أحمر ═══════════════════════════ */
+.banned-backdrop {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
+  padding: 22px; background: rgba(6, 10, 20, .74);
+  -webkit-backdrop-filter: blur(9px) saturate(.85); backdrop-filter: blur(9px) saturate(.85);
+  animation: bannedIn .22s ease-out;
+}
+html[data-theme="light"] .banned-backdrop { background: rgba(60, 20, 30, .32); }
+.banned-modal {
+  position: relative; width: min(520px, 100%); padding: 34px 32px 26px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+  border-radius: 20px; isolation: isolate; outline: none;
+  background: linear-gradient(165deg, rgba(68, 12, 26, .90), rgba(24, 8, 14, .94));
+  border: 1px solid rgba(255, 92, 122, .52);
+  box-shadow:
+    0 0 0 1px rgba(255, 92, 122, .14),
+    0 40px 90px -34px rgba(0, 0, 0, .92),
+    0 0 68px -22px rgba(255, 60, 92, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .10);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+  animation: bannedPop .26s cubic-bezier(.2, .9, .3, 1.2);
+}
+html[data-theme="light"] .banned-modal {
+  background: linear-gradient(165deg, #FFF5F6, #FFE9EC);
+  border-color: rgba(190, 18, 60, .38);
+  box-shadow: 0 0 0 1px rgba(190, 18, 60, .08), 0 40px 90px -34px rgba(70, 10, 24, .5), inset 0 1px 0 #fff;
+}
+.banned-modal::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 70% at 50% -12%, rgba(255, 92, 122, .26), transparent 62%);
+}
+html[data-theme="light"] .banned-modal::before { background: radial-gradient(120% 70% at 50% -12%, rgba(190, 18, 60, .10), transparent 62%); }
+
+.banned-icon {
+  display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%;
+  color: #FFC2CE; background: radial-gradient(circle at 50% 32%, rgba(255, 92, 122, .38), rgba(120, 10, 30, .55));
+  border: 1px solid rgba(255, 92, 122, .60);
+  box-shadow: 0 0 0 8px rgba(255, 92, 122, .10), 0 0 46px -8px rgba(255, 60, 92, .75);
+}
+html[data-theme="light"] .banned-icon { color: #9F1239; background: radial-gradient(circle at 50% 32%, rgba(255, 205, 214, .9), rgba(255, 228, 232, .8)); border-color: rgba(190, 18, 60, .35); box-shadow: 0 0 0 8px rgba(190,18,60,.07), 0 0 40px -12px rgba(190,18,60,.4); }
+
+.banned-modal h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.2px; color: #FFE1E7; }
+html[data-theme="light"] .banned-modal h2 { color: #7F1225; }
+.banned-modal > p { margin: 0; max-width: 420px; font-size: 14.5px; line-height: 1.85; color: #F3C6D0; }
+html[data-theme="light"] .banned-modal > p { color: #8A2438; }
+
+.banned-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.banned-facts > span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600; color: #FDABB9;
+  background: rgba(255, 92, 122, .12); border: 1px solid rgba(255, 92, 122, .30);
+}
+html[data-theme="light"] .banned-facts > span { color: #9F1239; background: rgba(190, 18, 60, .07); border-color: rgba(190, 18, 60, .22); }
+
+.banned-return {
+  margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; min-height: 50px; padding: 12px 22px; border-radius: 13px; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 800;
+  color: #2B0710; border: 1px solid rgba(255, 176, 190, .70);
+  background: linear-gradient(150deg, #FFC2CE, #F87171 55%, #E11D48);
+  box-shadow: 0 14px 34px -14px rgba(225, 29, 72, .85), inset 0 1px 0 rgba(255, 255, 255, .45);
+  transition: transform .16s ease, box-shadow .2s ease;
+}
+.banned-return:hover { transform: translateY(-1px); box-shadow: 0 18px 42px -14px rgba(225, 29, 72, 1), inset 0 1px 0 rgba(255,255,255,.55); }
+.banned-return:focus-visible { outline: 3px solid rgba(255, 205, 214, .85); outline-offset: 2px; }
+.banned-note { font-size: 11.5px; color: rgba(253, 171, 185, .72); }
+html[data-theme="light"] .banned-note { color: #A1546A; }
+
+@keyframes bannedIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes bannedPop { from { opacity: 0; transform: translateY(14px) scale(.96) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) {
+  .banned-backdrop, .banned-modal { animation: none; }
+}
+
+/* ══ 3) مبدّل وضع التقييم (المحرر) ══════════════════════════════════════ */
+.amode { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 4px; }
+.amode-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+  border-radius: 13px; background: var(--vg-soft, #1D2B40);
+  border: 1px solid var(--vg-line, rgba(150,170,190,.28));
+}
+.amode-opt {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 9px 14px; border-radius: 9px; cursor: pointer;
+  font-family: inherit; font-size: 13.5px; font-weight: 700;
+  color: var(--vg-muted, #9FB1C7); background: transparent; border: 1px solid transparent;
+  transition: background .18s ease, color .18s ease, box-shadow .2s ease, border-color .18s ease;
+}
+.amode-opt:hover:not(:disabled) { color: var(--vg-text, #E6EEF8); background: var(--vg-hover, #243A55); }
+.amode-opt.is-on.exam {
+  color: #FFE1E7; background: linear-gradient(160deg, rgba(225, 29, 72, .30), rgba(159, 18, 57, .22));
+  border-color: rgba(255, 92, 122, .48);
+  box-shadow: 0 8px 24px -14px rgba(225, 29, 72, .85), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.amode-opt.is-on.sim {
+  color: #D9FBF5; background: linear-gradient(160deg, rgba(34, 211, 238, .24), rgba(18, 182, 204, .16));
+  border-color: rgba(143, 243, 255, .45);
+  box-shadow: 0 8px 24px -14px rgba(34, 211, 238, .8), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html[data-theme="light"] .amode-opt.is-on.exam { color: #881337; background: #FFE4E8; border-color: #F4A0B2; }
+html[data-theme="light"] .amode-opt.is-on.sim { color: #0B5E57; background: #E0F7F4; border-color: #8ED9D2; }
+.amode-opt:focus-visible { outline: 2px solid var(--vg-accent, #22D3EE); outline-offset: 2px; }
+
+.amode-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.amode-features li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--vg-muted, #9FB1C7); }
+.amode-features li > svg { flex: none; color: var(--vg-accent, #22D3EE); }
+.amode-features.exam li > svg { color: #FB7185; }
+html[data-theme="light"] .amode-features li { color: #475569; }
+html[data-theme="light"] .amode-features.exam li > svg { color: #BE123C; }
+html[data-theme="light"] .amode-features li > svg { color: #0E7490; }
+.amode-hint { font-size: 11.5px; color: var(--vg-muted, #9FB1C7); }
+html[data-theme="light"] .amode-hint { color: #64748B; }
+
+/* ══ 4) شارة الوضع داخل اللاب ═══════════════════════════════════════════ */
+.lesson-badges { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.amode-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .1px; white-space: nowrap;
+}
+.amode-badge.exam { color: #FECDD3; background: rgba(225, 29, 72, .18); border: 1px solid rgba(255, 92, 122, .42); }
+.amode-badge.sim { color: #A5F3FC; background: rgba(34, 211, 238, .14); border: 1px solid rgba(143, 243, 255, .34); }
+html[data-theme="light"] .amode-badge.exam { color: #9F1239; background: #FFE4E8; border-color: #F0A3B4; }
+html[data-theme="light"] .amode-badge.sim { color: #0B5E57; background: #E0F7F4; border-color: #8ED9D2; }
+
+/* ══ 5) الجوال ══════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .app .finish-action { align-items: stretch; width: 100%; }
+  .app .finish-reason { max-width: none; text-align: start; }
+  .banned-modal { padding: 26px 20px 20px; }
+  .banned-modal h2 { font-size: 21px; }
+  .amode-opt { font-size: 12px; padding-inline: 9px; }
+}

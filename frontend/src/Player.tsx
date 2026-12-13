@@ -10,6 +10,9 @@ import {ExamQuestions} from "./ExamQuestions";
 import {ReadingEnd} from "./ReadingEnd";
 import {useRetryCountdown} from "./RetryCountdown";
 import {AssessmentGuard,ClipboardGuard} from "./AssessmentGuard";
+import {SessionBannedModal,banReasonOf} from "./SessionBanned";
+import {FinishAction} from "./FinishAction";
+import {AssessmentModeBadge} from "./AssessmentModeToggle";
 import {VgProgress} from './VgControls';
 import {AttemptResult,ClarificationPanel} from "./Experience";
 import {RichText} from "./RichText";
@@ -48,6 +51,8 @@ export function Player() {
   useAutoTour(TOUR_PLAY);
   const navigate=useNavigate(),guide=useStudentGuide();
   const [readiness,setReadiness]=useState<ReadingReadiness[]>([]),[sectionImageError,setSectionImageError]=useState(false),[continueError,setContinueError]=useState(''),[continueRequest,setContinueRequest]=useState(0);
+  /* 17.4.52 — آخر مخالفة مراقبة معروفة (لاشتقاق سبب الحظر) */
+  const [lastViolation,setLastViolation]=useState<any>(null);
   const readStatus=useCallback((state:ReadingReadiness[])=>setReadiness(old=>JSON.stringify(old)===JSON.stringify(state)?old:state),[]);
   const { id } = useParams(),
     q = useData("/play/runs/" + id),
@@ -424,7 +429,7 @@ export function Player() {
       <section className="panel lesson learner-document" aria-label="شرح القسم" data-tour="p-terminal">
           {s ? (
             <>
-              <header className="lesson-section-heading" data-tour="p-instructions"><div><span className="eyebrow">القسم <bdi dir="ltr">{all.findIndex((x: any) => x.id === s.id) + 1} / {all.length}</bdi></span><h2 dir={contentText(s.title, s.titleEn, contentLanguage).language === 'en' ? 'ltr' : 'rtl'}>{contentText(s.title, s.titleEn, contentLanguage).text}</h2></div><span className="badge">{s.points} نقطة</span></header>
+              <header className="lesson-section-heading" data-tour="p-instructions"><div><span className="eyebrow">القسم <bdi dir="ltr">{all.findIndex((x: any) => x.id === s.id) + 1} / {all.length}</bdi></span><h2 dir={contentText(s.title, s.titleEn, contentLanguage).language === 'en' ? 'ltr' : 'rtl'}>{contentText(s.title, s.titleEn, contentLanguage).text}</h2></div><span className="lesson-badges">{s.type === 'SectionTest' && <AssessmentModeBadge mode={attempt?.monitoring?.restricted ? 'exam' : 'simulation'} />}<span className="badge">{s.points} نقطة</span></span></header>
               {s.type==='SectionTest'&&attempt&&!attempt.submittedAt?<details className="exam-instructions"><summary>تعليمات الاختبار</summary><div className="exam-instructions-body"><BilingualText ar={s.content||''} en={s.contentEn}/>{s.imageAssetId&&<AssetImage id={s.imageAssetId} className="section-image" alt="صورة تعليمات القسم"/>}</div></details>:<div className="r10-section-intro" tabIndex={-1}><BilingualText ar={s.content||''} en={s.contentEn}/>{s.imageAssetId&&<RequiredImage key={s.id+':image'} src={'/api/assets/'+s.imageAssetId+'/content'} className="section-image" alt={'صورة مقدمة القسم — '+s.title} onStatus={state=>{setSectionImageLoaded(state==='loaded');setSectionImageError(state==='error')}}/>}{s.type==='Explanation'&&<ReadingEnd key={s.id} ready={!s.imageAssetId||sectionImageLoaded} onSeen={()=>setPlainSeen(true)}/>}</div>}
               {s.type==='Practical'&&<SimulationLauncher key={s.id} activity={s.simulation} runId={id} sectionId={s.id} activityId={s.id} practical finished={!!r.finishedAt||completed} onChange={activityChanged}/>}
               <RichLesson
@@ -583,7 +588,7 @@ export function Player() {
                         )}
                         {!attempt.submittedAt && (()=>{const total=Math.max(1,Math.round((new Date(attempt.expiresAt).getTime()-new Date(attempt.startedAt||attempt.serverTime).getTime())/1000));const pct=Math.max(0,Math.min(100,(seconds/total)*100));return <div className="exam-timer-track" aria-hidden="true"><i style={{width:pct.toFixed(2)+'%'}} className={seconds<60?'is-critical':''}/></div>})()}
                       </div>
-                      <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));if(attempt.monitoring?.held&&!monitoring.held)q.reload();}}/>
+                      <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));setLastViolation(monitoring);if(attempt.monitoring?.held&&!monitoring.held)q.reload();}}/>
                       <div className="exam-batch-note" hidden={!!attempt.submittedAt||!!attempt.monitoring?.held}>الحفظ تلقائي. راجع إجاباتك ثم سلّم من السؤال الأخير.</div>
                       <ClipboardGuard enabled={!!attempt.monitoring?.blockClipboard&&!attempt.submittedAt} onBlocked={()=>api('/assessment/attempts/'+attempt.id+'/observe','POST',{eventId:crypto.randomUUID(),kind:'Clipboard'}).catch(()=>{})}>
                       {!attempt.monitoring?.held&&<ExamQuestions attempt={attempt} answers={answers} setAnswers={setAnswers} disabled={!!attempt.submittedAt||!!r.finishedAt||busy} optionsShown={optionsShown} setOptionsShown={setOptionsShown} reviewIds={reviewIds} setReviewIds={setReviewIds} currentId={currentQuestionId} setCurrentId={setCurrentQuestionId} onSubmit={!attempt.submittedAt&&!r.finishedAt?()=>{if(confirm("تأكيد تسليم الإجابات؟"))run(submit,"تم تصحيح المحاولة.")}:undefined}/>}</ClipboardGuard>
@@ -626,9 +631,30 @@ export function Player() {
                   <strong>{nextSection ? (nextSection.title || 'القسم التالي') : 'أنهيت أقسام هذا اللاب'}</strong>
                   <small>{readPercent}% من عناصر هذا القسم مقروءة</small>
                 </div>
-                <button className="lx-next-btn" disabled={busy} onClick={continueSection}>
-                  {nextSection ? <>الدرس التالي <ArrowLeft size={19}/></> : <>إنهاء اللاب <CheckCircle2 size={18}/></>}
-                </button>
+                <FinishAction
+                  busy={busy}
+                  onClick={continueSection}
+                  gate={{
+                    /* بوابة صادقة: المهام المنجزة من بيانات الخادم + حالة الاختبار */
+                    ready:
+                      (() => {
+                        const total = (s as any).practice?.length || 0;
+                        const doneCount = total === 0 ? 0 : Math.min(total, (q.data?.items || []).filter((i: any) => i.kind === 'Practice' && i.sectionId === s.id).length);
+                        const testPending = s.type === 'SectionTest' && attempt && !attempt.submittedAt;
+                        return !testPending && (total === 0 || doneCount >= total);
+                      })(),
+                    done:
+                      (s as any).practice?.length
+                        ? Math.min((s as any).practice.length, (q.data?.items || []).filter((i: any) => i.kind === 'Practice' && i.sectionId === s.id).length)
+                        : 0,
+                    total: (s as any).practice?.length || 0,
+                    reason:
+                      s.type === 'SectionTest' && attempt && !attempt.submittedAt
+                        ? 'سلّم إجابات الاختبار أولاً'
+                        : undefined,
+                    final: !nextSection,
+                  }}
+                />
               </footer>
               {continueError&&<div className="r10-inline-error" role="alert"><strong>تعذر التحقق من المتابعة</strong><p>{continueError}</p><button type="button" className="secondary" disabled={busy} onClick={continueSection}>إعادة التحقق</button></div>}
               {missing.length>0&&<ContinueRequirements validationId={continueRequest} sectionTitle={s.title} requirements={requirements} refreshing={busy} onRefresh={continueSection}/>}
@@ -639,6 +665,15 @@ export function Player() {
             <Empty title="اختر قسمًا لبدء التعلّم" />
           )}
         </section>
-      </div></div></ContentLanguageScope>
+      </div></div>
+      {/* 17.4.52 — حظر الجلسة: نافذة صريحة بدل تجميد الشاشة */}
+      {attempt?.monitoring?.decision === 'Denied' && !attempt?.submittedAt && (
+        <SessionBannedModal
+          reason={banReasonOf(lastViolation || attempt?.monitoring)}
+          attemptId={attempt?.id}
+          onReturn={() => { window.location.href = '/'; }}
+        />
+      )}
+      </ContentLanguageScope>
   );
 }

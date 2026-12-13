@@ -40,6 +40,7 @@ import {
 } from "./ui";
 import { newSection } from "./AdminPages";
 import { useLabDraft } from "./useLabDraft";
+import { AssessmentModeToggle } from "./AssessmentModeToggle";
 import { RichSectionEditor, PreviewPlayer } from "./RichBuilder";
 import { FormalGuide } from "./Formal";
 import { LocalAssistantEditor,RubricSectionEditor } from "./LocalLearning";
@@ -923,8 +924,14 @@ export function Builder() {
                     {s.type === "Practical" && <PracticalSectionEditor section={s} edit={section} disabled={locked}/>}
                     {s.type === "SectionTest" && (
                       <>
-                        <h3>إعدادات التقييم</h3><div className="notice">التقييم المقيد يتطلب اعتماد المتصفح. كل مغادرة تُسجل إنذارًا وانتظارًا حتى موافقة المراقب أو5 دقائق؛ الوقت لا يتوقف ولا يزداد. لا تفعّله على عمل يحتاج أدوات خارجية.</div>
-                        {([['restricted','تفعيل المراقبة المقيدة واعتماد المتصفح'],['splitView','عرض السؤال أو خياراته بالتبادل'],['blockClipboard','تعطيل النسخ والقص واللصق في واجهة التقييم']] as const).map(([key,label])=><label className="check" key={key}><input type="checkbox" checked={!!s.test[key]} onChange={e=>section(x=>{x.test[key]=e.target.checked})}/>{label}</label>)}
+                        <h3>إعدادات التقييم</h3>
+                        <AssessmentModeToggle
+                          test={s.test}
+                          disabled={locked}
+                          showMinutesHint
+                          onChange={(patch)=>section(x=>{Object.assign(x.test,patch)})}
+                        />
+                        <div className="notice">في وضع الاختبار: يتطلب اعتماد المتصفح، وكل مغادرة تُسجل إنذارًا وانتظارًا حتى موافقة المراقب أو5 دقائق؛ الوقت لا يتوقف. لا تفعّله على عمل يحتاج أدوات خارجية — استخدم وضع المحاكاة الحرة بدلًا منه.</div>
                         <div className="form-grid">
                           {[
                             ["minutes", "مدة الاختبار بالدقائق"],
