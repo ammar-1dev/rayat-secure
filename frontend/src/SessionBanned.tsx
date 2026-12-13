@@ -121,14 +121,18 @@ export function SessionBannedModal({
   );
 }
 
-/** استنتاج سبب الحظر من آخر حالة مراقبة يعرفها المتصفح. */
+/**
+ * 17.4.54 — سبب الحظر يُشتق من بيانات الخادم فقط.
+ * الخادم يعيد decision + (اختياريًا) reason من آخر واقعة مسجلة.
+ * لا نخمّن من أحداث المتصفح المحلية: الخادم هو مرجع الحقيقة.
+ */
 export function banReasonOf(m: any): BanReason {
   if (!m) return 'unknown';
+  const raw = String(m.reason || m.violation || '').toLowerCase();
+  if (raw.includes('hidden')) return 'hidden';
+  if (raw.includes('reload')) return 'reload';
+  if (raw.includes('clipboard')) return 'clipboard';
+  if (raw.includes('device') || raw.includes('browser')) return 'device';
   if (m.decision === 'Denied') return 'denied';
-  const last = String(m.lastEvent || m.lastKind || '').toLowerCase();
-  if (last.includes('hidden')) return 'hidden';
-  if (last.includes('reload')) return 'reload';
-  if (last.includes('clipboard')) return 'clipboard';
-  if (last.includes('device') || last.includes('browser')) return 'device';
   return 'unknown';
 }

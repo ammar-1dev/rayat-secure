@@ -237,6 +237,24 @@ export function Player() {
     setReadIds((old) => (old.includes(blockId) ? old : [...old, blockId]));
   const sectionIndex = all.findIndex((x: any) => x.id === selected);
   const nextSection = sectionIndex >= 0 ? all[sectionIndex + 1] : undefined;
+  /* 17.4.54 — مصدر واحد لحالة زر الإنجاز: يُحسب مرة، تُستهلك مرة.
+     كان المنطق مكررًا داخل JSX (ready + done) فكان عرضة لانحراف بين الرقمين. */
+  const finishGate = (() => {
+    const practice = (s as any)?.practice || [];
+    const total = practice.length;
+    const serverDone = (q.data?.items || []).filter(
+      (i: any) => i.kind === 'Practice' && i.sectionId === s?.id,
+    ).length;
+    const done = total === 0 ? 0 : Math.min(total, serverDone);
+    const testPending = s?.type === 'SectionTest' && !!attempt && !attempt.submittedAt;
+    return {
+      ready: !testPending && (total === 0 || done >= total),
+      done,
+      total,
+      reason: testPending ? 'سلّم إجابات الاختبار أولاً' : undefined,
+      final: !nextSection,
+    };
+  })();
   return (
     <ContentLanguageScope language={contentLanguage}><div className={'learner-page r15-focus-page'+((mapOpen||helpOpen||practiceOpen)?' lxp-dim':'')+(s?.type==='SectionTest'&&attempt&&!attempt.submittedAt?' r8-assessment-active':'')}>
       <header className="lx-head">
@@ -631,30 +649,7 @@ export function Player() {
                   <strong>{nextSection ? (nextSection.title || 'القسم التالي') : 'أنهيت أقسام هذا اللاب'}</strong>
                   <small>{readPercent}% من عناصر هذا القسم مقروءة</small>
                 </div>
-                <FinishAction
-                  busy={busy}
-                  onClick={continueSection}
-                  gate={{
-                    /* بوابة صادقة: المهام المنجزة من بيانات الخادم + حالة الاختبار */
-                    ready:
-                      (() => {
-                        const total = (s as any).practice?.length || 0;
-                        const doneCount = total === 0 ? 0 : Math.min(total, (q.data?.items || []).filter((i: any) => i.kind === 'Practice' && i.sectionId === s.id).length);
-                        const testPending = s.type === 'SectionTest' && attempt && !attempt.submittedAt;
-                        return !testPending && (total === 0 || doneCount >= total);
-                      })(),
-                    done:
-                      (s as any).practice?.length
-                        ? Math.min((s as any).practice.length, (q.data?.items || []).filter((i: any) => i.kind === 'Practice' && i.sectionId === s.id).length)
-                        : 0,
-                    total: (s as any).practice?.length || 0,
-                    reason:
-                      s.type === 'SectionTest' && attempt && !attempt.submittedAt
-                        ? 'سلّم إجابات الاختبار أولاً'
-                        : undefined,
-                    final: !nextSection,
-                  }}
-                />
+                <FinishAction busy={busy} onClick={continueSection} gate={finishGate } />
               </footer>
               {continueError&&<div className="r10-inline-error" role="alert"><strong>تعذر التحقق من المتابعة</strong><p>{continueError}</p><button type="button" className="secondary" disabled={busy} onClick={continueSection}>إعادة التحقق</button></div>}
               {missing.length>0&&<ContinueRequirements validationId={continueRequest} sectionTitle={s.title} requirements={requirements} refreshing={busy} onRefresh={continueSection}/>}

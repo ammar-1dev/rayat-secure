@@ -215,7 +215,7 @@ export function FocusBlock({
             </span>
           </div>
           <VgProgress label="تقدّم الخطوات" value={checked.length} max={Math.max(items.length, 1)}/>
-          <ol className="cyber-steps-list">
+          <ol className="cyber-steps-list focus-continuous-steps" data-steps-layout="cyber">
             {items.map((item: any, i: number) => {
               const done = checked.includes(item.id);
               const pending = pendingItemId === item.id;
@@ -229,13 +229,13 @@ export function FocusBlock({
                 >
                   {/* العمود الأيمن: الشارة الدائرية + الخط النازل */}
                   <div className="cyber-step-rail" aria-hidden="true">
-                    <span className="cyber-step-num">{done ? <Check size={15} strokeWidth={3}/> : i + 1}</span>
+                    <span className="cyber-step-num focus-step-number">{done ? <Check size={15} strokeWidth={3}/> : i + 1}</span>
                     {i < items.length - 1 && <i className={'cyber-step-line' + (done ? ' is-filled' : '')}/>}
                   </div>
                   <div className="cyber-step-body">
                     <div className="cyber-step-top">
                       <h4 className="cyber-step-title">{item.title}</h4>
-                      <label className={'cyber-check' + (pending ? ' is-pending' : '') + (done ? ' is-done' : '')} title={done ? 'إلغاء الإقرار' : 'إقرار الاطلاع'}>
+                      <label className={'cyber-check step-read-confirm' + (pending ? ' is-pending' : '') + (done ? ' is-done' : '')} title={done ? 'إلغاء الإقرار' : 'إقرار الاطلاع'}>
                         <input type="checkbox" checked={done} disabled={locked || pending}
                           onChange={e => onReviewItem ? onReviewItem(item.id, e.target.checked) : toggle('checked', item.id)}/>
                         <span className="cyber-check-box">
