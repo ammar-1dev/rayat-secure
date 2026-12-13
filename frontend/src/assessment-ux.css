@@ -388,3 +388,81 @@ html[data-theme="light"] .cy-toast.tone-success { background: #ECFDF5; border-co
   .video-quiz-overlay, .vq-card, .cy-toast, .vq-spin { animation: none; }
   .cy-toast-timer { animation-duration: inherit; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   17.4.57 — تجميد الفيديو بلا تغذية راجعة + تنبيه لا يبقى عالقًا + تخطيط مرن
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) غلاف تحميل الفيديو: فوق الصورة تمامًا، لا يعطّل أدوات التحكم ── */
+.video-buffering {
+  position: absolute; inset: 0; z-index: 12;
+  display: grid; place-content: center; justify-items: center; gap: 10px;
+  pointer-events: none;   /* النقر يمر إلى <video> فلا يبدو «مجمدًا» */
+  color: #CFFAFE; font-size: 12px; letter-spacing: .2px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(4, 12, 22, .55), rgba(4, 12, 22, .18));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: vqFade .18s ease-out;
+}
+.video-buffering .vq-spin {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  color: #67E8F9; background: rgba(11, 17, 32, .72);
+  border: 1px solid rgba(34, 211, 238, .4);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 28px -6px rgba(34, 211, 238, .8);
+}
+.video-buffering small { color: #A5E9F5; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html[data-theme="light"] .video-buffering { color: #0E7490; background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .66), rgba(244, 247, 249, .28)); }
+html[data-theme="light"] .video-buffering .vq-spin { color: #0E7490; background: rgba(255, 255, 255, .9); border-color: rgba(8, 145, 178, .4); }
+html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: none; }
+
+/* ── 2) زر المركز أثناء بدء التشغيل (سبينر بدل سهم التشغيل) ── */
+.video-center-play:disabled { cursor: progress; }
+.video-center-play .vq-spin { animation-duration: .9s; }
+
+/* ── 3) شريط عدّ تنازلي في التنبيه العام (ToastProvider) ──
+   نفس مدّة الإخفاء الفعلية 3000ms — يُرسم من ui.tsx عبر animationDuration */
+.toasts .toast { position: relative; overflow: hidden; padding-bottom: 17px; }
+.toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  background: linear-gradient(90deg, #22D3EE, #67E8F9);
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.toasts .toast.bad .toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .75); }
+.toasts .toast:hover .toast-timer { animation-play-state: paused; }
+
+/* ── 4) تخطيط السؤال+الفيديو المرن ──
+   المرحلة شبكة: عمود الفيديو 1fr + خريطة الأسئلة 300px فوق 1000px،
+   وتنطوي إلى صف واحد (الخريطة فوق الورقة) تحت ذلك — دون أي تكدّس.
+   المقاسات كلها مشتقة من الشبكة لا من عرض ثابت، فلا تراكب عند أي عرض. */
+@media (min-width: 1001px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) 300px; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: sticky; top: 96px; align-self: start;
+    /* لا overflow:hidden هنا وإلا تعطّل sticky — التمرير الداخلي لـnav فقط */
+    max-height: calc(100dvh - 116px); overflow: visible;
+  }
+  .app .r8-assessment-stage > .exam-question-map nav { overflow: auto; max-height: calc(100dvh - 260px); }
+}
+.video-canvas { width: 100%; }
+/* 17.4.57 — ملاحظة مهمة: هذه المنصة تستخدم Tailwind Preflight، وفيه
+   img,video{max-width:100%;height:auto}. لذلك لا نفرض aspect-ratio على <video>
+   نفسه (عنصر استبدال بمقاسات جوهرية): المتصفح يحجز مساحة الفيديو فور معرفة
+   الأبعاد عبر preload="auto" + width:100% + max-height، ونمنع القفزة بحد أدنى
+   للارتفاع أثناء الحجز. الغلاف .video-canvas هو ما نؤمّن له نسبة 16:9 بحدّ أقصى. */
+.learner-page .video-canvas video {
+  display: block; width: 100%; height: auto; min-height: 190px;
+  max-height: 62vh; object-fit: contain; background: #07101c;
+}
+.learner-page .video-canvas { aspect-ratio: 16 / 9; max-height: 62vh; }
+.learner-page .video-canvas:has(video[controls]) { aspect-ratio: auto; }
+.learner-page .video-canvas:fullscreen video,
+.learner-page .verified-video:fullscreen .video-canvas video { max-height: 100%; }
+
+@media (max-width: 640px) {
+  .learner-page .video-canvas video { max-height: 46vh; }
+  .video-buffering .vq-spin { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-buffering, .video-buffering .vq-spin, .toast-timer { animation: none; }
+  .toast-timer { display: none; }
+}

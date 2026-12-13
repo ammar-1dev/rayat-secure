@@ -300,6 +300,19 @@ function VerifiedVideo({
   /* 17.4.56 — تحقق inline (لا منتظر عام)، وتنبيه ذاتي الإخفاء بدل رسالة عالقة */
   const [checking, setChecking] = useState(false);
   const { push: toast, toasts } = useToasts(3000);
+  /* 17.4.57 — تجميد الفيديو بلا تغذية راجعة.
+     isBuffering يبدأ true (المصدر لم يُحمّل بعد)، يضبطه waiting/canplay/playing/pause.
+     مؤقت أمان: لو لم يصل canplay (شبكة بطيئة)، لا يبقى الغلاف للأبد. */
+  const [isBuffering, setIsBuffering] = useState(true);
+  /* 17.4.57 — بدء التشغيل: زر معطّل + سبينر حتى يرد /start، فلا نقرتان تفتحان nonce مزدوجًا. */
+  const [startingBusy, setStartingBusy] = useState(false);
+  const bufferFallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markBuffering = (on: boolean, holdMs = 0) => {
+    if (bufferFallback.current) { clearTimeout(bufferFallback.current); bufferFallback.current = null; }
+    setIsBuffering(on);
+    if (on && holdMs > 0) bufferFallback.current = setTimeout(() => setIsBuffering(false), holdMs);
+  };
+  useEffect(() => () => { if (bufferFallback.current) clearTimeout(bufferFallback.current); }, []);
   const [error, setError] = useState(""),
     [watched, setWatched] = useState(initialWatched || 0),
     [checkpoint, setCheckpoint] = useState<any>(null),
@@ -361,6 +374,7 @@ function VerifiedVideo({
     if (starting.current) return;
     if (completed.current) { try { await video.current?.play(); } catch { setError("تعذر تشغيل الفيديو؛ أعد المحاولة."); } return; }
     starting.current = true;
+    setStartingBusy(true);
     setError("");
     try {
       document.querySelectorAll("video").forEach((v) => {
@@ -378,6 +392,7 @@ function VerifiedVideo({
       setError((e as Error).message);
     } finally {
       starting.current = false;
+      setStartingBusy(false);
     }
   };
   useEffect(() => {
@@ -402,12 +417,18 @@ function VerifiedVideo({
     <div className="verified-video" ref={stage}>
       <div className="video-requirement"><Video size={20}/><div><strong>يلزم مشاهدة {block.requiredWatchPercent??100}% من هذا الفيديو قبل المتابعة</strong><small>{done?'اكتمل شرط المشاهدة والأسئلة.':'التقدم محسوب من زمن المشاهدة المتحقق، وجميع أسئلة الفيديو مطلوبة.'}</small></div><bdi>{Math.min(100,Math.floor(watched/Math.max(1,block.durationSeconds)*100))}%</bdi></div>
       <div className={'video-canvas'+(!hasStarted?' is-idle':'')}>
+      {isBuffering && hasStarted && (
+        <div className="video-buffering" role="status" aria-live="polite">
+          <span className="vq-spin" aria-hidden="true"><LoaderCircle size={26} /></span>
+          <small>جارٍ تحميل الفيديو…</small>
+        </div>
+      )}
       <video
         ref={video}
         tabIndex={0}
         aria-label={block.title || "فيديو الدرس"}
         src={block.url}
-        preload="metadata"
+        preload="auto"
         onError={() =>
           setError(
             "تعذر تشغيل الفيديو في المتصفح. جرّب تصديره MP4 بترميز H.264/AAC، وتحقق من بقاء الملف على الخادم.",
@@ -417,6 +438,13 @@ function VerifiedVideo({
         controlsList="nodownload noplaybackrate nofullscreen"
         disablePictureInPicture
         playsInline
+        /* 17.4.57 — تغذية راجعة للتجميد/التحميل */
+        onLoadStart={() => markBuffering(true, 8000)}
+        onWaiting={() => markBuffering(true, 8000)}
+        onStalled={() => markBuffering(true, 8000)}
+        onCanPlay={() => markBuffering(false)}
+        onSeeked={() => markBuffering(false)}
+        onLoadedData={() => markBuffering(false)}
         onRateChange={() => {
           if (video.current) video.current.playbackRate = 1;
         }}
@@ -454,7 +482,7 @@ function VerifiedVideo({
           }
         }}
       />
-      {!hasStarted&&<button type="button" className="video-center-play" aria-label="تشغيل فيديو الدرس" disabled={busy} onClick={begin}><span><Play size={34} fill="currentColor"/></span><strong>تشغيل الفيديو التفاعلي</strong><small>أسئلة قصيرة أثناء المشاهدة · {block.requiredWatchPercent??100}% مطلوبة</small></button>}
+      {!hasStarted&&<button type="button" className="video-center-play" aria-label="تشغيل فيديو الدرس" disabled={busy||startingBusy} onClick={begin}><span>{startingBusy?<LoaderCircle size={32} className="vq-spin"/>:<Play size={34} fill="currentColor"/>}</span><strong>{startingBusy?'جارٍ تجهيز التشغيل…':'تشغيل الفيديو التفاعلي'}</strong><small>أسئلة قصيرة أثناء المشاهدة · {block.requiredWatchPercent??100}% مطلوبة</small></button>}
       </div>
       <button
         type="button"
@@ -476,9 +504,9 @@ function VerifiedVideo({
           {Math.ceil(block.durationSeconds)} ثانية
         </span>
         {!disabled && !checkpoint && hasStarted && !playing && (
-          <button onClick={begin} disabled={busy}>
-            <Play size={16} />
-            بدء / استئناف المشاهدة
+          <button onClick={begin} disabled={busy||startingBusy} aria-busy={startingBusy}>
+            {startingBusy?<LoaderCircle size={16} className="vq-spin"/>:<Play size={16} />}
+            {startingBusy?'جارٍ التجهيز…':'بدء / استئناف المشاهدة'}
           </button>
         )}
       </div>

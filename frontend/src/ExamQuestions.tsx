@@ -1,6 +1,6 @@
 import { useAutoTour } from "./tours";
 import { TOUR_EXAM } from "./tour-data";
-import {useEffect,useRef} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Bookmark,BookmarkCheck,ChevronLeft,ChevronRight,Check,Send,Circle,ShieldCheck,Lock} from 'lucide-react';
 import {questionFooterAction} from './assessmentPresentation';
@@ -30,18 +30,40 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
   document.fonts?.ready.then(()=>{if(live)fit()});
   return()=>{live=false;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)};
  },[attempt.id]);
- // ساعة الـHUD: تُحسب محليًا من expiresAt فقط (بلا تأثير على منطق الوقت أو الحفظ)
+ // ساعة الـHUD: تُحسب محليًا من enforcedExpiry فقط (بلا تأثير على منطق الوقت أو الحفظ).
+ // 17.4.57 — كانت تقرأ expiresAt الخام: في المحاكاة الحرة (بلا رصد) كانت الساعة تظهر 0:00
+ // رغم أن الخادم لا يفرض مهلة. الآن بلا enforcedExpiry => «بلا مؤقت» لا «0:00».
+ const hudEnd=attempt?.enforcedExpiry?new Date(attempt.enforcedExpiry).getTime():0;
  useEffect(()=>{
-  if(!attempt?.expiresAt)return;
-  const end=new Date(attempt.expiresAt).getTime();
+  if(!hudEnd)return;
+  const end=hudEnd;
   const fmt=()=>{const s=Math.max(0,Math.floor((end-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
   const tick=()=>{const v=fmt();document.querySelectorAll('[data-exam-clock]').forEach(n=>{if(n.textContent!==v)n.textContent=v})};
   tick();const id=setInterval(tick,1000);
   return()=>clearInterval(id);
- },[attempt?.expiresAt]);
+ },[hudEnd]);
  const qs=attempt.questions||[],index=Math.max(0,qs.findIndex((q:any)=>q.id===currentId)),question=qs[index];
  if(!question)return null;
- const marked=reviewIds.includes(question.id),answered=qs.filter((q:any)=>answers[q.id]?.length).length;
+ const marked=reviewIds.includes(question.id);
+ /* 17.4.57 — عدّاد الإجابات الفوري.
+    كان يُشتق حصريًا من props.answers القادمة من الخادم؛ مع الحفظ المؤجل (500ms) والتحقق
+    الخادمي كانت بعض النقرات لا تنعكس فورًا فيظهر «0» رغم وجود إجابات.
+    الآن: answeredCount محلي يزيد عند أول اختيار لكل سؤال (onClick، لا in-effect)
+    ويُعاد ضبطه من الخادم فقط عندما يتغيّر معرّف المحاولة — فلا حلقة ولا ضياع. */
+ const [answeredCount,setAnsweredCount]=useState(0);
+ useEffect(()=>{setAnsweredCount(0)},[attempt.id]);
+ /* القيمة المعروضة = الأكبر بين المحلي والاشتقاقي: لا تتراجع أبدًا أثناء الجلسة،
+    وتتزامن تلقائيًا إذا أعاد الخادم إجابات أكثر (استئناف/تحديث). */
+ const answered=useMemo(()=>{
+  const fromProps=qs.filter((q:any)=>answers[q.id]?.length).length;
+  return Math.max(answeredCount,Math.min(fromProps,qs.length));
+ },[answeredCount,answers,qs]);
+ const pick=(qid:string,next:string[])=>{
+  const had=!!(answers[qid]?.length),has=next.length>0;
+  if(!had&&has)setAnsweredCount(n=>Math.min(n+1,qs.length));
+  else if(had&&!has)setAnsweredCount(n=>Math.max(0,n-1));
+  setAnswers((a:any)=>({...a,[qid]:next}));
+ };
  return <>
  <div ref={stage} className="assessment-stage r8-assessment-stage">
   <aside className="exam-question-map" aria-label="خريطة أسئلة الاختبار" data-tour="e-rules">
@@ -64,7 +86,7 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
     <div className="question-options">{(!attempt.monitoring?.splitView||optionsShown[question.id])?question.options.map((o:any,j:number)=>{
      const selected=answers[question.id]?.includes(o.id)||false;
      return <label className={'answer-option '+(selected?'checked':'')} key={o.id}>
-      <input disabled={disabled} type={question.type==='MultipleChoice'?'checkbox':'radio'} name={question.id} checked={selected} onChange={e=>setAnswers((a:any)=>({...a,[question.id]:question.type==='MultipleChoice'?e.target.checked?[...(a[question.id]||[]),o.id]:(a[question.id]||[]).filter((id:string)=>id!==o.id):[o.id]}))}/>
+      <input disabled={disabled} type={question.type==='MultipleChoice'?'checkbox':'radio'} name={question.id} checked={selected} onChange={e=>pick(question.id,question.type==='MultipleChoice'?e.target.checked?[...(answers[question.id]||[]),o.id]:(answers[question.id]||[]).filter((id:string)=>id!==o.id):[o.id])}/>
       <span className="option-letter" aria-hidden="true">{selected?<Check size={16}/>:['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل'][j]}</span>
       <span className="option-copy">{question.type==='TrueFalse'?({True:'✔ صحيح',False:'✘ خطأ'} as any)[String(o.text).trim()]||o.text:<>{o.text}{String(o.textAr||'').trim()&&<><br/><span className="option-ar" dir="rtl" lang="ar">{o.textAr}</span></>}</>}</span><span className="option-selected-label" aria-hidden="true">{selected?'اختيارك':''}</span>
       {o.imageAssetId&&<AssetImage id={o.imageAssetId} className="option-image" alt="صورة الخيار"/>}

@@ -193,37 +193,63 @@ export function useDataMany<T = any>(paths: string[]) {
 const ToastContext = createContext<(s: string, bad?: boolean) => void>(
   () => {},
 );
+/** 17.4.57 — تنبيه واحد لا يبقى عالقًا.
+ *  - كل تنبيه (نجاح أو خطأ) يُخفى تلقائيًا بعد ms (افتراضي 3000) عبر setTimeout؛
+ *    كان الخطأ بلا مؤقت إطلاقًا فيبقى على الشاشة للأبد (getBadToasts ثابتة).
+ *  - المؤقتات تُحفظ في ref وتُنظَّف عند إلغاء التركيب (unmount) وعند الإغلاق اليدوي،
+ *    فلا setState بعد التفكيك ولا تسريب مؤقتات عند التنقل.
+ *  - العدّ التنازلي المعروض هو نفس المدّة الحقيقية للساعة (source of truth واحدة). */
+const TOAST_MS = 3000;
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<
-    { id: number; text: string; bad: boolean }[]
+    { id: number; text: string; bad: boolean; ms: number }[]
   >([]);
-  const show = useCallback((text: string, bad = false) => {
-    const id = Date.now() + Math.random();
-    setToasts((t) =>
-      [...t.filter((x) => x.text !== text), { id, text, bad }].slice(-3),
-    );
-    if (!bad)
-      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6500);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const clear = useCallback((id: number) => {
+    const t = timers.current.get(id);
+    if (t !== undefined) { clearTimeout(t); timers.current.delete(id); }
   }, []);
+  const dismiss = useCallback((id: number) => {
+    clear(id);
+    setToasts((list) => list.filter((x) => x.id !== id));
+  }, [clear]);
+  const show = useCallback((text: string, bad = false, ms = TOAST_MS) => {
+    const id = Date.now() + Math.random();
+    setToasts((list) => {
+      const previous = list.find((x) => x.text === text);
+      if (previous) clear(previous.id);   // إعادة نفس النص: مؤقت واحد فقط
+      return [...list.filter((x) => x.text !== text), { id, text, bad, ms }].slice(-3);
+    });
+    timers.current.set(id, setTimeout(() => dismiss(id), ms));
+  }, [clear, dismiss]);
+  /* عند إلغاء التركيب (تنقّل/تحديث): تُنظَّف المؤقتات كلها فلا setState بعد التفكيك.
+     الحالة الابتدائية [] أصلًا، فالتنبيه لا «يعود» مع الرجوع للصفحة. */
+  useEffect(() => {
+    const map = timers.current;
+    return () => { map.forEach((t) => clearTimeout(t)); map.clear(); };
+  }, []);
+  const context = useCallback((text: string, bad = false) => show(text, bad), [show]);
   return (
-    <ToastContext.Provider value={show}>
+    <ToastContext.Provider value={context}>
       {children}
-      <div className="toasts">
+      <div className="toasts" role="region" aria-label="تنبيهات">
         {toasts.map((t) => (
           <div
             key={t.id}
             role={t.bad ? "alert" : "status"}
-            className={"toast " + (t.bad ? "bad" : "")}
+            aria-live={t.bad ? "assertive" : "polite"}
+            className={"toast " + (t.bad ? "bad" : "") + ""}
           >
             {t.bad ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}
             <span>{t.text}</span>
             <button
               aria-label="إغلاق"
               className="icon"
-              onClick={() => setToasts((x) => x.filter((i) => i.id !== t.id))}
+              onClick={() => dismiss(t.id)}
             >
               <X size={16} />
             </button>
+            <i className="toast-timer" style={{ animationDuration: t.ms + "ms" }} aria-hidden="true" />
           </div>
         ))}
       </div>

@@ -168,10 +168,15 @@ export function Player() {
     } finally { submitting.current = false; }
   };
   useEffect(() => {
+    /* 17.4.57 — الإرسال التلقائي بانتهاء الوقت يخصّ المحاولة المقيّدة فقط.
+       كان يقرأ expiresAt الخام: في المحاكاة الحرة (بلا رصد) ينتهي expiresAt الخادمي
+       بعد مدة الاختبار فيُرسَل المحاولة تلقائيًا بلا داعٍ. المصدر الآن enforcedExpiry
+       (null في المحاكاة الحرة) — نفس مصدر العدّاد المعروض. */
     if (
       attempt &&
       !attempt.submittedAt &&
-      new Date(attempt.expiresAt).getTime() <= now &&
+      (attempt as any).enforcedExpiry &&
+      new Date((attempt as any).enforcedExpiry).getTime() <= now &&
       expired.current !== attempt.id
     ) {
       expired.current = attempt.id;
