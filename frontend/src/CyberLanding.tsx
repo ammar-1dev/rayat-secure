@@ -327,7 +327,7 @@ export function CyberLanding({ total }: { total: number }) {
       <div className="cl-topbar">
         <span className="cl-tag cl-tag-live" dir="ltr">[ <i className="cl-tag-dot" /> SYSTEM STATUS: ENCRYPTED ]</span>
         <span className="cl-tag" dir="ltr">[ LATENCY: <b className={live.flash ? 'lat lat-flash' : 'lat'}>{live.ms}ms</b> ]</span>
-        <span className="cl-tag cl-tag-soft" dir="ltr">SESSION · TLS 1.3 · AES-256 · v17.4.47</span>
+        <span className="cl-tag cl-tag-soft" dir="ltr">SESSION · TLS 1.3 · AES-256 · v{__APP_VERSION__}</span>
       </div>
 
       <div className="cl-grid">
