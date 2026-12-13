@@ -1,0 +1,203 @@
+<!doctype html><html dir="rtl" lang="ar" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17.4.57 — إصلاحات UX الخمسة</title>
+<style>
+:root{--accent:#22D3EE;--surface:#0d1526;--border:#2a3a52;--text:#E8F1FA;--muted:#8FA6BC}
+*{box-sizing:border-box}
+body{margin:0;background:#081020;color:var(--text);font-family:'El Messiri','Segoe UI',sans-serif;padding:20px}
+.wrap{max-width:1180px;margin:auto}
+h1{font-size:18px;margin:0 0 2px}.sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+.bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.bar button{font:inherit;font-size:12px;padding:7px 13px;border-radius:9px;cursor:pointer;
+ background:rgba(34,211,238,.1);color:#9FEEFF;border:1px solid rgba(34,211,238,.4)}
+.bar button:hover{background:rgba(34,211,238,.2)}
+.bar .lbl{font-size:11.5px;color:var(--muted);margin-inline-start:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.video-canvas{position:relative;background:#07101c;width:100%;display:grid;place-items:center;min-height:200px;color:#2f5068;font-size:12px}
+.map{padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface);position:sticky;top:10px}
+.map h3{font-size:14px;margin:0 0 2px;color:var(--accent)}
+.map p{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+.map nav{display:flex;flex-wrap:wrap;gap:6px}
+.map nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.map nav button.answered{background:rgba(34,211,238,.14);color:#67E8F9;border-color:rgba(34,211,238,.6)}
+.map nav button.current{background:#22D3EE;color:#04141C;font-weight:700;box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+.progress{height:5px;background:var(--border);border-radius:9px;overflow:hidden;margin:9px 0 12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#8FF3FF);border-radius:9px;transition:width .25s ease}
+.counter{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#A5E9F5;background:rgba(34,211,238,.08);
+ border:1px solid rgba(34,211,238,.3);padding:3px 10px;border-radius:99px;margin-inline-start:auto}
+.footer{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap}
+.answer-option{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;margin:7px 0;font-size:13px;cursor:pointer}
+.answer-option.checked{border-color:var(--accent);background:rgba(34,211,238,.08)}
+.answer-option input{accent-color:#22D3EE}
+.toasts{position:fixed;bottom:14px;inset-inline-end:14px;z-index:1400;display:flex;flex-direction:column;gap:8px;width:min(340px,90vw)}
+.toast{position:relative;display:flex;gap:9px;align-items:center;padding:11px 13px 15px;border-radius:11px;overflow:hidden;
+ background:#0f0b16;color:#FFD1DC;border:1px solid rgba(255,64,108,.55);font-size:12.5px;font-weight:600;
+ box-shadow:0 16px 40px -18px rgba(255,20,60,.55);animation:tin .25s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.toast.ok{color:#A7F3D0;border-color:rgba(52,211,153,.5);background:#0b1614}
+.toast .icon{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;margin-inline-start:auto;font-size:14px}
+.question{font-size:13.5px;padding:12px 4px;line-height:1.7}
+</style>
+<style>/* ════════════════════════════════════════════════════════════════════════
+   17.4.57 — تجميد الفيديو بلا تغذية راجعة + تنبيه لا يبقى عالقًا + تخطيط مرن
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) غلاف تحميل الفيديو: فوق الصورة تمامًا، لا يعطّل أدوات التحكم ── */
+.video-buffering {
+  position: absolute; inset: 0; z-index: 12;
+  display: grid; place-content: center; justify-items: center; gap: 10px;
+  pointer-events: none;   /* النقر يمر إلى <video> فلا يبدو «مجمدًا» */
+  color: #CFFAFE; font-size: 12px; letter-spacing: .2px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(4, 12, 22, .55), rgba(4, 12, 22, .18));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: vqFade .18s ease-out;
+}
+.video-buffering .vq-spin {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  color: #67E8F9; background: rgba(11, 17, 32, .72);
+  border: 1px solid rgba(34, 211, 238, .4);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 28px -6px rgba(34, 211, 238, .8);
+}
+.video-buffering small { color: #A5E9F5; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html[data-theme="light"] .video-buffering { color: #0E7490; background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .66), rgba(244, 247, 249, .28)); }
+html[data-theme="light"] .video-buffering .vq-spin { color: #0E7490; background: rgba(255, 255, 255, .9); border-color: rgba(8, 145, 178, .4); }
+html[data-theme="light"] .video-buffering small { color: #0E7490; text-shadow: none; }
+
+/* ── 2) زر المركز أثناء بدء التشغيل (سبينر بدل سهم التشغيل) ── */
+.video-center-play:disabled { cursor: progress; }
+.video-center-play .vq-spin { animation-duration: .9s; }
+
+/* ── 3) شريط عدّ تنازلي في التنبيه العام (ToastProvider) ──
+   نفس مدّة الإخفاء الفعلية 3000ms — يُرسم من ui.tsx عبر animationDuration */
+.toasts .toast { position: relative; overflow: hidden; padding-bottom: 17px; }
+.toast-timer {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 2.5px; width: 100%;
+  transform-origin: right center; border-radius: 2px;
+  background: linear-gradient(90deg, #22D3EE, #67E8F9);
+  animation-name: cyToastTimer; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.toasts .toast.bad .toast-timer { background: linear-gradient(90deg, #FF4D6D, #FF8FA3); box-shadow: 0 0 10px rgba(255, 77, 109, .75); }
+.toasts .toast:hover .toast-timer { animation-play-state: paused; }
+
+/* ── 4) تخطيط السؤال+الفيديو المرن ──
+   المرحلة شبكة: عمود الفيديو 1fr + خريطة الأسئلة 300px فوق 1000px،
+   وتنطوي إلى صف واحد (الخريطة فوق الورقة) تحت ذلك — دون أي تكدّس.
+   المقاسات كلها مشتقة من الشبكة لا من عرض ثابت، فلا تراكب عند أي عرض. */
+@media (min-width: 1001px) {
+  .app .r8-assessment-stage { grid-template-columns: minmax(0, 1fr) 300px; }
+  .app .r8-assessment-stage > .exam-question-map {
+    position: sticky; top: 96px; align-self: start;
+    /* لا overflow:hidden هنا وإلا تعطّل sticky — التمرير الداخلي لـnav فقط */
+    max-height: calc(100dvh - 116px); overflow: visible;
+  }
+  .app .r8-assessment-stage > .exam-question-map nav { overflow: auto; max-height: calc(100dvh - 260px); }
+}
+.video-canvas { width: 100%; }
+/* 17.4.57 — ملاحظة مهمة: هذه المنصة تستخدم Tailwind Preflight، وفيه
+   img,video{max-width:100%;height:auto}. لذلك لا نفرض aspect-ratio على <video>
+   نفسه (عنصر استبدال بمقاسات جوهرية): المتصفح يحجز مساحة الفيديو فور معرفة
+   الأبعاد عبر preload="auto" + width:100% + max-height، ونمنع القفزة بحد أدنى
+   للارتفاع أثناء الحجز. الغلاف .video-canvas هو ما نؤمّن له نسبة 16:9 بحدّ أقصى. */
+.learner-page .video-canvas video {
+  display: block; width: 100%; height: auto; min-height: 190px;
+  max-height: 62vh; object-fit: contain; background: #07101c;
+}
+.learner-page .video-canvas { aspect-ratio: 16 / 9; max-height: 62vh; }
+.learner-page .video-canvas:has(video[controls]) { aspect-ratio: auto; }
+.learner-page .video-canvas:fullscreen video,
+.learner-page .verified-video:fullscreen .video-canvas video { max-height: 100%; }
+
+@media (max-width: 640px) {
+  .learner-page .video-canvas video { max-height: 46vh; }
+  .video-buffering .vq-spin { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-buffering, .video-buffering .vq-spin, .toast-timer { animation: none; }
+  .toast-timer { display: none; }
+}
+</style></head><body><div class="wrap">
+<h1>17.4.57 — الإصلاحات الخمسة (نسخة تفاعلية من نفس CSS الحقيقي)</h1>
+<p class="sub">① تنبيه لا يبقى عالقًا ② شبكة مرنة (قلّص النافذة) ③ عدّاد إجابات فوري ④ غلاف تحميل بدل التجميد ⑤ أزرار محمية من النقر المزدوج.</p>
+<div class="bar">
+<button onclick="ring()">شغّل حلقات 6 تنبيهات وقس الحياة</button>
+<button onclick="toast('السماح للاختبار — تم رفع تعليق الواقعة.','ok')">تنبيه نجاح</button>
+<button onclick="toast('وقع تحذير أثناء المراقبة، ولا يزال الموعد مستمرًا.')">تنبيه خطأ</button>
+<button onclick="buff(true)">④ محاكاة تحميل الفيديو</button>
+<button onclick="buff(false)">إخفاء الغلاف</button>
+<span class="lbl" id="life">آخر تنبيه: —</span>
+</div>
+<div class="grid">
+ <div class="card">
+  <div class="video-canvas" id="vc">
+    <span id="vhint">▶ فيديو الدرس — الصورة تحجز مكانها مسبقًا فلا قفزة</span>
+    <div class="video-buffering" id="bf" style="display:none" role="status" aria-live="polite">
+      <span class="vq-spin" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg></span>
+      <small>جارٍ تحميل الفيديو…</small>
+    </div>
+  </div>
+  <div class="question" style="padding:14px 16px">
+    <label class="answer-option" id="o1" onclick="pick(0)"><input type="checkbox" id="i1"> أي العبارات صحيحة؟</label>
+    <label class="answer-option" id="o2" onclick="pick(1)"><input type="checkbox" id="i2"> عبارة ثانية للاختبار</label>
+  </div>
+  <div class="footer">
+    <button class="primary" id="sub" onclick="submitSim()">جرّب النقر المزدوج على «تسليم»</button>
+    <span class="counter" id="cnt">0 / 6 مجاب</span>
+  </div>
+ </div>
+ <aside class="map">
+  <h3>خريطة الأسئلة</h3><p id="mtxt">أجبت عن <bdi>0 / 6</bdi></p>
+  <div class="progress"><i id="mp" style="width:0%"></i></div>
+  <nav id="nav"></nav>
+ </aside>
+</div>
+<div class="toasts" id="toasts" role="region" aria-label="تنبيهات"></div>
+</div>
+<script>
+/* ③ العدّاد المحلي الفوري */
+var done=new Set(),N=6;
+function paint(){
+  var nav=document.getElementById('nav');nav.innerHTML='';
+  for(var i=0;i<N;i++){var b=document.createElement('button');b.textContent=i+1;b.className=(done.has(i)?'answered ':'');
+    if(i===0)b.className+='current';b.onclick=function(k){return function(){done.add(k);paint();}} (i);nav.appendChild(b);}
+  var c=done.size;document.getElementById('cnt').textContent=c+' / '+N+' مجاب';
+  document.getElementById('mtxt').innerHTML='أجبت عن <bdi>'+c+' / '+N+'</bdi>';
+  document.getElementById('mp').style.width=(c/N*100)+'%';
+  document.getElementById('o1').classList.toggle('checked',document.getElementById('i1').checked);
+  document.getElementById('o2').classList.toggle('checked',document.getElementById('i2').checked);
+}
+function pick(k){ done.add(k); paint(); }
+paint();
+
+/* ① التنبيه + قياس العمر */
+function toast(txt,kind){
+  var w=document.getElementById('toasts'),ms=3000;
+  var d=document.createElement('div');d.className='toast'+(kind==='ok'?' ok':'');
+  d.innerHTML='<span>'+(kind==='ok'?'✓':'⚠')+'</span><span>'+txt+'</span><button class="icon" aria-label="إغلاق">✕</button>'+
+    '<i class="toast-timer" style="animation-duration:'+ms+'ms"></i>';
+  var t0=performance.now();
+  d.querySelector('.icon').onclick=function(){d.remove()};
+  w.appendChild(d);
+  var t=setTimeout(function(){d.remove();var ms2=Math.round(performance.now()-t0);
+    document.getElementById('life').textContent='اختفى بعد '+ms2+' ms';},ms);
+  d.addEventListener('mouseenter',function(){clearTimeout(t);});
+  d.addEventListener('mouseleave',function(){t=setTimeout(function(){d.remove();document.getElementById('life').textContent='اختفى بعد '+Math.round(performance.now()-t0)+' ms';},ms);});
+}
+async function ring(){
+  for(var i=0;i<6;i++){toast(i%2?'وقع تحذير أثناء المراقبة، ولا يزال الموعد مستمرًا.':'السماح للاختبار — تم رفع تعليق الواقعة.', i%2?'':'ok');await new Promise(r=>setTimeout(r,700));}
+}
+/* ② الشبكة تتكيف مع العرض — لا إجراء برمجي */
+/* ④ غلاف التحميل */
+function buff(on){
+  document.getElementById('bf').style.display=on?'grid':'none';
+  document.getElementById('vhint').style.opacity=on?'0':'1';
+}
+/* ⑤ حماية النقر المزدوج */
+function submitSim(){
+  var b=document.getElementById('sub');if(b.disabled)return;
+  b.disabled=true;var old=b.textContent;
+  b.innerHTML='<span class="vq-spin" style="display:inline-grid;vertical-align:-3px;margin-inline-end:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg></span>جارٍ التسليم…';
+  setTimeout(function(){b.disabled=false;b.textContent=old;toast('نقرة واحدة فقط نُفّذت — الثانية تجاهلها القفل.','ok');},1400);
+}
+</script></body></html>
