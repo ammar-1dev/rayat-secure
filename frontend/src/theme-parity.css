@@ -1,0 +1,131 @@
+/* ════════════════════════════════════════════════════════════════════════
+   RayatSecure — 17.4.50 · THEME PARITY (تكافؤ تام بين الداكن والنهاري)
+   ------------------------------------------------------------------------
+   يُستورد آخرًا في main.tsx (بعد tokens.css) فيفوز على كل الطبقات السابقة،
+   بما فيها unify-v20.css الذي كان يعيد فرض كتلة بيضاء + ظل على الترويسة.
+
+   القواعد الحاكمة هنا:
+   1) مقاسات الترويسة/التنقل/الأزرار مُعرّفة مرة واحدة بلا أي شرط ثيم
+      ⇒ يستحيل أن يحدث «قفز» عند التبديل (مصدر واحد للحقيقة).
+   2) لوحة المتصدرين النهارية: بطاقة بيضاء بحد رمادي فاتح + ظل خفيف جدًا.
+   3) تباين AA (≥4.5:1) لكل نص نهاري، و≥3:1 للأيقونات.
+   كل القيم هنا ألوان/فاصل/ظل فقط — لا تغيير في أي تخطيط.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 1) الترويسة: قياس واحد للوضعين ══════════════════════════════════════
+   الداكن كان 60px/7px والنهاري 68px/0 — نُثبّت 60px + 7px في الوضعين. */
+.app .vg-header,
+.vg-header {
+  min-height: 60px !important;
+  padding-block: 7px !important;
+  align-items: center !important;
+}
+
+/* النهاري: خلفية = خلفية الصفحة تمامًا (شفافة) · بلا ظل · خيط سماوي 1px فقط */
+html[data-theme="light"] .app .vg-header,
+html[data-theme="light"] .vg-header,
+html[data-theme="light"] .app .vg-header[class],
+html[data-theme="light"] .app .vg-header.vg-header-glass {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(0, 128, 128, .14) !important;
+}
+html[data-theme="light"] .vg-header::before,
+html[data-theme="light"] .vg-header::after { display: none !important; content: none !important; }
+
+/* الشعار والأيقونات: كحلي عميق في النهاري · أبيض/سماوي في الداكن */
+html[data-theme="light"] .vg-header .vg-wordmark,
+html[data-theme="light"] .vg-header .vg-wordmark-text { color: #0B192C !important; }
+html[data-theme="light"] .vg-header .icon,
+html[data-theme="light"] .vg-header .cyber-controls button,
+html[data-theme="light"] .vg-header .vg-menu-trigger,
+html[data-theme="light"] .vg-header .notification-bell { color: #334155 !important; }
+html[data-theme="light"] .vg-header .icon:hover,
+html[data-theme="light"] .vg-header .cyber-controls button:hover,
+html[data-theme="light"] .vg-header .vg-menu-trigger:hover { color: #00595C !important; }
+
+/* ══ 2) روابط التنقل + زر الدخول: نفس المقاسات في الوضعين حرفيًا ═══════ */
+.app .vg-header .vg-primary-nav > a,
+.app .vg-header .vg-primary-nav > button {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 6px 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1 !important;
+}
+@media (min-width: 641px) {
+  .vg-header .vg-primary-nav { gap: 19px !important; height: 36px !important; }
+}
+.app .vg-header .vg-header-login {
+  padding: 9px 20px !important;
+  min-height: 38px !important;
+  height: auto !important;
+  font-size: 13px !important;
+}
+html[data-theme="light"] .vg-header .vg-wordmark { height: 38px !important; }
+
+/* ══ 3) لوحة المتصدرين (قاعة المشاهير) — نهاري: بطاقة واضحة ═════════════
+   حد رمادي فاتح #E2E8F0 + ظل طبقتيّ خفيف جدًا، فلا تذوب في الخلفية. */
+html[data-theme="light"] .r8-catalog.cockpit .ck-topglass .ck-fame,
+html[data-theme="light"] .ck-fame {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 2px rgba(11, 25, 44, .04),
+    0 10px 26px -16px rgba(11, 25, 44, .28),
+    0 0 0 1px rgba(0, 128, 128, .03) !important;
+}
+html[data-theme="light"] .app .r8-catalog .leaderboard {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 2px rgba(11, 25, 44, .04),
+    0 10px 26px -16px rgba(11, 25, 44, .28) !important;
+}
+
+/* ══ 4) التباين في النهاري — WCAG AA ════════════════════════════════════ */
+/* SECURE PERIMETER 8px: #007A7A(5.1) → #00595C(8.9) */
+html[data-theme="light"] .r8-catalog.cockpit .ck-eyebrow,
+html[data-theme="light"] .r8-catalog.cockpit .ck-cmdbar .ck-eyebrow { color: #00595C !important; }
+/* «pts» الصغيرة: #94A3B8(2.5) → #334155(10.4) */
+html[data-theme="light"] .ck-fame .ck-ptlbl { color: #334155 !important; }
+/* تيجان 2/3 (أيقونات ≥3:1) */
+html[data-theme="light"] .r8-catalog.cockpit .ck-step-crown.c2 { color: #64748B !important; }
+html[data-theme="light"] .r8-catalog.cockpit .ck-step-crown.c3 { color: #92400E !important; }
+/* وصف لوحة المتصدرين: #8496A4(3.1) → #475569(7.4) */
+.app .r8-catalog .leaderboard > p { color: #475569 !important; }
+/* أرقام ونقاط: تثبيت الحد الأدنى */
+html[data-theme="light"] .r8-catalog.cockpit .ck-step-pts { color: #334155 !important; }
+html[data-theme="light"] .r8-catalog.cockpit .ck-step.rk1 .ck-step-pts { color: #92400E !important; }
+html[data-theme="light"] .r8-catalog.cockpit .ck-step.rk3 .ck-step-pts { color: #92400E !important; }
+html[data-theme="light"] .r8-catalog.cockpit .ck-lead-pts { color: #00595C !important; }
+
+/* ══ 5) تبديل ناعم بلا قفزات بصرية ══════════════════════════════════════ */
+.vg-header,
+.vg-header .vg-primary-nav > a,
+.vg-header .cyber-controls button,
+.vg-header .vg-header-login,
+.ck-fame,
+.leaderboard {
+  transition:
+    background-color .3s ease,
+    color .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vg-header,
+  .vg-header .vg-primary-nav > a,
+  .vg-header .cyber-controls button,
+  .vg-header .vg-header-login,
+  .ck-fame,
+  .leaderboard { transition: none !important; }
+}

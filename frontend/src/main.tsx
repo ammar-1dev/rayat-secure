@@ -25,6 +25,7 @@ import "./exam-arabic.css";
 import "./unify-v20.css";
 import "./loader-parts.css";
 import "./tokens.css";  /* المصدر القانوني — آخر استيراد دائمًا */
+import "./theme-parity.css";  /* 17.4.50 — تكافؤ الثيم: يفوز على كل ما سبق */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {
