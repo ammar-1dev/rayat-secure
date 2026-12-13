@@ -1,5 +1,6 @@
 import type { CaptchaProof } from "./Captcha";
 import { BrandLoader } from "./Waiting";
+import { loadingStore } from "./waiting";
 import { LaserLogoLoader } from "./LaserLogoLoader";
 import React, {
   useState,
@@ -139,6 +140,10 @@ export function useData<T = any>(path: string | null) {
     }
     setLoading(true);
     setError("");
+    /* مسارات خلفية لا تُظهر overlay تحميل: إحصاءات الهيرو، عدّاد القائمة،
+       إشعارات، أي polling. تظهر skeletons مكانها عند الحاجة فقط. */
+    const ambient = /^\/(collections\/(Specialization|Difficulty)|labs\?|me$|auth\/page|notifications|tours)/.test(path);
+    const done = ambient ? () => {} : loadingStore.begin("page");
     api<T>(path, "GET", undefined, {signal: controller.signal})
       .then((d) => {
         if (live) setData(d);
@@ -147,12 +152,41 @@ export function useData<T = any>(path: string | null) {
         if (live && !controller.signal.aborted) setError(e.message);
       })
       .finally(() => {
+        done();
         if (live) setLoading(false);
       });
     return () => {
       live = false; controller.abort();
     };
   }, [path, version]);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { data, error, loading, reload, setData };
+}
+/** قراءة عدة مسارات في نداء واحد وتحديثها معًا — بديل fetch اليدوي التعليمي:
+   const {data:[labs, board], loading, error, reload} = useDataMany(['/labs','/leaderboard']);
+   الفوائد: طلب واحد لكل بطاقة، skeleton واحد، وإعادة تحميل مشتركة. */
+export function useDataMany<T = any>(paths: string[]) {
+  const key = paths.join("|");
+  const [data, setData] = useState<T[] | null>(null),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [version, setVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const controller = new AbortController();
+    const list = key.split("|");
+    setLoading(true); setError("");
+    const done = loadingStore.begin("page");
+    Promise.all(
+      list.map((p) =>
+        p ? api<T>(p, "GET", undefined, { signal: controller.signal }) : Promise.resolve(null as unknown as T),
+      ),
+    )
+      .then((rows) => { if (live) setData(rows); })
+      .catch((e) => { if (live && !controller.signal.aborted) setError(e.message); })
+      .finally(() => { done(); if (live) setLoading(false); });
+    return () => { live = false; controller.abort(); };
+  }, [key, version]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   return { data, error, loading, reload, setData };
 }
@@ -220,7 +254,25 @@ export function useAction() {
 /** محمّل الشاشة: غلاف زجاجي ثابت يغطي النافذة، الشعار في المنتصف تمامًا.
  *  للاستخدام على مستوى الصفحة/المسار فقط (Guard · Suspense · حماية الجلسة). */
 export function LoadingScreen({ label }: { label?: string } = {}) {
-  return <LaserLogoLoader size={148} label={label} variant="fullscreen" />;
+  /* لودر عالمي واحد لكل «تنقّل صفحة»: skeleton — الليزر بقي للحالات غير المعروفة */
+  void label;
+  return <PageSkeleton />;
+}
+
+/** هيكل صفحة كامل (Skeleton) — يُعرض في Suspense والتنقّل بدل الليزر،
+   فلا يتراكب مع تحميل صفحة آخر. نقاط @keyframes موجودة في refinements.css
+   (vgSkShimmer)؛ هذا الـwrapper يوحّد الشكل عبر الموقع. */
+export function PageSkeleton() {
+  return (
+    <div className="vg-page-skeleton" role="status" aria-live="polite" aria-busy="true">
+      <div className="vgs-row vgs-head"><i className="vgs-avatar" /><span className="vgs-lines">
+        <b className="vg-skb" /><b className="vg-skb" /></span></div>
+      <div className="vgs-grid">{[0,1,2,3,4,5].map(k => (
+        <div className="vgs-card" key={k}><i className="vg-skb" /><b className="vg-skb" /><b className="vg-skb" /><b className="vg-skb" /></div>
+      ))}</div>
+      <span className="sr-only">جارٍ تحميل الصفحة</span>
+    </div>
+  );
 }
 
 /** محمّل مضمّن: نفس الشعار متمركزًا داخل مساحة القسم نفسه (لا يغطي الشاشة). */
@@ -300,20 +352,51 @@ export function Heading({
     </div>
   );
 }
+export type FieldState = "" | "invalid" | "valid";
+
+/** حالة نصية واحدة لحقل نموذج: القيمة + اللمس، ثم تُشتق الحالة للحد الأحمر/الأخضر.
+   تُستخدم مع Field عبر state/message؛ القرار النهائي يظل للخادم. */
+export function useFormField(validate: (value: string) => string) {
+  const [value, setValue] = useState("");
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validate(value) : "";
+  const state: FieldState = !touched || !value ? "" : error ? "invalid" : "valid";
+  return {
+    value,
+    state,
+    message: error,
+    inputProps: {
+      value,
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setValue(e.target.value); setTouched(true); },
+      onBlur: () => setTouched(true),
+    },
+    reset: () => { setValue(""); setTouched(false); },
+  };
+}
+
 export function Field({
   label,
   children,
   hint,
   tour,
+  state = "",
+  message,
 }: {
   label: string;
   children: React.ReactNode;
   hint?: string;
   tour?: string;
+  /** "" | "invalid" | "valid" — تتحكم في الحدود الحمراء/الخضراء من حالة React. */
+  state?: FieldState;
+  /** رسالة التحقق الظاهرة تحت الحقل (تُربط بـaria-describedby). */
+  message?: string;
 }) {
-  const hintId = useId();
+  const hintId = useId(), msgId = useId();
   return (
-    <div className="field" data-tour={tour}>
+    <div
+      className={"field" + (state ? " is-" + state : "")}
+      data-tour={tour}
+    >
       <label>
         <span>{label}</span>
         {React.Children.map(children, (child) =>
@@ -322,12 +405,14 @@ export function Field({
           ["input", "textarea", "select"].includes(child.type)
             ? React.cloneElement(child as React.ReactElement<any>, {
                 "aria-label": (child.props as any)["aria-label"] || label,
-                "aria-describedby": [(child.props as any)["aria-describedby"], hint ? hintId : ""].filter(Boolean).join(" ") || undefined,
+                "aria-invalid": state === "invalid" ? true : (child.props as any)["aria-invalid"],
+                "aria-describedby": [(child.props as any)["aria-describedby"], hint ? hintId : "", message ? msgId : ""].filter(Boolean).join(" ") || undefined,
               })
             : child,
         )}
       </label>
-      {hint && <small id={hintId}>{hint}</small>}
+      {message && <small id={msgId} className="field-msg" role={state === "invalid" ? "alert" : undefined}>{message}</small>}
+      {hint && !message && <small id={hintId}>{hint}</small>}
     </div>
   );
 }

@@ -9,6 +9,19 @@ import { useAuth, useData } from './ui';
    (البنية شبكة، رادار، عقد، خط زمني) وتُحترم prefers-reduced-motion.
    ============================================================ */
 
+/* ── 0a · جسر ألوان SVG: يقرأ المتغيرات (لا hex في المكوّن) ──
+   SVG يحتاج قيمًا فعلية لـstroke/fill/gradient-stop، فنقرأ الـCSS variables
+   نفسها التي يعرّفها tokens.css — فتبديل الثيم يغيّر الرسوم أيضًا. */
+const PAL = {
+  accent: 'var(--art-accent)',
+  glow: 'var(--art-glow-a)',
+  coreA: 'var(--art-core-a)',
+  coreB: 'var(--art-core-b)',
+  packet: 'var(--art-packet)',
+  vignA: 'var(--art-vign-a)',
+  vignB: 'var(--art-vign-b)',
+} as const;
+
 /* ── 0 · مقياس الكمون الحي (يتبدّل كل ثانيتين) ──────────── */
 const LATENCY_STEPS = [12, 14, 9, 11, 16, 10, 13, 8, 15, 12];
 function useLiveLatency(intervalMs = 2000) {
@@ -93,13 +106,13 @@ function CyberBackdrop() {
       <svg className="cb-grid" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="cbfade" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="#7cddd0" stopOpacity=".30" />
-            <stop offset=".55" stopColor="#7cddd0" stopOpacity=".10" />
-            <stop offset="1" stopColor="#7cddd0" stopOpacity="0" />
+            <stop offset="0" stopColor={PAL.accent} stopOpacity=".30" />
+            <stop offset=".55" stopColor={PAL.accent} stopOpacity=".10" />
+            <stop offset="1" stopColor={PAL.accent} stopOpacity="0" />
           </linearGradient>
           <linearGradient id="cbvign" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#0a1726" stopOpacity="0" />
-            <stop offset="1" stopColor="#050b14" stopOpacity=".75" />
+            <stop offset="0" stopColor={PAL.vignA} stopOpacity="0" />
+            <stop offset="1" stopColor={PAL.vignB} stopOpacity=".75" />
           </linearGradient>
         </defs>
         {/* شبكة أفقية متساوية القياس */}
@@ -113,15 +126,15 @@ function CyberBackdrop() {
         </g>
         {/* رادار يدور */}
         <g className="cb-radar" transform="translate(1120 210)">
-          <circle r="190" fill="none" stroke="#7cddd0" strokeOpacity=".10" />
-          <circle r="130" fill="none" stroke="#7cddd0" strokeOpacity=".13" />
-          <circle r="70" fill="none" stroke="#7cddd0" strokeOpacity=".16" />
+          <circle r="190" fill="none" stroke={PAL.accent} strokeOpacity=".10" />
+          <circle r="130" fill="none" stroke={PAL.accent} strokeOpacity=".13" />
+          <circle r="70" fill="none" stroke={PAL.accent} strokeOpacity=".16" />
           <g className="cb-radar-sweep">
-            <path d="M0 0 L190 0 A190 190 0 0 0 95 -164 Z" fill="#7cddd0" opacity=".10" />
-            <line x1="0" y1="0" x2="190" y2="0" stroke="#7cddd0" strokeOpacity=".45" />
+            <path d="M0 0 L190 0 A190 190 0 0 0 95 -164 Z" fill={PAL.accent} opacity=".10" />
+            <line x1="0" y1="0" x2="190" y2="0" stroke={PAL.accent} strokeOpacity=".45" />
           </g>
           {[[60, -120], [-90, 70], [120, 90], [-40, -150]].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r="3" fill="#7cddd0" className="cb-node-dot" style={{ animationDelay: i * 1.1 + 's' }} />
+            <circle key={i} cx={x} cy={y} r="3" fill={PAL.accent} className="cb-node-dot" style={{ animationDelay: i * 1.1 + 's' }} />
           ))}
         </g>
         <rect width="1440" height="760" fill="url(#cbvign)" />
@@ -187,7 +200,7 @@ function LiveTopology() {
       <div className="topo-head"><i className="clk-dot" /> LIVE NETWORK TOPOLOGY <b>TLS 1.3</b></div>
       <svg className="topo" viewBox="0 0 600 320">
         <defs>
-          <radialGradient id="topoCore"><stop offset="0" stopColor="#a8f5ea" /><stop offset="1" stopColor="#3fa596" /></radialGradient>
+          <radialGradient id="topoCore"><stop offset="0" stopColor={PAL.coreA} /><stop offset="1" stopColor={PAL.coreB} /></radialGradient>
           <filter id="topoGlow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
@@ -201,13 +214,13 @@ function LiveTopology() {
           <g key={n.id} className={n.core ? 'topo-node core' : 'topo-node'} style={{ animationDelay: i * 0.25 + 's' }}>
             {n.core && <circle cx={n.x} cy={n.y} r="34" className="topo-pulse" />}
             <circle cx={n.x} cy={n.y} r={n.r} fill={n.core ? 'url(#topoCore)' : 'none'}
-              stroke="#7cddd0" strokeWidth={n.core ? 0 : 1.6} filter={n.core ? 'url(#topoGlow)' : undefined} />
+              stroke={PAL.accent} strokeWidth={n.core ? 0 : 1.6} filter={n.core ? 'url(#topoGlow)' : undefined} />
           </g>
         ))}
         {/* حزم بيانات تتحرك على المحاور */}
         {[['core', 'a'], ['core', 'd'], ['core', 'c'], ['core', 'b']].map(([a, b], i) => {
           const p = byId[a], q = byId[b];
-          return <circle key={'p' + i} r="2.6" fill="#c8fff7" className="topo-packet"
+          return <circle key={'p' + i} r="2.6" fill={PAL.packet} className="topo-packet"
             style={{ animationDelay: i * 1.4 + 's' }}>
             <animateMotion dur="2.6s" repeatCount="indefinite" path={`M${p.x},${p.y} L${q.x},${q.y}`} />
           </circle>;
@@ -279,10 +292,21 @@ function HexFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* ── 5aa · إحصاءات الهيرو — تُحمّل خلفيًا فلا تُعلّق اللودر ──── */
+function HeroMetrics({ total }: { total: number }) {
+  const specialties = useData('/collections/Specialization');
+  return (
+    <div className="vg-hero-metrics">
+      <span className="vg-metric-chip"><b dir="ltr">{total}</b> مختبر منشور</span>
+      <span className="vg-metric-chip"><b dir="ltr">{specialties.error ? '—' : specialties.data?.length ?? '—'}</b> تخصص تعليمي</span>
+      <span className="vg-stat-safe"><ShieldCheck size={15} /> تعلّم مسؤول</span>
+    </div>
+  );
+}
+
 /* ── 5 · الشاشة الكاملة ─────────────────────────────────── */
 export function CyberLanding({ total }: { total: number }) {
   const { user } = useAuth();
-  const specialties = useData('/collections/Specialization');
   const navigate = useNavigate();
   const live = useLiveLatency(2000);
   const { text, done } = useTypewriter(['معرفة تُعمّق فهمك.', 'وتجربة تصنع مهارتك.']);
@@ -327,18 +351,8 @@ export function CyberLanding({ total }: { total: number }) {
               ادخل المختبرات <FlaskConical size={16} />
             </button>
           </div>
-          <div className="vg-hero-metrics">
-            <span className="vg-metric-chip"><b dir="ltr">{total}</b> مختبر منشور</span>
-            <span className="vg-metric-chip"><b dir="ltr">{specialties.error ? '—' : specialties.data?.length ?? '—'}</b> تخصص تعليمي</span>
-            <span className="vg-stat-safe"><ShieldCheck size={15} /> تعلّم مسؤول</span>
-          </div>
+          <HeroMetrics total={total} />
 
-          {/* شريط مصداقية يملأ الفراغ أسفل النص */}
-          <div className="cl-trust">
-            <span><i>01</i> بيئة معزولة للتدريب</span>
-            <span><i>02</i> تقييم فوري للمهارات</span>
-            <span><i>03</i> شهادات موثّقة</span>
-          </div>
         </div>
 
         {/* العمود الأيسر: الساعة + الطوبولوجيا */}
@@ -368,7 +382,12 @@ export function CyberLanding({ total }: { total: number }) {
         </div>
       </div>
 
-      <a className="vg-hero-cue" href="#catalog" aria-label="انتقل إلى المختبرات"><ChevronDown size={18} /></a>
+      <div className="cl-trust cl-trust-band">
+        <span><i>01</i> بيئة معزولة للتدريب</span>
+        <span><i>02</i> تقييم فوري للمهارات</span>
+        <span><i>03</i> شهادات موثّقة</span>
+        <span className="cl-trust-more"><ChevronDown size={14} /> باقي الأقسام تحت الهيرو</span>
+      </div>
     </section>
   );
 }

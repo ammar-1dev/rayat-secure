@@ -67,10 +67,21 @@ export function CyberProvider({ children }: { children: ReactNode }) {
     root.lang = "ar";
     root.dir = "rtl";
     root.dataset.lang = "ar";
-    root.dataset.theme = theme;
+    root.dataset.theme = theme;          /* مصدر الحقيقة — تعتمد عليه 47 ورقة أنماط + Playwright */
     root.dataset.motion = motion;
+    /* مرآة الأصناف للمواصفة: تعمل وحدها إن غاب السمت، وتُبقي التوافق حيًّا.
+       تُضاف على html وbody معًا حتى تعمل القواعد المكتوبة بأي منهما. */
+    root.classList.toggle("light-theme", theme === "light");
+    root.classList.toggle("dark-theme", theme === "dark");
+    document.body.classList.toggle("light-theme", theme === "light");
+    document.body.classList.toggle("dark-theme", theme === "dark");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#101b2e" : "#eef4ee");
+    if (meta) {
+      /* قيمة الشريط في نظام التشغيل تُقرأ من رموز الثيم نفسها — لا تكرار hex */
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue("--vg-bg").trim();
+      if (bg) meta.setAttribute("content", bg);
+    }
     try {
       localStorage.setItem("rayat_theme", theme);
       localStorage.setItem("cyberlabs_theme", theme);
@@ -208,11 +219,11 @@ function BadgeArt({ kind }: { kind: number }) {
   }).join(" ");
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <polygon points={pts} fill="#0C3A48" stroke="#22E6D2" strokeOpacity=".55" strokeWidth="1.2" />
-      <polygon points={pts} fill="none" stroke="#3169FF" strokeOpacity=".35" strokeWidth="3" transform="scale(.82) translate(11 11)" />
-      <circle cx="50" cy="50" r={13 + kind * 1.5} fill="none" stroke="#7FF7EA" strokeOpacity=".6" strokeWidth="1.2" />
+      <polygon points={pts} fill="var(--badge-bg)" stroke="var(--badge-line)" strokeOpacity=".55" strokeWidth="1.2" />
+      <polygon points={pts} fill="none" stroke="var(--badge-line-2)" strokeOpacity=".35" strokeWidth="3" transform="scale(.82) translate(11 11)" />
+      <circle cx="50" cy="50" r={13 + kind * 1.5} fill="none" stroke="var(--badge-line-3)" strokeOpacity=".6" strokeWidth="1.2" />
       <path d={kind % 2 === 0 ? "M38 50 L46 58 L63 40" : "M50 34 V66 M34 50 H66"} fill="none"
-        stroke="#FFD34D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        stroke="var(--badge-mark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

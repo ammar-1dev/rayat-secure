@@ -14,10 +14,10 @@ export function BrandMark({ className = '' }: { className?: string }) {
   return <svg className={'vg-brand-mark ' + className} viewBox="0 0 608 608" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id={id+'g'} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="608">
-        <stop stopColor="var(--mark-a-1,#62e6d4)"/><stop offset="1" stopColor="var(--mark-a-2,#1eb3a2)"/>
+        <stop stopColor="var(--mark-a-1, var(--u-pass))"/><stop offset="1" stopColor="var(--mark-a-2, var(--u-cyan-3))"/>
       </linearGradient>
       <linearGradient id={id+'t'} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="608">
-        <stop stopColor="var(--mark-b-1,#8ec4f2)"/><stop offset="1" stopColor="var(--mark-b-2,#3d7fc6)"/>
+        <stop stopColor="var(--mark-b-1, var(--u-cyan))"/><stop offset="1" stopColor="var(--mark-b-2, var(--u-cyan-2))"/>
       </linearGradient>
     </defs>
     <g fill={`url(#${id}g)`}>{a.map((d,i)=><path key={'a'+i} d={d}/>)}</g>

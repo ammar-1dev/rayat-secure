@@ -1,0 +1,304 @@
+/* ════════════════════════════════════════════════════════════════════
+   RayatSecure — PART 1 · قانون الرموز الموحّد (Design Tokens Law)
+   --------------------------------------------------------------------
+   هذا الملف هو *المصدر الوحيد* لألوان الهوية، ويُستورد آخرًا في main.tsx
+   فتفوز قيمه على كل التعريفات المتناثرة السابقة عبر التتالي (cascade).
+   - الوضع الداكن: خلفية #0B1120 · سطح/بطاقات #1A2332
+   - الوضع الفاتح: خلفية #F4F7F9 · نص #0B192C
+   html[data-theme] يبقى مصدر الحقيقة (47 ملف CSS + اختبارات Playwright)،
+   والصنفان .light-theme/.dark-theme مرآة مكافئة تعمل وحدها إن غاب السمت.
+   لا منطق هنا — ألوان ورموز فقط. المكوّنات لا تحمل أي hex.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) الوضع الداكن (الافتراضي) ─────────────────────────────────── */
+:root,
+html[data-theme="dark"],
+html.dark-theme,
+html:not([data-theme="light"]):not(.light-theme) {
+  color-scheme: dark;
+
+  /* الأساس — الخلفية رسميًا #0B1120 والبطاقات #1A2332 */
+  --vg-bg: #0B1120;
+  --vg-surface: #1A2332;            /* بطاقات/ألواح */
+  --vg-card-bg: var(--vg-surface);  /* اسم بديل من المواصفة */
+  --vg-surface-2: #22324A;
+  --vg-soft: #1D2B40;
+  --vg-hover: #243A55;
+  --vg-text: #E6EEF8;
+  --vg-muted: #9FB1C7;
+  --vg-line: rgba(150, 170, 190, .28);
+  --vg-line-soft: rgba(150, 170, 190, .16);
+
+  /* التمييز */
+  --vg-accent: #22D3EE;
+  --vg-accent-2: #8FF3FF;
+  --vg-accent-3: #12B6CC;
+  --vg-accent-dim: rgba(34, 211, 238, .16);
+  --vg-accent-line: rgba(34, 211, 238, .30);
+  --vg-on-accent: #062126;
+  --vg-danger: #FF9DB0;
+  --vg-success: #5EEAD4;
+  --vg-warning: #FFD16A;
+
+  /* أسماء عامة قديمة تعتمد عليها ملفات كثيرة */
+  --bg: var(--vg-bg);
+  --surface: var(--vg-surface);
+  --soft: var(--vg-soft);
+  --hover: var(--vg-hover);
+  --text: var(--vg-text);
+  --muted: var(--vg-muted);
+  --border: var(--vg-line);
+
+  /* رموز طبقة UNIFY v20 — إعادة تعريفها هنا تُعيد تلوين كل استخداماتها */
+  --u-bg: #0B1120;
+  --u-surface: #1A2332;
+  --u-surface-2: #22324A;
+  --u-soft: #1D2B40;
+  --u-hover: #243A55;
+  --u-text: #E6EEF8;
+  --u-muted: #9FB1C7;
+  --u-line: var(--vg-line);
+  --u-line-soft: var(--vg-line-soft);
+  --u-cyan: #8FF3FF;
+  --u-cyan-2: #22D3EE;
+  --u-cyan-3: #12B6CC;
+  --u-cyan-dim: rgba(143, 243, 255, .16);
+  --u-cyan-line: rgba(143, 243, 255, .22);
+  --u-cyan-glow: rgba(34, 211, 238, .38);
+  --u-pass: #5EEAD4; --u-pass-bg: rgba(20, 83, 78, .45);
+  --u-warn: #FFD16A; --u-warn-bg: rgba(88, 66, 20, .42);
+  --u-fail: #FF9DB0; --u-fail-bg: rgba(90, 32, 48, .50);
+
+  /* رموز R8 */
+  --r8-blue: #9FC0FF;
+  --r8-blue-fill: #2563EB;
+  --r8-selected-bg: #16324F;
+  --r8-selected-text: #E8F3FF;
+  --r8-fail: #FF9DB0;    --r8-fail-bg: #3A1D2B;
+  --r8-pass: #7BE4BF;    --r8-pass-bg: #0E2E31;
+  --r8-warning: #FFD16A; --r8-warning-bg: #33280F;
+  --r8-outline: #8CA6C2;
+  --control-focus: var(--vg-accent);
+  --control-line: var(--r8-outline);
+  --control-surface: var(--vg-surface);
+  --learn-blue: var(--r8-blue);
+  --learn-rose: var(--r8-fail);
+
+  /* الرسوم */
+  --chart-a: #22D3EE;
+  --chart-b: #9FC0FF;
+  --chart-c: #B8ACE8;
+  --chart-d: #FFD16A;
+
+  /* التمرير */
+  --r9-scroll-thumb: #41586F;
+  --r9-scroll-hover: #6E8AA5;
+
+  /* تحقق النماذج */
+  --form-invalid-line: #F87171;
+  --form-invalid-ring: rgba(248, 113, 113, .25);
+  --form-invalid-text: #FCA5A5;
+  --form-valid-line: #34D399;
+  --form-valid-ring: rgba(52, 211, 153, .22);
+  --form-valid-text: #6EE7B7;
+
+  /* زجاج صفحات الأمان (403 / انتهاء الجلسة) */
+  --sa-glass-bg: rgba(255, 255, 255, .10);
+  --sa-glass-line: rgba(143, 243, 255, .30);
+
+  /* منصة التتويج: ذهبي/فضي/برونزي */
+  --podium-gold: #FCD34D;
+  --podium-gold-glow: rgba(252, 211, 77, .55);
+  --podium-silver: #E2E8F0;
+  --podium-silver-glow: rgba(226, 232, 240, .40);
+  --podium-bronze: #E0A470;
+  --podium-bronze-glow: rgba(224, 164, 112, .35);
+
+  /* فنون SVG/Z6 (الجسر البرمجي يقرأ هذه نفسها) */
+  --mark-a-1: #62E6D4; --mark-a-2: #1EB3A2;
+  --mark-b-1: #8EC4F2; --mark-b-2: #3D7FC6;
+  --art-accent: #7CDDD0;
+  --art-glow-a: #CBFADE;
+  --art-core-a: #A8F5EA; --art-core-b: #3FA596;
+  --art-packet: #C8FFF7;
+  --art-vign-a: #0A1726; --art-vign-b: #050B14;
+  --art-cta: #00A8A8;
+  --tone-1: #7BDED4; --tone-2: #82BCE1; --tone-3: #B8A6E9;
+  --tone-4: #E7B77C; --tone-5: #92D3B9; --tone-6: #B2B8EF;
+  --badge-bg: #0C3A48; --badge-line: #22E6D2;
+  --badge-line-2: #3169FF; --badge-line-3: #7FF7EA; --badge-mark: #FFD34D;
+  --gauge-a: #90E8D7; --gauge-b: #6CBED7;
+  --sa-warn: #F5B94C; --sa-code: #7DD3E8;
+}
+
+/* ── 2) الوضع الفاتح — خلفية #F4F7F9 ونص #0B192C ─────────────────── */
+html[data-theme="light"],
+html.light-theme,
+body.light-theme {
+  color-scheme: light;
+
+  --vg-bg: #F4F7F9;
+  --vg-surface: #FFFFFF;
+  --vg-card-bg: var(--vg-surface);
+  --vg-surface-2: #EAF1F7;
+  --vg-soft: #EDF2F7;
+  --vg-hover: #E3ECF5;
+  --vg-text: #0B192C;
+  --vg-muted: #334155;
+  --vg-line: rgba(11, 25, 44, .16);
+  --vg-line-soft: rgba(11, 25, 44, .09);
+
+  --vg-accent: #008080;
+  --vg-accent-2: #00A8A8;
+  --vg-accent-3: #0E7490;
+  --vg-accent-dim: rgba(0, 128, 128, .10);
+  --vg-accent-line: rgba(0, 128, 128, .26);
+  --vg-on-accent: #FFFFFF;
+  --vg-danger: #9E2144;
+  --vg-success: #047857;
+  --vg-warning: #805300;
+
+  --bg: var(--vg-bg);
+  --surface: var(--vg-surface);
+  --soft: var(--vg-soft);
+  --hover: var(--vg-hover);
+  --text: var(--vg-text);
+  --muted: var(--vg-muted);
+  --border: var(--vg-line);
+
+  --u-bg: #F4F7F9;
+  --u-surface: #FFFFFF;
+  --u-surface-2: #EAF1F7;
+  --u-soft: #EDF2F7;
+  --u-hover: #E3ECF5;
+  --u-text: #0B192C;
+  --u-muted: #334155;
+  --u-line: var(--vg-line);
+  --u-line-soft: var(--vg-line-soft);
+  --u-cyan: #0E7490;
+  --u-cyan-2: #0891B2;
+  --u-cyan-3: #0E7490;
+  --u-cyan-dim: rgba(8, 145, 178, .10);
+  --u-cyan-line: rgba(8, 145, 178, .26);
+  --u-cyan-glow: rgba(8, 145, 178, .20);
+  --u-pass: #047857; --u-pass-bg: #E7F8EF;
+  --u-warn: #805300; --u-warn-bg: #FFF4D7;
+  --u-fail: #9E2144; --u-fail-bg: #FFECED;
+
+  --r8-blue: #1D4ED8;
+  --r8-blue-fill: #1D4ED8;
+  --r8-selected-bg: #DCEAFF;
+  --r8-selected-text: #163A8A;
+  --r8-fail: #9E2144;    --r8-fail-bg: #FFECED;
+  --r8-pass: #096A50;    --r8-pass-bg: #E7F8EF;
+  --r8-warning: #805300; --r8-warning-bg: #FFF4D7;
+  --r8-outline: #64748B;
+  --control-focus: var(--vg-accent);
+  --control-line: var(--r8-outline);
+  --control-surface: var(--vg-surface);
+  --learn-blue: var(--r8-blue);
+  --learn-rose: var(--r8-fail);
+
+  --chart-a: #0E7490;
+  --chart-b: #1D4ED8;
+  --chart-c: #6D28D9;
+  --chart-d: #92400E;
+
+  --r9-scroll-thumb: #90A8BC;
+  --r9-scroll-hover: #5C7A93;
+
+  --form-invalid-line: #DC2626;
+  --form-invalid-ring: rgba(220, 38, 38, .16);
+  --form-invalid-text: #B91C1C;
+  --form-valid-line: #059669;
+  --form-valid-ring: rgba(5, 150, 105, .14);
+  --form-valid-text: #047857;
+
+  --sa-glass-bg: rgba(255, 255, 255, .55);
+  --sa-glass-line: rgba(8, 145, 178, .28);
+
+  --podium-gold: #B45309;
+  --podium-gold-glow: rgba(245, 158, 11, .35);
+  --podium-silver: #475569;
+  --podium-silver-glow: rgba(100, 116, 139, .30);
+  --podium-bronze: #92400E;
+  --podium-bronze-glow: rgba(180, 83, 9, .28);
+}
+
+/* ── 3) تبديل ناعم 0.3s — الخلفية والنص للحاويات الرئيسية فقط ─────
+   لا نضيف transition للأزرار والحقول حتى لا نبتلع انتقالاتها الخاصة. */
+body,
+.app,
+.app .vg-header,
+.app .workspace main,
+.app .workspace > footer,
+.vg-surface,
+.panel,
+.lab-card,
+.cl,
+.cl-card {
+  transition:
+    background-color .3s ease,
+    color .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .app, .app .vg-header, .app .workspace main, .app .workspace > footer,
+  .vg-surface, .panel, .lab-card, .cl, .cl-card { transition: none !important; }
+}
+html[data-motion="reduced"] body,
+html[data-motion="reduced"] .app,
+html[data-motion="reduced"] .cl,
+html[data-motion="reduced"] .lab-card { transition: none !important; }
+
+/* ── 4) تحقق النماذج: .is-invalid / .is-valid (من حالة React) ─────
+   ملاحظة أولوية: cyberlanding.css يفرض على حقول التسجيل
+   "border:1px solid transparent !important" بمحدِّد html:not([data-theme=light]).
+   لذلك نطابق نفس أعلى تحديد ونضيف أصناف الحالة بعده — فيفوز بالترتيب
+   دون !important إضافي على border-color في السياق الفاتح. */
+.app .field.is-invalid input:not([type=checkbox]):not([type=radio]),
+.app .field.is-invalid select,
+.app .field.is-invalid textarea,
+.app .field.is-invalid .vg-access-field > div {
+  border-color: var(--form-invalid-line) !important;
+  border-bottom-color: var(--form-invalid-line) !important;
+  box-shadow: 0 0 0 3px var(--form-invalid-ring) !important;
+}
+.app .field.is-invalid input:focus-visible,
+.app .field.is-invalid select:focus-visible,
+.app .field.is-invalid textarea:focus-visible { outline: 2px solid var(--form-invalid-line) !important; outline-offset: 2px; }
+.app .field.is-valid input:not([type=checkbox]):not([type=radio]),
+.app .field.is-valid select,
+.app .field.is-valid textarea {
+  border-color: var(--form-valid-line) !important;
+  border-bottom-color: var(--form-valid-line) !important;
+  box-shadow: 0 0 0 3px var(--form-valid-ring) !important;
+}
+html:not([data-theme=light]) .app .formal-register-form .field.is-invalid input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+html:not([data-theme=light]) .app .formal-register-form .field.is-invalid select,
+html[data-theme=light] .app .formal-register-form .field.is-invalid input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+html[data-theme=light] .app .formal-register-form .field.is-invalid select,
+.app .formal-register-form .field.is-invalid input,
+.app .formal-register-form .field.is-invalid select {
+  border-color: var(--form-invalid-line) !important;
+  border-bottom-color: var(--form-invalid-line) !important;
+  box-shadow: 0 0 0 3px var(--form-invalid-ring) !important;
+  background-image: none;
+}
+html:not([data-theme=light]) .app .formal-register-form .field.is-valid input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+html:not([data-theme=light]) .app .formal-register-form .field.is-valid select,
+html[data-theme=light] .app .formal-register-form .field.is-valid input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+html[data-theme=light] .app .formal-register-form .field.is-valid select,
+.app .formal-register-form .field.is-valid input,
+.app .formal-register-form .field.is-valid select {
+  border-color: var(--form-valid-line) !important;
+  border-bottom-color: var(--form-valid-line) !important;
+  box-shadow: 0 0 0 3px var(--form-valid-ring) !important;
+}
+.field .field-msg { display: block; margin-top: 5px; font-size: 12px; line-height: 1.7; }
+.field.is-invalid .field-msg { color: var(--form-invalid-text); }
+.field.is-valid .field-msg { color: var(--form-valid-text); }
+
+/* ── 5) هيرو 100vh — احتياطي للمتصفحات بلا dvh ─────────────────── */
+.app.home-view { height: 100vh; height: 100dvh; }

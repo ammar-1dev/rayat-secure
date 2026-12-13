@@ -17,10 +17,10 @@ export type SecurityAlertProps = {
 };
 
 const ShieldIcon = () => (
-  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F5B94C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--sa-warn)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M12 2.5 4.5 5.5v6c0 5 3.2 8.4 7.5 10 4.3-1.6 7.5-5 7.5-10v-6L12 2.5Z" />
     <line x1="12" y1="8" x2="12" y2="12.6" />
-    <circle cx="12" cy="15.8" r=".9" fill="#F5B94C" stroke="none" />
+    <circle cx="12" cy="15.8" r=".9" fill="var(--sa-warn)" stroke="none" />
   </svg>
 );
 
@@ -40,7 +40,7 @@ const LoginIcon = () => (
 );
 
 const CodeIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7DD3E8" strokeWidth="2" aria-hidden="true">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--sa-code)" strokeWidth="2" aria-hidden="true">
     <path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16" />
   </svg>
 );
@@ -64,7 +64,8 @@ export function SecurityAlert({
   const login = onLogin ?? (() => { location.href = '/login'; });
 
   return (
-    <div className="sa-screen" dir="rtl" data-theme="dark">
+    <div className="sa-screen" dir="rtl" data-theme={document.documentElement.dataset.theme || "dark"}
+      data-screen-theme={document.documentElement.dataset.theme || "dark"}>
       {/* الخلفية الحيّة */}
       <div className="sa-bg" aria-hidden="true">
         <div className="sa-orb a" />

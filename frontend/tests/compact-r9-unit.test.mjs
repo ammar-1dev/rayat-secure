@@ -4,7 +4,12 @@ import fs from 'node:fs';
 const src=new URL('../src/',import.meta.url),read=n=>fs.readFileSync(new URL(n,src),'utf8');
 const css=read('compact-r9.css'),player=read('Player.tsx');
 test('R9 is the last shared presentation layer, not a replacement of the accepted CSS',()=>{const s=read('main.tsx');assert.ok(s.indexOf('compact-r9.css')>s.indexOf('polish-r8.css'));assert.match(s,/experience-r6.css/);assert.match(s,/refinements-r7.css/)});
-test('the selected day palette is sage with an opaque readable surface',()=>{assert.match(css,/--vg-bg:#eef4ee/);assert.match(css,/--vg-surface:#fbfdf9/);assert.match(css,/--vg-text:#243b30/);assert.match(read('cyber.tsx'),/#eef4ee/)});
+test('the selected day palette is sage with an opaque readable surface',()=>{assert.match(css,/--vg-bg:#eef4ee/);assert.match(css,/--vg-surface:#fbfdf9/);assert.match(css,/--vg-text:#243b30/);
+/* PART 1 (v17.4.48): القانون الموحّد في tokens.css فوق كل الطبقات؛ الوضع الفاتح #F4F7F9 ونص #0B192C،
+   والوضع الداكن #0B1120 وبطاقات #1A2332. cyber.tsx لم يعد يحمل hex: يقرأ theme-color من --vg-bg. */
+const tokens=read('tokens.css');
+assert.match(tokens,/--vg-bg: #F4F7F9;/);assert.match(tokens,/--vg-text: #0B192C;/);assert.match(tokens,/--vg-bg: #0B1120;/);assert.match(tokens,/--vg-surface: #1A2332;/);
+assert.doesNotMatch(read('cyber.tsx'),/#[0-9a-f]{6}/i);});
 test('day ornament uses local non-repeating shapes rather than a tiled circuit grid',()=>{assert.match(css,/data:image\/svg\+xml/);assert.match(css,/background-repeat:no-repeat/);assert.match(css,/%3Crect/);assert.match(css,/%3Ccircle/);assert.doesNotMatch(css,/background-repeat:repeat[;}]/)});
 test('all scrollable regions have a thin fallback and visible themed native thumb',()=>{assert.match(css,/\*\{scrollbar-width:thin;scrollbar-color:var\(--r9-scroll-thumb\) transparent\}/);assert.match(css,/--r9-scroll-size:6px/);assert.match(css,/::-webkit-scrollbar-thumb\{background:var\(--r9-scroll-thumb\)/)});
 test('scrollbar tracks and corners are transparent and arrow buttons are removed',()=>{assert.match(css,/::-webkit-scrollbar-track\{background:transparent/);assert.match(css,/::-webkit-scrollbar-corner\{background:transparent/);assert.match(css,/::-webkit-scrollbar-button\{display:none;width:0;height:0/)});

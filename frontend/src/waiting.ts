@@ -54,3 +54,42 @@ export async function withWaiting<T>(label: string, operation: () => Promise<T>)
   try { return await operation(); }
   finally { clearTimeout(timer); snapshot = snapshot.filter(x => x.id !== id); emit(); }
 }
+
+/* ── حالة التحميل الواحدة (Part 2 · §5) ────────────────────────────────
+   عدّاد مرجعي واحد لكل «سائل»: طلبات useData، والعمليات الطويلة.
+   يوجد دومًا overlay واحد كحد أقصى: WaitingOverlay يحوّل نفسه إلى حزمة
+   skeleton (shake-free) عندما يكون الحمل كله «بيانات صفحة»، ويبقى ليزر
+   الشعار للحالات غير المعروفة. لا تراكب لودرين — أبدًا. */
+type LoadingKind = "page" | "action";
+let pageLoads = 0;
+const actionLoads = new Map<number, string>();
+let gid = 0;
+let loadSnapshot: { active: boolean; kind: LoadingKind; label: string } = { active: false, kind: "page", label: "" };
+const loadListeners = new Set<() => void>();
+function emitLoad() {
+  const active = pageLoads + actionLoads.size > 0;
+  const kind: LoadingKind = actionLoads.size > 0 ? "action" : "page";
+  const label = kind === "action" ? [...actionLoads.values()][0] || "" : "";
+  loadSnapshot = { active, kind, label };
+  loadListeners.forEach((fn) => fn());
+}
+export const loadingStore = {
+  subscribe(fn: () => void) {
+    loadListeners.add(fn);
+    return () => { loadListeners.delete(fn); };
+  },
+  getSnapshot() {
+    return loadSnapshot;
+  },
+  begin(kind: LoadingKind = "page", label = "") {
+    const id = ++gid;
+    if (kind === "page") pageLoads += 1;
+    else actionLoads.set(id, label);
+    emitLoad();
+    return () => {
+      if (kind === "page") pageLoads = Math.max(0, pageLoads - 1);
+      else actionLoads.delete(id);
+      emitLoad();
+    };
+  },
+};

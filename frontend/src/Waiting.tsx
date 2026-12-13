@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { waitingStore } from "./waiting";
+import { waitingStore, loadingStore } from "./waiting";
 import { BrandMark } from "./Brand";
 import { LaserLogoLoader } from "./LaserLogoLoader";
 export function BrandLoader({ label }: { label?: string } = {}) {
@@ -11,6 +11,9 @@ export function WaitingOverlay() {
     waitingStore.subscribe,
     waitingStore.getSnapshot,
   );
+  /* حالة التحميل الواحدة: تحميل بيانات الصفحة ≡ skeletons؛ العمليات ≡ الليزر.
+     يوجد overlay واحد فقط — لا تراكب بين ليزر وskeleton أبدًا. */
+  const load = useSyncExternalStore(loadingStore.subscribe, loadingStore.getSnapshot);
   const [fullscreen, setFullscreen] = useState<Element | null>(
     document.fullscreenElement,
   );
@@ -49,7 +52,12 @@ export function WaitingOverlay() {
       });
     };
   }, [active, fullscreen]);
-  if (!active) return null;
+  /* شريط تقدّم علوي رفيع لجلب بيانات الصفحات — لا يغطي شيئًا ولا يتراكب مع
+     الليزر (يُخفى إذا ظهر overlay انتظار) ولا يُومض للطلبات السريعة (<220ms). */
+  const showBar = load.active && load.kind === "page" && !active;
+
+  const bar = <TopLoadBar visible={showBar} />;
+  if (!active) return bar;
 
   return createPortal(
     <div
@@ -75,5 +83,22 @@ export function WaitingOverlay() {
       </div>
     </div>,
     fullscreen || document.body,
+  );
+}
+
+/** شريط التحميل العلوي الموحّد (2px) — بديل أي spinner لطلبات البيانات. */
+export function TopLoadBar({ visible }: { visible: boolean }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!visible) { setShow(false); return; }
+    const t = setTimeout(() => setShow(true), 220);
+    return () => clearTimeout(t);
+  }, [visible]);
+  if (!show) return null;
+  return createPortal(
+    <div className="vg-topload" role="progressbar" aria-label="جارٍ تحميل البيانات" aria-valuetext="جارٍ التحميل">
+      <i />
+    </div>,
+    document.body,
   );
 }

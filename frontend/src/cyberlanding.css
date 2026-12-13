@@ -11,10 +11,13 @@
   /* شاشة واحدة سلسة: بلا إطار ولا صندوق ولا زوايا */
   border: 0;
   border-radius: 0;
+  /* الخلفية من رموز الثيم — تتبدّل فورًا مع data-theme بلا تكرار hex */
+  --cl-bg-top: var(--vg-surface);
+  --cl-bg-mid: var(--vg-bg);
   background:
-    radial-gradient(760px 420px at 72% 6%, #7cddd00f, transparent 70%),
-    radial-gradient(620px 380px at 18% 34%, #80b9e00c, transparent 72%),
-    linear-gradient(180deg, #0a1626 0%, #080e19 44%, #070d16 74%, #070d16 100%);
+    radial-gradient(760px 420px at 72% 6%, var(--vg-accent-dim), transparent 70%),
+    radial-gradient(620px 380px at 18% 34%, var(--u-cyan-dim), transparent 72%),
+    linear-gradient(180deg, var(--cl-bg-top) 0%, var(--cl-bg-mid) 44%, var(--vg-bg) 100%);
   margin: 0 0 18px;
 }
 
@@ -71,8 +74,8 @@ html[data-theme=light] .cb-dust span { background: #14766e; box-shadow: 0 0 5px 
 html[data-theme=light] .cb-scan { opacity: .22; }
 html[data-theme=light] .cl {
   background:
-    radial-gradient(720px 400px at 72% 6%, #14766e0d, transparent 70%),
-    linear-gradient(180deg, #f7fbfa 0%, #edf3f0 52%, #e9f1ee 78%, #e7efec 100%);
+    radial-gradient(720px 400px at 72% 6%, var(--vg-accent-dim), transparent 70%),
+    linear-gradient(180deg, var(--vg-surface) 0%, var(--vg-bg) 52%, var(--vg-bg) 100%);
   border: 0;
 }
 html[data-theme=light] .cb-grid { opacity: .3; }
@@ -395,6 +398,36 @@ html[data-theme=light] .cl-step-dot { background: #12a294; box-shadow: 0 0 10px 
   opacity: .8;
 }
 html[data-theme=light] .cl-trust { border: 0; background: transparent; }
+/* ── شريط الثقة أسفل الهيرو (PART 1) ── عمود لا يقتطع شيئًا داخل 100vh،
+   ويحمل 4 أعمدة مع مؤشر «باقي الأقسام تحت الهيرو» */
+.cl-trust.cl-trust-band {
+  margin-top: 0;
+  padding: 0 26px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--vg-line-soft);
+  background: transparent;
+  position: relative;
+  z-index: 2;
+}
+.cl-trust.cl-trust-band > span { border-inline-start: 1px solid var(--vg-line-soft); }
+.cl-trust.cl-trust-band > span:first-child { border-inline-start: 0; }
+.cl-trust.cl-trust-band > .cl-trust-more {
+  justify-content: flex-end;
+  color: var(--vg-muted);
+  gap: 6px;
+  font-size: 11px;
+}
+.home-view .cl .cl-trust.cl-trust-band {
+  flex: 0 0 auto;
+  padding: 6px clamp(12px, 2.4vw, 46px) 2px !important;
+  margin: 0 !important;
+}
+.home-view .cl .cl-trust.cl-trust-band > span { padding-block: 6px; font-size: 10.5px; }
+@media (max-width: 900px) {
+  .cl-trust.cl-trust-band { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 14px; }
+  .cl-trust.cl-trust-band > span:nth-child(3) { border-inline-start: 0; }
+  .cl-trust.cl-trust-band > .cl-trust-more { display: none; }
+}
 html[data-theme=light] .cl-trust > span { color: #3f6570; background: transparent; border-inline-start-color: #14766e14; }
 html[data-theme=light] .cl-trust > span > i { color: #14766e; border: 0; }
 
@@ -541,7 +574,7 @@ html[data-theme=light] .cl-trust > span > i { color: #14766e; border-color: #147
   /* امتداد سلس: يتلاشى الأعلى نحو الشاشة والأسفل نحو الصفحة */
   background:
     radial-gradient(620px 260px at 50% 42%, #7cddd014, transparent 72%),
-    linear-gradient(180deg, #070d16 0%, #070d16 46%, #080e19 100%);
+    linear-gradient(180deg, var(--vg-bg) 0%, var(--vg-bg) 46%, var(--vg-bg) 100%);
 }
 html[data-theme=light] .cl-bridge {
   background:
@@ -711,7 +744,7 @@ html[data-theme=light] .cl .vg-hero-metrics > .vg-stat-safe { color: #3f6570; }
 }
 html[data-theme=dark] body,
 html:not([data-theme=light]) body {
-  background: #080e19;
+  background: var(--vg-bg);
 }
 .cl {
   margin-inline: 0 !important;
@@ -753,7 +786,7 @@ html[data-theme=light] .app .workspace>footer::before {
 
 /* الجسم: لون ثابت موحّد (لا تدرّجات تقطع الصفحة) */
 html[data-theme=dark] body,
-html:not([data-theme=light]) body { background-color: #080e19 !important; }
+html:not([data-theme=light]) body { background-color: var(--vg-bg) !important; }
 html[data-theme=dark] .app, html[data-theme=dark] .workspace,
 html:not([data-theme=light]) .app, html:not([data-theme=light]) .workspace { background-color: transparent !important; }
 
@@ -1093,13 +1126,7 @@ div.vg-ambient,
    24 · توحيد متغيّر الخلفية الأساسي مع كحلي الشاشة
    --vg-bg كان #101b2e (أزرق) بينما الجسم #080e19 ⇒ فصل بصري.
    ============================================================ */
-:root,
-html[data-theme=dark],
-html:not([data-theme=light]) {
-  --vg-bg: #080e19;
-  --bg: #080e19;
-}
-html[data-theme=light] { --vg-bg: #edf3f0; --bg: #edf3f0; }
+/* PART 1: --vg-bg يُعرَّف حصريًا في tokens.css — لا تكرار محلي هنا. */
 
 /* والـambient يظهر شبكة/جزيئات فقط بلا لون صلب */
 .vg-ambient { background: transparent !important; }
@@ -3393,11 +3420,15 @@ html:not([data-theme=light]) .app.vg-access .vg-ambient::before,
 html[data-theme=dark] .app.vg-access .vg-ambient::before { display: none !important; }
 
 /* ── الخلفية: كحلي عميق موحّد ─────────────────────────────── */
+/* PART 1: لا نلوّن body بهذه القاعدة — تضليل :has() يجعلها تلتصق بعد التبديل
+   للفاتح (html يتحوّل لكن .vg-access يبقى داخل body). body يأخذ خلفيته من
+   --vg-bg في tokens.css، وهذه القاعدة تحصر التلوين في الحاويات داخل .app فقط. */
 html:not([data-theme=light]) .app.vg-access,
-html:not([data-theme=light]) .vg-access,
-html:not([data-theme=light]) body:has(.vg-access) {
+html:not([data-theme=light]) .vg-access {
   background: #0B1120 !important;
 }
+html[data-theme=light] .app.vg-access,
+html[data-theme=light] .vg-access { background: var(--vg-bg) !important; }
 html:not([data-theme=light]) .app.vg-access::before {
   background-image: none !important;
   opacity: 0 !important;
@@ -6914,10 +6945,20 @@ html[data-theme=light] .app .r8-catalog.cockpit #catalog .ck-cmdbar .ck-pillsear
   order: 2; padding-top: 44px; padding-bottom: 10px;
   background:
     linear-gradient(180deg, rgba(245,158,11,.20), rgba(245,158,11,.05) 58%, rgba(255,255,255,.02)) padding-box,
-    linear-gradient(160deg, rgba(252,211,77,.85), rgba(245,158,11,.35) 55%, rgba(103,232,249,.35)) border-box !important;
+    linear-gradient(160deg, var(--podium-gold), rgba(245,158,11,.35) 55%, rgba(103,232,249,.35)) border-box !important;
   border: 1px solid transparent !important;
-  box-shadow: 0 0 0 1px rgba(245,158,11,.10), 0 0 26px -14px rgba(245,158,11,.9), inset 0 8px 22px -18px rgba(252,211,77,.9);
+  box-shadow:
+    0 0 0 1px rgba(245,158,11,.10),
+    0 0 28px -12px var(--podium-gold-glow),
+    inset 0 8px 22px -18px rgba(252,211,77,.9),
+    0 0 60px -20px var(--podium-gold-glow) !important;
 }
+/* توهج Top3 (ذهبي · فضي · برونزي) — حلقة خارجية وحلقة مستوى النقاط */
+.r8-catalog.cockpit .ck-step.rk2 { box-shadow: 0 0 0 1px rgba(148,163,184,.22), 0 0 22px -12px var(--podium-silver-glow) !important; }
+.r8-catalog.cockpit .ck-step.rk3 { box-shadow: 0 0 0 1px rgba(180,110,60,.20), 0 0 22px -12px var(--podium-bronze-glow) !important; }
+.r8-catalog.cockpit .ck-step.rk1 .ck-step-pts { color: var(--podium-gold) !important; text-shadow: 0 0 14px var(--podium-gold-glow) !important; }
+.r8-catalog.cockpit .ck-step.rk2 .ck-step-pts { color: var(--podium-silver) !important; }
+.r8-catalog.cockpit .ck-step.rk3 .ck-step-pts { color: var(--podium-bronze) !important; }
 .r8-catalog.cockpit .ck-step.rk2 { order: 1; }
 .r8-catalog.cockpit .ck-step.rk3 { order: 3; }
 /* التيجان فوق الإطار مباشرةً */
@@ -6963,9 +7004,9 @@ html[data-theme=light] .app .r8-catalog.cockpit #catalog .ck-cmdbar .ck-pillsear
 }
 .r8-catalog.cockpit .ck-step.rk1 .ck-step-name { font-size: 9.5px; color: #fff; max-width: 92px; }
 .r8-catalog.cockpit .ck-step-pts { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; color: #E2E8F0; }
-.r8-catalog.cockpit .ck-step.rk1 .ck-step-pts { font-size: 15px; color: #FDE68A; text-shadow: 0 0 14px rgba(252,211,77,.5); animation: ckPoints 2.8s ease-in-out infinite; }
-.r8-catalog.cockpit .ck-step.rk2 .ck-step-pts { color: #E2E8F0; }
-.r8-catalog.cockpit .ck-step.rk3 .ck-step-pts { color: #F0C7A8; }
+.r8-catalog.cockpit .ck-step.rk1 .ck-step-pts { font-size: 15px; color: var(--podium-gold); text-shadow: 0 0 14px var(--podium-gold-glow); animation: ckPoints 2.8s ease-in-out infinite; }
+.r8-catalog.cockpit .ck-step.rk2 .ck-step-pts { color: var(--podium-silver); }
+.r8-catalog.cockpit .ck-step.rk3 .ck-step-pts { color: var(--podium-bronze); }
 .r8-catalog.cockpit .ck-step-lbl { font-size: 6.5px; color: #7C8DA6; line-height: 1.1; }
 
 /* ── 4 و5: قائمة مصغّرة ── */
@@ -7263,10 +7304,17 @@ html[data-theme=light] .r8-catalog.cockpit .ck-step-crown.c1 { color: #D97706; f
 /* الصف الثاني: شريط بعرض الحاوية كاملة مع خط فاصل علوي */
 .r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2 {
   grid-area: cmdbar2 !important;
-  display: grid; grid-template-columns: minmax(0,1fr); gap: 8px;
+  /* PART 2 §4 — المواصفة: صف أفقي واحد (بحث + فلاتر) تحت العنوان: display:flex; gap:10px */
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 10px;
   min-width: 0; padding-top: 10px !important;
   border-top: 1px solid rgba(34,211,238,.16);
   position: relative;
+}
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2 > .ck-pillsearch { flex: 0 1 260px; min-width: 150px; }
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2 > .ck-cmdbar-filters { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 760px) {
+  .r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2 { flex-wrap: wrap; }
+  .r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2 > .ck-pillsearch { flex: 1 1 100%; }
 }
 .r8-catalog.cockpit .ck-topglass .ck-cmdbar-row2::after {
   content: ""; position: absolute; top: -1px; inset-inline-end: 0; width: 96px; height: 1px;
@@ -7771,6 +7819,12 @@ html[data-theme=light] .r8-catalog.cockpit .ck-lead-mini .ck-lead-row { backgrou
   display: flex;
   flex-direction: column;
 }
+/* PART 1 · المواصفة حرفيًا: الهيرو يملأ الارتفاع الكامل بلا تمرير على الديسكتوب */
+@media (min-width: 901px) {
+  .app.home-view { height: 100vh; height: 100dvh; overflow: hidden; }
+  .app.home-view .workspace main { overflow: hidden; }
+  .app.home-view .home-route { overflow: hidden; }
+}
 
 /* ── 66.2 · الشاشة: توزيع الفراغ بين HUD والهيرو والبطاقات ─────────────── */
 .home-view .cl.cl-home {
@@ -7780,8 +7834,9 @@ html[data-theme=light] .r8-catalog.cockpit .ck-lead-mini .ck-lead-row { backgrou
 
   flex: 1 1 auto;
   min-height: 0;
-  height: auto;
+  height: 100%;                       /* يملأ بقية main بين الهيدر والفوتر */
   margin: 0 !important;
+  margin-bottom: 0 !important;        /* ألغِ .cl margin-bottom:18px داخل الشاشة الواحدة */
   padding: 0 !important;
   display: flex;
   flex-direction: column;

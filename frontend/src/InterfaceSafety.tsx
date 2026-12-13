@@ -40,16 +40,16 @@ export class InterfaceBoundary extends Component<{ children: ReactNode; onReset?
         <svg viewBox="0 0 120 120" width="104" height="104" fill="none">
           <defs>
             <linearGradient id="vgRecoveryGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#8FF3FF"/>
-              <stop offset="55%" stopColor="#22D3EE"/>
-              <stop offset="100%" stopColor="#0A94A8"/>
+              <stop offset="0" stopColor="var(--u-cyan)"/>
+              <stop offset="55%" stopColor="var(--u-cyan-2)"/>
+              <stop offset="100%" stopColor="var(--u-cyan-3)"/>
             </linearGradient>
           </defs>
           <path d="M60 5 109 33v54L60 115 11 87V33Z" stroke="url(#vgRecoveryGrad)" strokeWidth="2.4" strokeLinejoin="round" opacity=".85"/>
           <path d="M60 19 96 40v40L60 101 24 80V40Z" stroke="url(#vgRecoveryGrad)" strokeWidth="1.2" strokeLinejoin="round" opacity=".45"/>
           <circle cx="60" cy="60" r="25" stroke="url(#vgRecoveryGrad)" strokeWidth="1" opacity=".3"/>
-          <path d="M60 44v20" stroke="#8FF3FF" strokeWidth="5.5" strokeLinecap="round"/>
-          <circle cx="60" cy="76" r="3.6" fill="#8FF3FF"/>
+          <path d="M60 44v20" stroke="var(--u-cyan)" strokeWidth="5.5" strokeLinecap="round"/>
+          <circle cx="60" cy="76" r="3.6" fill="var(--u-cyan)"/>
         </svg>
       </div>
       <h1 className="vg-recovery-title">تعذّر عرض هذا القسم</h1>

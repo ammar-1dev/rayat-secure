@@ -23,4 +23,18 @@ import "./lxp2.css";
 import "./lxp3.css";
 import "./exam-arabic.css";
 import "./unify-v20.css";
+import "./loader-parts.css";
+import "./tokens.css";  /* المصدر القانوني — آخر استيراد دائمًا */
+/* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
+   يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
+(function () {
+  try {
+    const t = localStorage.getItem("rayat_theme") === "light" ? "light" : "dark";
+    const r = document.documentElement;
+    r.dataset.theme = t;
+    r.classList.toggle("light-theme", t === "light");
+    r.classList.toggle("dark-theme", t === "dark");
+    document.body && document.body.classList.toggle("light-theme", t === "light");
+  } catch { /* التخزين معطّل: الافتراضي الداكن */ }
+})();
 createRoot(document.getElementById("root")!).render(<ToursProvider><App /><WaitingOverlay /></ToursProvider>);

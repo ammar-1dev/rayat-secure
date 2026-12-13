@@ -18,11 +18,19 @@ const hex = (h: string): RGB => {
 };
 
 /* قراءة لون المتغيّر من :root مع قيمة احتياطية */
+/* قراءة القيمة الفعلية لمتغير آخر (بدل hex احتياطي مضمّن).
+   إن لم يوجد أي منهما يعود أسود آمنًا — لا قرار لوني في المكوّن. */
+function cssVarFallback(name: string): string {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v : 'transparent';
+  } catch { return 'transparent'; }
+}
 function cssVar(name: string, fallback: string): RGB {
   try {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return hex(/^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback);
-  } catch { return hex(fallback); }
+    return hex(/^#[0-9a-fA-F]{6}$/.test(v) ? v : 'transparent');
+  } catch { return hex('transparent'); }
 }
 
 const reduced = () =>
@@ -91,9 +99,9 @@ const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
    ============================================================ */
 export function ShieldField({ className = '', height = 340 }: { className?: string; height?: number }) {
   const draw = useRef((ctx: CanvasRenderingContext2D, w: number, h: number, t: number, moving: boolean) => {
-    const acc = cssVar('--vg-accent', '#7cddd0');
-    const vio = cssVar('--vg-violet', '#b8ace8');
-    const blue = cssVar('--vg-blue', '#80b9e0');
+    const acc = cssVar('--vg-accent', cssVarFallback('--art-accent'));
+    const vio = cssVar('--vg-violet', cssVarFallback('--tone-3'));
+    const blue = cssVar('--vg-blue', cssVarFallback('--tone-2'));
     const light = document.documentElement.dataset.theme === 'light';
     const ax = 0.16 + Math.sin(t * 0.4) * 0.05;
     const ay = (moving ? Math.sin(t * 0.24) * 0.38 : 0.32);
@@ -199,9 +207,9 @@ export function ShieldField({ className = '', height = 340 }: { className?: stri
    ============================================================ */
 export function GlobeField({ className = '', height = 360 }: { className?: string; height?: number }) {
   const draw = useRef((ctx: CanvasRenderingContext2D, w: number, h: number, t: number, moving: boolean) => {
-    const acc = cssVar('--vg-accent', '#7cddd0');
-    const blue = cssVar('--vg-blue', '#80b9e0');
-    const vio = cssVar('--vg-violet', '#b8ace8');
+    const acc = cssVar('--vg-accent', cssVarFallback('--art-accent'));
+    const blue = cssVar('--vg-blue', cssVarFallback('--tone-2'));
+    const vio = cssVar('--vg-violet', cssVarFallback('--tone-3'));
     const light = document.documentElement.dataset.theme === 'light';
     const R = Math.min(w, h) * 0.36;
     const cx = w * 0.5, cy = h * 0.5;
@@ -298,9 +306,9 @@ export function GlobeField({ className = '', height = 360 }: { className?: strin
    ============================================================ */
 export function ShaderStreaks({ className = '', height = 220 }: { className?: string; height?: number }) {
   const draw = useRef((ctx: CanvasRenderingContext2D, w: number, h: number, t: number, moving: boolean) => {
-    const acc = cssVar('--vg-accent', '#7cddd0');
-    const blue = cssVar('--vg-blue', '#80b9e0');
-    const vio = cssVar('--vg-violet', '#b8ace8');
+    const acc = cssVar('--vg-accent', cssVarFallback('--art-accent'));
+    const blue = cssVar('--vg-blue', cssVarFallback('--tone-2'));
+    const vio = cssVar('--vg-violet', cssVarFallback('--tone-3'));
     const light = document.documentElement.dataset.theme === 'light';
     /* أشرطة قطرية متدرجة */
     const bands = 9;
@@ -342,8 +350,8 @@ export function ShaderStreaks({ className = '', height = 220 }: { className?: st
    ============================================================ */
 export function ParticleNet({ className = '', height = 420 }: { className?: string; height?: number }) {
   const draw = useRef((ctx: CanvasRenderingContext2D, w: number, h: number, t: number, moving: boolean) => {
-    const acc = cssVar('--vg-accent', '#7cddd0');
-    const vio = cssVar('--vg-violet', '#b8ace8');
+    const acc = cssVar('--vg-accent', cssVarFallback('--art-accent'));
+    const vio = cssVar('--vg-violet', cssVarFallback('--tone-3'));
     const N = Math.min(64, Math.max(26, Math.round((w * h) / 24000)));
     const pts: [number, number, number, number][] = [];
     for (let i = 0; i < N; i++) {
@@ -388,8 +396,8 @@ export function RingMeter({ value, size = 92, stroke = 7 }: { value: number; siz
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   const draw = useRef((ctx: CanvasRenderingContext2D, w: number, h: number, t: number, moving: boolean) => {
-    const acc = cssVar('--vg-accent', '#7cddd0');
-    const vio = cssVar('--vg-violet', '#b8ace8');
+    const acc = cssVar('--vg-accent', cssVarFallback('--art-accent'));
+    const vio = cssVar('--vg-violet', cssVarFallback('--tone-3'));
     const cx = w / 2, cy = h / 2;
     ctx.lineWidth = stroke; ctx.lineCap = 'round';
     ctx.strokeStyle = rgba(acc, 0.12);

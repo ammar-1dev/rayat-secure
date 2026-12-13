@@ -55,6 +55,7 @@ import {
   useToast,
   Heading,
   Loading,
+  PageSkeleton,
   Empty,
   ErrorBox,
   Field,
@@ -271,7 +272,9 @@ export function LabCatalog() {
         {/* ═══ شبكة 8 بطاقات (4×2) ═══ */}
         <div className="ck-main">
           {q.loading ? (
-            <Loading />
+            <div className="ck-cards-skeleton" aria-busy="true">
+              <PageSkeleton />
+            </div>
           ) : q.error && !labDemo ? (
             <ErrorBox text={q.error} retry={q.reload} />
           ) : labData?.items.length ? (
@@ -328,15 +331,15 @@ export function Login() {
       <svg className="vg-depth-hex" viewBox="0 0 140 156" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="vgHexFade" x1="8" y1="10" x2="132" y2="146" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#00A8A8" stopOpacity=".42"/>
-            <stop offset=".55" stopColor="#00A8A8" stopOpacity=".16"/>
-            <stop offset="1" stopColor="#00A8A8" stopOpacity="0"/>
+            <stop stopColor="var(--art-cta)" stopOpacity=".42"/>
+            <stop offset=".55" stopColor="var(--art-cta)" stopOpacity=".16"/>
+            <stop offset="1" stopColor="var(--art-cta)" stopOpacity="0"/>
           </linearGradient>
         </defs>
         <path d="M70 6 128 39v66l-58 33-58-33V39l26-15" stroke="url(#vgHexFade)" strokeWidth="1"/>
         <path d="M70 25l41 23v46l-41 23-41-23V48l18-10" stroke="url(#vgHexFade)" strokeWidth=".6" strokeDasharray="3 7" opacity=".7"/>
-        <circle cx="70" cy="6" r="1.6" fill="#00A8A8" fillOpacity=".5"/>
-        <circle cx="128" cy="105" r="1.6" fill="#00A8A8" fillOpacity=".3"/>
+        <circle cx="70" cy="6" r="1.6" fill="var(--art-cta)" fillOpacity=".5"/>
+        <circle cx="128" cy="105" r="1.6" fill="var(--art-cta)" fillOpacity=".3"/>
       </svg>
     </div>
     <FormalAuthArt title="تعلّم بفهم. طبّق بثقة. وابنِ مسارك." text="من التعلّم الجامعي إلى المختبر العملي؛ اجمع المعرفة والتطبيق في مساحة واحدة، واندفع بشغفك."/>
@@ -365,8 +368,32 @@ export function Login() {
     </div>
   </div>;
 }
+/* تحقق موحّد يطابق قواعد الخادم المعلنة في الحقول نفسها */
+const regRules: Record<string, (v: string) => string> = {
+  email: (v) => (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "أدخل بريدًا إلكترونيًا صحيحًا مثل name@example.com." : ""),
+  fullName: (v) => (v.trim().length >= 3 ? "" : "الاسم الكامل 3 محارف على الأقل."),
+  universityId: (v) => (v.trim().length >= 2 ? "" : "الرقم الجامعي مطلوب (محرفان على الأقل)."),
+  username: (v) => (/^[a-zA-Z0-9_]{3,32}$/.test(v) ? "" : "3–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية فقط."),
+  password: (v) => (v.length >= 12 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) ? "" : "12+ محرفًا بحرف كبير وصغير ورقم."),
+};
 export function Register() {
   const captcha = useCaptcha("Register");
+  const [touch, setTouch] = useState<Record<string, boolean>>({});
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const fieldState = (name: string): { state: "invalid" | "valid" | ""; message?: string } => {
+    if (name === "confirmPassword") {
+      if (!touch[name]) return { state: "" };
+      return vals.confirmPassword === vals.password
+        ? { state: "valid" }
+        : { state: "invalid", message: "تأكيد كلمة المرور غير مطابق." };
+    }
+    if (!touch[name]) return { state: "" };
+    const msg = regRules[name]?.(vals[name] || "") || "";
+    return msg ? { state: "invalid", message: msg } : { state: "valid" };
+  };
+  const mark = (name: string) => (e: { target: { name?: string; value?: string } }) =>
+    setVals((old) => ({ ...old, [name]: e.target.value ?? "" }));
+  const blur = (name: string) => () => setTouch((old) => ({ ...old, [name]: true }));
   const nav = useNavigate(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -470,19 +497,20 @@ export function Register() {
         }}
       >
         <div className="r9-register-pair">
-        <Field label="البريد الإلكتروني" hint="للتواصل؛ لا يُعدّ تحققًا من ملكيته."><input name="email" type="email" required maxLength={254} dir="ltr" autoComplete="email"/></Field>
-        <Field label="الاسم الكامل">
-          <input name="fullName" required minLength={3} maxLength={160} />
+        <Field label="البريد الإلكتروني" hint="للتواصل؛ لا يُعدّ تحققًا من ملكيته." {...fieldState("email")}><input name="email" type="email" required maxLength={254} dir="ltr" autoComplete="email" onBlur={blur("email")} onChange={mark("email")}/></Field>
+        <Field label="الاسم الكامل" {...fieldState("fullName")}>
+          <input name="fullName" required minLength={3} maxLength={160} onBlur={blur("fullName")} onChange={mark("fullName")} />
         </Field>
         </div>
         <div className="form-row">
-          <Field label="الرقم الجامعي">
+          <Field label="الرقم الجامعي" {...fieldState("universityId")}>
             <input
               name="universityId"
               dir="ltr"
               required
               minLength={2}
               maxLength={64}
+              onBlur={blur("universityId")} onChange={mark("universityId")}
             />
           </Field>
           <AcademicFields/>
@@ -490,6 +518,7 @@ export function Register() {
         <Field
           label="اسم المستخدم"
           hint="3–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية."
+          {...fieldState("username")}
         >
           <input
             name="username"
@@ -497,12 +526,14 @@ export function Register() {
             pattern="[a-zA-Z0-9_]{3,32}"
             dir="ltr"
             autoComplete="username"
+            onBlur={blur("username")} onChange={mark("username")}
           />
         </Field>
         <div className="r9-register-pair">
         <Field
           label="كلمة المرور"
           hint="12+ محرفًا: حرف كبير وصغير ورقم."
+          {...fieldState("password")}
         >
           <input
             name="password"
@@ -512,14 +543,16 @@ export function Register() {
             maxLength={128}
             dir="ltr"
             autoComplete="new-password"
+            onBlur={blur("password")} onChange={mark("password")}
           />
         </Field>
-        <Field label="تأكيد كلمة المرور">
+        <Field label="تأكيد كلمة المرور" {...fieldState("confirmPassword")}>
           <input
             name="confirmPassword"
-            aria-invalid={error==="تأكيد كلمة المرور غير مطابق."}
+            aria-invalid={error==="تأكيد كلمة المرور غير مطابق."||fieldState("confirmPassword").state==="invalid"}
             aria-describedby={error?"register-error":undefined}
-            onChange={()=>{if(error==="تأكيد كلمة المرور غير مطابق.")setError("")}}
+            onChange={(e)=>{mark("confirmPassword")(e);if(error==="تأكيد كلمة المرور غير مطابق.")setError("")}}
+            onBlur={blur("confirmPassword")}
             required
             type={showPasswords?"text":"password"}
             dir="ltr"

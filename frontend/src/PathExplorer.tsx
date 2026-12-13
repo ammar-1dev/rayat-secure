@@ -8,7 +8,7 @@ import { ShapeBackdrop } from './Brand';
 import { reconcileOrder, reorderIds } from './geometry';
 import { useDialogFocus } from './useDialogFocus';
 const icons=[BookOpen,Globe2,ShieldCheck,LockKeyhole,ScanSearch,SquareTerminal];
-const tones=['#b2b8ef','#7bded4','#82bce1','#b8a6e9','#e7b77c','#92d3b9'];
+const tones=['var(--tone-6)','var(--tone-1)','var(--tone-2)','var(--tone-3)','var(--tone-4)','var(--tone-5)'];
 function readOrder(key:string):string[]{try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.filter((id:unknown)=>typeof id==='string'):[]}catch{return []}}
 
 export function PathsDialog({onClose}:{onClose:()=>void}) {

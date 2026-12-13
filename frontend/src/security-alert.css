@@ -14,7 +14,7 @@
   place-items: center;
   padding: 24px;
   overflow: auto;
-  background: #0b1120;
+  background: var(--vg-bg, #0b1120);
   color: #e6f1f7;
   font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -71,10 +71,10 @@
   position: relative;
   z-index: 2;
   width: min(560px, 100%);
-  background: rgba(11, 17, 32, .80);
+  background: var(--sa-glass-bg);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(34, 211, 238, .30);
+  border: 1px solid var(--sa-glass-line);
   border-radius: 20px;
   box-shadow: 0 0 0 1px rgba(34, 211, 238, .06), 0 24px 90px rgba(2, 8, 20, .75), inset 0 0 70px rgba(34, 211, 238, .07);
   padding: 44px 38px 32px;

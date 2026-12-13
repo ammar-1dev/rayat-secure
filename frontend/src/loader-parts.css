@@ -1,0 +1,84 @@
+
+/* ════════════════════════════════════════════════════════════════════
+   PART 2 · مكمّلات الأنماط: skeleton الصفحة الكامل · شريط التحميل
+   العلوي · سلوك 100vh للهيرو. تعتمد على رموز tokens.css حصرًا.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── A) هيكل صفحة كامل (PageSkeleton) ─────────────────────────────── */
+.vg-page-skeleton {
+  padding: clamp(14px, 2.4vh, 28px) clamp(16px, 2.4vw, 46px);
+  display: grid;
+  gap: clamp(12px, 2vh, 22px);
+  min-height: 60vh;
+}
+.vgs-row.vgs-head { display: flex; align-items: center; gap: 14px; }
+.vgs-avatar {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: var(--vg-surface-2, #22324A);
+  animation: vgSkbShimmer 1.5s ease-in-out infinite;
+}
+.vgs-lines { flex: 1; display: grid; gap: 9px; }
+.vgs-lines > b { height: 12px; border-radius: 6px; width: 52%; }
+.vgs-lines > b:last-child { width: 34%; opacity: .8; }
+.vg-skb {
+  display: block;
+  background:
+    linear-gradient(100deg,
+      var(--vg-surface-2, #22324A) 20%,
+      color-mix(in srgb, var(--vg-surface-2, #22324A) 72%, var(--vg-text, #E6EEF8)) 40%,
+      var(--vg-surface-2, #22324A) 60%);
+  background-size: 220% 100%;
+  animation: vgSkbShimmer 1.5s ease-in-out infinite;
+}
+@keyframes vgSkbShimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vg-skb, .vgs-avatar { animation: none !important; }
+  html[data-motion="reduced"] .vg-skb,
+  html[data-motion="reduced"] .vgs-avatar { animation: none !important; }
+}
+.vgs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: clamp(12px, 1.8vw, 20px);
+}
+.vgs-card {
+  --r: 16px;
+  display: grid; gap: 10px;
+  padding: 16px;
+  border-radius: var(--r) 4px var(--r) 4px;
+  background: var(--vg-surface, #1A2332);
+  border: 1px solid var(--vg-line, rgba(150,170,190,.28));
+}
+.vgs-card > i { height: 96px; border-radius: calc(var(--r) - 4px); }
+.vgs-card > b { height: 11px; border-radius: 6px; }
+.vgs-card > b:nth-child(3) { width: 74%; }
+.vgs-card > b:nth-child(4) { width: 46%; opacity: .8; }
+
+/* ── B) شريط التحميل العلوي (2px) — بديل السبينر لطلبات البيانات ──── */
+.vg-topload {
+  position: fixed;
+  top: 0; left: 0; right: 0; height: 2px;
+  z-index: 10040;
+  background: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vg-topload > i {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 34%;
+  background: linear-gradient(90deg,
+    transparent,
+    var(--vg-accent, #22D3EE),
+    var(--vg-accent-2, #8FF3FF),
+    var(--vg-accent, #22D3EE),
+    transparent);
+  animation: vgTopLoadRun 1.15s ease-in-out infinite;
+}
+@keyframes vgTopLoadRun {
+  0% { inset-inline-start: -36%; }
+  100% { inset-inline-start: 102%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vg-topload > i { animation-duration: 2.4s; }
+}
