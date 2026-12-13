@@ -10,7 +10,7 @@ public static class SimulationService {
  public static string Client(HttpContext c){var key=c.Request.Headers["X-RayatSecure-Tab"].ToString();Rules.Require(key.Length==64&&key.All(Uri.IsHexDigit),"معرّف نافذة المنصة مطلوب.","SIMULATION_CLIENT_REQUIRED",400);return key;}
  public static SimActivity Spec(SimulationSession s)=>Json.Read<SimActivity>(s.Specification);
  public static SimState State(SimulationSession s)=>Json.Read<SimState>(s.State);
- public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:new SimGoal{Title="فحص",Kind="Flag"};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
+ public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:e.Engine=="Custom"&&e.Flags.Count>0?new SimGoal{Title="فحص",Kind="Flag",Flag=e.Flags[0].Key}:new SimGoal{Title="فحص",Kind="CommandCount",Expected="0"};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
  public static void Check(SimActivity a){var errors=SimRules.Validate(a);Rules.Require(errors.Count==0,string.Join("\n",errors));_ = SimulationEngine.Create(a,"RAYAT{preview-check}");}
  public static object Public(SimActivity? a)=>a==null?new{}:(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind})},
    board=a.Environment.Engine==CyberLabs.Domain.CustomEngine.Key&&a.Environment.Board=="esp32"
@@ -39,7 +39,16 @@ public static class SimulationService {
   if(interactive){Rules.Require(r.FinishedAt==null,"تم تثبيت نتيجة هذا التشغيل.","RUN_FINISHED",409);Rules.Require(r.RoomId!=null||l.Published&&!l.Archived,"اللاب غير متاح.","LAB_UNAVAILABLE",409);if(attempt!=null)AssessmentMonitor.Writable(attempt);}
   return(r,l,d,section,attempt);
  }
- public static async Task<object> View(SimulationSession s,AppDb db){
+ static async Task<object?> Approval(SimulationSession s,AppDb db,HttpContext? c){
+  if(c==null||s.Preview||s.AttemptId==null)return null;
+  var a=await db.Attempts.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==s.AttemptId);if(a==null||!a.Restricted)return null;
+  if(!await BrowserSecurity.Live(c,db))return new{state="PageInactive"};
+  var r=await db.Runs.AsNoTracking().SingleAsync(r=>r.Id==s.RunId);var browser=await BrowserSecurity.Current(c,db);var scope=r.RoomId??r.LabId;
+  var row=await db.BrowserApprovals.AsNoTracking().Where(x=>x.StudentId==r.StudentId&&x.BrowserId==browser.Id&&x.ScopeId==scope).OrderByDescending(x=>x.CreatedAt).FirstOrDefaultAsync();
+  return new{state=row?.State??"Missing",requestId=row?.Id,browserId=browser.Id,scopeKind=r.RoomId.HasValue?"Room":"Lab"};
+ }
+ public static async Task<object> View(SimulationSession s,AppDb db)=>await View(s,db,null);
+ public static async Task<object> View(SimulationSession s,AppDb db,HttpContext? c){
   var spec=Spec(s);var state=State(s);var e=spec.Environment;var now=DateTime.UtcNow;Attempt? attempt=s.AttemptId.HasValue?await db.Attempts.SingleAsync(a=>a.Id==s.AttemptId):null;
   var held=attempt!=null&&AssessmentProtection.Held(attempt,now);
   var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
@@ -48,7 +57,7 @@ public static class SimulationService {
    components=state.Components,
    goals=spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",complete=!held&&SimulationEngine.Goal(g,e,state)}),
    files=held?[]:state.Files.Where(f=>f.Path!=state.Cwd&&f.Path.StartsWith(prefix)&&!f.Path[prefix.Length..].Contains('/')).OrderByDescending(f=>f.Directory).ThenBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),name=f.Path[prefix.Length..],f.Directory,bytes=f.Content.Length}).ToArray(),
-   devices=held?[]:state.Devices.Select(d=>new{d.Name,d.Interfaces}).ToArray(),links=e.Links,device=state.Device,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt),copyAllowed=true,pasteAllowed=false,leaseGraceSeconds=SimClock.LeaseSeconds};
+   devices=held?[]:state.Devices.Select(d=>new{d.Name,d.Interfaces}).ToArray(),links=e.Links,device=state.Device,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt),copyAllowed=true,pasteAllowed=false,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
  }
  public static async Task SubmitAttempt(Attempt a,Run r,Definition d,AppDb db){
   if(a.SubmittedAt!=null)return;var session=await db.SimulationSessions.SingleOrDefaultAsync(s=>s.AttemptId==a.Id);var section=d.Sections().Single(s=>s.Id==a.SectionId);

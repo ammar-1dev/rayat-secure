@@ -501,6 +501,7 @@ function VerifiedVideo({
                 سؤال الفيديو · {checkpoint.points} نقطة
               </span>
               <h3>{checkpoint.question.text}</h3>
+              {String(checkpoint.question.textAr||'').trim()&&<p className="checkpoint-ar" dir="rtl" lang="ar">{checkpoint.question.textAr}</p>}
               {checkpoint.question.type === "MultipleChoice" && (
                 <p>اختر جميع الإجابات الصحيحة.</p>
               )}
@@ -525,7 +526,7 @@ function VerifiedVideo({
                       )
                     }
                   />
-                  {o.text}
+                  <span>{checkpoint.question.type==='TrueFalse'?({True:'✔ صحيح',False:'✘ خطأ'} as any)[String(o.text).trim()]||o.text:<>{o.text}{String(o.textAr||'').trim()&&<><br/><span className="option-ar" dir="rtl" lang="ar">{o.textAr}</span></>}</>}</span>
                 </label>
               ))}
               <button className="primary" disabled={busy || !selected.length}>

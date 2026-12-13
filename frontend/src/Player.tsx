@@ -512,7 +512,7 @@ export function Player() {
                   </button>
                 </form>
               )}
-              {s.type === "SectionTest" && s.test?.restricted && !attempt && <div className="notice exam-approval-note"><p>اختبار مقيّد — يلزم اعتماد المتصفح قبل البدء.</p><button disabled={busy} onClick={()=>run(()=>api('/assessment/approval/request','POST',{runId:id}),'سُجل طلب اعتماد المتصفح.')}>طلب اعتماد هذا المتصفح</button></div>}
+              {s.type === "SectionTest" && s.test?.restricted && !attempt && <div className="notice exam-approval-note" data-approval-hint="section"><p>اختبار مقيّد — يلزم اعتماد المتصفح قبل البدء.</p><button disabled={busy} onClick={()=>run(()=>api('/assessment/approval/request','POST',{runId:id}),'سُجل طلب اعتماد المتصفح.')}>طلب اعتماد هذا المتصفح</button></div>}
               {s.type === "SectionTest" && (() => { const test = s.test || { minutes: 0, count: 0, passPercentage: 0, attempts: 0 }; return (
                 <>
                   {!attempt&&<div className="exam-info" data-assessment-entry tabIndex={-1}>

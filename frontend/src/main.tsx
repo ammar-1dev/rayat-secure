@@ -21,5 +21,6 @@ import "./labx.css";
 import "./lxp.css";
 import "./lxp2.css";
 import "./lxp3.css";
+import "./exam-arabic.css";
 import "./unify-v20.css";
 createRoot(document.getElementById("root")!).render(<ToursProvider><App /><WaitingOverlay /></ToursProvider>);

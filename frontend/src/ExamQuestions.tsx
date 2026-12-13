@@ -54,8 +54,11 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
   <section className="exam-paper">
    <header className="exam-paper-head"><span>السؤال <bdi>{index+1} / {qs.length}</bdi></span><button type="button" className={'question-bookmark'+(marked?' active':'')} aria-pressed={marked} disabled={disabled} onClick={()=>setReviewIds((ids:string[])=>ids.includes(question.id)?ids.filter(id=>id!==question.id):[...ids,question.id])}>{marked?<BookmarkCheck size={17}/>:<Bookmark size={17}/>} {marked?'محدد للمراجعة':'علامة للمراجعة'}</button></header>
    <div className="question" key={question.id} tabIndex={0} data-tour="e-questions" aria-label={'محتوى السؤال '+(index+1)}>
-    <h3><span>{index+1}</span>{attempt.monitoring?.splitView&&optionsShown[question.id]?'نص السؤال مخفي أثناء عرض الخيارات':question.text}</h3>
+    <h3><span>{index+1}</span>{attempt.monitoring?.splitView&&optionsShown[question.id]?'نص السؤال مخفي أثناء عرض الخيارات':(String(question.text||'').trim()||'حدد الإجابة الصحيحة لهذا السؤال.')}</h3>
+    {!(attempt.monitoring?.splitView&&optionsShown[question.id])&&String(question.textAr||'').trim()&&<p className="question-ar" dir="rtl" lang="ar">{question.textAr}</p>}
+    {!String(question.text||'').trim()&&<small className="question-type-note" role="status">نص السؤال لم يُحفظ في هذه النسخة من المحتوى؛ الخيارات أدناه هي المتاحة — أبلغ المشرف لإعادة نشر النسخة المصححة.</small>}
     {question.imageAssetId&&(!attempt.monitoring?.splitView||!optionsShown[question.id])&&<AssetImage id={question.imageAssetId} className="question-image" alt="صورة السؤال"/>}
+    {question.type==='TrueFalse'&&<small className="question-type-note">سؤال صح أو خطأ — اختر إجابة واحدة.</small>}
     {question.type==='MultipleChoice'&&<small className="question-type-note">يمكنك اختيار أكثر من إجابة.</small>}
     {attempt.monitoring?.splitView&&<button type="button" className="split-question-action" onClick={()=>setOptionsShown((x:any)=>({...x,[question.id]:!x[question.id]}))}>{optionsShown[question.id]?'العودة إلى السؤال':'إظهار خيارات الإجابة'}</button>}
     <div className="question-options">{(!attempt.monitoring?.splitView||optionsShown[question.id])?question.options.map((o:any,j:number)=>{
@@ -63,7 +66,7 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
      return <label className={'answer-option '+(selected?'checked':'')} key={o.id}>
       <input disabled={disabled} type={question.type==='MultipleChoice'?'checkbox':'radio'} name={question.id} checked={selected} onChange={e=>setAnswers((a:any)=>({...a,[question.id]:question.type==='MultipleChoice'?e.target.checked?[...(a[question.id]||[]),o.id]:(a[question.id]||[]).filter((id:string)=>id!==o.id):[o.id]}))}/>
       <span className="option-letter" aria-hidden="true">{selected?<Check size={16}/>:['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل'][j]}</span>
-      <span className="option-copy">{o.text}</span><span className="option-selected-label" aria-hidden="true">{selected?'اختيارك':''}</span>
+      <span className="option-copy">{question.type==='TrueFalse'?({True:'✔ صحيح',False:'✘ خطأ'} as any)[String(o.text).trim()]||o.text:<>{o.text}{String(o.textAr||'').trim()&&<><br/><span className="option-ar" dir="rtl" lang="ar">{o.textAr}</span></>}</>}</span><span className="option-selected-label" aria-hidden="true">{selected?'اختيارك':''}</span>
       {o.imageAssetId&&<AssetImage id={o.imageAssetId} className="option-image" alt="صورة الخيار"/>}
      </label>
     }):<p className="split-question-note">اعرض الخيارات للإجابة.</p>}</div>

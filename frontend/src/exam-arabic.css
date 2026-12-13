@@ -1,0 +1,5 @@
+/* العربية الموازية لأسئلة الاختبار وأسئلة الفيديو — نص أدخله المؤلف، لا ترجمة آلية */
+.app .r8-assessment-stage .question-ar{font-size:15px!important;line-height:1.95!important;color:var(--text)!important;opacity:.92;margin:-10px 0 18px!important;padding-inline-start:10px;border-inline-start:2px solid rgba(34,211,238,.35)}
+.app .r8-assessment-stage .option-ar{display:inline-block;font-size:12.5px;line-height:1.85;opacity:.82}
+body.light .app .r8-assessment-stage .question-ar{color:var(--text)!important}
+.app .checkpoint-question .checkpoint-ar{font-size:13.5px;line-height:1.9;margin:2px 0 10px;padding-inline-start:9px;border-inline-start:2px solid rgba(34,211,238,.3);opacity:.9}

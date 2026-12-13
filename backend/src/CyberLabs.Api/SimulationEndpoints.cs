@@ -45,7 +45,7 @@ public static class SimulationEndpoints {
    var u=await c.Actor(db);var client=SimulationService.Client(c);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,lab,d)=await PlayEndpoints.Access(rid,u,db,true);var section=d.Sections().SingleOrDefault(s=>s.Id==sid)??throw new DomainError("NOT_FOUND","قسم غير موجود.",404);
    var practical=section.Type=="Practical"&&aid==sid;var block=section.Type=="Explanation"?section.Blocks.SingleOrDefault(b=>b.Id==aid&&b.Kind=="Simulation"):null;var spec=practical?section.Simulation:block?.Simulation;Rules.Require(spec!=null,"نشاط محاكاة غير موجود.","NOT_FOUND",404);SimulationService.Check(spec!);
    var sessions=await db.SimulationSessions.Where(s=>s.RunId==rid&&s.ActivityId==aid&&!s.Preview).OrderBy(s=>s.Number).ToListAsync();var previous=sessions.LastOrDefault();
-   if(previous!=null){await SimulationService.Access(previous,u,c,db,false);await SimulationService.Settle(previous,db);if(previous.Status is not("Expired" or "Submitted")){SimClock.Renew(previous,SimulationService.Spec(previous),client,DateTime.UtcNow);SimulationService.Schedule(previous,SimulationService.Spec(previous),DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db);}if(!x.NewAttempt){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db);}}
+   if(previous!=null){await SimulationService.Access(previous,u,c,db,false);await SimulationService.Settle(previous,db);if(previous.Status is not("Expired" or "Submitted")){SimClock.Renew(previous,SimulationService.Spec(previous),client,DateTime.UtcNow);SimulationService.Schedule(previous,SimulationService.Spec(previous),DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db,c);}if(!x.NewAttempt){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(previous,db,c);}}
    Rules.Require(!await db.RunItems.AnyAsync(i=>i.RunId==rid&&i.ItemId==aid),"تم إنجاز هذا النشاط بالفعل.","ALREADY_PASSED",409);
    Rules.Require(sessions.Count<(practical?section.Test.Attempts:spec!.MaxAttempts),"استنفدت محاولات هذا النشاط.","ATTEMPTS_EXHAUSTED",409);
    var session=New(u.Id,spec!,false);session.RunId=rid;session.SectionId=sid;session.ActivityId=aid;session.Number=sessions.Count+1;
@@ -55,15 +55,15 @@ public static class SimulationEndpoints {
     await StudentGuideEndpoints.RequireReady(u,db);var browser=await AssessmentMonitor.AuthorizeStart(r,lab,section,c,db);var expiry=DateTime.UtcNow.AddMinutes(section.Test.Minutes);if(session.Deadline<expiry)expiry=session.Deadline.Value;session.Deadline=expiry;
     var attempt=new Attempt{ArchiveEvidence=Json.Write(AttemptArchiving.Start(lab,section)),RunId=rid,SectionId=sid,Number=session.Number,ExpiresAt=expiry,Restricted=section.Test.Restricted,BlockClipboard=false,SplitView=false,BrowserId=browser,TrackingAt=DateTime.UtcNow};session.AttemptId=attempt.Id;db.Attempts.Add(attempt);await AssessmentMonitor.Reserve(attempt,r,db);
    }
-   SimClock.Renew(session,spec!,client,DateTime.UtcNow);SimulationService.Schedule(session,spec!,DateTime.UtcNow);db.SimulationSessions.Add(session);db.Log(u.Id,"SimulationOpened",session.Id,Json.Write(new{rid,sid,aid,session.Number,spec!.ClockPolicy,practical}));await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(session,db);
+   SimClock.Renew(session,spec!,client,DateTime.UtcNow);SimulationService.Schedule(session,spec!,DateTime.UtcNow);db.SimulationSessions.Add(session);db.Log(u.Id,"SimulationOpened",session.Id,Json.Write(new{rid,sid,aid,session.Number,spec!.ClockPolicy,practical}));await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(session,db,c);
   });
   g.MapGet("/sessions/{id:guid}",async(Guid id,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
   });
   g.MapPost("/sessions/{id:guid}/actions",async(Guid id,SimActionDto x,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);var client=SimulationService.Client(c);Rules.Require(x.RequestId!=Guid.Empty&&x.Input is {Length:<=2000}&&x.Flag is {Length:<=500}&&x.Kind is "Heartbeat" or "Command" or "Pause" or "Reset" or "Submit" or "Device","فعل المحاكاة غير صالح.");
    await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);var context=await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);var spec=SimulationService.Spec(s);
-   if(s.LastRequestId==x.RequestId||s.Status is "Expired" or "Submitted"){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);}
+   if(s.LastRequestId==x.RequestId||s.Status is "Expired" or "Submitted"){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);}
    await SimulationService.Access(s,u,c,db,x.Kind!="Pause");Rules.Require(s.ClientKey==client&&s.LeaseUntil>DateTime.UtcNow,"جلسة الاستخدام منقطعة أو مفتوحة بنافذة أخرى؛ استأنف من زر الفتح.","SIMULATION_LEASE_EXPIRED",409);
    Rules.Require(x.Kind is "Heartbeat" or "Pause"||x.Revision==s.Revision,"تغيرت حالة المحاكاة؛ حدّثها قبل تكرار الأمر.","SIMULATION_REVISION",409);
    if(x.Kind=="Pause")SimClock.Pause(s,spec,DateTime.UtcNow);else {
@@ -94,7 +94,7 @@ public static class SimulationEndpoints {
     if(x.Kind=="Submit"){state.SubmittedFlag=x.Flag.Trim();s.State=Json.Write(state);if(s.AttemptId is Guid attemptId){Rules.Require(context.Item5?.SubmittedAt==null,"سُلّمت المحاولة.","SIMULATION_CLOSED",409);await SimulationService.SubmitAttempt(context.Item5!,context.Item1!,context.Item3!,db);}else await SimulationService.SubmitTraining(s,context.Item1,context.Item3,context.Item4,db);s.Revision++;}
     s.State=Json.Write(state);
    }
-   if(x.Kind!="Heartbeat")s.LastRequestId=x.RequestId;SimulationService.Schedule(s,spec,DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db);
+   if(x.Kind!="Heartbeat")s.LastRequestId=x.RequestId;SimulationService.Schedule(s,spec,DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
   });
   g.MapPost("/packages/export",async(SimExportDto x,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);SimulationService.Author(u);ValidatePair(x.Environment,x.App);
