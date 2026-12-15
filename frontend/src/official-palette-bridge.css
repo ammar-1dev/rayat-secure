@@ -670,3 +670,26 @@ html[data-theme] .app .formal-register-layout > .formal-register-form > .vg-shap
 html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner {
   display: none !important;
 }
+
+/* Correct target: retain the outside registration card; flatten only the inner form panel. */
+html[data-theme] .app .formal-register-layout > .formal-register-form {
+  background: var(--vg-bg-card) !important;
+  border: 1px solid var(--vg-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.10) !important;
+  padding: 30px 32px 26px !important;
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form > form.panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+@media (max-width: 768px) {
+  html[data-theme] .app .formal-register-layout > .formal-register-form {
+    padding: 24px clamp(18px, 5vw, 30px) 22px !important;
+  }
+}
