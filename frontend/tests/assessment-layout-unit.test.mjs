@@ -22,6 +22,13 @@ test('mobile header stays on one line and exposes all routes in a toggle-control
   assert.match(css, /\.app \.vg-header \.vg-primary-nav > \.header-nav-item:is\(\.active, \[aria-current="page"\]\)/);
 });
 
+test('mobile menu renders every role-authorized route instead of only the short primary strip', () => {
+  assert.match(navigation, /className="vg-mobile-tools-nav"/);
+  assert.match(navigation, /extra\.map\(\(\[to,text,Icon\]\)=>\s*<NavLink key=\{to\} to=\{to\} end onClick=\{\(\)=>setOpen\(false\)\}/);
+  assert.match(css, /mobile-nav-open \.vg-mobile-tools-nav \{[\s\S]*?display: grid !important[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.vg-mobile-tools-nav \{ display: none; \}/);
+});
+
 test('open mobile admin menu expands every route and actions without overlapping page content', () => {
   assert.match(css, /vg-header\.mobile-nav-open \{[\s\S]*?z-index: 1600 !important/);
   assert.match(css, /mobile-nav-open \.vg-header-menu \{[\s\S]*?max-height: min\(78dvh, calc\(100dvh - 68px\)\)[\s\S]*?overflow-y: auto !important[\s\S]*?background: var\(--vg-surface\) !important/);

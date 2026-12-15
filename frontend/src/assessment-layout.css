@@ -751,3 +751,61 @@ html[data-theme="light"] .exam-hud { color: var(--vg-text) !important; }
     border-top: 1px solid var(--vg-line);
   }
 }
+
+/* Every role-gated destination must remain reachable from the compact menu.
+   The primary strip is intentionally short; this second grid carries the full
+   route list (including admin/owner tools) and scrolls inside the panel. */
+.vg-mobile-tools-nav { display: none; }
+@media (max-width: 800px) {
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--vg-line);
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > a,
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > button {
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 9px;
+    border: 1px solid color-mix(in srgb, var(--vg-line) 76%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--vg-surface) 72%, transparent);
+    color: var(--vg-text) !important;
+    text-align: start;
+    text-decoration: none;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: normal;
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > a > svg,
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > button > svg {
+    flex: 0 0 17px;
+    color: var(--vg-accent);
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > a > span,
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > button > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > a:is(:hover, .active, [aria-current="page"]),
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav > button:hover {
+    border-color: color-mix(in srgb, var(--vg-accent) 60%, var(--vg-line));
+    background: color-mix(in srgb, var(--vg-accent) 12%, var(--vg-surface));
+  }
+}
+@media (max-width: 420px) {
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-mobile-tools-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
