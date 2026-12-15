@@ -623,9 +623,13 @@ export function Back({ to = "/" }: { to?: string }) {
 
 export function useCatalog(collection?: string) {
   const [data, setData] = useState<any[] | null>(null),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     let live = true; const controller=new AbortController();
+    setLoading(true); setError("");
     (async () => {
       let items: any[] = [];
       let page = 1;
@@ -639,15 +643,15 @@ export function useCatalog(collection?: string) {
         if (!live || items.length >= x.total || x.items.length === 0) break;
         page++;
       }
-      if (live) setData(items);
+      if (live) { setData(items); setLoading(false); }
     })().catch((e) => {
-      if (live && !controller.signal.aborted) setError(e.message);
+      if (live && !controller.signal.aborted) { setError(e.message); setLoading(false); }
     });
     return () => {
       live = false; controller.abort();
     };
-  }, [collection]);
-  return { data, error };
+  }, [collection, version]);
+  return { data, error, loading, reload };
 }
 
 export function usePagedList(path: string) {

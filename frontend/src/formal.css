@@ -220,3 +220,6 @@ html[data-theme=light] .vg-access .vg-mega-menu{--surface:#fff;--soft:#edf6f5;--
 .vg-path-cta{white-space:nowrap;gap:8px}.vg-path-cta[aria-disabled="true"]{pointer-events:none;opacity:.55}
 @media(max-width:640px){.vg-path-glass-panel{align-items:stretch;flex-direction:column;padding:17px}.vg-path-cta{align-self:stretch;justify-content:center}.vg-path-meta{gap:9px 14px}.vg-path-meta span{font-size:11px}.vg-lab-map-scroll{margin-inline:-12px}.vg-path-node{width:88px}.vg-lab-node b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.vg-path-ribbon path:last-child,.vg-path-node,.vg-lab-connectors path,.vg-lab-node.current .vg-lab-node-orb,.vg-path-loading span,.vg-lab-map-loading span{animation:none!important}.vg-path-glass-panel{animation:none}}
+.vg-path-refresh.is-refreshing svg{animation:vg-path-refresh-spin .8s linear infinite}
+@keyframes vg-path-refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vg-path-refresh.is-refreshing svg{animation:none}}
