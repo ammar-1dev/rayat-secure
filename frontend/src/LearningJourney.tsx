@@ -1,6 +1,7 @@
 import {useStudentGuide} from './StudentGuide';
 import {ShapeBackdrop} from './Brand';
 import { FocusBlock, isFocus } from "./FocusBlocks";
+import { moduleCompletionStatus, firstIncompleteModuleIndex } from "./lessonLayout";
 import { RichText } from "./RichText";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -40,13 +41,20 @@ export function LabOverview() {
     enrollment = useData(
       user?.role === "Student" ? "/play/labs/" + id + "/enrollment" : null,
     ),
+    learnerRun = useData<any>(
+      enrollment.data?.runId ? "/play/runs/" + enrollment.data.runId + "/overview-progress" : null,
+    ),
     { busy, run } = useAction(),
     navigate = useNavigate();
   if (q.loading && !q.data) return <Loading />;
   if (q.error) return <ErrorBox text={q.error} retry={q.reload} />;
   if (!q.data) return null;
   const { lab, modules, finalTest, sectionCount } = q.data,
-    e = enrollment.data;
+    e = enrollment.data,
+    runSnapshot = learnerRun.data?.runId === e?.runId ? learnerRun.data : null,
+    progress = runSnapshot?.progress || {},
+    moduleStates = modules.map((module: any) => moduleCompletionStatus(module, progress)),
+    activeModule = runSnapshot ? firstIncompleteModuleIndex(moduleStates) : -1;
   return (
     <div className="r10-overview lab-x">
       <Heading
@@ -77,9 +85,9 @@ export function LabOverview() {
               </span>
             </header>
             <ol className="labx-timeline">
-              {modules.map((m: any, i: number) => (
-                <li className={"labx-node" + (i === 0 ? " is-active" : "") + (i < 2 ? " is-done" : "")} key={m.id}>
-                  <span className="labx-bullet" aria-hidden="true">{i < 2 ? "✓" : i + 1}</span>
+              {modules.length ? modules.map((m: any, i: number) => (
+                <li className={"labx-node" + (i === activeModule ? " is-active" : "") + (moduleStates[i] ? " is-done" : "")} key={m.id}>
+                  <span className="labx-bullet" aria-hidden="true">{moduleStates[i] ? "✓" : i + 1}</span>
                   <div className="labx-node-body">
                     <div className="labx-node-title">
                       <span className="labx-unit">الوحدة {i + 1}</span>
@@ -95,7 +103,11 @@ export function LabOverview() {
                     </ul>
                   </div>
                 </li>
-              ))}
+              )) : (
+                <li className="labx-empty" key="empty">
+                  لا توجد وحدات في مسار هذا المختبر.
+                </li>
+              )}
               {finalTest && (
                 <li className="labx-node is-final" key="final">
                   <span className="labx-bullet" aria-hidden="true"><Trophy size={13}/></span>
@@ -178,16 +190,24 @@ export function LabOverview() {
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
-                      const result = await api("/play/labs/" + id + "/enroll", "POST", {});
-                      enrollment.setData(result);
-                    }, "تم التسجيل في المختبر. يمكنك البدء الآن.")
+                      if (!e?.enrolled) {
+                        const enrolled = await api("/play/labs/" + id + "/enroll", "POST", {});
+                        enrollment.setData(enrolled);
+                      }
+                      const start = async () => {
+                        const started = await api("/play/labs/" + id + "/start", "POST", {});
+                        navigate("/play/" + started.id);
+                      };
+                      if (lab.kind === "Exam") await guide.beforeExam(start);
+                      else await start();
+                    }, "تم التسجيل وبدأ التدريب.")
                   }
                 >
                   ابدأ التدريب <ArrowLeft size={18} />
                 </button>
               )}
               <small className="labx-cta-hint">
-                التسجيل لا يبدأ أي مؤقت · المؤقت يبدأ بعد زر «بدء الاختبار» فقط
+                التسجيل لا يبدأ مؤقّت الاختبار؛ يبدأ المؤقّت عند بدء محاولة اختبار مقيّد.
               </small>
             </div>
           </aside>
@@ -197,22 +217,33 @@ export function LabOverview() {
         <div className="labx-bar">
           <div className="labx-bar-block">
             <span className="labx-bar-label"><ShieldCheck size={15}/> متطلبات الإنجاز</span>
-            <div className="labx-reqs">
-              <span className="labx-req"><i className="is-on"/>استكمال كل الأقسام</span>
-              <span className="labx-req"><i className="is-on"/>مشاهدة الفيديو كاملًا</span>
-              <span className="labx-req"><i className="is-on"/>اجتياز الاختبار النهائي</span>
-            </div>
+            <p className="labx-req-note">
+              متطلبات الإكمال تختلف حسب نوع النشاط، وستظهر لك بوضوح داخل كل قسم.
+              {finalTest ? " يتضمن هذا المختبر اختبارًا نهائيًا." : " لا يوجد اختبار نهائي لهذا المختبر."}
+            </p>
           </div>
           <div className="labx-bar-sep" aria-hidden="true"/>
           <div className="labx-bar-block labx-bar-progress">
-            <span className="labx-bar-label"><Layers3 size={15}/> خريطة التقدم</span>
-            <div className="labx-track" aria-label="مخطط الوحدات">
+            <span className="labx-bar-label"><Layers3 size={15}/> ترتيب الوحدات</span>
+            <div className="labx-track" role="list" aria-label="ترتيب وحدات المختبر وحالة إكمالها">
               {modules.map((m: any, i: number) => (
-                <span key={m.id} className={"labx-tick" + (i === 0 ? " is-now" : i < 2 ? " is-done" : "")} title={m.name}/>
+                <span
+                  key={m.id}
+                  role="listitem"
+                  className={"labx-tick" + (i === activeModule ? " is-now" : "") + (moduleStates[i] ? " is-done" : "")}
+                  title={m.name}
+                  aria-label={(moduleStates[i] ? "مكتمل: " : "الوحدة: ") + m.name}
+                />
               ))}
             </div>
-            <small className="labx-bar-note">
-              {e?.runId ? "متابعة من حيث توقفت" : "لم يبدأ بعد"} · تُحفظ كل خطوة تلقائيًا
+            <small className="labx-bar-note" role={learnerRun.error ? "status" : undefined}>
+              {learnerRun.error
+                ? "تعذر تحميل حالة التقدم؛ يمكنك متابعة المختبر من زر البدء."
+                : learnerRun.loading && e?.runId
+                  ? "جارٍ تحميل تقدمك…"
+                  : runSnapshot
+                    ? "المكتمل محسوب من تقدمك المحفوظ على الخادم."
+                    : "يعرض هذا المخطط ترتيب الوحدات؛ يظهر تقدمك بعد بدء التدريب."}
             </small>
           </div>
         </div>

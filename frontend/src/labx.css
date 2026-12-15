@@ -474,7 +474,43 @@ body.light .app .r10-overview .labx-sections li>span:first-child:after,
 .light .app .r10-overview .labx-sections li>span:first-child:after{
   background-image:linear-gradient(90deg,rgba(0,128,128,.45) 0 3px,transparent 3px 8px);
 }
-/* CTA يبقى سماويًا لكن بنص داكن */
-html[data-theme="light"] .app .r10-overview .labx-cta-btn,
-body.light .app .r10-overview .labx-cta-btn,
-.light .app .r10-overview .labx-cta-btn{color:#03252c}
+/* CTA follows the official amber token in both themes. */
+html[data-theme] .app .r10-overview .labx-cta-btn {
+  color: var(--vg-on-primary, #0B1120);
+  background: var(--vg-primary, #F59E0B);
+  border-color: var(--vg-primary, #F59E0B);
+}
+html[data-theme] .app .r10-overview .labx-cta-btn:hover:not(:disabled) {
+  background: var(--vg-primary-hover, #D97706);
+  border-color: var(--vg-primary-hover, #D97706);
+}
+
+/* The overview is a curriculum preview: only server-confirmed modules get completion styling. */
+.app .r10-overview .labx-empty {
+  list-style: none;
+  margin: 8px 0;
+  padding: 16px;
+  border: 1px dashed var(--vg-border, #334155);
+  border-radius: 12px;
+  color: var(--vg-muted, #94A3B8);
+  background: color-mix(in srgb, var(--vg-surface, #111C2D) 72%, transparent);
+  line-height: 1.8;
+}
+.app .r10-overview .labx-req-note {
+  margin: 0;
+  min-width: 0;
+  color: var(--vg-muted, #94A3B8);
+  font-size: 13px;
+  line-height: 1.8;
+}
+html[data-theme="light"] .app .r10-overview .labx-empty {
+  color: #475569;
+  background: #FFFFFF;
+}
+html[data-theme="light"] .app .r10-overview .labx-req-note { color: #475569; }
+@media (max-width: 640px) {
+  .app .r10-overview .labx-req-note { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .r10-overview .labx-tick.is-now { animation: none; }
+}
