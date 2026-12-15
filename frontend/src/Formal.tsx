@@ -2,7 +2,7 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ParticleNet, GlobeField } from './scenes';
-import { ArrowLeft, GraduationCap, FlaskConical, Trophy, Route } from 'lucide-react';
+import { ArrowLeft, GraduationCap, FlaskConical, Trophy } from 'lucide-react';
 import { CoreArtwork, ShapeBackdrop } from './Brand';
 import { MetricBars } from './Charts';
 export function FormalMonolith({ compact=false }: {compact?:boolean;tone?:'dark'|'light'}) { return <CoreArtwork compact={compact}/>; }
@@ -25,5 +25,5 @@ export function FormalGuide() {
 }
 export function FormalThumb({tone=0}:{tone?:number}) { const colors=['var(--tone-1)','var(--tone-2)','var(--tone-3)','var(--tone-4)'];return <svg className="formal-thumb" viewBox="0 0 320 180" aria-hidden="true"><ellipse cx="160" cy="144" rx="95" ry="19" fill={colors[tone%4]} opacity=".04"/><g fill="none" stroke={colors[tone%4]}><path d="M90 55 157 34 229 55 229 132 160 152 90 132Z" opacity=".35"/><path d="M157 34 157 114 90 132M157 114 229 132" opacity=".35"/><path d="M113 70 143 60V99L113 110ZM173 60 207 70V110L173 99Z" strokeWidth="1.5"/><path d="M152 137 160 141 169 137" strokeWidth="2"/></g></svg>}
 export function FormalAuthArt({title,text}:{title:string;text:string}) {
-  return <div className="formal-auth-art"><ParticleNet className="vg-auth-net" height={860}/><span className="formal-auth-eyebrow">معرفة عميقة. تجربة عملية.</span><h1>تعلّم بفهم.<br/>طبّق بثقة.<br/><em>وابنِ مسارك.</em></h1><p>{text||title}</p><div className="actions"><Link to="/paths" className="button primary"><Route size={16}/> اكتشف المسارات</Link></div><div className="vg-auth-features">{[[GraduationCap,'تعلّم جامعي','معرفة تؤسّس لمستقبلك'],[FlaskConical,'مختبرات عملية','تجارب تصقل مهارتك'],[Trophy,'تقدّم واضح','خطوات تُبنى على إنجازك']].map(([Icon,a,b],i)=>{const I=Icon as typeof Trophy;return <div key={i}><I size={21}/><strong>{a as string}</strong><small>{b as string}</small></div>})}</div></div>;
+  return <div className="formal-auth-art"><ParticleNet className="vg-auth-net" height={860}/><span className="formal-auth-eyebrow">معرفة عميقة. تجربة عملية.</span><h1>تعلّم بفهم.<br/>طبّق بثقة.<br/><em>وابنِ مسارك.</em></h1><p>{text||title}</p><div className="vg-auth-features">{[[GraduationCap,'تعلّم جامعي','معرفة تؤسّس لمستقبلك'],[FlaskConical,'مختبرات عملية','تجارب تصقل مهارتك'],[Trophy,'تقدّم واضح','خطوات تُبنى على إنجازك']].map(([Icon,a,b],i)=>{const I=Icon as typeof Trophy;return <div key={i}><I size={21}/><strong>{a as string}</strong><small>{b as string}</small></div>})}</div></div>;
 }
