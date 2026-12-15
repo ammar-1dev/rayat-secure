@@ -702,3 +702,52 @@ html[data-theme="light"] .exam-hud { color: var(--vg-text) !important; }
   .app .learner-page.r8-assessment-active .exam-paper-head { min-height: 26px; }
   .app .learner-page.r8-assessment-active .exam-paper-nav { gap: 2px !important; padding-top: 2px !important; }
 }
+
+/* 17.4.65 — mobile admin navigation: let every destination expand and keep
+   the opaque menu above the page instead of squeezing links into 36px. */
+@media (max-width: 800px) {
+  html[data-theme] .app .vg-header.mobile-nav-open {
+    z-index: 1600 !important;
+    overflow: visible !important;
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-header-menu {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: min(78dvh, calc(100dvh - 68px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    background: var(--vg-surface) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    isolation: isolate;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, var(--vg-line) 90%, transparent);
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-primary-nav {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    align-content: start;
+    grid-auto-rows: minmax(42px, auto);
+    flex: 0 0 auto !important;
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-primary-nav > .header-nav-item {
+    display: inline-flex !important;
+    height: auto !important;
+    min-height: 42px !important;
+    max-height: none !important;
+    align-self: stretch;
+    overflow: visible !important;
+    line-height: 1.4 !important;
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-header-actions {
+    box-sizing: border-box;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 44px;
+    padding-top: 8px !important;
+    border-top: 1px solid var(--vg-line);
+  }
+}

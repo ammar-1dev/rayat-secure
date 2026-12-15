@@ -22,6 +22,13 @@ test('mobile header stays on one line and exposes all routes in a toggle-control
   assert.match(css, /\.app \.vg-header \.vg-primary-nav > \.header-nav-item:is\(\.active, \[aria-current="page"\]\)/);
 });
 
+test('open mobile admin menu expands every route and actions without overlapping page content', () => {
+  assert.match(css, /vg-header\.mobile-nav-open \{[\s\S]*?z-index: 1600 !important/);
+  assert.match(css, /mobile-nav-open \.vg-header-menu \{[\s\S]*?max-height: min\(78dvh, calc\(100dvh - 68px\)\)[\s\S]*?overflow-y: auto !important[\s\S]*?background: var\(--vg-surface\) !important/);
+  assert.match(css, /mobile-nav-open \.vg-primary-nav \{[\s\S]*?height: auto !important[\s\S]*?grid-auto-rows: minmax\(42px, auto\)/);
+  assert.match(navigation, /\["Doctor","Admin","SuperAdmin"\]\.includes\(user\?\.role\|\|''\)&&<NavLink className="header-nav-item" to="\/student-groups"/);
+});
+
 test('assessment presentation uses one final CSS stage layout and keeps the question body scrollable', () => {
   assert.match(entry, /"\.\/assessment-layout\.css"/);
   assert.match(player, /r8-assessment-active/);
