@@ -1,6 +1,6 @@
 import { useAutoTour } from "./tours";
 import { TOUR_EXAM } from "./tour-data";
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Bookmark,BookmarkCheck,ChevronLeft,ChevronRight,Check,Send,Circle,ShieldCheck,Lock} from 'lucide-react';
 import {questionFooterAction,examFooterActions} from './assessmentPresentation';
@@ -9,33 +9,10 @@ import {AssetImage} from './AssetPicker';
 
 export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,setOptionsShown,reviewIds,setReviewIds,currentId,setCurrentId,onSubmit}:any){
   useAutoTour(TOUR_EXAM);
- const stage=useRef<HTMLDivElement>(null);
- /* 17.4.59 — على الجوال تُطوى الخريطة أسفل الورقة (لتفادي بطاقة الأزرار العائمة فوقها) */
+ /* الجوال: الخريطة قابلة للطي داخل تخطيط الاختبار، بلا أزرار عائمة فوق الخيارات. */
  const [mapOpen,setMapOpen]=useState(false);
- /* 17.4.59 — العدّاد المرئي: نُبقي الثواني في الحالة لنلوّن آخر 5 دقائق (نبض أحمر)
-    ولنعرض القيمة داخل الشريط الجانبي بدل كتابتها في DOM يدويًا. المصدر enforcedExpiry
-    (المحاكاة الحرة بلا مؤقت => null => لا ساعة ولا نبض). */
+ /* ساعة HUD محلية من نهاية المهلة المعتمدة من الخادم؛ لا تغيّر حالة المحاولة. */
  const [remaining,setRemaining]=useState<number|null>(null);
- // Keep navigation in view; long questions remain readable in the paper's own scroll area.
- // No browser fullscreen API, monitoring event suppression, timer or server-state changes.
- useEffect(()=>{
-  const element=stage.current;if(!element)return;
-  let frame=0,live=true;
-  const fit=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
-   if(!live)return;
-   const top=element.getBoundingClientRect().top+window.scrollY;
-   const height=Math.max(280,Math.floor(innerHeight-Math.max(0,top)-18));
-   element.style.setProperty('--r8-exam-height',height+'px');
-  })};
-  window.scrollTo({top:0,behavior:'instant'});fit();
-  const observer=new ResizeObserver(fit);
-  for(const selector of ['.vg-header','.learner-page>.page-heading','.lesson-section-heading','.attempt-bar','.r7-lesson-toolbar']){
-   const node=document.querySelector(selector);if(node)observer.observe(node);
-  }
-  window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
-  document.fonts?.ready.then(()=>{if(live)fit()});
-  return()=>{live=false;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)};
- },[attempt.id]);
  // ساعة الـHUD: تُحسب محليًا من enforcedExpiry فقط (بلا تأثير على منطق الوقت أو الحفظ).
  // 17.4.57 — كانت تقرأ expiresAt الخام: في المحاكاة الحرة (بلا رصد) كانت الساعة تظهر 0:00
  // رغم أن الخادم لا يفرض مهلة. الآن بلا enforcedExpiry => «بلا مؤقت» لا «0:00».
@@ -72,7 +49,7 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
   setAnswers((a:any)=>({...a,[qid]:next}));
  };
  return <>
- <div ref={stage} className="assessment-stage r8-assessment-stage">
+ <div className="assessment-stage r8-assessment-stage">
   <aside className={'exam-question-map'+(mapOpen?' is-open':'')} aria-label="خريطة أسئلة الاختبار" data-tour="e-rules">
    <button type="button" className="exam-map-toggle" aria-expanded={mapOpen} onClick={()=>setMapOpen(v=>!v)}>
      {mapOpen?'إخفاء الخريطة':'إظهار الخريطة'}
