@@ -16,7 +16,7 @@
       </feMerge>
     </filter>
   </defs>
-  <rect x="5" y="5" width="610" height="610" rx="126" fill="#0B1120" stroke="#22D3EE" stroke-opacity=".32" stroke-width="10"/>
+  <rect x="5" y="5" width="610" height="610" rx="126" fill="#FFFFFF" stroke="#0891B2" stroke-opacity=".52" stroke-width="10"/>
   <g transform="translate(6 6)" filter="url(#mark-glow)">
     <g fill="url(#cyan)">
       <path d="M 188.5061 272.5061 L 376.0000 85.0122 L 563.4939 272.5061 L 604.5061 231.4939 L 376.0000 2.9878 L 147.4939 231.4939 Z"/>
