@@ -639,3 +639,34 @@ html[data-theme] .app .formal-register-form .field small {
 @media (max-width: 1000px) {
   html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item { padding-inline: 16px !important; }
 }
+
+/* Registration correction: remove the card frame; keep the form content and grid. */
+@media (min-width: 1001px) {
+  html[data-theme] .app .formal-register-layout {
+    max-width: 1280px !important;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 560px) !important;
+    column-gap: 65px !important;
+  }
+  html[data-theme] .app .formal-register-layout > .formal-register-form {
+    max-width: 560px !important;
+  }
+}
+@media (min-width: 769px) and (max-width: 1000px) {
+  html[data-theme] .app .formal-register-layout { max-width: 680px !important; }
+  html[data-theme] .app .formal-register-layout > .formal-register-form { max-width: 560px !important; }
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+  padding: 24px 0 20px !important;
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form > .vg-shape-backdrop,
+html[data-theme] .app .formal-register-layout > .formal-register-form > .vg-shape-edge,
+html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner {
+  display: none !important;
+}
