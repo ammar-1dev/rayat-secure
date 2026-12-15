@@ -1,4 +1,5 @@
 using CyberLabs.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -57,5 +58,15 @@ public partial class LibraryPermissionWorkflow : Migration
     {
         migrationBuilder.DropTable(name: "LibraryPermissions");
         migrationBuilder.DropColumn(name: "CreatedWithoutApproval", table: "LibraryCategoryProposals");
+    }
+
+    protected override void BuildTargetModel(ModelBuilder modelBuilder)
+    {
+        new TargetSnapshotBuilder().Build(modelBuilder);
+    }
+
+    private sealed class TargetSnapshotBuilder : AppDbModelSnapshot
+    {
+        public void Build(ModelBuilder modelBuilder) => base.BuildModel(modelBuilder);
     }
 }
