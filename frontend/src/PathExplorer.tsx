@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useCallback, type CSSProperties, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Globe2, ShieldCheck, LockKeyhole, ScanSearch, SquareTerminal, GripVertical, ArrowLeft, ArrowRight, Search, X, RotateCcw, RefreshCw, Route, Check, Play, CircleDot } from 'lucide-react';
+import { BookOpen, Globe2, ShieldCheck, LockKeyhole, ScanSearch, SquareTerminal, GripVertical, ArrowLeft, ArrowRight, Search, X, RotateCcw, Route, Check, Play, CircleDot } from 'lucide-react';
 import { useAuth, useData, useCatalog, ErrorBox, Empty } from './ui';
 import { useCyber } from './cyber';
 import { ShapeBackdrop } from './Brand';
@@ -51,7 +51,7 @@ export function PathExplorer({onClose}:{onClose?:()=>void}) {
   const pos=current?reconcileOrder(order,allIds).indexOf(current.id):-1;
   return <section className="vg-path-explorer">
     <header className="vg-path-heading"><div><span className="eyebrow">RAYATSECURE / LEARNING PATHS</span><h1 id={uid+"title"}>اختر مسارك. وارسم خطوتك التالية.</h1><p>مسارات مترابطة وواضحة، تربط المعرفة بالتجربة.</p></div>{onClose&&<button className="icon" aria-label="إغلاق المسارات" onClick={onClose}><X size={22}/></button>}</header>
-    <div className="vg-path-toolbar"><span className="vg-data-tag">كل المسارات <b>{all.length}</b></span><label className="search"><Search size={17}/><span className="sr-only">ابحث عن مسار</span><input aria-label="ابحث عن مسار" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن مسار…"/></label><button className={'icon vg-path-refresh '+(refreshing?'is-refreshing':'')} title="تحديث بيانات المسارات والمختبرات" aria-label="تحديث بيانات المسارات والمختبرات" onClick={refreshData} disabled={refreshing}><RefreshCw size={17}/></button><button className="icon" title="إعادة الترتيب الافتراضي" aria-label="إعادة الترتيب الافتراضي" onClick={()=>save(allIds,'المسارات')}><RotateCcw size={17}/></button></div>
+    <div className="vg-path-toolbar"><span className="vg-data-tag">كل المسارات <b>{all.length}</b></span><label className="search"><Search size={17}/><span className="sr-only">ابحث عن مسار</span><input aria-label="ابحث عن مسار" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن مسار…"/></label><button className={'icon vg-path-refresh '+(refreshing?'is-refreshing':'')} title="تحديث بيانات المسارات والمختبرات" aria-label="تحديث بيانات المسارات والمختبرات" onClick={refreshData} disabled={refreshing}><RotateCcw size={17}/></button><button className="small secondary" title="إعادة ترتيب المسارات إلى الوضع الافتراضي" onClick={()=>save(allIds,'المسارات')}>الترتيب الافتراضي</button></div>
     <p className="vg-path-hint">انقر مرة على المسار لعرض تفاصيله، وانقر مرتين للانتقال مباشرةً إلى خريطة المختبرات. اسحب المقبض لإعادة ترتيب العرض.</p>
     <p className="sr-only" role="status">{refreshing?'جارٍ تحديث بيانات المسارات والمختبرات…':announcement}</p>
     {isLoading?<div className="vg-path-loading" role="status" aria-label="جارٍ تحميل المسارات"><span/><span/><span/><b>نجهّز خريطة مساراتك…</b></div>:q.error?<ErrorBox text={q.error} retry={q.reload}/>:!all.length?<Empty title="أول مسار يبدأ من هنا" text="لم تنشر الإدارة مسارات بعد. استكشف المختبرات المتاحة؛ سيُحفظ تقدّمك تلقائيًا."><Link className="button primary" onClick={onClose} to="/">استكشف المختبرات <ArrowLeft size={17}/></Link></Empty>:!shown.length?<Empty title="لا يوجد مسار مطابق" text="جرّب كلمة أخرى أو امسح البحث."/>:<>
