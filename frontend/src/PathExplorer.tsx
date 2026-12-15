@@ -87,7 +87,7 @@ function SelectedPathLabs({id,onClose,selectedLab,setSelectedLab,completedIds,re
   const connector=points.slice(1).map((point,i)=>`M ${points[i].x} ${points[i].y} Q ${(points[i].x+point.x)/2} ${(points[i].y+point.y)/2-30} ${point.x} ${point.y}`).join(' ');
   if(q.error)return <ErrorBox text={q.error}/>;
   if(!q.data)return <div className="vg-lab-map-loading" role="status"><span/><span/><span/><b>جارٍ تحميل مختبرات المسار…</b></div>;
-  if(!labs.length)return <div className="vg-path-labs"><p>لا توجد مختبرات منشورة داخل هذا المسار حاليًا؛ قد تكون المختبرات المرتبطة غير منشورة أو مؤرشفة.</p></div>;
+  if(!labs.length)return <div className="vg-path-labs"><p>لا توجد مختبرات منشورة مرتبطة بهذا المسار حاليًا. قد تكون المختبرات موجودة في الكتالوج العام لكنها غير مضافة إلى هذا المسار؛ تحقّق من ربط المختبرات في الإدارة.</p></div>;
   return <div className="vg-path-journey">
     <div className="vg-lab-map-scroll" role="region" aria-label="خريطة مختبرات المسار" tabIndex={0}>
       <div className="vg-lab-map" style={{width:Math.max(560,72+118*(labs.length-1))}}>
