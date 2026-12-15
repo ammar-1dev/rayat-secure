@@ -47,7 +47,7 @@ body.light-theme {
   color: var(--vg-text);
 }
 
-/* Keep cyan limited to technical/HUD readouts; ordinary UI accents use emerald. */
+/* Keep cyan limited to technical/HUD readouts; ordinary UI accents use amber. */
 .clk-core small,
 .clk-meta b,
 .cl-trust > span > i,
@@ -95,11 +95,11 @@ html[data-theme="dark"],
 html:not([data-theme="light"]):not(.light-theme) {
   --vg-accent-dim: color-mix(in srgb, var(--vg-primary) 16%, transparent);
   --vg-accent-line: color-mix(in srgb, var(--vg-primary) 35%, transparent);
-  --u-cyan: var(--vg-cyan);
-  --u-cyan-2: var(--vg-cyan);
-  --u-cyan-3: var(--vg-cyan);
-  --u-cyan-dim: color-mix(in srgb, var(--vg-cyan) 16%, transparent);
-  --u-cyan-line: color-mix(in srgb, var(--vg-cyan) 28%, transparent);
+  --u-cyan: var(--vg-primary);
+  --u-cyan-2: var(--vg-primary);
+  --u-cyan-3: var(--vg-primary);
+  --u-cyan-dim: color-mix(in srgb, var(--vg-primary) 12%, transparent);
+  --u-cyan-line: var(--vg-border);
   --art-accent: var(--vg-cyan);
   --cl-cta: var(--vg-primary);
 }
@@ -108,11 +108,11 @@ html.light-theme,
 body.light-theme {
   --vg-accent-dim: color-mix(in srgb, var(--vg-primary) 10%, transparent);
   --vg-accent-line: color-mix(in srgb, var(--vg-primary) 28%, transparent);
-  --u-cyan: var(--vg-cyan);
-  --u-cyan-2: var(--vg-cyan);
-  --u-cyan-3: var(--vg-cyan);
-  --u-cyan-dim: color-mix(in srgb, var(--vg-cyan) 10%, transparent);
-  --u-cyan-line: color-mix(in srgb, var(--vg-cyan) 24%, transparent);
+  --u-cyan: var(--vg-primary);
+  --u-cyan-2: var(--vg-primary);
+  --u-cyan-3: var(--vg-primary);
+  --u-cyan-dim: color-mix(in srgb, var(--vg-primary) 8%, transparent);
+  --u-cyan-line: var(--vg-border);
   --art-accent: var(--vg-cyan);
   --cl-cta: var(--vg-primary);
 }
@@ -122,7 +122,7 @@ body.light-theme {
 .app .r8-catalog .cl .button.primary.cl-cta,
 html[data-theme="light"] .cl .button.primary.cl-cta,
 html[data-theme="light"] .app .r8-catalog .cl .button.primary.cl-cta {
-  color: #fff !important;
+  color: var(--vg-on-primary, #0B1120) !important;
   background: var(--vg-primary) !important;
   border: 1px solid var(--vg-primary) !important;
   box-shadow: 0 4px 18px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
@@ -132,8 +132,8 @@ html[data-theme="light"] .app .r8-catalog .cl .button.primary.cl-cta {
 .cl .button.primary.cl-cta:focus-visible,
 .app .r8-catalog .cl .button.primary.cl-cta:hover,
 html[data-theme="light"] .cl .button.primary.cl-cta:hover {
-  color: #fff !important;
-  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  color: var(--vg-on-primary, #0B1120) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
   box-shadow: 0 6px 22px color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
 }
@@ -180,13 +180,13 @@ html[data-theme] .app .button:not(.secondary):not(.white):not(.hero-secondary),
 html[data-theme] .vg-welcome-foot > .primary {
   background: var(--vg-primary) !important;
   border-color: var(--vg-primary) !important;
-  color: #fff !important;
+  color: var(--vg-on-primary, #0B1120) !important;
 }
 html[data-theme] .app button.primary:hover:not(:disabled),
 html[data-theme] .app .primary:hover:not(:disabled),
 html[data-theme] .app .button:not(.secondary):not(.white):not(.hero-secondary):hover:not(:disabled),
 html[data-theme] .vg-welcome-foot > .primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
 }
 
@@ -211,18 +211,18 @@ html[data-theme] .vg-welcome-foot > .primary:hover:not(:disabled) {
 html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost,
 html[data-theme] .app .r8-catalog .ck-card .ck-ghost,
 html[data-theme] .r8-catalog.cockpit .ck-card .ck-ghost {
-  color: #fff !important;
+  color: var(--vg-on-primary, #0B1120) !important;
   background: var(--vg-primary) !important;
   border-color: var(--vg-primary) !important;
   box-shadow: 0 6px 18px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
 }
 html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost:hover {
-  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
 }
 html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost svg,
-html[data-theme] .r8-catalog.cockpit .ck-card .ck-ghost svg { stroke: #fff !important; }
+html[data-theme] .r8-catalog.cockpit .ck-card .ck-ghost svg { stroke: var(--vg-on-primary, #0B1120) !important; }
 
 /* Catalog surfaces and selection states now use the official card/border/accent tokens. */
 html[data-theme] .app .r8-catalog.cockpit .lab-card.ck-card {
@@ -263,12 +263,12 @@ html[data-theme] .app .vg-header .active {
 /* Extend semantic aliases across the rest of the app, not just the home screen. */
 .app,
 .app.dark {
-  --vg-blue: var(--vg-cyan);
+  --vg-blue: var(--vg-primary);
   --vg-violet: var(--vg-primary);
   --vg-accent-on-pale: var(--vg-primary);
   --learn-blue: var(--vg-text);
   --learn-violet: var(--vg-primary);
-  --learn-cyan: var(--vg-cyan);
+  --learn-cyan: var(--vg-primary);
   --learn-gold: var(--vg-gold);
   --learn-rose: var(--vg-danger);
   --r8-blue: var(--vg-primary);
@@ -321,7 +321,7 @@ html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on {
 html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i { border-color: var(--vg-primary) !important; }
 html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i::after { background: var(--vg-primary) !important; }
 html[data-theme] .app .r8-catalog.cockpit .ck-pager .ck-pg.on {
-  color: #fff !important;
+  color: var(--vg-on-primary, #0B1120) !important;
   background: var(--vg-primary) !important;
   border-color: var(--vg-primary) !important;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--vg-primary) 16%, transparent) !important;
@@ -334,10 +334,10 @@ html[data-theme] .app .r8-catalog .lab-card .card-start,
 html[data-theme] .app .r8-catalog .lab-body .card-start {
   background: var(--vg-primary) !important;
   border-color: var(--vg-primary) !important;
-  color: #fff !important;
+  color: var(--vg-on-primary, #0B1120) !important;
 }
 html[data-theme] .app .r8-catalog .lab-card .card-start:hover {
-  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
 }
 
@@ -352,10 +352,10 @@ html[data-theme] .app .green,
 html[data-theme] .app .success-text { color: var(--vg-success) !important; }
 html[data-theme] .app :focus-visible { outline-color: var(--vg-primary); }
 
-/* Audit: login and header actions must use emerald with AA text contrast. */
+/* Audit: login and header actions use amber with AA text contrast. */
 html[data-theme] .app .auth-form .login-submit,
 html[data-theme] .auth-form .login-submit {
-  color: var(--vg-on-primary, #0D1117) !important;
+  color: var(--vg-on-primary, #0B1120) !important;
   background: var(--vg-primary) !important;
   background-image: none !important;
   border: 1px solid var(--vg-primary) !important;
@@ -364,14 +364,14 @@ html[data-theme] .auth-form .login-submit {
 }
 html[data-theme] .app .auth-form .login-submit:hover:not(:disabled),
 html[data-theme] .auth-form .login-submit:hover:not(:disabled) {
-  color: var(--vg-on-primary, #0D1117) !important;
-  background: color-mix(in srgb, var(--vg-primary) 88%, #000) !important;
+  color: var(--vg-on-primary, #0B1120) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
   box-shadow: 0 0 18px color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
 }
 html[data-theme] .app .vg-header .vg-header-login,
 html[data-theme] .vg-header .vg-header-login {
-  color: var(--vg-on-primary, #0D1117) !important;
+  color: var(--vg-on-primary, #0B1120) !important;
   background: var(--vg-primary) !important;
   background-image: none !important;
   border: 1px solid var(--vg-primary) !important;
@@ -379,12 +379,12 @@ html[data-theme] .vg-header .vg-header-login {
 }
 html[data-theme] .app .vg-header .vg-header-login:hover,
 html[data-theme] .vg-header .vg-header-login:hover {
-  color: var(--vg-on-primary, #0D1117) !important;
-  background: color-mix(in srgb, var(--vg-primary) 88%, #000) !important;
+  color: var(--vg-on-primary, #0B1120) !important;
+  background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary) !important;
 }
 
-/* Login page heading: primary highlight is emerald in both themes. */
+/* Login page heading: primary highlight is amber in both themes. */
 html[data-theme] .app .formal-auth-art h1 em,
 html[data-theme] .formal-auth-art h1 em {
   color: var(--vg-primary) !important;
