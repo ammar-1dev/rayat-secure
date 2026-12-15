@@ -420,7 +420,9 @@ html[data-theme] .vg-header .vg-primary-nav > .header-nav-item {
   justify-content: center !important;
   height: 40px !important;
   min-height: 40px !important;
-  padding: 8px 16px !important;
+  padding: 8px 20px !important;
+  min-width: 80px !important;
+  text-align: center !important;
   border: 1px solid transparent !important;
   border-radius: 10px !important;
   -webkit-clip-path: none !important;
@@ -505,7 +507,8 @@ html[data-theme] .app .formal-register-form .form-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   align-items: start !important;
-  gap: 12px !important;
+  column-gap: 24px !important;
+  row-gap: 20px !important;
 }
 html[data-theme] .app .formal-register-form .field,
 html[data-theme] .app .formal-register-form .form-grid > *,
@@ -561,8 +564,78 @@ html[data-theme] .app .formal-register-form form > .primary.full:hover:not(:disa
   background: var(--vg-primary-hover) !important;
   border-color: var(--vg-primary-hover) !important;
 }
-@media (max-width: 640px) {
+
+
+/* Registration card width, equal columns, and tablet/mobile reflow. */
+@media (min-width: 1001px) {
+  html[data-theme] .app .formal-register-layout {
+    width: 100% !important;
+    max-width: min(1400px, calc(100vw - 56px)) !important;
+    grid-template-columns: minmax(0, 1fr) minmax(600px, 700px) !important;
+    column-gap: clamp(32px, 4vw, 64px) !important;
+    align-items: start !important;
+    margin-inline: auto !important;
+  }
+  html[data-theme] .app .formal-register-layout > .formal-register-form {
+    width: 100% !important;
+    max-width: 700px !important;
+    min-width: 0 !important;
+    justify-self: end !important;
+    padding-inline: clamp(28px, 3vw, 40px) !important;
+  }
+}
+@media (min-width: 769px) and (max-width: 1000px) {
+  html[data-theme] .app .formal-register-layout {
+    width: min(95%, 760px) !important;
+    max-width: 760px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-inline: auto !important;
+  }
+  html[data-theme] .app .formal-register-layout > .formal-register-form {
+    width: 100% !important;
+    max-width: 700px !important;
+    justify-self: center !important;
+  }
+}
+html[data-theme] .app .formal-register-form .r9-register-pair,
+html[data-theme] .app .formal-register-form .form-row,
+html[data-theme] .app .formal-register-form .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  column-gap: 24px !important;
+  row-gap: 20px !important;
+}
+html[data-theme] .app .formal-register-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html[data-theme] .app .formal-register-form .field small {
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  padding-inline: 2px !important;
+}
+@media (max-width: 768px) {
+  html[data-theme] .app .formal-register-layout {
+    width: 95% !important;
+    max-width: 700px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-inline: auto !important;
+  }
+  html[data-theme] .app .formal-register-layout > .formal-register-form {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    padding-inline: clamp(18px, 5vw, 30px) !important;
+    justify-self: stretch !important;
+  }
   html[data-theme] .app .formal-register-form .r9-register-pair,
   html[data-theme] .app .formal-register-form .form-row,
-  html[data-theme] .app .formal-register-form .form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html[data-theme] .app .formal-register-form .form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    row-gap: 20px !important;
+  }
+}
+@media (max-width: 1000px) {
+  html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item { padding-inline: 16px !important; }
 }
