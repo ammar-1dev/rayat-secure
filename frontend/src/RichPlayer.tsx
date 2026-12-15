@@ -372,6 +372,7 @@ function VerifiedVideo({
       } catch (e) {
         video.current?.pause();
         if (live.current) setError((e as Error).message);
+        return null;
       } finally {
         busyBeat.current = null;
       }
@@ -543,7 +544,18 @@ function VerifiedVideo({
               setAttemptFailed(false);
               try {
                 await busyBeat.current;
-                await beat();
+                const heartbeat = await beat();
+                if (
+                  !heartbeat ||
+                  heartbeat.verifiedSeconds < checkpoint.seconds - 0.2
+                ) {
+                  setAttemptFailed(true);
+                  setCheckpointNotice(
+                    "لم يؤكد الخادم وصولك إلى هذا السؤال بعد. اختيارك باقٍ هنا؛ اضغط تحقق مرة أخرى دون إعادة مشاهدة الموضع.",
+                  );
+                  return;
+                }
+                setCheckpointNotice("");
                 const x = await api(root + "/checkpoints/" + checkpoint.id, "POST", { optionIds: selected });
                 if (!x.correct) {
                   setError("");
