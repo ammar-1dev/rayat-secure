@@ -10,7 +10,7 @@ import { RichText } from "./RichText";
 import { BilingualText, useContentLanguage } from "./Bilingual";
 import { focusContentBlock, contentText, completedBlockCount, pendingReadingBlocks } from "./lessonLayout";
 import { useEffect, useRef, useState } from "react";
-import { Check, CheckCircle2, Download, Play, Video, LoaderCircle } from "lucide-react";
+import { Check, CheckCircle2, Download, Play, Video, LoaderCircle, X } from "lucide-react";
 import { useToasts } from "./QuizToasts";
 import { api, download } from "./api";
 import { useAction, Field, ErrorBox } from "./ui";
@@ -404,6 +404,16 @@ function VerifiedVideo({
       setStartingBusy(false);
     }
   };
+  const closeCheckpointForReview = () => {
+    if (!checkpoint || checking || checkpointPassed) return;
+    if (video.current) {
+      video.current.pause();
+      video.current.currentTime = Math.max(0, checkpoint.seconds - 3);
+    }
+    setCheckpointNotice("أُغلق السؤال مؤقتًا وأُعيد الفيديو قليلًا؛ سيظهر السؤال مجددًا عند الوصول إلى موضعه.");
+    resumeRequested.current = true;
+    setCheckpoint(null);
+  };
   useEffect(() => {
     live.current = true;
     const timer = setInterval(() => {
@@ -597,6 +607,17 @@ function VerifiedVideo({
                   جاري التحقق…
                 </span>
               )}
+              <button
+                type="button"
+                className="vq-dismiss"
+                aria-label="إغلاق السؤال وإعادة مشاهدة المقطع"
+                title="إغلاق السؤال وإعادة مشاهدة المقطع"
+                disabled={checking || checkpointPassed}
+                onClick={closeCheckpointForReview}
+              >
+                <X size={17} aria-hidden="true" />
+                <span>إعادة مشاهدة المقطع</span>
+              </button>
             </header>
             <h3>{checkpoint.question.text}</h3>
             {String(checkpoint.question.textAr || "").trim() && (
