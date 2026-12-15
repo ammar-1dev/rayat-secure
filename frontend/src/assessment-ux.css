@@ -249,6 +249,10 @@ html[data-theme="light"] .vq-card {
   background: rgba(34, 211, 238, .12); border: 1px solid rgba(34, 211, 238, .38);
 }
 html[data-theme="light"] .vq-badge { color: #0E7490; background: rgba(8, 145, 178, .08); border-color: rgba(8, 145, 178, .3); }
+.vq-dismiss { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 5px 10px; border: 1px solid rgba(148, 163, 184, .38); border-radius: 999px; background: rgba(148, 163, 184, .09); color: inherit; font-size: 11px; cursor: pointer; }
+.vq-dismiss:hover:not(:disabled) { border-color: #22D3EE; color: #67E8F9; background: rgba(34, 211, 238, .12); }
+.vq-dismiss:disabled { opacity: .55; cursor: not-allowed; }
+html[data-theme="light"] .vq-dismiss:hover:not(:disabled) { color: #0E7490; }
 
 /* الدوّار المضمّن — لا شاشة كاملة ولا تعطيل للصفحة */
 .vq-inline {
