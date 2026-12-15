@@ -1,5 +1,10 @@
 const key = attemptId => `rayat-assessment-draft:${attemptId}`;
 
+/** @param {{id:string,held:boolean}|null} previous @param {{id:string,held:boolean}} current */
+export function holdReleaseNeedsReload(previous, current) {
+  return !!previous && previous.id === current.id && previous.held && !current.held;
+}
+
 /** @typedef {{answers:Record<string,string[]>,reviewQuestionIds:string[],currentQuestionId:string}} AttemptDraft */
 
 /** @param {string} attemptId @param {AttemptDraft} draft @param {Pick<Storage,'setItem'>} [storage] */
