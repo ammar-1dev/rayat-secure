@@ -388,3 +388,88 @@ html[data-theme=light] .app .formal-register-form .field.is-valid select,
 
 /* ── 5) هيرو 100vh — احتياطي للمتصفحات بلا dvh ─────────────────── */
 .app.home-view { height: 100vh; height: 100dvh; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   STEP 1 · OFFICIAL PALETTE (17.4.61) — المصدر الحاكم للهوية اللونية
+   --------------------------------------------------------------------
+   يُضاف ككتلة أخيرة في هذا الملف (المُستورد بعد unify-v20 والملفات القديمة)
+   فيفوز على كل تعريفات الألوان السابقة عبر التتالي (cascade) دون لمس بقية
+   الرموز. المعرّفات المعتمدة:
+     --vg-primary  → زر الـCTA الأساسي (زمردي)
+     --vg-cyan     → لوحة HUD/الساعة/التقنية (لا يُستخدم للأزرار)
+     --vg-border   → حدود المكوّنات (داكن #30363D · نهاري #E2E8F0)
+   تُرافقها مرايا --u-* حتى تظهر الخلفيات/الأسطح فعليًا (body يقرأ --u-bg).
+   ════════════════════════════════════════════════════════════════════════ */
+:root,
+html[data-theme="dark"],
+html:not([data-theme="light"]):not(.light-theme) {
+  /* الأساس */
+  --vg-bg: #0D1117;
+  --vg-bg-card: #161B22;
+  --vg-surface: #161B22;
+  --vg-surface-2: #1C2330;
+  --vg-soft: #161B22;
+  --vg-hover: #21262D;
+  /* الهوية */
+  --vg-primary: #10B981;          /* Emerald CTA */
+  --vg-cyan: #22D3EE;             /* HUD / tech only */
+  --vg-text: #E6EDF3;
+  --vg-text-muted: #8B949E;
+  --vg-muted: #8B949E;
+  --vg-border: #30363D;
+  --vg-line: #30363D;
+  --vg-danger: #F85149;
+  --vg-success: #10B981;
+  --vg-gold: #F5C542;
+  --vg-silver: #C0C0C0;
+  --vg-bronze: #CD7F32;
+  /* مرايا unify لضمان الظهور الفعلي */
+  --u-bg: #0D1117;
+  --u-surface: #161B22;
+  --u-surface-2: #1C2330;
+  --u-soft: #161B22;
+  --u-hover: #21262D;
+  --u-text: #E6EDF3;
+  --u-muted: #8B949E;
+  --u-line: #30363D;
+  --border: var(--vg-border);
+  /* تيجان لوحة المتصدرين تتبع الذهبي/الفضي/البرونزي المعتمد */
+  --podium-gold: #F5C542;
+  --podium-silver: #C0C0C0;
+  --podium-bronze: #CD7F32;
+}
+
+html[data-theme="light"],
+html.light-theme,
+body.light-theme {
+  --vg-bg: #F4F7F9;
+  --vg-bg-card: #FFFFFF;
+  --vg-surface: #FFFFFF;
+  --vg-surface-2: #EAF1F7;
+  --vg-soft: #EDF2F7;
+  --vg-hover: #E3ECF5;
+  --vg-primary: #0E9F6E;
+  --vg-cyan: #0891B2;
+  --vg-text: #0D1117;
+  --vg-text-muted: #475569;       /* Audit #14 */
+  --vg-muted: #475569;            /* Audit #14 */
+  --vg-border: #E2E8F0;
+  --vg-line: #E2E8F0;
+  --vg-danger: #DC2626;
+  --vg-success: #059669;
+  --vg-gold: #F5C542;
+  --vg-silver: #C0C0C0;
+  --vg-bronze: #CD7F32;
+  --u-bg: #F4F7F9;
+  --u-surface: #FFFFFF;
+  --u-surface-2: #EAF1F7;
+  --u-soft: #EDF2F7;
+  --u-hover: #E3ECF5;
+  --u-text: #0D1117;
+  --u-muted: #475569;
+  --u-line: #E2E8F0;
+  --border: var(--vg-border);
+  --podium-gold: #F5C542;
+  --podium-silver: #C0C0C0;
+  --podium-bronze: #CD7F32;
+}

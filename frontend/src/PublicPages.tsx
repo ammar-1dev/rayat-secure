@@ -104,7 +104,7 @@ export function LabCard({
       </div>
       <div className="ck-card-foot">
         <button type="button" className="ck-ghost" onClick={() => onStart(lab.id)}>
-          استكشف اللاب <ArrowLeft size={16} />
+          استكشف المختبر <ArrowLeft size={16} />
         </button>
         <Link className="ck-ws" to={"/workspace/" + lab.id} aria-label={'مساحة العمل — '+lab.name} title="مساحة العمل الموحّدة"><LayoutGrid size={16}/></Link>
       </div>
@@ -176,7 +176,7 @@ export function LabCatalog() {
             <div className="ck-cmdbar-head">
               <div className="ck-cmd-title">
                 <span className="ck-eyebrow"><ShieldIcon size={10}/> SECURE PERIMETER</span>
-                <h1>اكتشف اللابات</h1>
+                <h1>اكتشف المختبرات</h1>
                 <p className="ck-cmd-sub">اكتشف مختبرات سيبرانية تفاعلية — تحديات وسيناريوهات هجوم وبيئات تدريب آمنة.</p>
                 <div className="ck-cmd-stats">
                   <span className="ck-mini"><b>{(labData?.total ?? 0)}</b> لاب</span>
@@ -790,7 +790,7 @@ export function Achievements() {
       ) : !q.data?.length ? (
         <Empty
           title="أول شارة في انتظارك"
-          text="أكمل اللابات لتكتسب الإنجازات المحددة من الإدارة."
+          text="أكمل المختبرات لتكتسب الإنجازات المحددة من الإدارة."
         />
       ) : (
         <div className="three-col">

@@ -65,7 +65,7 @@ export function AssetPicker({
 
   const pick = async (f: File) => {
     if (!labId) {
-      setError("أنشئ المسودة أولًا ثم ارفع الصورة من محرّر اللاب.");
+      setError("أنشئ المسودة أولًا ثم ارفع الصورة من محرّر المختبر.");
       return;
     }
     setBusy(true);
@@ -117,7 +117,7 @@ export function AssetPicker({
             {busy ? "جارٍ الرفع…" : "رفع صورة من الجهاز"}
           </button>
           <button type="button" disabled={disabled || !labId} onClick={() => setOpen((x) => !x)}>
-            اختر من صور اللاب
+            اختر من صور المختبر
           </button>
         </div>
       </div>
@@ -125,7 +125,7 @@ export function AssetPicker({
       {error && <p className="asset-error" role="alert">{error}</p>}
       {open && (
         <div className="asset-gallery">
-          {items.length === 0 && <p className="muted">لا توجد صور مرفوعة لهذا اللاب بعد.</p>}
+          {items.length === 0 && <p className="muted">لا توجد صور مرفوعة لهذا المختبر بعد.</p>}
           {items.map((a: any) => (
             <button
               type="button"

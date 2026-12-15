@@ -274,7 +274,7 @@ export function Player() {
         </div>
         <div className="lx-head-side">
           <div className="lx-head-progress" data-tour="p-timer">
-            <span>تقدّم اللاب</span>
+            <span>تقدّم المختبر</span>
             <div className="lx-head-bar"><i style={{width: Math.round(100*done.length/Math.max(1,all.length)) + '%'}}/></div>
             <bdi className="lx-head-count" dir="ltr">{done.length} / {all.length}</bdi>
           </div>
@@ -297,8 +297,8 @@ export function Player() {
       <nav className="lx-fabs" aria-label="أدوات الدرس">
         <button id="lab-map-launcher" type="button"
           className={'lx-fab lx-fab-map'+(mapOpen?' is-open':'')}
-          aria-label={mapOpen?'إخفاء خريطة اللاب':'إظهار خريطة اللاب'}
-          title="خريطة اللاب" aria-expanded={mapOpen} aria-controls="lab-map-panel"
+          aria-label={mapOpen?'إخفاء خريطة المختبر':'إظهار خريطة المختبر'}
+          title="خريطة المختبر" aria-expanded={mapOpen} aria-controls="lab-map-panel"
           onClick={()=>{setMapOpen(v=>!v);if(innerWidth<1180)setHelpOpen(false);if(innerWidth<1180)setPracticeOpen(false)}}>
           <Map size={21}/><span>الخريطة</span>
         </button>
@@ -340,9 +340,9 @@ export function Player() {
       </aside>
       <div className={"r6-study-layout lx-layout"+(mapOpen?" map-is-open":"")+(helpOpen?" help-is-open":"")}>
 {createPortal(<>
-      <section id="lab-map-panel" className="lab-map-panel" hidden={!mapOpen} aria-label="خريطة اللاب">
-        <header className="foldout-heading"><div><span className="eyebrow">مسارك داخل اللاب</span><h2>خريطة اللاب</h2><p>تنقّل بين الأقسام؛ تقدمك محفوظ.</p></div><button type="button" className="icon" aria-label="إغلاق خريطة اللاب" onClick={() => { setMapOpen(false); document.querySelector<HTMLButtonElement>('#lab-map-launcher')?.focus(); }}><X size={20}/></button></header>
-        <nav className="lab-map-grid r9-panel-scroll" tabIndex={0} aria-label="أقسام اللاب">
+      <section id="lab-map-panel" className="lab-map-panel" hidden={!mapOpen} aria-label="خريطة المختبر">
+        <header className="foldout-heading"><div><span className="eyebrow">مسارك داخل المختبر</span><h2>خريطة المختبر</h2><p>تنقّل بين الأقسام؛ تقدمك محفوظ.</p></div><button type="button" className="icon" aria-label="إغلاق خريطة المختبر" onClick={() => { setMapOpen(false); document.querySelector<HTMLButtonElement>('#lab-map-launcher')?.focus(); }}><X size={20}/></button></header>
+        <nav className="lab-map-grid r9-panel-scroll" tabIndex={0} aria-label="أقسام المختبر">
           {(() => {
             const lastDone = all.reduce(
               (acc: number, x: any, i: number) => (done.includes(x.id) ? i : acc),
@@ -413,7 +413,7 @@ export function Player() {
               onClick={() => {
                 if (
                   confirm(
-                    "تسليم مبكر وتثبيت النقاط الحالية؟ لن يمكنك متابعة هذا اللاب في الغرفة.",
+                    "تسليم مبكر وتثبيت النقاط الحالية؟ لن يمكنك متابعة هذا المختبر في الغرفة.",
                   )
                 )
                   run(async () => {
@@ -423,7 +423,7 @@ export function Player() {
                   }, "تم تثبيت النتيجة.");
               }}
             >
-              تسليم اللاب مبكرًا
+              تسليم المختبر مبكرًا
             </button>
           )}
         </nav>
@@ -657,7 +657,7 @@ export function Player() {
               <footer className="lx-next">
                 <div className="lx-next-info">
                   <span className="lx-eyebrow">{nextSection ? 'التالي في مسارك' : 'نهاية المسار'}</span>
-                  <strong>{nextSection ? (nextSection.title || 'القسم التالي') : 'أنهيت أقسام هذا اللاب'}</strong>
+                  <strong>{nextSection ? (nextSection.title || 'القسم التالي') : 'أنهيت أقسام هذا المختبر'}</strong>
                   <small>{readPercent}% من عناصر هذا القسم مقروءة</small>
                 </div>
                 <FinishAction busy={busy} onClick={continueSection} gate={finishGate } />

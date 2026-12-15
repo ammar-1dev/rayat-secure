@@ -109,7 +109,7 @@ export function AssessmentModeToggle({
   );
 }
 
-/** شارة تُعرض داخل اللاب للطالب لتعكس الوضع. */
+/** شارة تُعرض داخل المختبر للطالب لتعكس الوضع. */
 export function AssessmentModeBadge({ mode }: { mode: AssessmentMode }) {
   return mode === 'exam' ? (
     <span className="amode-badge exam" title="جلسة مراقبة: المؤقت يعمل والنسخ معطّل">

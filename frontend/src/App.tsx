@@ -155,8 +155,8 @@ function Shell() {
     ...(admin
       ? [
           ["/admin", t("لوحة الإدارة", "Admin dashboard"), LayoutDashboard],
-          ["/admin/lab-transfer", t("نقل اللابات المشفّر", "Encrypted lab transfer"), Shield],
-          ["/admin/labs", t("إدارة اللابات", "Lab management"), FlaskConical],
+          ["/admin/lab-transfer", t("نقل المختبرات المشفّر", "Encrypted lab transfer"), Shield],
+          ["/admin/labs", t("إدارة المختبرات", "Lab management"), FlaskConical],
           ["/admin/users", t("الحسابات والموافقات", "Accounts & approvals"), Users],
           ["/admin/paths", t("إدارة المسارات", "Path management"), RouteIcon],
           ["/admin/categories", t("الفئات", "Categories"), Tags],

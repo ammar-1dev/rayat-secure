@@ -8,14 +8,14 @@ export type FinishGate = {
   total: number;
   /** سبب إضافي اختياري (مثل: «بانتظار تسليم الاختبار») */
   reason?: string;
-  /** هل هذا الخزر «إنهاء اللاب» أم «الدرس التالي»؟ */
+  /** هل هذا الخزر «إنهاء المختبر» أم «الدرس التالي»؟ */
   final?: boolean;
 };
 
 /**
  * 17.4.52 — زر الانتقال/الإنهاء بلا تعطيل صامت.
  * - معطّل ⇒ opacity 0.5 + cursor not-allowed + سطر سبب ظاهر دائمًا + tooltip عند الهوفر/التركيز.
- * - جاهز ⇒ توهج سماوي ونبض خفيف عندما يكون «إنهاء اللاب».
+ * - جاهز ⇒ توهج سماوي ونبض خفيف عندما يكون «إنهاء المختبر».
  * لا نستخدم disabled الحقيقي حتى يبقى التركيز متاحًا لقارئ الشاشة ويتيح التلميح.
  */
 export function FinishAction({
@@ -33,7 +33,7 @@ export function FinishAction({
   if (done < total) blockers.push(`يجب إكمال جميع المهام أولاً (${done}/${total})`);
   if (reason) blockers.push(reason);
   const explain = blockers.join(' · ') || '';
-  const label = final ? 'إنهاء اللاب' : 'الدرس التالي';
+  const label = final ? 'إنهاء المختبر' : 'الدرس التالي';
 
   return (
     <div className={'finish-action' + (ready ? ' is-ready' : ' is-gated') + (final ? ' is-final' : '')}>

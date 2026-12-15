@@ -28,7 +28,7 @@ export function DoctorAnalyticsPage() {
           </div>
 
           <div className="vg-admin-overview"><AreaChart title="تطوّر الأداء أسبوعيًا" labels={d.trend.map((x:any)=>new Date(x.week).toLocaleDateString('ar-YE',{day:'numeric',month:'short'}))} series={[{label:'متوسط النتائج',values:d.trend.map((x:any)=>x.average)}]} unit="%" ceiling={100}/><SegmentRing title="حالة التقييمات" unit="محاولة" items={[{label:'ناجحة',value:d.summary.passed},{label:'غير مجتازة',value:Math.max(0,d.summary.attempts-d.summary.passed)}]}/></div>
-          <MetricBars label="نسبة إكمال اللابات (%)" items={d.completion.map((x:any)=>({label:x.lab,value:x.rate}))}/>
+          <MetricBars label="نسبة إكمال المختبرات (%)" items={d.completion.map((x:any)=>({label:x.lab,value:x.rate}))}/>
           <section className="studio-panel"><h2>الأسئلة الأكثر إخفاقًا</h2>
             {d.hardest.length === 0 ? <Empty title="لا توجد بيانات بعد" /> :
               <Table head={["السؤال", "المحاولات", "الصحيحة", "نسبة الخطأ"]} rows={d.hardest.map((x: any) => [x.text?.slice(0, 90) || x.questionId, x.total, x.correct, Math.round(100 * (1 - x.correct / x.total)) + "%"])} />}
@@ -36,10 +36,10 @@ export function DoctorAnalyticsPage() {
 
           <div className="analytics-columns">
             <section className="studio-panel"><h2>الأقسام الأطول زمنًا</h2>
-              <Table head={["اللاب", "متوسط الدقائق", "المحاولات"]} rows={d.slowest.map((x: any) => [labLink(x), x.averageMinutes, x.attempts])} />
+              <Table head={["المختبر", "متوسط الدقائق", "المحاولات"]} rows={d.slowest.map((x: any) => [labLink(x), x.averageMinutes, x.attempts])} />
             </section>
-            <section className="studio-panel"><h2>نسبة إكمال اللابات</h2>
-              <Table head={["اللاب", "بدأ", "أكمل", "النسبة"]} rows={d.completion.map((x: any) => [labLink(x), x.started, x.completed, x.rate + "%"])} />
+            <section className="studio-panel"><h2>نسبة إكمال المختبرات</h2>
+              <Table head={["المختبر", "بدأ", "أكمل", "النسبة"]} rows={d.completion.map((x: any) => [labLink(x), x.started, x.completed, x.rate + "%"])} />
             </section>
           </div>
 
@@ -57,7 +57,7 @@ export function DoctorAnalyticsPage() {
 
             </section>
           </div>
-          <div className="notice"><strong>كيف تستخدم هذه المؤشرات؟</strong><p>العينة: {d.summary.attempts} محاولة مسلّمة، حتى {new Date(d.generatedAtUtc).toLocaleString('ar')}. الاتجاه الأسبوعي يعرض الأسابيع التي تحتوي سجلات، لا أسابيع مصطنعة. نسبة الإكمال هنا تعني الرحلات المنتهية من الرحلات التي بدأت؛ لا تقيس وحدها إتقان كل سؤال.</p><p>ابدأ بالأسئلة الأعلى خطأً، وافتح اللاب من جدول الإكمال لمراجعة شرحه. للطالب تحت عتبة 60%، نظّم متابعة تعليمية عبر قنوات الجامعة؛ تنبيه المراقبة ليس حكم غش تلقائيًا.</p></div>
+          <div className="notice"><strong>كيف تستخدم هذه المؤشرات؟</strong><p>العينة: {d.summary.attempts} محاولة مسلّمة، حتى {new Date(d.generatedAtUtc).toLocaleString('ar')}. الاتجاه الأسبوعي يعرض الأسابيع التي تحتوي سجلات، لا أسابيع مصطنعة. نسبة الإكمال هنا تعني الرحلات المنتهية من الرحلات التي بدأت؛ لا تقيس وحدها إتقان كل سؤال.</p><p>ابدأ بالأسئلة الأعلى خطأً، وافتح المختبر من جدول الإكمال لمراجعة شرحه. للطالب تحت عتبة 60%، نظّم متابعة تعليمية عبر قنوات الجامعة؛ تنبيه المراقبة ليس حكم غش تلقائيًا.</p></div>
           <div className="studio-quick"><Link to="/rooms">متابعة الغرف التعليمية</Link>{admin&&<Link to="/admin/reports">تقارير PDF و Excel</Link>}{user?.role==='SuperAdmin'&&<Link to="/ops">مركز العمليات</Link>}</div>
         </>
       )}

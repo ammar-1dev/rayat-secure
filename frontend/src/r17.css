@@ -254,7 +254,7 @@ button:hover:not(:disabled), .button:hover, .app button:hover:not(:disabled) { t
   border: 1px solid color-mix(in srgb, var(--vg-accent) 22%, transparent) !important;
 }
 
-/* ---------- بطاقات اللابات ---------- */
+/* ---------- بطاقات المختبرات ---------- */
 .lab-card, .vg-surface {
   transition: transform .35s var(--r17-ease), box-shadow .35s, border-color .3s;
 }
@@ -390,7 +390,7 @@ html[data-theme=light] .vg-auth-net { opacity: .33; }
   box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--vg-accent) 75%, transparent);
   transition: transform .25s var(--r17-ease), box-shadow .25s;
 }
-.formal-auth-art .primary:hover { transform: translateY(-2px); box-shadow: 0 16px 42px -14px color-mix(in srgb, var(--vg-accent) 85%, transparent); }
+.formal-auth-art .primary:hover { transform: translateY(-2px); box-shadow: 0 16px 42px -14px color-mix(in srgb, var(--vg-primary) 85%, transparent); }
 
 /* ---------- بطاقة الدخول ---------- */
 .auth-form h2 { letter-spacing: -.4px; }

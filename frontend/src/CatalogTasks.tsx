@@ -39,6 +39,6 @@ export function CatalogTaskConfiguration({section:s,edit,disabled=false}:any){
  <div className="form-grid"><Field label="مدة الطالب بالدقائق من الجاهزية"><input type="number" min={1} max={1440} disabled={disabled} value={s.managed?.minutes??120} onChange={e=>replace(x=>x.managed.minutes=Number(e.target.value))}/></Field><Field label="طريقة اختيار الهدف"><select disabled={disabled} value={s.managed?.distribution||'Balanced'} onChange={e=>replace(x=>x.managed.distribution=e.target.value)}><option value="Balanced">عشوائي متوازن</option><option value="Random">عشوائي</option></select></Field></div>
  <Field label="الحد الأدنى للفلاغات المقبولة" hint="0 = كل المطلوبة. يجب ألا يتجاوز عدد المختار في أي بديل."><input type="number" min={0} max={20} disabled={disabled} value={s.minimumFlags||0} onChange={e=>edit((x:any)=>x.minimumFlags=Number(e.target.value))}/></Field>
  <label className="check"><input type="checkbox" disabled={disabled} checked={!!s.sequentialFlags} onChange={e=>edit((x:any)=>x.sequentialFlags=e.target.checked)}/> تسليم الفلاغات بالترتيب المحدد في البنك</label>
- <p className="env-warning">الاستبعاد من اللاب لا يحذف الفلاغ من الهدف المشترك. لا يسمح للطالب بإعادة ضبط المشين على الآخرين. راجع تكافؤ صعوبة البدائل حتى لو تساوت النقاط.</p>
+ <p className="env-warning">الاستبعاد من المختبر لا يحذف الفلاغ من الهدف المشترك. لا يسمح للطالب بإعادة ضبط المشين على الآخرين. راجع تكافؤ صعوبة البدائل حتى لو تساوت النقاط.</p>
  </section>;
 }

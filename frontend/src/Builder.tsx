@@ -116,7 +116,7 @@ export function Builder() {
   return (
     <>
       <Heading
-        eyebrow="باني اللاب"
+        eyebrow="باني المختبر"
         title={lab.name}
         text={
           locked
@@ -174,9 +174,9 @@ export function Builder() {
         <details className="r15-author-tools"><summary>أدوات إضافية</summary><div><Link className="button" to="/studio/quality">فحص الجاهزية</Link><Link className="button" to="/studio/versions">الإصدارات</Link></div></details>
       </Heading>
       <details className="r15-author-guide"><summary>دليل المؤلف — عند الحاجة</summary><FormalGuide /></details>
-      <nav className="author-stages" aria-label="مراحل بناء اللاب">
+      <nav className="author-stages" aria-label="مراحل بناء المختبر">
         {[
-          ["basic", "البيانات الأساسية", "اسم اللاب وهدفه"],
+          ["basic", "البيانات الأساسية", "اسم المختبر وهدفه"],
           ["structure", "هيكل الدرس", "الوحدات وتوزيع النقاط"],
           ["content", "كتابة المحتوى", "حرّر كما يراه الطالب"],
           ["review", "المراجعة", "افحص قبل النشر"],
@@ -237,11 +237,11 @@ export function Builder() {
             <article>
               <strong>03 · جاهزية النشر</strong>
               <p>
-                افحص القواعد من زر «فحص النشر». النشر يتم من إدارة اللابات؛ بعد
+                افحص القواعد من زر «فحص النشر». النشر يتم من إدارة المختبرات؛ بعد
                 أول نشر يقفل المحتوى حمايةً للنتائج.
               </p>
               <Link to={lab.roomId ? "/rooms/" + lab.roomId : "/admin/labs"}>
-                {lab.roomId ? "العودة إلى الغرفة ←" : "إدارة اللابات ←"}
+                {lab.roomId ? "العودة إلى الغرفة ←" : "إدارة المختبرات ←"}
               </Link>
             </article>
           </div>
@@ -278,7 +278,7 @@ export function Builder() {
               </ul>
             </>
           ) : (
-            <>✓ اللاب اجتاز قواعد النشر. يمكنك نشره من إدارة اللابات.</>
+            <>✓ المختبر اجتاز قواعد النشر. يمكنك نشره من إدارة المختبرات.</>
           )}
         </div>
       )}
@@ -304,14 +304,14 @@ export function Builder() {
           <aside className="builder-tree">
             <div className="tree-header">
               <Layers3 size={19} />
-              <strong>هيكل اللاب</strong>
+              <strong>هيكل المختبر</strong>
               <Badge value={lab.kind} />
             </div>
             <button
               className={!selected ? "tree-item selected" : "tree-item"}
               onClick={() => selectSection("")}
             >
-              إعدادات اللاب والميزانية{" "}
+              إعدادات المختبر والميزانية{" "}
               <small className="budget-chip">
                 مخصص {lab.totalPoints} | متبقٍ{" "}
                 {
@@ -491,12 +491,12 @@ export function Builder() {
                   {stage === "basic" && (
                     <>
                       <span className="eyebrow">01 · نقطة البداية</span>
-                      <h2>عن هذا اللاب</h2>
+                      <h2>عن هذا المختبر</h2>
                       <p className="muted">
                         عرّف الطالب بما سيتعلمه، ثم رتّب الوحدات في مرحلة
                         الهيكل.
                       </p>
-                      <Field tour="b-title" label="اسم اللاب">
+                      <Field tour="b-title" label="اسم المختبر">
                         <input
                           value={lab.name}
                           onChange={(e) =>
@@ -517,7 +517,7 @@ export function Builder() {
                         value={d.coverAssetId}
                         onChange={(v) => change((n) => { n.definition.coverAssetId = v; })}
                         labId={id}
-                        label="صورة غلاف اللاب"
+                        label="صورة غلاف المختبر"
                       />
                       <div className="form-row">
                         <Field tour="b-category" label="مستوى الصعوبة">
@@ -881,7 +881,7 @@ export function Builder() {
                         <div className="panel subtle">
                           <h3>العلم المقبول</h3>
                           <p>
-                            يحفظ الخادم بصمة HMAC فقط. احفظ اللاب أولًا، ثم عيّن
+                            يحفظ الخادم بصمة HMAC فقط. احفظ المختبر أولًا، ثم عيّن
                             العلم.
                           </p>
                           <Field label="قالب تلميح الفلاغ" hint="مثل flag{***.***.*.*}. لا يُستخرج من البصمة القديمة. الفلاغ الجديد يولد قالبه تلقائيًا عند الحفظ."><input dir="ltr" value={s.flagHint||''} maxLength={560} onChange={e=>section((x:any)=>x.flagHint=e.target.value)}/></Field>
@@ -1075,7 +1075,7 @@ export function Builder() {
                               </Field>
                               <Field
                                 label="وزن السؤال في النسبة"
-                                hint="اجعل جميع الأوزان 1 للأسئلة المتساوية. الوزن 2 له ضعف أثر الوزن 1، وليس نقطتين من ميزانية اللاب."
+                                hint="اجعل جميع الأوزان 1 للأسئلة المتساوية. الوزن 2 له ضعف أثر الوزن 1، وليس نقطتين من ميزانية المختبر."
                               >
                                 <input
                                   type="number"

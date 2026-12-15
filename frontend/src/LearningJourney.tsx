@@ -55,12 +55,12 @@ export function LabOverview() {
         text="تعرّف على مسار التعلم قبل التسجيل والبدء."
       >
         <Link to="/" className="button secondary">
-          كل اللابات
+          كل المختبرات
         </Link>
       </Heading>
 
       {/* ══ الحاوية الزجاجية الموحّدة ══ */}
-      <section className="labx-shell" aria-label="لوحة اللاب">
+      <section className="labx-shell" aria-label="لوحة المختبر">
         <i className="labx-hud tl" aria-hidden="true" />
         <i className="labx-hud tr" aria-hidden="true" />
         <i className="labx-hud bl" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function LabOverview() {
 
             <ol className="labx-steps" aria-label="خطوات الالتحاق">
               <li className="is-done"><span>١</span>استكشف المحتوى</li>
-              <li className={e?.enrolled ? "is-done" : ""}><span>٢</span>سجّل في اللاب</li>
+              <li className={e?.enrolled ? "is-done" : ""}><span>٢</span>سجّل في المختبر</li>
               <li className={e?.runId ? "is-done" : ""}><span>٣</span>ابدأ التدريب</li>
             </ol>
 
@@ -170,7 +170,7 @@ export function LabOverview() {
                     })
                   }
                 >
-                  {e.runId ? "متابعة اللاب" : "ابدأ التدريب"} <ArrowLeft size={18} />
+                  {e.runId ? "متابعة المختبر" : "ابدأ التدريب"} <ArrowLeft size={18} />
                 </button>
               ) : (
                 <button
@@ -180,7 +180,7 @@ export function LabOverview() {
                     run(async () => {
                       const result = await api("/play/labs/" + id + "/enroll", "POST", {});
                       enrollment.setData(result);
-                    }, "تم التسجيل في اللاب. يمكنك البدء الآن.")
+                    }, "تم التسجيل في المختبر. يمكنك البدء الآن.")
                   }
                 >
                   ابدأ التدريب <ArrowLeft size={18} />
@@ -257,7 +257,7 @@ function ExamResults({ exams }: any) {
           </div>
         ))
       ) : (
-        <p>هذا اللاب لا يحتوي اختبارات.</p>
+        <p>هذا المختبر لا يحتوي اختبارات.</p>
       )}
     </section>
   );
@@ -277,7 +277,7 @@ export function RunResults() {
         text={
           r.finishedAt
             ? "النتيجة مثبتة. لا إعادة للاختبارات أو تسجيل نقاط جديدة."
-            : "ملخص تقدمك الحالي؛ لم ينته اللاب بعد."
+            : "ملخص تقدمك الحالي؛ لم ينته المختبر بعد."
         }
       >
         <Link to="/student" className="button secondary">
@@ -287,7 +287,7 @@ export function RunResults() {
       <section className="panel results-panel">
         <div className="result-emblem">
           <Trophy size={40} />
-          <h2>{r.finishedAt ? "ملخص اللاب المنتهي" : "ملخص التقدم"}</h2>
+          <h2>{r.finishedAt ? "ملخص المختبر المنتهي" : "ملخص التقدم"}</h2>
         </div>
         <div className="result-metrics">
           <div>
@@ -312,12 +312,12 @@ export function RunResults() {
         <ExamResults exams={r.exams} />
         {r.finishedAt && (
           <div className="notice result-saved-note">
-            <h3>انتهى اللاب وحُفظ ملخص النتيجة</h3>
+            <h3>انتهى المختبر وحُفظ ملخص النتيجة</h3>
             <p>
               يمكنك الاطلاع على الشرح دون إعادة اختبارات أو منح نقاط إضافية.
             </p>
             <Link className="button primary" to="/">
-              إنهاء اللاب والعودة للشاشة الرئيسية
+              إنهاء المختبر والعودة للشاشة الرئيسية
             </Link>
           </div>
         )}
@@ -424,7 +424,7 @@ function ProgressEntry({ r }: any) {
               >
                 {open ? "إخفاء التفاصيل" : "نتائج الاختبارات"}
               </button>{" "}
-              <Link to={"/results/" + r.id}>ملخص اللاب</Link>
+              <Link to={"/results/" + r.id}>ملخص المختبر</Link>
             </>
           ) : (
             <Link className="button small" to={"/play/" + r.id}>
@@ -457,19 +457,19 @@ export function ProgressOverview({ q }: any) {
   ) : !(Array.isArray(q.data)?q.data:[]).length ? (
     <Empty title="ابدأ أول تجربة لك">
       <Link to="/" className="button">
-        استكشف اللابات
+        استكشف المختبرات
       </Link>
     </Empty>
   ) : (
     <>
       <p className="muted">
-        اللاب المنتهي يفتح الملخص لا المشغل. الزمن أدناه يشمل الاستراحات.
+        المختبر المنتهي يفتح الملخص لا المشغل. الزمن أدناه يشمل الاستراحات.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>اللاب</th>
+              <th>المختبر</th>
               <th>السياق</th>
               <th>المحصل / الإجمالي</th>
               <th>الوقت حتى الإنهاء</th>

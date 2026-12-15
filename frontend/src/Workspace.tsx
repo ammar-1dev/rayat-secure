@@ -68,7 +68,7 @@ export function WorkspacePage() {
             <p>الحالة: {d.progress.finishedAt ? (d.progress.completionReason === "Completed" ? "مكتمل" : "منتهٍ") : d.progress.runId ? "قيد التنفيذ" : "لم يبدأ"}</p>
             {d.progress.lastSavedAt && <p className="muted">آخر حفظ تلقائي: {new Date(d.progress.lastSavedAt).toLocaleString("ar")}</p>}
             <p className="studio-note">استعادة التقدم: تُحفظ الإجابات تلقائيًا على الخادم؛ أغلق الصفحة أو انقطع الإنترنت وعد إليها وفق قواعد الجلسة الحالية.</p>
-            <Link className="button primary" to={d.progress.runId ? (d.progress.finishedAt ? "/results/" : "/play/") + d.progress.runId : "/labs/" + labId}>{d.progress.finishedAt ? "عرض النتيجة" : "متابعة اللاب / التسليم النهائي"}</Link>
+            <Link className="button primary" to={d.progress.runId ? (d.progress.finishedAt ? "/results/" : "/play/") + d.progress.runId : "/labs/" + labId}>{d.progress.finishedAt ? "عرض النتيجة" : "متابعة المختبر / التسليم النهائي"}</Link>
           </section>
           <section className="studio-panel"><h2>ملاحظاتي الشخصية</h2>
             <textarea className="workspace-notes" rows={8} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} aria-label="ملاحظاتي" placeholder="دوّن ملاحظاتك أثناء العمل…" />

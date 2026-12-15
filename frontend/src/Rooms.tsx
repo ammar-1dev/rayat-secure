@@ -190,7 +190,7 @@ function RoomForm({
           />
           عرض أفضل ثلاثة للطلاب
         </label>
-        <h3>اللابات المنشورة</h3>
+        <h3>المختبرات المنشورة</h3>
         {labs.error && <ErrorBox text={labs.error} />}
         <div className="checklist">
           {labs.data?.map((l: any) => (
@@ -372,7 +372,7 @@ export function RoomDetail() {
                   title={
                     r.status !== "Active"
                       ? "الغرفة ليست نشطة"
-                      : "بدء اللاب في سياق الغرفة"
+                      : "بدء المختبر في سياق الغرفة"
                   }
                   onClick={() =>
                     run(async () => {
@@ -471,7 +471,7 @@ export function RoomDetail() {
                 <thead>
                   <tr>
                     <th>المستخدم</th>
-                    <th>اللاب</th>
+                    <th>المختبر</th>
                     <th>النقاط</th>
                     <th>التسليم</th>
                   </tr>

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from './api';
-export const backupGroupNames:Record<string,string>={Library:'ملفات المكتبة',Coursework:'ملفات التكاليف وتسليمات الطلاب',Labs:'ملفات اللابات',Core:'الملفات الأساسية'};
+export const backupGroupNames:Record<string,string>={Library:'ملفات المكتبة',Coursework:'ملفات التكاليف وتسليمات الطلاب',Labs:'ملفات المختبرات',Core:'الملفات الأساسية'};
 export function BackupReminderNotice(){
  const [data,setData]=useState<any>(null);
  useEffect(()=>{let live=true;const load=()=>api('/owner/backups/reminders').then(x=>{if(live)setData(x)}).catch(()=>{if(live)setData(null)});load();const t=setInterval(load,60000);return()=>{live=false;clearInterval(t)}},[]);

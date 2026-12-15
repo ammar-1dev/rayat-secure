@@ -4,7 +4,7 @@
    كل الألوان من متغيرات الثيم (--vg-*) فتتبع الداكن والنهاري تلقائيًا.
    ════════════════════════════════════════════════════════════════════════ */
 
-/* ══ 1) زر «إنهاء اللاب» — بلا تعطيل صامت ══════════════════════════════ */
+/* ══ 1) زر «إنهاء المختبر» — بلا تعطيل صامت ══════════════════════════════ */
 .app .finish-action { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
 .app .finish-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: stretch; }
 
@@ -180,7 +180,7 @@ html[data-theme="light"] .amode-features li > svg { color: #0E7490; }
 .amode-hint { font-size: 11.5px; color: var(--vg-muted, #9FB1C7); }
 html[data-theme="light"] .amode-hint { color: #64748B; }
 
-/* ══ 4) شارة الوضع داخل اللاب ═══════════════════════════════════════════ */
+/* ══ 4) شارة الوضع داخل المختبر ═══════════════════════════════════════════ */
 .lesson-badges { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .amode-badge {
   display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;

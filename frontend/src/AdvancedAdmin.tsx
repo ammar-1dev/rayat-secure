@@ -208,7 +208,7 @@ export function AchievementManagerV2() {
     <>
       <Heading
         title="الإنجازات وشروط المنح"
-        text="منح خادمي، مع نطاقات المنصة واللاب والمسار والغرفة والفئة."
+        text="منح خادمي، مع نطاقات المنصة والمختبر والمسار والغرفة والفئة."
       >
         <button
           disabled={busy}
@@ -345,13 +345,13 @@ export function AchievementManagerV2() {
               </Field>
             )}
             {resources.error&&<ErrorBox text={resources.error} retry={resources.reload}/>}
-            {edit.scope==="Lab"&&<small>نطاق لاب واحد: إكمال هذا اللاب مرة واحدة، أو تحقيق نقاط فيه. لا يشمل بقية اللابات.</small>}
+            {edit.scope==="Lab"&&<small>نطاق لاب واحد: إكمال هذا المختبر مرة واحدة، أو تحقيق نقاط فيه. لا يشمل بقية المختبرات.</small>}
             <Field label="شرط المنح">
               <select
                 value={edit.rule}
                 onChange={(e) => setEdit({ ...edit, rule: e.target.value })}
               >
-                <option value="Labs">عدد اللابات المكتملة</option>
+                <option value="Labs">عدد المختبرات المكتملة</option>
                 <option value="Points">مجموع النقاط</option>
                 {edit.scope !== "Platform" && (
                   <option value="Completion">اكتمال جميع لابات النطاق</option>
@@ -513,7 +513,7 @@ export function Reports() {
         <table>
           <thead>
             <tr>
-              <th scope="col">معرّف اللاب</th>
+              <th scope="col">معرّف المختبر</th>
               <th scope="col">معرّف القسم</th>
               <th scope="col">ملفات مخصصة موزعة</th>
             </tr>

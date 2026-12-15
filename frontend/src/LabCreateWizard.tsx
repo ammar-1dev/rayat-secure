@@ -118,7 +118,7 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
       >
         {step === 0 ? (
           <>
-            <Field label="اسم اللاب">
+            <Field label="اسم المختبر">
               <input
                 required
                 minLength={3}
@@ -137,19 +137,19 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
               />
             </Field>
             <Field
-              label="صورة غلاف اللاب"
-              hint="تظهر في بطاقة اللاب والمسارات ومساحة العمل. اختيارية ويمكن تغييرها لاحقًا من الباني."
+              label="صورة غلاف المختبر"
+              hint="تظهر في بطاقة المختبر والمسارات ومساحة العمل. اختيارية ويمكن تغييرها لاحقًا من الباني."
             >
               <div className="wizard-cover">
                 <div className="wizard-cover-preview">
                   {coverPreview ? (
-                    <img src={coverPreview} alt="معاينة غلاف اللاب" />
+                    <img src={coverPreview} alt="معاينة غلاف المختبر" />
                   ) : (
                     <span>معاينة الصورة</span>
                   )}
                 </div>
                 <div className="wizard-cover-actions">
-                  <VgFileField compact label="صورة غلاف اللاب" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hint="PNG / JPG / WebP — تُحوّل إلى WebP وتُحفظ خارج المجلد العام" onChange={(f) => chooseCover(f)} />
+                  <VgFileField compact label="صورة غلاف المختبر" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hint="PNG / JPG / WebP — تُحوّل إلى WebP وتُحفظ خارج المجلد العام" onChange={(f) => chooseCover(f)} />
                   {cover && (
                     <button type="button" className="link-button" onClick={() => chooseCover(null)}>
                       إزالة
@@ -159,7 +159,7 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
                 </div>
               </div>
             </Field>
-            <Field label="نوع اللاب — ثابت بعد الإنشاء">
+            <Field label="نوع المختبر — ثابت بعد الإنشاء">
               <select value={data.kind} onChange={(e) => field("kind", e.target.value)}>
                 <option value="Mixed">تعليمي — شرح وتدريب وتقييم</option>
                 <option value="Exam">اختبار فقط</option>
@@ -189,7 +189,7 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
               </Field>
             </div>
             <div className="form-row">
-              <Field label="مستوى اللاب" hint="يستخدم لترتيب مسار التعلّم الذكي.">
+              <Field label="مستوى المختبر" hint="يستخدم لترتيب مسار التعلّم الذكي.">
                 <select value={data.difficulty} onChange={(e) => field("difficulty", e.target.value)}>
                   <option value="Beginner">مبتدئ</option>
                   <option value="Intermediate">متوسط</option>
@@ -217,7 +217,7 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
             <h3>هيكل بسيط قابل للتوسّع</h3>
             <p className="muted">
               سننشئ مسودة غير منشورة. يمكنك إضافة الوحدات والأقسام والصور وإعادة
-              توزيع النقاط داخل الباني، ثم فحص جاهزية اللاب قبل النشر.
+              توزيع النقاط داخل الباني، ثم فحص جاهزية المختبر قبل النشر.
             </p>
             {data.kind === "Mixed" && (
               <Field label="اسم الوحدة الأولى">
@@ -239,7 +239,7 @@ export function LabCreateWizard({ onClose, makeSection }: any) {
             <div className="create-summary">
               <strong>{data.name}</strong>
               <span>{data.totalPoints} نقطة · {data.minutes} دقيقة · {data.difficulty === "Beginner" ? "مبتدئ" : data.difficulty === "Intermediate" ? "متوسط" : "متقدم"}</span>
-              {coverPreview && <img className="create-summary-cover" src={coverPreview} alt="غلاف اللاب" />}
+              {coverPreview && <img className="create-summary-cover" src={coverPreview} alt="غلاف المختبر" />}
               <small>الميزانية مخصصة مبدئيًا للقسم الأول، وليست نقاطًا تمنح للطالب بمجرد فتحه.</small>
             </div>
           </>

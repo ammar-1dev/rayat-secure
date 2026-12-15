@@ -229,7 +229,7 @@ html[data-theme=light] .clk-widget::before {
   backdrop-filter: blur(3px);
 }
 .clk-core b { font: 600 15px var(--vg-font-en-tech); color: #d9f7f2; letter-spacing: .5px; }
-.clk-core small { font: 500 9.5px var(--vg-font-en-tech); color: #7cddd0; letter-spacing: 1.5px; }
+.clk-core small { font: 500 9.5px var(--vg-font-en-tech); color: var(--vg-cyan); letter-spacing: 1.5px; }
 html[data-theme=light] .clk-core { background: radial-gradient(circle at 50% 35%, #eaf7f5d9, #d5ebe7a8 74%); }
 html[data-theme=light] .clk-core b { color: #0f4f4a; }
 html[data-theme=light] .clk-core small { color: #14766e; }
@@ -391,7 +391,7 @@ html[data-theme=light] .cl-step-dot { background: #12a294; box-shadow: 0 0 10px 
 .cl-trust > span > i {
   font: 600 9px var(--vg-font-en-tech);
   font-style: normal; letter-spacing: 1px;
-  color: #7cddd0;
+  color: var(--vg-cyan);
   border: 0;
   border-radius: 0;
   padding: 0;
@@ -429,7 +429,7 @@ html[data-theme=light] .cl-trust { border: 0; background: transparent; }
   .cl-trust.cl-trust-band > .cl-trust-more { display: none; }
 }
 html[data-theme=light] .cl-trust > span { color: #3f6570; background: transparent; border-inline-start-color: #14766e14; }
-html[data-theme=light] .cl-trust > span > i { color: #14766e; border: 0; }
+html[data-theme=light] .cl-trust > span > i { color: var(--vg-cyan); border: 0; }
 
 .cl-bracket {
   position: absolute; width: 8px; height: 8px;
@@ -547,14 +547,14 @@ html[data-motion=reduced] .cl-cursor { animation: none !important; }
 .cl-trust > span > i {
   font: 600 9px var(--vg-font-en-tech);
   font-style: normal; letter-spacing: 1px;
-  color: #7cddd0;
+  color: var(--vg-cyan);
   border: 1px solid #7cddd03d;
   border-radius: 5px;
   padding: 2px 5px;
 }
 html[data-theme=light] .cl-trust { border-color: #14766e1f; }
 html[data-theme=light] .cl-trust > span { color: #3f6570; background: #ffffffb8; }
-html[data-theme=light] .cl-trust > span > i { color: #14766e; border-color: #14766e3d; }
+html[data-theme=light] .cl-trust > span > i { color: var(--vg-cyan); border-color: #14766e3d; }
 @media (max-width: 720px) {
   .cl-trust { grid-template-columns: 1fr; margin-top: 20px; }
 }
@@ -1846,7 +1846,7 @@ html[data-theme=light] .cl .vg-stat-safe { color: #334155 !important; }
 html[data-theme=light] .cl .vg-stat-safe svg { color: #008080 !important; }
 
 html[data-theme=light] .cl .cl-trust > span { color: #334155 !important; border-inline-start-color: rgba(11,25,44,.14) !important; }
-html[data-theme=light] .cl .cl-trust > span > i { color: #008080 !important; }
+html[data-theme=light] .cl .cl-trust > span > i { color: var(--vg-cyan) !important; }
 
 html[data-theme=light] .vg-eyebrow-live,
 html[data-theme=light] .cl .eyebrow { color: #00707A !important; }
@@ -2747,21 +2747,22 @@ html:not([data-theme=light]) .auth-form .vg-access-field:focus-within > div {
 /* ── 2د · زر الدخول: نيون أخضر بنص أبيض ───────────────────── */
 html[data-theme=light] .auth-form .login-submit,
 .auth-form .login-submit {
-  background: #39FF14 !important;
-  border: 0 !important;
-  color: #0B192C !important;
+  background: var(--vg-primary) !important;
+  border: 1px solid var(--vg-primary) !important;
+  color: #fff !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 15px rgba(57,255,20,.35), 0 0 0 1px rgba(57,255,20,.5) inset !important;
+  box-shadow: 0 4px 15px color-mix(in srgb,var(--vg-primary) 35%,transparent), 0 0 0 1px var(--vg-primary) inset !important;
   transition: box-shadow .25s ease, transform .2s ease, filter .2s ease;
 }
 .auth-form .login-submit:hover:not(:disabled) {
   filter: brightness(1.06);
-  box-shadow: 0 6px 22px rgba(57,255,20,.5), 0 0 0 1px rgba(57,255,20,.7) inset !important;
+  box-shadow: 0 6px 22px color-mix(in srgb,var(--vg-primary) 50%,transparent), 0 0 0 1px var(--vg-primary) inset !important;
   transform: translateY(-1px);
 }
 .auth-form .login-submit:disabled {
-  background: rgba(57,255,20,.32) !important;
-  color: rgba(11,25,44,.65) !important;
+  background: color-mix(in srgb,var(--vg-primary) 30%,transparent) !important;
+  color: rgba(255,255,255,.8) !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 /* التباين: النص الأبيض مطلوب — لكن #39FF14 فاتح جدًا فالنص الداكن أقرأ.
@@ -2874,26 +2875,26 @@ html[data-theme=light] .auth-form::before {
 
 /* ── 1 · الزر الأساسي: تركواز عميق مسطح، بلا نيون ─────────── */
 .auth-form .login-submit {
-  background: #008080 !important;
+  background: var(--vg-primary) !important;
   color: #FFFFFF !important;
-  border: 0 !important;
+  border: 1px solid var(--vg-primary) !important;
   border-radius: 8px !important;
   font-weight: 700 !important;
   letter-spacing: .2px;
   text-shadow: none !important;
-  box-shadow: 0 2px 6px rgba(0,128,128,.22) !important;
+  box-shadow: 0 2px 6px color-mix(in srgb,var(--vg-primary) 22%,transparent) !important;
   transition: background .2s ease, box-shadow .2s ease;
   min-height: 48px;
 }
 .auth-form .login-submit:hover:not(:disabled) {
-  background: #00696B !important;
-  box-shadow: 0 4px 12px rgba(0,128,128,.26) !important;
+  background: color-mix(in srgb,var(--vg-primary) 86%,#000) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb,var(--vg-primary) 26%,transparent) !important;
   transform: none !important;
   filter: none !important;
 }
 .auth-form .login-submit:disabled {
-  background: #E2E8F0 !important;
-  color: #94A3B8 !important;
+  background: color-mix(in srgb,var(--vg-primary) 22%, #E2E8F0) !important;
+  color: #475569 !important;
   box-shadow: none !important;
 }
 
@@ -4371,7 +4372,7 @@ html[data-theme=light] .vg-header .vg-menu-trigger > span { font-size: 13px; fon
 }
 
 /* ============================================================
-   51 · شاشة اللابات — تخطيط وأسطح وحالات (17.4.27)
+   51 · شاشة المختبرات — تخطيط وأسطح وحالات (17.4.27)
    عنوان يمين وأدوات يسار · سطح للفلاتر والنتائج والمتصدرين
    ============================================================ */
 
@@ -4449,7 +4450,7 @@ html[data-theme=light] .vg-header .vg-menu-trigger > span { font-size: 13px; fon
 }
 .app .r8-catalog .tabs .count { margin-inline-start: auto; color: #64748B; font-size: 12.5px; }
 
-/* ── 4 · بطاقة اللاب: سطح واضح وحدود هادئة ─────────────────── */
+/* ── 4 · بطاقة المختبر: سطح واضح وحدود هادئة ─────────────────── */
 .app .r8-catalog .lab-card.r8-lab-card {
   background: #FFFFFF;
   border: 1px solid #E8EEF2 !important;
@@ -4594,7 +4595,7 @@ html:not([data-theme=light]) .app .r8-catalog .demo-badge {
   color: #FCD34D; background: rgba(252,211,77,.10); border-color: rgba(252,211,77,.35);
 }
 
-/* — 51b · تصحيحات شاشة اللابات — */
+/* — 51b · تصحيحات شاشة المختبرات — */
 /* العنوان كان شفافًا (قاعدة تدرّج نصي قديمة) */
 html[data-theme=light] .app .r8-catalog .page-heading h1,
 .app .r8-catalog .page-heading h1 {
@@ -4633,7 +4634,7 @@ html:not([data-theme=light]) .app .r8-catalog .page-heading h1 {
 html:not([data-theme=light]) .app .r8-catalog .lab-visual .badge {
   background: rgba(11,17,32,.85); color: #67E8F9; border-color: rgba(0,255,255,.35);
 }
-/* زر بدء اللاب: تركوازي واضح */
+/* زر بدء المختبر: تركوازي واضح */
 .app .r8-catalog .lab-body .card-start,
 .app .r8-catalog .lab-card .card-start {
   background: #008080 !important; border-color: #008080 !important;
@@ -4645,7 +4646,7 @@ html:not([data-theme=light]) .app .r8-catalog .lab-card .card-start {
   background: #00FFFF !important; border-color: #00FFFF !important; color: #06121C !important;
 }
 
-/* — 51c · أدوات اللابات في الداكن: كبسولات داكنة — */
+/* — 51c · أدوات المختبرات في الداكن: كبسولات داكنة — */
 html:not([data-theme=light]) .app .r8-catalog .page-heading > .actions .vg-compact-sort,
 html:not([data-theme=light]) .app .r8-catalog .page-heading > .actions .vg-filter-popover,
 html:not([data-theme=light]) .app .r8-catalog .page-heading > .actions .search,
@@ -4667,7 +4668,7 @@ html:not([data-theme=light]) .app .r8-catalog .page-heading > .actions .vg-filte
 html:not([data-theme=light]) .app .r8-catalog .page-heading > .actions > *:focus-within { border-color: rgba(0,255,255,.55) !important; }
 
 /* ============================================================
-   52 · cockpit — إعادة تصميم شاشة اللابات 17.4.28
+   52 · cockpit — إعادة تصميم شاشة المختبرات 17.4.28
    كحلي عميق · شبكة سيبرانية · لوحة زجاجية واحدة · بطاقات شفافة
    ============================================================ */
 .r8-catalog.cockpit {
@@ -5782,7 +5783,7 @@ body:has(.r8-catalog.cockpit) main { padding-bottom: 0 !important; }
 }
 .r8-catalog.cockpit .lab-grid.ck-cards { position: relative; z-index: 1; }
 
-/* ── 5 · الوضع الفاتح (Day Mode) لشاشة اللابات — كامل ───────── */
+/* ── 5 · الوضع الفاتح (Day Mode) لشاشة المختبرات — كامل ───────── */
 html[data-theme=light] .r8-catalog.cockpit {
   background:
     radial-gradient(800px 400px at 90% -10%, rgba(0,128,128,.08), transparent 62%),

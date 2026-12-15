@@ -409,7 +409,7 @@ export function VisualSectionEditor({
                     )}
                     {b.kind === "Video" && <>
                       <Field label="نسبة المشاهدة المطلوبة للفيديو" hint="من1إلى100%. لا يمكن نشر سؤال إلزامي بعد هذا الحد؛ انقل السؤال أو ارفع النسبة."><input type="number" min={1} max={100} step={1} required disabled={disabled} value={b.requiredWatchPercent??100} onChange={e=>blockEdit(b.id,x=>x.requiredWatchPercent=Number(e.target.value))}/></Field>
-                      {(b.checkpoints||[]).some((cp:any)=>cp.seconds>(b.durationSeconds||0)*(b.requiredWatchPercent??100)/100)&&<p className="error" role="alert">يوجد سؤال بعد نسبة المشاهدة المحددة. يُمنع نشر اللاب قبل نقل السؤال أو رفع النسبة.</p>}
+                      {(b.checkpoints||[]).some((cp:any)=>cp.seconds>(b.durationSeconds||0)*(b.requiredWatchPercent??100)/100)&&<p className="error" role="alert">يوجد سؤال بعد نسبة المشاهدة المحددة. يُمنع نشر المختبر قبل نقل السؤال أو رفع النسبة.</p>}
                       <p className="notice">معاينة وسائط بلا تسجيل مشاهدة. أسئلة الفيديو: {b.checkpoints?.length||0} · المطلوب {b.requiredWatchPercent??100}%. تُضبط الأسئلة من إعدادات العنصر. اختبر التوقف والتحقق الزمني بتشغيل طالب اصطناعي معتمد؛ معاينة المؤلف لا تسجل مشاهدة.</p>
                     </>}
                     <div className="canvas-student-control">

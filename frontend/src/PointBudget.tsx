@@ -67,7 +67,7 @@ function CandidateBudget({section:s,budget:b}:any){
       <BudgetNumbers {...b} />
       <p>
         {over
-          ? "خفّض نقاط العناصر التالية أو ارفع ميزانية القسم والوحدة واللاب. يمكن حفظ المسودة، لكن النشر ممنوع حتى تصحيح التوزيع."
+          ? "خفّض نقاط العناصر التالية أو ارفع ميزانية القسم والوحدة والمختبر. يمكن حفظ المسودة، لكن النشر ممنوع حتى تصحيح التوزيع."
           : b.used < b.allowed
             ? "وزع المتبقي قبل النشر. الحفظ يحفظ المسودة ولا يعني أنها جاهزة للنشر."
             : "توزيع القسم متوازن."}
@@ -87,7 +87,7 @@ export function BudgetOverview({ lab, definition: d, onSelect }: any) {
   const rows: any[] = [
     {
       id: "lab",
-      title: "ميزانية اللاب",
+      title: "ميزانية المختبر",
       allowed: lab.totalPoints,
       used: sum(
         [...d.modules, ...(d.finalTest ? [d.finalTest] : [])],

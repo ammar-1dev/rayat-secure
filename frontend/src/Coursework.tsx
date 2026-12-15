@@ -76,7 +76,7 @@ function PageHeader({ title, children }: any) {
         <h1>
           <ClipboardList /> {title}
         </h1>
-        <p>تكاليف مستقلة عن اللابات والغرف التنافسية والمكتبة.</p>
+        <p>تكاليف مستقلة عن المختبرات والغرف التنافسية والمكتبة.</p>
       </div>
       {children}
     </header>

@@ -30,7 +30,7 @@ export function SkillMatrixPage() {
           </div>
           {(Array.isArray(q.data.skills)?q.data.skills:[]).length === 0 ? <Empty title="لا توجد مهارات بعد" /> : (
             <div className="skill-table" role="table" aria-label="قياسات مهاراتك حسب السجل">
-              <div className="skill-row head" role="row"><span role="columnheader">المهارة</span><span role="columnheader">المستوى</span><span role="columnheader">التقدم</span><span role="columnheader">اللابات</span><span role="columnheader">متوسط الاختبار</span></div>
+              <div className="skill-row head" role="row"><span role="columnheader">المهارة</span><span role="columnheader">المستوى</span><span role="columnheader">التقدم</span><span role="columnheader">المختبرات</span><span role="columnheader">متوسط الاختبار</span></div>
               {q.data.skills.map((s: any) => (
                 <div className="skill-row" role="row" key={s.name}>
                   <span role="cell"><b>{s.name}</b></span>
@@ -84,7 +84,7 @@ export function LearningPathsPage() {
   const q = useData<any>("/skills/recommend");
   return (
     <div className="studio-page">
-      <Heading eyebrow="مسارات التعلّم الذكية" title="الخطوة التالية المناسبة لمستواك" text="يُحدّد المستوى من أدائك الفعلي، وتُفتح اللابات تدريجيًا بعد استيفاء المتطلبات السابقة، مع إظهار المهارة والصورة والمستوى." />
+      <Heading eyebrow="مسارات التعلّم الذكية" title="الخطوة التالية المناسبة لمستواك" text="يُحدّد المستوى من أدائك الفعلي، وتُفتح المختبرات تدريجيًا بعد استيفاء المتطلبات السابقة، مع إظهار المهارة والصورة والمستوى." />
       {q.loading && <Loading />}
       {q.error && <ErrorBox text={q.error} retry={q.reload} />}
       {q.data && (
@@ -188,7 +188,7 @@ export function CertificateVerifyPage() {
             <p>الاسم: <b>{q.data.holder}</b></p>
             <p>المسار: <b>{q.data.pathName}</b></p>
             <p>تاريخ الإصدار: {new Date(q.data.issuedAtUtc).toLocaleDateString("ar")}</p>
-            <p>جهة الإصدار: {q.data.issuer} · عدد اللابات: {q.data.labCount}</p>
+            <p>جهة الإصدار: {q.data.issuer} · عدد المختبرات: {q.data.labCount}</p>
             <div className="studio-chips">{q.data.skills.map((s: string) => <span key={s}>{s}</span>)}</div>
             <small className="mono" dir="ltr">{q.data.number}</small>
           </div>

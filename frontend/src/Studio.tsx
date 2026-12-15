@@ -34,9 +34,9 @@ export function StudioHome() {
       <Heading
         eyebrow="استوديو محتوى RayatSecure"
         title="استوديو المحتوى — أدوات مناسبة لصلاحياتك"
-        text="الأدوات المتاحة لدورك من مكان واحد: اللابات وصورها وأسئلتها، التصنيفات، المكتبة، الإنجازات، الهوية، الحسابات، الحدود، النسخ والتدقيق. اختر ما تريد تعديله."
+        text="الأدوات المتاحة لدورك من مكان واحد: المختبرات وصورها وأسئلتها، التصنيفات، المكتبة، الإنجازات، الهوية، الحسابات، الحدود، النسخ والتدقيق. اختر ما تريد تعديله."
       >
-        {admin ? <Link className="button primary" to="/admin/labs">إدارة اللابات</Link> : <Link className="button primary" to="/rooms">غرفي واختباراتها</Link>}
+        {admin ? <Link className="button primary" to="/admin/labs">إدارة المختبرات</Link> : <Link className="button primary" to="/rooms">غرفي واختباراتها</Link>}
         <Link className="button" to="/roadmap">خارطة التطوير</Link>
       </Heading>
 
@@ -82,8 +82,8 @@ export function StudioHome() {
         <div className="studio-quick">
           {owner && <Link to="/studio/settings">فيديو الترحيب والهوية والإشعارات</Link>}
           {owner && <Link to="/studio/maintenance">وضع الصيانة الآمن</Link>}
-          {admin && <Link to="/studio/quality">فحص جاهزية اللاب قبل النشر</Link>}
-          {admin && <Link to="/studio/versions">إصدارات اللابات واستعادة نسخة</Link>}
+          {admin && <Link to="/studio/quality">فحص جاهزية المختبر قبل النشر</Link>}
+          {admin && <Link to="/studio/versions">إصدارات المختبرات واستعادة نسخة</Link>}
           {admin && <Link to="/studio/editor">المحرّر المتقدم لكل حقول التعريف</Link>}
           <Link to="/analytics">لوحة تحليل الدكتور</Link>
           {owner && <Link to="/ops">مركز عمليات المنصة</Link>}
@@ -102,7 +102,7 @@ function useLabs() {
 function LabSelect({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const q = useLabs();
   return (
-    <Field label="اختر اللاب">
+    <Field label="اختر المختبر">
       {q.error && <ErrorBox text={q.error} retry={q.reload}/>}
       <select disabled={q.loading || !!q.error} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">— اختر لابًا —</option>
@@ -129,7 +129,7 @@ export function LabQualityPage() {
   };
   return (
     <div className="studio-page">
-      <Heading eyebrow="D07" title="فحص جاهزية اللاب قبل النشر" text="تقرير واحد يجمع النقاط، الوقت، بنك الأسئلة، الملفات والصور، التسلسل، المحاولات، الاكتمال، وبيانات الظهور. لا يغيّر أي بيانات." />
+      <Heading eyebrow="D07" title="فحص جاهزية المختبر قبل النشر" text="تقرير واحد يجمع النقاط، الوقت، بنك الأسئلة، الملفات والصور، التسلسل، المحاولات، الاكتمال، وبيانات الظهور. لا يغيّر أي بيانات." />
       <div className="studio-form-row">
         <LabSelect value={id} onChange={setId} />
         <button className="primary" disabled={!id || busy} onClick={check}>{busy ? "جارٍ الفحص…" : "تشغيل الفحص"}</button>
@@ -171,7 +171,7 @@ export function LabVersionsPage() {
   useEffect(() => { load(id); }, [id]);
   return (
     <div className="studio-page">
-      <Heading eyebrow="إصدارات المحتوى" title="نسخ اللاب واستعادة إصدار سابق" text="تُحفظ نسخة تلقائيًا عند كل إنشاء أو حفظ. الاستعادة تتطلب أن تكون المسودة غير منشورة ولا تلمس نتائج الطلاب." />
+      <Heading eyebrow="إصدارات المحتوى" title="نسخ المختبر واستعادة إصدار سابق" text="تُحفظ نسخة تلقائيًا عند كل إنشاء أو حفظ. الاستعادة تتطلب أن تكون المسودة غير منشورة ولا تلمس نتائج الطلاب." />
       <div className="studio-form-row">
         <LabSelect value={id} onChange={setId} />
         <button disabled={!id || busy} onClick={() => run(async () => {
@@ -257,7 +257,7 @@ export function MaintenancePage() {
       }); }}>
         <label className="studio-check"><input type="checkbox" checked={form.enabled} onChange={(e) => set("enabled", e.target.checked)} /> تفعيل وضع الصيانة</label>
         <label className="studio-check"><input type="checkbox" checked={form.blockRegistration} onChange={(e) => set("blockRegistration", e.target.checked)} /> منع تسجيل حسابات جديدة</label>
-        <label className="studio-check"><input type="checkbox" checked={form.blockPublishing} onChange={(e) => set("blockPublishing", e.target.checked)} /> منع نشر وإنشاء اللابات</label>
+        <label className="studio-check"><input type="checkbox" checked={form.blockPublishing} onChange={(e) => set("blockPublishing", e.target.checked)} /> منع نشر وإنشاء المختبرات</label>
         <Field label="الرسالة الظاهرة للمستخدم"><textarea rows={2} maxLength={300} value={form.message} onChange={(e) => set("message", e.target.value)} /></Field>
         <button className="primary" disabled={busy}>{busy ? "جارٍ الحفظ…" : "حفظ الحالة"}</button>
       </form>
@@ -284,12 +284,12 @@ export function StudioJsonEditor() {
   const parsed = useMemo(() => { try { return JSON.parse(text); } catch { return null; } }, [text]);
   return (
     <div className="studio-page">
-      <Heading eyebrow="متقدم" title="المحرّر الكامل لتعريف اللاب" text="عدّل أي حقل في JSON التعريف: الصور، الأسئلة، الخيارات، الأوزان، الوقت، المهارات، المتطلبات، الكتل. يُتحقق من الصحة على الخادم قبل الحفظ." />
+      <Heading eyebrow="متقدم" title="المحرّر الكامل لتعريف المختبر" text="عدّل أي حقل في JSON التعريف: الصور، الأسئلة، الخيارات، الأوزان، الوقت، المهارات، المتطلبات، الكتل. يُتحقق من الصحة على الخادم قبل الحفظ." />
       <div className="studio-form-row"><LabSelect value={id} onChange={setId} /><button disabled={!id} onClick={() => load(id)}>إعادة التحميل</button></div>
       {error && <ErrorBox text={error} />}
       {id && (
         <>
-          <textarea className="studio-json" dir="ltr" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} aria-label="تعريف اللاب JSON" />
+          <textarea className="studio-json" dir="ltr" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} aria-label="تعريف المختبر JSON" />
           <p className={parsed ? "studio-ok" : "studio-error"}>{parsed ? "صيغة JSON صحيحة" : "صيغة JSON غير صحيحة"}</p>
           <button className="primary" disabled={!parsed || busy} onClick={() => run(async () => {
             await api("/manage/labs/" + id, "PUT", {

@@ -32,7 +32,7 @@ export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,o
    <div><strong><bdi>{passPercentage}%</bdi></strong><span>حد الاجتياز</span></div>
    <div><strong><bdi dir="ltr">{attempt.awardedPoints} / {maximumPoints}</bdi></strong><span>النقاط المكتسبة</span></div>
   </div>
-  {attempt.labFinished&&<div className="result-lab-total"><ShieldCheck size={17}/><span>مجموع اللاب</span><strong><bdi dir="ltr">{attempt.runPoints} / {labMaximum}</bdi></strong></div>}
+  {attempt.labFinished&&<div className="result-lab-total"><ShieldCheck size={17}/><span>مجموع المختبر</span><strong><bdi dir="ltr">{attempt.runPoints} / {labMaximum}</bdi></strong></div>}
   {error&&<ErrorBox text={error}/>}
   {review&&<div className="result-review-list" role="region" tabIndex={0} aria-label="مراجعة أسئلة المحاولة">
    {review.questions.map((q:any,i:number)=><article className={'question result-review-question '+(q.correct?'is-correct':'is-incorrect')} key={q.id}>
@@ -44,7 +44,7 @@ export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,o
   {!review&&<p className="result-review-hint"><Info size={15}/>{consumed?'المراجعة مغلقة؛ ملخصك محفوظ.':'المراجعة مرة واحدة؛ بعد مغادرتها يبقى الملخص.'}</p>}
   <div className="result-actions">
    {!review&&!consumed&&<button type="button" className="primary result-review-action" disabled={busy} onClick={openReview}><ClipboardCheck size={17}/>{busy?'جارٍ فتح المراجعة…':'مراجعة إجاباتي'}</button>}
-   <button type="button" className={review||consumed?'primary':'secondary'} disabled={busy} onClick={()=>{setReview(null);onContinue();}}>{attempt.labFinished?'إنهاء اللاب والعودة للرئيسية':'متابعة الوحدة'}<ArrowLeft size={17}/></button>
+   <button type="button" className={review||consumed?'primary':'secondary'} disabled={busy} onClick={()=>{setReview(null);onContinue();}}>{attempt.labFinished?'إنهاء المختبر والعودة للرئيسية':'متابعة الوحدة'}<ArrowLeft size={17}/></button>
   </div>
   <details className="result-details"><summary>تفاصيل النتيجة{attempt.monitoring?.warningCount>0?' والمراقبة':''}</summary><div><p>تظهر إجاباتك وحالتها فقط. الإرشاد متاح عند الخطأ بعد التسليم، دون كشف الحل الصحيح. لا تتاح أسئلة هذه المحاولة المصححة عند العودة؛ الملخص والنقاط يبقيان محفوظين.</p>{attempt.monitoring?.warningCount>0&&<p>وقائع تحتاج مراجعة: {attempt.monitoring.warningCount}. لا تضيف وقتًا ولا تخصم درجات تلقائيًا.</p>}</div></details>
  </section>;

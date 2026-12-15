@@ -477,7 +477,7 @@ html[data-theme="light"] .app .attempt-bar{background:#fff!important}
   box-shadow:0 16px 44px rgba(255,209,106,.16),var(--u-shadow)!important;
 }
 
-/* ── 27) تصحيح الأولوية: زر «استكشف اللاب» داخل .r8-catalog.cockpit ───────── */
+/* ── 27) تصحيح الأولوية: زر «استكشف المختبر» داخل .r8-catalog.cockpit ───────── */
 .app .r8-catalog.cockpit .ck-card .ck-ghost,
 .app .r8-catalog .ck-card .ck-ghost,
 .r8-catalog.cockpit .ck-card .ck-ghost{
