@@ -206,3 +206,56 @@ html[data-theme] .vg-welcome-foot > .primary:hover:not(:disabled) {
 }
 .app .hero .hero-kicker { color: var(--vg-text-muted); }
 .app .hero .hero-kicker span { background: var(--vg-primary); }
+
+/* The catalog's .ck-ghost CTA had a dedicated !important cyan gradient. */
+html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost,
+html[data-theme] .app .r8-catalog .ck-card .ck-ghost,
+html[data-theme] .r8-catalog.cockpit .ck-card .ck-ghost {
+  color: #fff !important;
+  background: var(--vg-primary) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost:hover {
+  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-card .ck-ghost svg,
+html[data-theme] .r8-catalog.cockpit .ck-card .ck-ghost svg { stroke: #fff !important; }
+
+/* Catalog surfaces and selection states now use the official card/border/accent tokens. */
+html[data-theme] .app .r8-catalog.cockpit .lab-card.ck-card {
+  background: var(--vg-bg-card) !important;
+  border: 1px solid var(--vg-border) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .lab-card.ck-card:hover {
+  background: var(--vg-hover) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vg-primary) 20%, transparent), 0 16px 40px -24px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-tabs button.selected,
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on {
+  color: var(--vg-primary) !important;
+  background: color-mix(in srgb, var(--vg-primary) 10%, var(--vg-bg-card)) !important;
+  border-color: color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i {
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vg-primary) 16%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i::after {
+  background: var(--vg-primary) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-diff,
+html[data-theme] .app .r8-catalog.cockpit .ck-chip b {
+  color: var(--vg-primary) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-desc { color: var(--vg-text-muted) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-card-body h3 { color: var(--vg-text) !important; -webkit-text-fill-color: var(--vg-text) !important; }
+html[data-theme] .app .vg-header a[aria-current="page"],
+html[data-theme] .app .vg-header .active {
+  color: var(--vg-primary) !important;
+  background: color-mix(in srgb, var(--vg-primary) 10%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vg-primary) 30%, transparent) inset !important;
+}
