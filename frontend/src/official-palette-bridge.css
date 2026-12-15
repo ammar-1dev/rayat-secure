@@ -259,3 +259,95 @@ html[data-theme] .app .vg-header .active {
   background: color-mix(in srgb, var(--vg-primary) 10%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--vg-primary) 30%, transparent) inset !important;
 }
+
+/* Extend semantic aliases across the rest of the app, not just the home screen. */
+.app,
+.app.dark {
+  --vg-blue: var(--vg-cyan);
+  --vg-violet: var(--vg-primary);
+  --vg-accent-on-pale: var(--vg-primary);
+  --learn-blue: var(--vg-text);
+  --learn-violet: var(--vg-primary);
+  --learn-cyan: var(--vg-cyan);
+  --learn-gold: var(--vg-gold);
+  --learn-rose: var(--vg-danger);
+  --r8-blue: var(--vg-primary);
+  --r8-blue-fill: var(--vg-primary);
+  --r8-selected-text: var(--vg-primary);
+  --control-focus: var(--vg-primary);
+  --chart-a: var(--vg-primary);
+  --chart-b: var(--vg-cyan);
+  --chart-c: var(--vg-text-muted);
+  --chart-d: var(--vg-gold);
+}
+
+/* Catalog: replace the older hand-authored cyan/teal/violet panel palette. */
+html[data-theme] .app .r8-catalog.cockpit {
+  color: var(--vg-text) !important;
+  background: var(--vg-bg) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-shell,
+html[data-theme] .app .r8-catalog.cockpit .ck-rail,
+html[data-theme] .app .r8-catalog.cockpit .ck-board {
+  background: var(--vg-bg-card) !important;
+  border-color: var(--vg-border) !important;
+  color: var(--vg-text) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-hero,
+html[data-theme] .app .r8-catalog.cockpit .ck-filterbar,
+html[data-theme] .app .r8-catalog.cockpit .ck-topbar {
+  background: color-mix(in srgb, var(--vg-bg-card) 88%, transparent) !important;
+  border-color: var(--vg-border) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .lab-card.ck-card {
+  background: var(--vg-bg-card) !important;
+  border-color: var(--vg-border) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .lab-card.ck-card:hover {
+  background: var(--vg-hover) !important;
+  border-color: var(--vg-primary) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-card-body h3,
+html[data-theme] .app .r8-catalog.cockpit .ck-title-row h3 { color: var(--vg-text) !important; -webkit-text-fill-color: var(--vg-text) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-card-body .ck-desc { color: var(--vg-text-muted) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-diff,
+html[data-theme] .app .r8-catalog.cockpit .ck-chip b { color: var(--vg-primary) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-tabs button.selected,
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on {
+  color: var(--vg-primary) !important;
+  background: color-mix(in srgb, var(--vg-primary) 10%, var(--vg-bg-card)) !important;
+  border-color: color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i { border-color: var(--vg-primary) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-radios label.on i::after { background: var(--vg-primary) !important; }
+html[data-theme] .app .r8-catalog.cockpit .ck-pager .ck-pg.on {
+  color: #fff !important;
+  background: var(--vg-primary) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vg-primary) 16%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog.cockpit .ck-search .search:focus-within {
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vg-primary) 14%, transparent) !important;
+}
+html[data-theme] .app .r8-catalog .lab-card .card-start,
+html[data-theme] .app .r8-catalog .lab-body .card-start {
+  background: var(--vg-primary) !important;
+  border-color: var(--vg-primary) !important;
+  color: #fff !important;
+}
+html[data-theme] .app .r8-catalog .lab-card .card-start:hover {
+  background: color-mix(in srgb, var(--vg-primary) 86%, #000) !important;
+  border-color: var(--vg-primary) !important;
+}
+
+/* Shared selected/active controls throughout all screens. */
+html[data-theme] .app .tabs button.selected,
+html[data-theme] .app .filter-chip[aria-pressed="true"],
+html[data-theme] .app [role="tab"][aria-selected="true"] {
+  color: var(--vg-primary) !important;
+  border-color: var(--vg-primary) !important;
+}
+html[data-theme] .app .green,
+html[data-theme] .app .success-text { color: var(--vg-success) !important; }
+html[data-theme] .app :focus-visible { outline-color: var(--vg-primary); }
