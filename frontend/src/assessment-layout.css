@@ -1,82 +1,107 @@
-/* Unified final layout for the active assessment and compact global header. */
+/* Unified final layout for the assessment and compact responsive navigation. */
 
-/* Keep every navigation item visible on phones: brand/actions on row one, nav below. */
+.vg-header-menu { display: contents; }
+#root .app .vg-header > .vg-mobile-nav-trigger { display: none !important; }
+
+/* One-line mobile header: brand + one menu button. All routes and tools live
+   in the accessible, dismissible panel opened by that button. */
 @media (max-width: 800px) {
   .app .vg-header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-areas: "brand" "actions" "nav";
+    position: relative !important;
+    display: flex !important;
     align-items: center !important;
-    gap: 8px 10px !important;
-    min-height: 0 !important;
-    padding: 10px clamp(12px, 4vw, 24px) 8px !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    min-height: 56px !important;
+    padding: 7px clamp(12px, 4vw, 20px) !important;
   }
-  .app .vg-header > .vg-wordmark { grid-area: brand; justify-self: start; width: max-content; max-width: 100%; min-width: 0; gap: 7px; }
-  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 30px; height: 32px; flex: none; }
-  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(16px, 5vw, 21px); }
-  .app .vg-header > .vg-header-actions {
-    grid-area: actions;
-    justify-self: stretch;
-    display: flex !important;
+  .app .vg-header > .vg-wordmark {
+    flex: 0 1 auto;
+    width: max-content;
+    max-width: calc(100% - 54px);
     min-width: 0;
-    gap: 2px !important;
-    justify-content: flex-start;
+    gap: 7px;
   }
-  .app .vg-header .vg-primary-nav {
-    grid-area: nav;
+  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 29px; height: 31px; flex: none; }
+  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(14px, 4.8vw, 19px); }
+  #root .app .vg-header > .vg-mobile-nav-trigger {
+    display: inline-flex !important;
+    flex: 0 0 40px;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 8px !important;
+    border: 1px solid var(--vg-line) !important;
+    border-radius: 11px !important;
+    color: var(--vg-text) !important;
+    background: var(--vg-surface) !important;
+  }
+  .app .vg-header-menu { display: none !important; }
+  .app .vg-header .vg-mega-menu { display: none !important; }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-header-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    inset-inline: 9px;
+    z-index: 140;
     display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(72dvh, 560px);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--vg-line);
+    border-radius: 15px;
+    background: var(--vg-card-bg, var(--vg-surface));
+    box-shadow: 0 18px 45px color-mix(in srgb, #000 30%, transparent);
+  }
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-primary-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none !important;
     width: 100%;
     min-width: 0;
-    flex: none !important;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px !important;
-    padding-top: 4px;
-    border-top: 1px solid color-mix(in srgb, var(--vg-line) 48%, transparent);
+    gap: 6px;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 1px solid var(--vg-line);
   }
-  .app .vg-header .vg-primary-nav > .header-nav-item {
-    flex: 1 1 auto;
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-primary-nav > .header-nav-item {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    justify-content: center;
     min-width: 0 !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 6px clamp(6px, 2vw, 12px) !important;
-    font-size: clamp(11px, 3vw, 13px) !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 8px 7px !important;
+    font-size: 13px !important;
     white-space: normal !important;
   }
-  .app .vg-header .cyber-controls { gap: 0 !important; }
-  .app .vg-header .cyber-controls .header-btn,
-  .app .vg-header .notification-bell,
-  .app .vg-header .vg-menu-trigger,
-  .app .vg-header .r10-guide-launcher {
-    box-sizing: border-box !important;
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 5px !important;
+  html[data-theme] .app .vg-header.mobile-nav-open .vg-header-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding-top: 2px;
   }
-  .app .vg-header .vg-profile { margin-inline: 1px; }
-  .app .vg-header .vg-profile .avatar { width: 32px; height: 32px; }
-  .app .vg-header .vg-menu-trigger > span,
-  .app .vg-header .vg-menu-trigger > svg:last-child { display: none !important; }
+  #root .app .vg-header.mobile-nav-open .vg-header-actions > .vg-menu-trigger { display: none !important; }
+  .app .vg-header .vg-header-search { display: inline-flex !important; }
+  .app .vg-header .vg-header-actions .cyber-controls { display: inline-flex; gap: 3px; }
 }
 
 @media (max-width: 380px) {
-  .app .vg-header { column-gap: 4px !important; }
+  .app .vg-header { gap: 7px !important; }
   .app .vg-header > .vg-wordmark { gap: 4px; }
-  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 24px; height: 27px; }
-  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(14px, 4.5vw, 16px); }
-  .app .vg-header > .vg-header-actions { gap: 0 !important; }
-  .app .vg-header .cyber-controls .header-btn,
-  .app .vg-header .notification-bell,
-  .app .vg-header .vg-menu-trigger,
-  .app .vg-header .r10-guide-launcher { width: 31px !important; min-width: 31px !important; }
-  .app .vg-header .vg-primary-nav > .header-nav-item { font-size: 10.5px !important; }
+  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 25px; height: 27px; }
+  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(13px, 4.3vw, 16px); }
 }
 
-/* All active tabs share the same state, including the Paths dialog trigger.
-   Its former special .active state was styled separately from NavLink's
-   aria-current state, which made that item look like a different color system. */
+/* All active tabs share one state, including the Paths dialog trigger. */
 html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, [aria-current="page"]) {
   color: var(--vg-primary) !important;
   background: color-mix(in srgb, var(--vg-primary) 10%, transparent) !important;

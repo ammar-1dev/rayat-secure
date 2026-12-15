@@ -3,7 +3,7 @@ test('Arabic home, offline local assets, navigation and responsive layout',async
  const external:string[]=[];const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(process.env.CYBERLABS_TEST_URL||'http://127.0.0.1:5080'))external.push(r.url());});
  await page.goto('/');await expect(page.getByRole('heading',{name:'اكتشف اللابات'})).toBeVisible();await expect(page.locator('html')).toHaveAttribute('dir','rtl');await page.waitForLoadState('networkidle');
  await page.screenshot({path:'../docs/test-results/home-desktop.png',fullPage:true});expect(external).toEqual([]);expect(errors).toEqual([]);
- await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'فتح القائمة'}).click();await expect(page.locator('#vg-tools-menu')).toBeVisible();await page.getByRole('button',{name:'إغلاق القائمة'}).click();await page.screenshot({path:'../docs/test-results/home-mobile.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'فتح القائمة'}).click();await expect(page.locator('#vg-mobile-menu')).toBeVisible();await page.getByRole('button',{name:'إغلاق القائمة'}).click();await page.screenshot({path:'../docs/test-results/home-mobile.png',fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
 });
 test('Owner login, lab builder, validation and immutable publication',async({page})=>{

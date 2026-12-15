@@ -9,10 +9,16 @@ const css = readFileSync(join(root, 'assessment-layout.css'), 'utf8');
 const exam = readFileSync(join(root, 'ExamQuestions.tsx'), 'utf8');
 const entry = readFileSync(join(root, 'main.tsx'), 'utf8');
 const player = readFileSync(join(root, 'Player.tsx'), 'utf8');
+const navigation = readFileSync(join(root, 'Navigation.tsx'), 'utf8');
 
-test('mobile navigation stays visible in a second header row without horizontal overflow rules', () => {
-  assert.match(css, /@media \(max-width: 800px\)[\s\S]*?grid-template-areas: "brand" "actions" "nav"/);
-  assert.match(css, /\.app \.vg-header \.vg-primary-nav\s*\{[\s\S]*?display: flex !important/);
+test('mobile header stays on one line and exposes all routes in a toggle-controlled popup', () => {
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*?flex-wrap: nowrap !important/);
+  assert.match(css, /\.app \.vg-header\.mobile-nav-open \.vg-header-menu/);
+  assert.match(css, /\.app \.vg-header\.mobile-nav-open \.vg-primary-nav/);
+  assert.match(navigation, /className="vg-header-menu"/);
+  assert.match(navigation, /className="vg-mobile-nav-trigger/);
+  assert.match(navigation, /aria-controls="vg-mobile-menu"/);
+  assert.match(navigation, /vg-header-actions/);
   assert.match(css, /\.app \.vg-header \.vg-primary-nav > \.header-nav-item:is\(\.active, \[aria-current="page"\]\)/);
 });
 
