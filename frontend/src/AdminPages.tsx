@@ -1,4 +1,5 @@
 import { useAutoTour } from "./tours";
+import { friendlyDeviceName } from "./deviceLabel.mjs";
 import { TOUR_DASHBOARD, TOUR_USERS } from "./tour-data";
 import {AccountEdit} from "./AccountEdit";
 import {academicLabel} from "./Academic";
@@ -135,7 +136,7 @@ export function UsersPage() {
         </select>
       </div>
       <p className="presence-explainer" role="note">
-        تتحدّث حالة الاتصال كل 15 ثانية، وقد تتأخر إزالة المنقطع فجأة حتى 90 ثانية. نعرض نوع المتصفح ومعرّف الجهاز بدل IP؛ قد يكون ما يراه الخادم عنوان الوسيط لا عنوان المستخدم الحقيقي.
+        تتحدّث حالة الاتصال كل 15 ثانية، وقد تتأخر إزالة المنقطع فجأة حتى 90 ثانية. اسم الجهاز تقديري من النظام والمتصفح؛ المتصفح لا يكشف الاسم الشخصي الذي عيّنه صاحبه. نعرض معرّف الجهاز بدل IP لأن عنوان الوسيط قد لا يكون عنوان المستخدم الحقيقي.
       </p>
       {q.loading && !q.data ? (
         <Loading />
@@ -170,7 +171,7 @@ export function UsersPage() {
                           <i aria-hidden="true" />{u.isOnline?'متصل الآن':'غير متصل'}
                         </span>
                         {u.isOnline&&<>
-                          <small className="block" dir="ltr" title={u.browserAgent||'نوع الجهاز غير متاح'}>{u.browserAgent||'نوع المتصفح غير متاح'}</small>
+                          <small className="block account-device-name" title="اسم تقريبي من معلومات المتصفح، وليس اسم الجهاز الذي عيّنه مالكه.">الجهاز · {friendlyDeviceName(u.browserAgent)}</small>
                           <small className="block">معرّف المتصفح · <bdi className="account-device-id" dir="ltr" title={u.browserId||''}>{String(u.browserId||'').slice(0,8)}</bdi></small>
                           <small className="block">آخر نبضة · {u.lastSeenAt?new Date(u.lastSeenAt).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—'}</small>
                         </>}
