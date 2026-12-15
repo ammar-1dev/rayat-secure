@@ -158,7 +158,7 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
   align-items: stretch !important;
   gap: 18px !important;
   width: 100%;
-  height: clamp(340px, calc(100dvh - 404px), 620px) !important;
+  height: clamp(380px, calc(100dvh - 320px), 660px) !important;
   min-height: 0 !important;
   max-height: none !important;
   margin: 10px 0 12px !important;
@@ -220,6 +220,9 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
   border-radius: 14px;
 }
 .app .learner-page.r8-assessment-active .exam-paper > .question > h3 {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   position: static !important;
   color: var(--vg-text) !important;
   font-size: clamp(16px, 1.25vw, 19px) !important;
@@ -229,13 +232,35 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
   background: none !important;
   text-shadow: none !important;
 }
+.app .learner-page.r8-assessment-active .exam-paper > .question > :not(h3) {
+  max-width: 100%;
+  min-width: 0;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question .question-ar,
+.app .learner-page.r8-assessment-active .exam-paper > .question .question-type-note,
+.app .learner-page.r8-assessment-active .exam-paper > .question .split-question-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question .question-image,
+.app .learner-page.r8-assessment-active .exam-paper > .question .option-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
 .app .learner-page.r8-assessment-active .question-options {
+  min-width: 0;
   display: grid !important;
   gap: 10px !important;
   margin-top: 8px !important;
 }
 .app .learner-page.r8-assessment-active .answer-option {
+  box-sizing: border-box;
+  min-width: 0;
   min-height: 52px !important;
+  flex-wrap: wrap;
   padding: 12px 16px !important;
   background: color-mix(in srgb, var(--vg-surface-2) 60%, transparent) !important;
   border: 1px solid var(--vg-line) !important;
@@ -248,6 +273,17 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
   border-color: color-mix(in srgb, var(--vg-primary) 62%, var(--vg-line)) !important;
   background: color-mix(in srgb, var(--vg-primary) 12%, var(--vg-surface)) !important;
   color: var(--vg-text) !important;
+}
+.app .learner-page.r8-assessment-active .answer-option .option-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.app .learner-page.r8-assessment-active .answer-option .option-ar {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.8;
 }
 .app .learner-page.r8-assessment-active .answer-option .option-letter {
   color: var(--vg-primary) !important;
@@ -369,8 +405,18 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
 
 @media (max-width: 520px) {
   .app .learner-page.r8-assessment-active .exam-paper {
-    height: min(620px, calc(100dvh - 360px)) !important;
-    min-height: 340px;
+    height: min(620px, max(260px, calc(100dvh - 360px))) !important;
+    min-height: min(340px, calc(100dvh - 250px));
+  }
+  .app .learner-page.r8-assessment-active .exam-paper > .question {
+    min-height: 0 !important;
+    padding: 14px 12px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-paper > .question .question-options {
+    gap: 8px !important;
+  }
+  .app .learner-page.r8-assessment-active .answer-option {
+    padding: 10px 12px !important;
   }
   .app .learner-page.r8-assessment-active .exam-paper-nav .exam-nav-btn { min-height: 44px; padding-inline: 8px !important; }
   .app .learner-page.r8-assessment-active .exam-nav-actions > * { flex-basis: 100%; }

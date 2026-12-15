@@ -10,6 +10,7 @@ import {ExamQuestions} from "./ExamQuestions";
 import {ReadingEnd} from "./ReadingEnd";
 import {useRetryCountdown} from "./RetryCountdown";
 import {AssessmentGuard,ClipboardGuard} from "./AssessmentGuard";
+import {clearAttemptDraftIfUnchanged,readAttemptDraft,saveAttemptDraft,type AttemptDraft} from './assessmentRecovery';
 import {SessionBannedModal,banReasonOf} from "./SessionBanned";
 import {FinishAction} from "./FinishAction";
 import {AssessmentModeBadge} from "./AssessmentModeToggle";
@@ -99,14 +100,21 @@ export function Player() {
       q.data?.attempts.filter((a: any) => a.sectionId === selected&&[...q.data.definition.modules.flatMap((m:any)=>m.sections),...(q.data.definition.finalTest?[q.data.definition.finalTest]:[])].some((s:any)=>s.id===selected&&s.type==='SectionTest')).at(-1) ||
       null;
     if (lastAttempt.current !== a?.id || a?.submittedAt) {
-      setAnswers(a?.answers || {});
+      const draft = a?.id && !a.submittedAt ? readAttemptDraft(a.id) : null;
+      setAnswers(draft?.answers || a?.answers || {});
       lastAttempt.current = a?.id || "";
     }
     setFlag("");
     setAttempt(a);
   }, [selected, q.data]);
   const retry=useRetryCountdown();
-  useEffect(()=>{if(attempt?.id)setMapOpen(false);setReviewIds(attempt?.reviewQuestionIds||[]);setCurrentQuestionId(attempt?.currentQuestionId||attempt?.questions?.[0]?.id||'')},[attempt?.id]);
+  useEffect(()=>{
+    if(!attempt?.id)return;
+    setMapOpen(false);
+    const draft=readAttemptDraft(attempt.id);
+    setReviewIds(draft?.reviewQuestionIds||attempt.reviewQuestionIds||[]);
+    setCurrentQuestionId(draft?.currentQuestionId||attempt.currentQuestionId||attempt.questions?.[0]?.id||'');
+  },[attempt?.id]);
   const submitting = useRef(false);
   const [answerStatus, setAnswerStatus] = useState("");
   // The single hold notice owns monitoring feedback; do not retain a stale
@@ -129,6 +137,10 @@ export function Player() {
   const persist = () => {
     if (!attempt || attempt.submittedAt || submitting.current || attempt.monitoring?.held) return Promise.resolve();
     const sequence = ++saveSequence.current;
+    const draft:AttemptDraft={answers,reviewQuestionIds:reviewIds,currentQuestionId:currentQuestionId||''};
+    // Keep a tab-scoped recovery copy before starting network I/O. If monitoring
+    // temporarily blocks writes, resuming this same attempt can still restore it.
+    saveAttemptDraft(attempt.id,draft);
     setAnswerStatus("جارٍ حفظ الإجابات…");
     const promise = (saving.current || Promise.resolve())
       .catch(() => {})
@@ -138,6 +150,7 @@ export function Player() {
     saving.current = promise;
     promise
       .then(() => {
+        clearAttemptDraftIfUnchanged(attempt.id,draft);
         if (sequence === saveSequence.current)
           setAnswerStatus("الإجابات محفوظة");
       })
@@ -147,6 +160,10 @@ export function Player() {
       });
     return promise;
   };
+  useEffect(() => {
+    if (!attempt || attempt.submittedAt) return;
+    saveAttemptDraft(attempt.id,{answers,reviewQuestionIds:reviewIds,currentQuestionId:currentQuestionId||''});
+  }, [answers,reviewIds,currentQuestionId,attempt?.id,attempt?.submittedAt]);
   useEffect(() => {
     if (!attempt || attempt.submittedAt) return;
     const t = setTimeout(() => {
@@ -162,6 +179,7 @@ export function Player() {
     const a = await api("/play/attempts/" + attempt.id + "/submit", "POST", {
       answers,
     });
+    clearAttemptDraftIfUnchanged(attempt.id,{answers,reviewQuestionIds:reviewIds,currentQuestionId:currentQuestionId||''});
     setAttempt(a);
     const d=q.data?.definition;const section=[...(d?.modules||[]).flatMap((m:any)=>m.sections),...(d?.finalTest?[d.finalTest]:[])].find((s:any)=>s.id===selected);
     setResult({attempt:a,labMaximum:q.data?.lab.totalPoints,passPercentage:section?.test.passPercentage,maximumPoints:(section?.points||0)-(section?.practice||[]).reduce((n:number,p:any)=>n+p.points,0)});
