@@ -92,3 +92,18 @@ html[data-motion=reduced] .vg-mark-loader>.vg-brand-mark,[data-motion=reduced] .
 .vg-welcome-progress{width:min(280px,52vw);height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 .vg-welcome-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16b8a6,#8fe3d8);transition:width .4s ease}
 .vg-welcome-hint{font-size:12.5px;color:rgba(255,255,255,.72);letter-spacing:.2px}
+
+/* Responsive intro film: preserve the complete landscape frame on portrait phones. */
+html[data-theme] .vg-welcome-fullscreen .vg-welcome-film{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B1120}
+html[data-theme] .vg-welcome-fullscreen .vg-welcome-film video{max-width:100%;display:block;background:#0B1120;object-fit:cover}
+html[data-theme] .vg-welcome-fullscreen .vg-welcome-poster{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;background:#0B1120}
+@media(max-width:768px){
+ html[data-theme] .vg-welcome-fullscreen .vg-welcome-film{width:100vw;height:100dvh;aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B1120}
+ html[data-theme] .vg-welcome-fullscreen .vg-welcome-film video{position:relative;inset:auto;width:100%;height:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;display:block;object-fit:contain;object-position:center;background:#0B1120}
+ html[data-theme] .vg-welcome-fullscreen .vg-welcome-poster{object-fit:contain}
+ .vg-welcome-fullscreen .vg-slide-skip{left:50%;bottom:0;width:auto;max-width:90%;min-width:0;margin:0 auto;padding:0 0 calc(env(safe-area-inset-bottom,24px) + 10px);box-sizing:border-box;transform:translateX(-50%)}
+ .vg-welcome-fullscreen .vg-slide-track{width:min(350px,90vw);max-width:100%;margin-inline:auto}
+ .vg-slide-label{transition:opacity .45s ease}
+ .vg-slide-label.is-hidden{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.vg-slide-label{transition:none}}

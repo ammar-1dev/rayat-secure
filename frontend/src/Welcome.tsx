@@ -32,6 +32,8 @@ function WelcomeScreen({ name, onClose, source }: { name: string; onClose: () =>
   const [failed, setFailed] = useState(false), [blocked, setBlocked] = useState(false);
   const [buffering, setBuffering] = useState(true), [retry, setRetry] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [isMobile,setIsMobile]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 768px)').matches);
+  useEffect(()=>{const query=window.matchMedia('(max-width: 768px)'),update=()=>setIsMobile(query.matches);update();query.addEventListener?.('change',update);return()=>query.removeEventListener?.('change',update)},[]);
   useDialogFocus(panel, onClose);
 
   useEffect(() => {
@@ -99,7 +101,8 @@ function WelcomeScreen({ name, onClose, source }: { name: string; onClose: () =>
       <h1 id="welcome-title" className="sr-only">أهلًا {name.split(' ')[0]} في RayatSecure</h1>
       <p id="welcome-description" className="sr-only">فيديو ترحيبي صامت يعمل تلقائيًا بملء الشاشة حتى نهايته أو التخطي. اسحب المقبض لليسار. بلوحة المفاتيح يمكنك التركيز على المقبض والضغط على Enter أو Space أو End، أو استخدام Escape.</p>
       <div className="vg-welcome-film">
-        {selected && <video key={selected.url + retry} ref={video} src={selected.url} poster={selected.url === "/brand/welcome-kinetic-silent.mp4" ? "/brand/poster-kinetic.jpg" : "/brand/poster-orbit.jpg"} autoPlay muted playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback noplaybackrate" preload="auto" onEnded={onClose} onError={() => { setFailed(true); setBlocked(false); setBuffering(false); }} onPlaying={() => { setBlocked(false); setBuffering(false); }} onWaiting={() => setBuffering(true)} aria-label={selected.title + ' — فيديو صامت بملء الشاشة'}/>}
+        {!selected&&<img className="vg-welcome-poster" src="/intro-poster.jpg" alt="" aria-hidden="true"/>}
+        {selected && <video key={selected.url + retry} ref={video} src={selected.url} poster={selected.url === "/brand/welcome-kinetic-silent.mp4" ? "/brand/poster-kinetic.jpg" : "/intro-poster.jpg"} autoPlay muted playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback noplaybackrate" preload={isMobile ? 'metadata' : 'auto'} onEnded={onClose} onError={() => { setFailed(true); setBlocked(false); setBuffering(false); }} onCanPlay={() => setBuffering(false)} onPlaying={() => { setBlocked(false); setBuffering(false); }} onWaiting={() => setBuffering(true)} aria-label={selected.title + ' — فيديو صامت بملء الشاشة'}/>}
         {(!selected || buffering && !failed && !blocked) && (
           <div className="vg-welcome-loading" role="status" aria-live="polite" aria-label={'تجهيز فيديو الترحيب' + (progress ? ' — ' + progress + '%' : '')}>
             <BrandLoader />
