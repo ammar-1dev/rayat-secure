@@ -183,7 +183,7 @@ html[data-theme=light] .vg-access .vg-mega-menu{--surface:#fff;--soft:#edf6f5;--
 .auth-form .vg-policy-link{color:#386275;font-size:12px}
 
 /* Path Map: animated learning journey */
-.vg-path-loading,.vg-lab-map-loading{min-height:205px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);padding:28px}
+.vg-labs-anchor{scroll-margin-block-start:18px;outline:none}.vg-path-loading,.vg-lab-map-loading{min-height:205px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);padding:28px}
 .vg-path-loading span,.vg-lab-map-loading span{width:11px;height:11px;border-radius:50%;background:#22d3ee;animation:vg-path-load 1s ease-in-out infinite alternate}
 .vg-path-loading span:nth-child(2),.vg-lab-map-loading span:nth-child(2){animation-delay:.18s;background:#f59e0b}.vg-path-loading span:nth-child(3),.vg-lab-map-loading span:nth-child(3){animation-delay:.36s}
 .vg-path-loading b,.vg-lab-map-loading b{flex-basis:100%;text-align:center;font-weight:500}
