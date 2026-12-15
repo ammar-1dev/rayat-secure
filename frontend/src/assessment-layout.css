@@ -123,6 +123,16 @@ html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, 
   color: currentColor !important;
 }
 
+.presence-explainer { margin: 4px 0 14px; padding-inline-start: 10px; border-inline-start: 2px solid var(--vg-cyan); font-size: 12px; }
+.presence-refreshing { display: block; margin: 8px 0; }
+.account-presence { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 130px; }
+.account-presence-state { display: inline-flex; align-items: center; gap: 7px; color: var(--vg-muted); font-size: 12px; font-weight: 600; }
+.account-presence-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--vg-muted); opacity: .6; }
+.account-presence-state.is-online { color: var(--vg-success); }
+.account-presence-state.is-online i { background: var(--vg-success); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--vg-success) 18%, transparent); }
+.account-presence small { max-width: 230px; overflow-wrap: anywhere; font-size: 11px; }
+.account-device-id { direction: ltr; unicode-bidi: isolate; font-family: var(--vg-font-en-mono); }
+
 /* Active assessment: one predictable viewport-derived desktop grid. */
 .app .workspace:has(.learner-page.r8-assessment-active) {
   height: 100dvh;

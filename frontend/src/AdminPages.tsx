@@ -8,7 +8,7 @@ import { AreaChart, SegmentRing, MetricBars } from "./Charts";
 import {LabCreateWizard} from "./LabCreateWizard";
 import {RegistrationSetupNotice} from "./Policy";
 import {AccountCreate} from "./AccountCreate";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Plus,
@@ -63,6 +63,7 @@ export function UsersPage() {
     [search, setSearch] = useState(""),
     [page, setPage] = useState(1),
     [approval, setApproval] = useState(""),
+    [onlineFilter, setOnlineFilter] = useState(""),
     [staff, setStaff] = useState(false),
     [reset, setReset] = useState<any>(null),
     [editing,setEditing]=useState<any>(null),
@@ -72,9 +73,14 @@ export function UsersPage() {
         page +
         "&search=" +
         encodeURIComponent(search) +
-        (approval ? "&approval=" + approval : ""),
+        (approval ? "&approval=" + approval : "") +
+        (onlineFilter ? "&online=" + (onlineFilter === "online") : ""),
     ),
     ident = useData("/users/identity-requests");
+  useEffect(() => {
+    const timer = window.setInterval(q.reload, 15_000);
+    return () => window.clearInterval(timer);
+  }, [q.reload]);
   const update = (id: string, data: any) =>
     run(async () => {
       await api("/users/" + id, "PATCH", data);
@@ -115,30 +121,60 @@ export function UsersPage() {
           <option value="Approved">معتمد</option>
           <option value="Rejected">مرفوض</option>
         </select>
+        <select
+          aria-label="تصفية الحسابات حسب الاتصال"
+          value={onlineFilter}
+          onChange={(e) => {
+            setOnlineFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">كل حالات الاتصال</option>
+          <option value="online">المتصلون الآن</option>
+          <option value="offline">غير المتصلين</option>
+        </select>
       </div>
-      {q.loading ? (
+      <p className="presence-explainer" role="note">
+        تتحدّث حالة الاتصال كل 15 ثانية، وقد تتأخر إزالة المنقطع فجأة حتى 90 ثانية. نعرض نوع المتصفح ومعرّف الجهاز بدل IP؛ قد يكون ما يراه الخادم عنوان الوسيط لا عنوان المستخدم الحقيقي.
+      </p>
+      {q.loading && !q.data ? (
         <Loading />
-      ) : q.error ? (
+      ) : q.error && !q.data ? (
         <ErrorBox text={q.error} retry={q.reload} />
       ) : (
         <>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="الحسابات والموافقات">
+          {q.loading && <small className="presence-refreshing" role="status">جارٍ تحديث حالات الاتصال…</small>}
+          {q.error && <ErrorBox text={'تعذّر تحديث القائمة؛ المعروض آخر بيانات محمّلة. '+q.error} retry={q.reload} />}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="الحسابات والموافقات وحالة الاتصال">
             <table className="vg-users-table">
               <caption className="sr-only">الحسابات والموافقات وإجراءات كل حساب</caption>
               <thead>
                 <tr>
                   <th scope="col">المستخدم</th>
+                  <th scope="col">الاتصال الآن</th>
                   <th scope="col">الرقم الجامعي</th>
                   <th scope="col">الدور / الحالة</th>
                   <th scope="col">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
-                {q.data?.items.map((u: any) => (
+                {q.data?.items.length ? q.data.items.map((u: any) => (
                   <tr key={u.id}>
                     <td data-label="المستخدم">
                       <strong>{u.fullName}</strong>
                       <small className="block">@{u.username}</small>{u.email&&<small className="block account-email" dir="ltr">{u.email}</small>}
+                    </td>
+                    <td data-label="الاتصال الآن">
+                      <div className="account-presence">
+                        <span className={'account-presence-state'+(u.isOnline?' is-online':'')}>
+                          <i aria-hidden="true" />{u.isOnline?'متصل الآن':'غير متصل'}
+                        </span>
+                        {u.isOnline&&<>
+                          <small className="block" dir="ltr" title={u.browserAgent||'نوع الجهاز غير متاح'}>{u.browserAgent||'نوع المتصفح غير متاح'}</small>
+                          <small className="block">معرّف المتصفح · <bdi className="account-device-id" dir="ltr" title={u.browserId||''}>{String(u.browserId||'').slice(0,8)}</bdi></small>
+                          <small className="block">آخر نبضة · {u.lastSeenAt?new Date(u.lastSeenAt).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—'}</small>
+                        </>}
+                      </div>
                     </td>
                     <td data-label="الهوية الأكاديمية">{u.universityId || "—"}{u.role === "Student" && <small className="block">{academicLabel(u.studyProgram,u.academicYear)}</small>}</td>
                     <td data-label="الدور والحالة">
@@ -207,7 +243,7 @@ export function UsersPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                )) : <tr><td colSpan={5} className="presence-empty">{onlineFilter==='online'?'لا يوجد مستخدمون متصلون الآن.':onlineFilter==='offline'?'لا توجد حسابات غير متصلة في هذه الصفحة.':'لا توجد حسابات مطابقة.'}</td></tr>}
               </tbody>
             </table>
           </div>
