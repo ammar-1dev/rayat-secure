@@ -20,4 +20,10 @@ public class LibraryTests {
  [Fact] public void Public_task_never_exposes_link_pool_or_flags(){var s=new Section{Type="Task",TaskMode="LinkPool",TaskVariants=[new(){Url="https://secret-pool.example",FlagHash="DO_NOT_RETURN"}]};var json=Json.Write(PlayEndpoints.PublicSection(s));Assert.DoesNotContain("secret-pool",json);Assert.DoesNotContain("DO_NOT_RETURN",json);Assert.DoesNotContain("taskVariants",json);Assert.Contains("LinkPool",json);}
  [Theory][InlineData("SuperAdmin",true)][InlineData("Admin",true)][InlineData("Doctor",true)][InlineData("Student",false)]
  public void Library_management_roles(string role,bool expected)=>Assert.Equal(expected,LibraryEndpoints.Staff(new User{Role=role}));
+ [Theory][InlineData("SuperAdmin","Admin",true)][InlineData("SuperAdmin","Doctor",true)][InlineData("Admin","Doctor",true)][InlineData("Admin","Admin",false)][InlineData("Doctor","Admin",false)][InlineData("Doctor","Student",false)]
+ public void Library_permissions_can_only_be_delegated_down_the_staff_hierarchy(string grantor,string target,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanGrant(new User{Role=grantor},new User{Role=target}));
+ [Theory][InlineData("SuperAdmin",false,true)][InlineData("Admin",false,false)][InlineData("Admin",true,true)][InlineData("Doctor",false,false)][InlineData("Doctor",true,true)][InlineData("Student",true,false)]
+ public void Library_contribution_requires_an_explicit_staff_grant_except_for_owner(string role,bool granted,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanContribute(new User{Role=role},granted));
+ [Theory][InlineData("SuperAdmin",false,true)][InlineData("Admin",false,false)][InlineData("Admin",true,true)][InlineData("Doctor",false,false)][InlineData("Doctor",true,true)][InlineData("Student",true,false)]
+ public void Direct_category_creation_requires_owner_or_owner_granted_staff_permission(string role,bool granted,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanCreateCategories(new User{Role=role},granted));
 }
