@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { clearAttemptDraftIfUnchanged, readAttemptDraft, saveAttemptDraft } from '../src/assessmentRecovery.js';
+import { clearAttemptDraftIfUnchanged, holdReleaseNeedsReload, readAttemptDraft, saveAttemptDraft } from '../src/assessmentRecovery.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const player = readFileSync(join(root, 'Player.tsx'), 'utf8');
@@ -17,6 +17,13 @@ function memoryStorage() {
     removeItem: key => values.delete(key),
   };
 }
+
+test('a monitor release refreshes question data once, only for the same held attempt', () => {
+  assert.equal(holdReleaseNeedsReload({ id: 'a', held: true }, { id: 'a', held: false }), true);
+  assert.equal(holdReleaseNeedsReload({ id: 'a', held: false }, { id: 'a', held: false }), false);
+  assert.equal(holdReleaseNeedsReload({ id: 'a', held: true }, { id: 'b', held: false }), false);
+  assert.equal(holdReleaseNeedsReload(null, { id: 'a', held: false }), false);
+});
 
 test('drafts keep answers, review markers and current question isolated per attempt', () => {
   const storage = memoryStorage();
@@ -44,8 +51,10 @@ test('player snapshots before network writes, rehydrates the same attempt, and r
   assert.match(player, /saveAttemptDraft\(attempt\.id,draft\)/);
   assert.match(player, /readAttemptDraft\(a\.id\)/);
   assert.match(player, /clearAttemptDraftIfUnchanged\(attempt\.id,draft\)/);
-  assert.match(player, /attempt\.monitoring\?\.held\) return Promise\.resolve\(\)/);
-  assert.match(player, /!attempt\.monitoring\?\.held&&<ExamQuestions/);
+  assert.match(player, /previousHold\.current=current/);
+  assert.match(player, /holdReleaseNeedsReload\(previous,current\)\)q\.reload\(\)/);
+  assert.match(player, /!attempt\.monitoring\?\.held&&attempt\.questions\?\.length>0&&<ExamQuestions/);
+  assert.match(player, /assessment-recovery-state/);
 });
 
 test('question prose, long options and images wrap or fit the scrollable paper; short viewports avoid fixed-height clipping', () => {
@@ -53,4 +62,7 @@ test('question prose, long options and images wrap or fit the scrollable paper; 
   assert.match(css, /\.answer-option \.option-copy \{[\s\S]*?overflow-wrap: anywhere/);
   assert.match(css, /\.question-image,[\s\S]*?max-width: 100%/);
   assert.match(css, /height: min\(620px, max\(260px, calc\(100dvh - 360px\)\)\)/);
+  assert.match(css, /workspace:has\(\.learner-page\.r8-assessment-active\) > main[\s\S]*?overflow: hidden !important/);
+  assert.match(css, /\.learner-page\.r8-assessment-active \.r8-assessment-stage[\s\S]*?grid-template-columns: minmax\(175px, 220px\) minmax\(0, 1fr\)/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?grid-template-rows: auto minmax\(0,1fr\)/);
 });

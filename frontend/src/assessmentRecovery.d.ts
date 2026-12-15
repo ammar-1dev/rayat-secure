@@ -1,3 +1,4 @@
+export function holdReleaseNeedsReload(previous: {id:string;held:boolean}|null, current: {id:string;held:boolean}): boolean;
 export type AttemptDraft = {
   answers: Record<string, string[]>;
   reviewQuestionIds: string[];

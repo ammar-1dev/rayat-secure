@@ -10,7 +10,7 @@ import {ExamQuestions} from "./ExamQuestions";
 import {ReadingEnd} from "./ReadingEnd";
 import {useRetryCountdown} from "./RetryCountdown";
 import {AssessmentGuard,ClipboardGuard} from "./AssessmentGuard";
-import {clearAttemptDraftIfUnchanged,readAttemptDraft,saveAttemptDraft,type AttemptDraft} from './assessmentRecovery';
+import {clearAttemptDraftIfUnchanged,holdReleaseNeedsReload,readAttemptDraft,saveAttemptDraft,type AttemptDraft} from './assessmentRecovery';
 import {SessionBannedModal,banReasonOf} from "./SessionBanned";
 import {FinishAction} from "./FinishAction";
 import {AssessmentModeBadge} from "./AssessmentModeToggle";
@@ -115,6 +115,16 @@ export function Player() {
     setReviewIds(draft?.reviewQuestionIds||attempt.reviewQuestionIds||[]);
     setCurrentQuestionId(draft?.currentQuestionId||attempt.currentQuestionId||attempt.questions?.[0]?.id||'');
   },[attempt?.id]);
+  const previousHold=useRef<{id:string;held:boolean}|null>(null);
+  useEffect(()=>{
+    if(!attempt?.id){previousHold.current=null;return;}
+    const current={id:attempt.id,held:!!attempt.monitoring?.held};
+    const previous=previousHold.current;
+    previousHold.current=current;
+    // An observe response contains monitoring metadata only. Reload the run
+    // after release so the server can return the protected question snapshot.
+    if(holdReleaseNeedsReload(previous,current))q.reload();
+  },[attempt?.id,attempt?.monitoring?.held,q.reload]);
   const submitting = useRef(false);
   const [answerStatus, setAnswerStatus] = useState("");
   // The single hold notice owns monitoring feedback; do not retain a stale
@@ -635,10 +645,11 @@ export function Player() {
                         )}
                         {!attempt.submittedAt && (attempt as any).enforcedExpiry && (()=>{const total=Math.max(1,Math.round((new Date((attempt as any).enforcedExpiry).getTime()-new Date(attempt.startedAt||attempt.serverTime).getTime())/1000));const pct=Math.max(0,Math.min(100,(seconds/total)*100));return <div className="exam-timer-track" aria-hidden="true"><i style={{width:pct.toFixed(2)+'%'}} className={seconds<60?'is-critical':''}/></div>})()}
                       </div>
-                      <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));setLastViolation(monitoring);if(attempt.monitoring?.held&&!monitoring.held)q.reload();}}/>
+                      <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));setLastViolation(monitoring);}}/>
                       <div className="exam-batch-note" hidden={!!attempt.submittedAt||!!attempt.monitoring?.held}>الحفظ تلقائي. راجع إجاباتك ثم سلّم من السؤال الأخير.</div>
                       <ClipboardGuard enabled={!!attempt.monitoring?.blockClipboard&&!attempt.submittedAt} onBlocked={()=>api('/assessment/attempts/'+attempt.id+'/observe','POST',{eventId:crypto.randomUUID(),kind:'Clipboard'}).catch(()=>{})}>
-                      {!attempt.monitoring?.held&&<ExamQuestions attempt={attempt} answers={answers} setAnswers={setAnswers} disabled={!!attempt.submittedAt||!!r.finishedAt||busy} optionsShown={optionsShown} setOptionsShown={setOptionsShown} reviewIds={reviewIds} setReviewIds={setReviewIds} currentId={currentQuestionId} setCurrentId={setCurrentQuestionId} onSubmit={!attempt.submittedAt&&!r.finishedAt?()=>{if(confirm("تأكيد تسليم الإجابات؟"))run(submit,"تم تصحيح المحاولة.")}:undefined}/>}</ClipboardGuard>
+                      {!attempt.monitoring?.held&&attempt.questions?.length>0&&<ExamQuestions attempt={attempt} answers={answers} setAnswers={setAnswers} disabled={!!attempt.submittedAt||!!r.finishedAt||busy} optionsShown={optionsShown} setOptionsShown={setOptionsShown} reviewIds={reviewIds} setReviewIds={setReviewIds} currentId={currentQuestionId} setCurrentId={setCurrentQuestionId} onSubmit={!attempt.submittedAt&&!r.finishedAt?()=>{if(confirm("تأكيد تسليم الإجابات؟"))run(submit,"تم تصحيح المحاولة.")}:undefined}/>}
+                      {!attempt.monitoring?.held&&!attempt.submittedAt&&!(attempt.questions?.length>0)&&<div className="assessment-recovery-state" role="status"><strong>تعذّر تحميل أسئلة المحاولة على هذا المتصفح.</strong><p>لم تُنشأ محاولة جديدة. اطلب من المراقب التحقق من ربط المحاولة بالمتصفح الحالي، ثم حدّث بياناتها.</p><button type="button" className="secondary" onClick={q.reload}>إعادة تحميل المحاولة</button></div>}</ClipboardGuard>
                       {!!attempt.submittedAt && (
                         !coreDone &&
                         !attempt.passed &&

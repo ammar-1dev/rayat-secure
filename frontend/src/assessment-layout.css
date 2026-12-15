@@ -461,3 +461,244 @@ html[data-theme="light"] .exam-hud { color: var(--vg-text) !important; }
 @media (prefers-reduced-motion: reduce) {
   .app .learner-page.r8-assessment-active *, .exam-hud { scroll-behavior: auto; }
 }
+
+/* 17.4.64 — fit the complete active exam into the viewport without page scrolling. */
+.app .workspace:has(.learner-page.r8-assessment-active) {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.app .workspace:has(.learner-page.r8-assessment-active) > .vg-header {
+  flex: 0 0 auto;
+}
+.app .workspace:has(.learner-page.r8-assessment-active) > footer { display: none !important; }
+.app .workspace:has(.learner-page.r8-assessment-active) > main {
+  box-sizing: border-box;
+  flex: 1 1 0 !important;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  height: 0;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 6px 12px 48px !important;
+  scrollbar-gutter: auto;
+}
+.app .workspace:has(.learner-page.r8-assessment-active) .learner-page.r8-assessment-active {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.app .learner-page.r8-assessment-active > .lx-head {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 5px 12px !important;
+  margin: 0 !important;
+  border-radius: 11px;
+  gap: 8px;
+}
+.app .learner-page.r8-assessment-active > .lx-head .lx-back { width: 32px; height: 32px; }
+.app .learner-page.r8-assessment-active > .lx-head .lx-head-side { gap: 8px; }
+.app .learner-page.r8-assessment-active > .lx-head .lx-head-progress { gap: 6px; }
+.app .learner-page.r8-assessment-active > .lx-head .lx-head-progress > span { font-size: 10px; }
+.app .learner-page.r8-assessment-active > .lx-head .lx-head-bar { width: clamp(54px, 9vw, 120px); height: 4px; }
+.app .learner-page.r8-assessment-active > .lx-head .lx-points { font-size: 10px; }
+.app .learner-page.r8-assessment-active > .lx-fabs,
+.app .learner-page.r8-assessment-active > .lx-rail { display: none !important; }
+.app .learner-page.r8-assessment-active > .lx-layout {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  height: 0;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.app .learner-page.r8-assessment-active .learner-document {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  gap: 4px;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  overflow: hidden !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: 12px;
+}
+.app .learner-page.r8-assessment-active .lesson-section-heading {
+  flex: 0 0 auto;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 2px 5px !important;
+  margin: 0 !important;
+}
+.app .learner-page.r8-assessment-active .lesson-section-heading .eyebrow { margin: 0 0 2px !important; font-size: 9px; }
+.app .learner-page.r8-assessment-active .lesson-section-heading h2 {
+  margin: 0 !important;
+  font-size: clamp(15px, 1.45vw, 20px) !important;
+  line-height: 1.35 !important;
+  text-shadow: none !important;
+}
+.app .learner-page.r8-assessment-active .lesson-section-heading .badge { padding: 3px 8px !important; font-size: 10px !important; }
+.app .learner-page.r8-assessment-active .exam-instructions { flex: 0 0 auto; margin: 0 !important; padding: 0 !important; }
+.app .learner-page.r8-assessment-active .exam-instructions > summary { min-height: 22px !important; padding: 2px 0 !important; font-size: 10px !important; }
+.app .learner-page.r8-assessment-active .exam-instructions-body { max-height: 35dvh !important; }
+.app .learner-page.r8-assessment-active .exam-instructions:not([open]) + .r10-section-intro,
+.app .learner-page.r8-assessment-active .r10-section-intro,
+.app .learner-page.r8-assessment-active .continuous-lesson,
+.app .learner-page.r8-assessment-active .lx-next { display: none !important; }
+.app .learner-page.r8-assessment-active .attempt-bar {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 4px 9px !important;
+  margin: 0 !important;
+  gap: 8px !important;
+  border-radius: 9px !important;
+}
+.app .learner-page.r8-assessment-active .attempt-bar-no { font-size: 12px !important; }
+.app .learner-page.r8-assessment-active .attempt-bar .exam-timer { padding: 3px 8px; font-size: 10px; }
+.app .learner-page.r8-assessment-active .exam-timer-track { height: 3px; }
+.app .learner-page.r8-assessment-active .exam-batch-note { display: none !important; }
+.app .learner-page.r8-assessment-active .learner-document > div:has(> .r8-assessment-stage) {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.app .learner-page.r8-assessment-active .r8-assessment-stage {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  grid-template-columns: minmax(175px, 220px) minmax(0, 1fr) !important;
+  gap: 9px !important;
+  margin: 0 !important;
+}
+.app .learner-page.r8-assessment-active .exam-map-toggle { display: none !important; }
+.app .learner-page.r8-assessment-active .exam-question-map nav { display: flex !important; }
+.app .learner-page.r8-assessment-active .exam-question-map {
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 10px !important;
+  border-radius: 10px;
+}
+.app .learner-page.r8-assessment-active .exam-paper {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
+  padding: 8px 10px !important;
+  border-radius: 10px;
+}
+.app .learner-page.r8-assessment-active .exam-paper-head { gap: 5px !important; font-size: 11px; }
+.app .learner-page.r8-assessment-active .exam-paper-head button { min-height: 30px; padding: 3px 8px !important; font-size: 10px; }
+.app .learner-page.r8-assessment-active .exam-paper > .question {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  gap: 5px !important;
+  padding: 8px 10px !important;
+  overflow: auto !important;
+  scrollbar-width: thin;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question > h3 {
+  font-size: clamp(14px, 1.15vw, 17px) !important;
+  line-height: 1.55 !important;
+  margin: 0 0 2px !important;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question .question-ar,
+.app .learner-page.r8-assessment-active .exam-paper > .question .question-type-note { margin: 0; font-size: 12px; line-height: 1.55; }
+.app .learner-page.r8-assessment-active .question-type-chip { margin: 0; padding: 2px 7px; font-size: 9px; }
+.app .learner-page.r8-assessment-active .question-options { gap: 6px !important; margin-top: 2px !important; }
+.app .learner-page.r8-assessment-active .answer-option { min-height: 38px !important; padding: 6px 9px !important; gap: 7px; }
+.app .learner-page.r8-assessment-active .answer-option .option-copy { flex-basis: 140px; font-size: 12px; line-height: 1.5; }
+.app .learner-page.r8-assessment-active .answer-option .option-letter { width: 26px; height: 26px; min-width: 26px; }
+.app .learner-page.r8-assessment-active .exam-paper-nav {
+  flex: 0 0 auto !important;
+  grid-template-columns: minmax(0,1fr) minmax(100px,.8fr) minmax(0,1fr) !important;
+  gap: 5px !important;
+  padding-top: 5px !important;
+}
+.app .learner-page.r8-assessment-active .exam-nav-progress-label { display: none; }
+.app .learner-page.r8-assessment-active .exam-nav-progress-track { height: 3px; }
+.app .learner-page.r8-assessment-active .exam-paper-nav .exam-nav-btn { min-height: 32px; padding: 3px 6px !important; font-size: 10px !important; }
+.app .learner-page.r8-assessment-active .exam-submit-ghost { min-height: 32px; padding: 3px 7px; font-size: 10px; }
+.app .learner-page.r8-assessment-active .exam-hud { min-height: 34px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom, 0px)) !important; gap: 6px; font-size: 9px; }
+.app .learner-page.r8-assessment-active .exam-hud .exam-hud-chip { font-size: 9px; }
+.app .learner-page.r8-assessment-active .exam-hud .exam-hud-sep { display: none; }
+.app .learner-page.r8-assessment-active .assessment-recovery-state {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed var(--vg-line);
+  border-radius: 12px;
+}
+.app .learner-page.r8-assessment-active .assessment-recovery-state p { max-width: 52ch; margin: 0; font-size: 12px; }
+
+@media (max-width: 720px) {
+  .app .workspace:has(.learner-page.r8-assessment-active) > main { padding-inline: 7px !important; }
+  .app .learner-page.r8-assessment-active > .lx-head { min-height: 40px; padding-inline: 8px !important; }
+  .app .learner-page.r8-assessment-active > .lx-head .lx-head-progress > span,
+  .app .learner-page.r8-assessment-active > .lx-head .lx-points { display: none; }
+  .app .learner-page.r8-assessment-active .learner-document { padding: 6px !important; }
+  .app .learner-page.r8-assessment-active .r8-assessment-stage {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto minmax(0,1fr) !important;
+    gap: 5px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map {
+    order: 0;
+    display: flex;
+    min-height: 32px !important;
+    padding: 3px 7px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-map-toggle {
+    display: flex !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    padding: 2px 7px !important;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map > header,
+  .app .learner-page.r8-assessment-active .exam-question-map .exam-map-timer,
+  .app .learner-page.r8-assessment-active .exam-question-map .question-map-progress { display: none !important; }
+  .app .learner-page.r8-assessment-active .exam-question-map nav { display: none !important; }
+  .app .learner-page.r8-assessment-active .exam-question-map.is-open nav {
+    display: flex !important;
+    max-height: 76px !important;
+    margin-block: 4px 0;
+    overflow: auto !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map.is-open { flex-wrap: wrap; }
+  .app .learner-page.r8-assessment-active .exam-question-map nav button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; font-size: 10px; }
+  .app .learner-page.r8-assessment-active .exam-paper { padding: 6px !important; }
+  .app .learner-page.r8-assessment-active .exam-paper > .question { padding: 6px 7px !important; }
+  .app .learner-page.r8-assessment-active .exam-paper-nav { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+  .app .learner-page.r8-assessment-active .exam-paper-nav .exam-nav-btn { min-height: 30px; font-size: 9px !important; }
+  .app .learner-page.r8-assessment-active .exam-nav-progress { grid-column: 1 / -1; grid-row: 1; }
+  .app .learner-page.r8-assessment-active .exam-paper-nav > .exam-nav-btn { grid-column: 1; grid-row: 2; }
+  .app .learner-page.r8-assessment-active .exam-nav-actions { display: contents; }
+  .app .learner-page.r8-assessment-active .exam-nav-actions .question-next { grid-column: 2; grid-row: 2; }
+  .app .learner-page.r8-assessment-active .exam-nav-actions .exam-submit-ghost { grid-column: 3; grid-row: 2; }
+}
+
+@media (max-height: 620px) {
+  .app .learner-page.r8-assessment-active > .lx-head { min-height: 34px; padding-block: 2px !important; }
+  .app .learner-page.r8-assessment-active .lesson-section-heading { padding-bottom: 2px !important; }
+  .app .learner-page.r8-assessment-active .exam-instructions { display: none !important; }
+  .app .learner-page.r8-assessment-active .exam-paper-head { min-height: 26px; }
+  .app .learner-page.r8-assessment-active .exam-paper-nav { gap: 2px !important; padding-top: 2px !important; }
+}
