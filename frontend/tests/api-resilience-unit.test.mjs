@@ -7,12 +7,15 @@ import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 // Compile the actual browser modules unchanged except the emitted module suffix.
 const temp=mkdtempSync(join(tmpdir(),'rayat-api-tests-'));
+// AbortSignal.timeout() uses an unref'ed timer in Node. Keep the test worker alive
+// while verifying timeout-driven promises, including after response headers arrive.
+const timeoutTestKeepAlive=setInterval(()=>{},1000);
 for(const file of ['waiting','retryBudget','api']){const source=readFileSync(new URL('../src/'+file+'.ts',import.meta.url),'utf8');writeFileSync(join(temp,file+'.mjs'),ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace("from './waiting'","from './waiting.mjs'").replace('from "./waiting"','from "./waiting.mjs"').replace("from './retryBudget'","from './retryBudget.mjs'").replace('from "./retryBudget"','from "./retryBudget.mjs"'));}
 globalThis.sessionStorage={getItem:()=>null,setItem:()=>{}};
 globalThis.HTMLElement=class{};globalThis.document={activeElement:null};globalThis.window=new EventTarget();
 const {api,request,uploadAsset,ApiError,tabToken}=await import(pathToFileURL(join(temp,'api.mjs')).href);
 const {withWaiting,waitingStore}=await import(pathToFileURL(join(temp,'waiting.mjs')).href);
-after(()=>rmSync(temp,{recursive:true,force:true}));
+after(()=>{clearInterval(timeoutTestKeepAlive);rmSync(temp,{recursive:true,force:true});});
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function hangingBody(signal){return new Response(new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode('{"partial":'));const abort=()=>controller.error(signal.reason);if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});}}),{headers:{'content-type':'application/json'}});}
 test('tab token is random 64-hex and no credential storage is needed',()=>assert.match(tabToken,/^[a-f0-9]{64}$/));

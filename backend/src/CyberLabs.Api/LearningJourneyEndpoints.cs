@@ -18,6 +18,11 @@ public static class LearningJourneyEndpoints{
    var u=await c.Actor(db);Security.Student(u);var e=await db.Enrollments.AsNoTracking().SingleOrDefaultAsync(e=>e.StudentId==u.Id&&e.LabId==id);var r=await db.Runs.AsNoTracking().SingleOrDefaultAsync(r=>r.StudentId==u.Id&&r.LabId==id&&r.RoomId==null);
    return new{enrolled=e!=null||r!=null,enrolledAt=e?.EnrolledAt,runId=r?.Id,finishedAt=r?.FinishedAt};
   });
+  // Lightweight student-only response for the lab overview: do not preload exam questions or lesson media.
+  g.MapGet("/runs/{id:guid}/overview-progress",async(Guid id,AppDb db,HttpContext c)=>{
+   var u=await c.Actor(db);Security.Student(u);var r=await db.Runs.AsNoTracking().SingleOrDefaultAsync(r=>r.Id==id&&r.StudentId==u.Id)??throw new DomainError("NOT_FOUND","التشغيل غير موجود.",404);
+   return new{runId=r.Id,r.FinishedAt,progress=Json.Read<Dictionary<Guid,decimal>>(r.Progress)};
+  });
   g.MapPost("/labs/{id:guid}/enroll",async(Guid id,AppDb db,HttpContext c)=>{
    var u=await c.Actor(db);Security.Student(u);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);await db.Lock(id);var l=await CatalogEndpoints.Find(db,id);Rules.Require(l.Published&&l.RoomId==null,"اللاب غير متاح للتسجيل.","LAB_UNAVAILABLE",409);
    var r=await db.Runs.SingleOrDefaultAsync(r=>r.StudentId==u.Id&&r.LabId==id&&r.RoomId==null);Rules.Require(r?.FinishedAt==null,"انتهى هذا اللاب ولا يحتاج تسجيلًا جديدًا.","RUN_FINISHED",409);

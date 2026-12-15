@@ -27,6 +27,19 @@ export function completedBlockCount(blocks: any[], items: any[]): number {
   return new Set(items.filter(i => ids.has(i.itemId)).map(i => i.itemId)).size;
 }
 
+/** A curriculum module is complete only when the server has completed every section in it. */
+export function moduleCompletionStatus(module: any, progress: Record<string, unknown> = {}): boolean {
+  const sections = Array.isArray(module?.sections) ? module.sections : [];
+  return sections.length > 0 && sections.every((section: any) =>
+    typeof section?.id === 'string' && Object.prototype.hasOwnProperty.call(progress, section.id),
+  );
+}
+
+/** Return the first incomplete module index, or -1 when every module is complete/there is none. */
+export function firstIncompleteModuleIndex(states: boolean[]): number {
+  return states.findIndex(state => !state);
+}
+
 /** Resume an unsubmitted attempt first, otherwise the first server-unfinished section. No writes or clock renewal. */
 export function initialSectionId(sections:any[],attempts:any[]=[],progress:Record<string,unknown>={}):string {
  const ids=new Set(sections.map(s=>s.id));
