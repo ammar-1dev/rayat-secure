@@ -101,9 +101,20 @@
   .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(13px, 4.3vw, 16px); }
 }
 
-/* All active tabs share one state, including the Paths dialog trigger. */
+/* Keep every primary-nav label on the same muted tone as the Paths trigger.
+   Legacy global anchor/accent rules must not turn links amber while buttons stay muted. */
+html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item,
+html[data-theme] .vg-header .vg-primary-nav > .header-nav-item,
+html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:hover:not(.active):not([aria-current="page"]) {
+  color: var(--vg-muted) !important;
+}
+html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item svg {
+  color: currentColor !important;
+}
+
+/* Active tabs keep their frame, but their text stays the same color as the rest. */
 html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, [aria-current="page"]) {
-  color: var(--vg-primary) !important;
+  color: var(--vg-muted) !important;
   background: color-mix(in srgb, var(--vg-primary) 10%, transparent) !important;
   border-color: color-mix(in srgb, var(--vg-primary) 22%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--vg-primary) 18%, transparent) inset !important;
