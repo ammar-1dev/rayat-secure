@@ -412,7 +412,9 @@ html:not([data-theme="light"]):not(.light-theme) {
   --vg-hover: #21262D;
   /* الهوية */
   --vg-primary: #10B981;          /* Emerald CTA */
+  --vg-on-primary: #0D1117;       /* AA-contrast text on emerald */
   --vg-cyan: #22D3EE;             /* HUD / tech only */
+  --vg-cyan-contrast: #22D3EE;
   --vg-text: #E6EDF3;
   --vg-text-muted: #8B949E;
   --vg-muted: #8B949E;
@@ -449,7 +451,9 @@ body.light-theme {
   --vg-soft: #EDF2F7;
   --vg-hover: #E3ECF5;
   --vg-primary: #0E9F6E;
+  --vg-on-primary: #0D1117;
   --vg-cyan: #0891B2;
+  --vg-cyan-contrast: #0E7490;
   --vg-text: #0D1117;
   --vg-text-muted: #475569;       /* Audit #14 */
   --vg-muted: #475569;            /* Audit #14 */

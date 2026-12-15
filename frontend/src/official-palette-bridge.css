@@ -351,3 +351,61 @@ html[data-theme] .app [role="tab"][aria-selected="true"] {
 html[data-theme] .app .green,
 html[data-theme] .app .success-text { color: var(--vg-success) !important; }
 html[data-theme] .app :focus-visible { outline-color: var(--vg-primary); }
+
+/* Audit: login and header actions must use emerald with AA text contrast. */
+html[data-theme] .app .auth-form .login-submit,
+html[data-theme] .auth-form .login-submit {
+  color: var(--vg-on-primary, #0D1117) !important;
+  background: var(--vg-primary) !important;
+  background-image: none !important;
+  border: 1px solid var(--vg-primary) !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 15px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
+}
+html[data-theme] .app .auth-form .login-submit:hover:not(:disabled),
+html[data-theme] .auth-form .login-submit:hover:not(:disabled) {
+  color: var(--vg-on-primary, #0D1117) !important;
+  background: color-mix(in srgb, var(--vg-primary) 88%, #000) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
+}
+html[data-theme] .app .vg-header .vg-header-login,
+html[data-theme] .vg-header .vg-header-login {
+  color: var(--vg-on-primary, #0D1117) !important;
+  background: var(--vg-primary) !important;
+  background-image: none !important;
+  border: 1px solid var(--vg-primary) !important;
+  box-shadow: 0 0 15px color-mix(in srgb, var(--vg-primary) 30%, transparent) !important;
+}
+html[data-theme] .app .vg-header .vg-header-login:hover,
+html[data-theme] .vg-header .vg-header-login:hover {
+  color: var(--vg-on-primary, #0D1117) !important;
+  background: color-mix(in srgb, var(--vg-primary) 88%, #000) !important;
+  border-color: var(--vg-primary) !important;
+}
+
+/* Login page heading: primary highlight is emerald in both themes. */
+html[data-theme] .app .formal-auth-art h1 em,
+html[data-theme] .formal-auth-art h1 em {
+  color: var(--vg-primary) !important;
+  -webkit-text-fill-color: var(--vg-primary) !important;
+}
+
+/* Cyan is reserved for technical HUD readouts, topology, and 01/02/03 indices. */
+html[data-theme] .cl-tag.cl-tag-soft,
+html[data-theme] .cl-tag.cl-tag-live,
+html[data-theme] .cl-tag b,
+html[data-theme] .clk-core b,
+html[data-theme] .clk-core small,
+html[data-theme] .clk-meta b,
+html[data-theme] .topo-head b,
+html[data-theme] .vg-feature-index,
+html[data-theme] .cl-trust > span > i {
+  color: var(--vg-cyan-contrast, var(--vg-cyan)) !important;
+}
+html[data-theme] .cl .topo-edge,
+html[data-theme] .cl .topo-node circle:not(.topo-pulse),
+html[data-theme] .cl .topo-pulse {
+  stroke: var(--vg-cyan) !important;
+}
+html[data-theme] .cl .topo-packet { fill: var(--vg-cyan) !important; }
