@@ -693,3 +693,66 @@ html[data-theme] .app .formal-register-layout > .formal-register-form > form.pan
     padding: 24px clamp(18px, 5vw, 30px) 22px !important;
   }
 }
+
+/* Match the registration card's outer frame to the login card in both themes. */
+html[data-theme] .app .formal-register-layout > .formal-register-form {
+  position: relative !important;
+  background: var(--vg-bg-card) !important;
+  border: 1px solid color-mix(in srgb, var(--vg-cyan) 42%, var(--vg-border)) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--vg-cyan) 6%, transparent),
+    0 0 32px -16px color-mix(in srgb, var(--vg-cyan) 22%, transparent),
+    0 20px 44px -18px rgba(0,0,0,.32) !important;
+  overflow: hidden !important;
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner {
+  position: absolute !important;
+  display: block !important;
+  height: 2px !important;
+  border-radius: 2px !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-tr {
+  width: 110px !important;
+  left: 82.7% !important;
+  right: auto !important;
+  top: -1px !important;
+  bottom: auto !important;
+  transform: rotate(45deg) !important;
+  transform-origin: 0 50% !important;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--vg-cyan) 0%, transparent) 0%,
+    color-mix(in srgb, var(--vg-cyan) 22%, transparent) 18%,
+    color-mix(in srgb, var(--vg-cyan) 58%, transparent) 54%,
+    color-mix(in srgb, var(--vg-cyan) 92%, transparent) 100%) !important;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--vg-cyan) 30%, transparent) !important;
+}
+html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-bl {
+  width: 88px !important;
+  left: -1px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 53px !important;
+  transform: rotate(27deg) !important;
+  transform-origin: 0 50% !important;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--vg-cyan) 92%, transparent) 0%,
+    color-mix(in srgb, var(--vg-cyan) 58%, transparent) 48%,
+    color-mix(in srgb, var(--vg-cyan) 22%, transparent) 82%,
+    color-mix(in srgb, var(--vg-cyan) 0%, transparent) 100%) !important;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--vg-cyan) 28%, transparent) !important;
+}
+/* Keep the inner form itself frameless; only the outer card owns the border. */
+html[data-theme] .app .formal-register-layout > .formal-register-form > form.panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+@media (max-width: 640px) {
+  html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-tr { width: 82px !important; }
+  html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-bl { width: 70px !important; }
+}
