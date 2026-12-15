@@ -28,20 +28,20 @@ export function TopNavigation({links}:{links:NavigationLink[]}) {
     <header className="vg-header" data-tour="nav">
       <Link className="vg-wordmark" to="/" aria-label={branding.platformName+" — الرئيسية"}><BrandMark/><span className="vg-wordmark-text"><b className="w-light">Rayat</b><b className="w-bold">Secure</b></span></Link>
       <nav className="vg-primary-nav" aria-label="التنقّل الرئيسي" data-tour="nav-links">
-        <NavLink to={user?workspace:'/'} end>الرئيسية</NavLink>
-        {user&&<NavLink to="/" end>المختبرات</NavLink>}
-        <button className={paths||location.pathname==='/paths'?'active':''} onClick={()=>setPaths(true)} aria-haspopup="dialog" aria-expanded={paths}>المسارات</button>
-        <NavLink to="/library">المكتبة</NavLink>
-        {user&&<NavLink to="/rooms">الغرف</NavLink>}
-        {["Doctor","Admin","SuperAdmin"].includes(user?.role||'')&&<NavLink to="/student-groups"><UsersRound size={15}/>المجموعات</NavLink>}
-        {['Doctor','Student'].includes(user?.role||'')&&<NavLink to="/assignments">التعلّم الجامعي</NavLink>}
+        <NavLink className="header-nav-item" to={user?workspace:'/'} end>الرئيسية</NavLink>
+        {user&&<NavLink className="header-nav-item" to="/" end>المختبرات</NavLink>}
+        <button className={`header-nav-item${paths||location.pathname==='/paths'?' active':''}`} onClick={()=>setPaths(true)} aria-haspopup="dialog" aria-expanded={paths}>المسارات</button>
+        <NavLink className="header-nav-item" to="/library">المكتبة</NavLink>
+        {user&&<NavLink className="header-nav-item" to="/rooms">الغرف</NavLink>}
+        {["Doctor","Admin","SuperAdmin"].includes(user?.role||'')&&<NavLink className="header-nav-item" to="/student-groups"><UsersRound size={15}/>المجموعات</NavLink>}
+        {['Doctor','Student'].includes(user?.role||'')&&<NavLink className="header-nav-item" to="/assignments">التعلّم الجامعي</NavLink>}
       </nav>
       <div className="vg-header-actions">
-        <Link className="icon vg-header-search" to="/?focus=search#catalog" aria-label="البحث عن مختبر" title="البحث عن مختبر"><Search size={17}/></Link>
+        <Link className="icon header-btn vg-header-search" to="/?focus=search#catalog" aria-label="البحث عن مختبر" title="البحث عن مختبر"><Search size={17}/></Link>
         {user?.role==='Student'&&user.approval==='Approved'&&<button type="button" className="icon r10-guide-launcher" aria-label="دليل المنصة" title="دليل المنصة المصوّر" onClick={()=>guide.openHelp().catch(e=>toast(e.message,true))}><BookOpen size={18}/></button>}
         {user&&branding.notificationsEnabled&&<NotificationBell/>}<CyberControls/>
-        {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><span className="avatar">{user.avatarAssetId?<img src={'/api/assets/'+user.avatarAssetId+'/content'} alt=""/>:user.fullName?.slice(0,1)}</span></Link>:<Link to="/login" className="button primary small vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
-        <button ref={trigger} className={'vg-menu-trigger icon '+(open?'selected':'')} aria-label={open?'إغلاق القائمة':'فتح القائمة'} aria-expanded={open} aria-controls="vg-tools-menu" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}<span>المزيد</span><ChevronDown size={12}/></button>
+        {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><span className="avatar">{user.avatarAssetId?<img src={'/api/assets/'+user.avatarAssetId+'/content'} alt=""/>:user.fullName?.slice(0,1)}</span></Link>:<Link to="/login" className="button primary small header-btn vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
+        <button ref={trigger} className={'vg-menu-trigger icon header-btn '+(open?'selected':'')} aria-label={open?'إغلاق القائمة':'فتح القائمة'} aria-expanded={open} aria-controls="vg-tools-menu" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}<span>المزيد</span><ChevronDown size={12}/></button>
       </div>
       {open&&<div ref={menu} id="vg-tools-menu" className="vg-mega-menu"><ShapeBackdrop kind="shell"/><div className="vg-menu-intro"><span className="eyebrow">مساحتك، في مكان واحد</span><h2>{user?label(user.role):'اكتشف RayatSecure'}</h2><p>من المعرفة إلى الممارسة، كل خطوة واضحة.</p>{user?<Link to={workspace} className="button secondary small"><LayoutDashboard size={16}/> لوحة حسابي</Link>:<Link to="/register" className="button primary small"><GraduationCap size={16}/> انضم إلى المنصة</Link>}</div><nav aria-label="جميع الأدوات" className="vg-menu-links">{extra.map(([to,text,Icon])=><NavLink key={to} to={to} end onClick={()=>setOpen(false)}><Icon size={17}/><span>{text}</span><ArrowLeft size={12}/></NavLink>)}<button onClick={()=>{setOpen(false);setPaths(true)}}><GraduationCap size={17}/><span>استكشاف دوائر المسارات</span><ArrowLeft size={12}/></button>{!user&&<><Link to="/paths">كل المسارات</Link><Link to="/library">مكتبة الموارد</Link><Link to="/policy">الشروط والخصوصية</Link></>}</nav>{user&&<div className="vg-menu-account"><span>{user.fullName}<small>{label(user.role)}</small></span><Link to="/account/sessions" className="button secondary small">جلسات حسابي</Link><button className="secondary small" onClick={()=>logout().finally(()=>navigate('/'))}><LogOut size={15}/> تسجيل الخروج</button></div>}</div>}
     </header>

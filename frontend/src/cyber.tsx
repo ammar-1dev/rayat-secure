@@ -113,12 +113,12 @@ export function CyberControls() {
   const { theme, motion, toggleTheme, toggleMotion, t } = useCyber();
   return (
     <div className="cyber-controls" role="group" aria-label={t("إعدادات العرض", "Display settings")}>
-      <button type="button" onClick={toggleTheme}
+      <button className="header-btn" type="button" onClick={toggleTheme}
         title={t("تبديل المظهر", "Toggle theme")} aria-label={t("تبديل المظهر", "Toggle theme")}
         aria-pressed={theme === "light"}>
         {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
       </button>
-      <button type="button" onClick={toggleMotion}
+      <button className="header-btn" type="button" onClick={toggleMotion}
         title="تقليل المؤثرات الزخرفية؛ يستمر الترحيب ومؤشر الانتظار" aria-label={t("تقليل الحركة", "Reduce motion")}
         aria-pressed={motion === "reduced"}>
         {motion === "reduced" ? <Activity size={15} /> : <Zap size={15} />}
