@@ -756,3 +756,22 @@ html[data-theme] .app .formal-register-layout > .formal-register-form > form.pan
   html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-tr { width: 82px !important; }
   html[data-theme] .app .formal-register-layout > .formal-register-form > .auth-corner-bl { width: 70px !important; }
 }
+
+/* Header brand mark: use the official amber + cyan pair, not the old teal/blue duotone. */
+html[data-theme] .app .vg-header {
+  --mark-a-1: var(--vg-primary);
+  --mark-a-2: var(--vg-primary-hover);
+  --mark-b-1: var(--vg-cyan);
+  --mark-b-2: var(--vg-cyan-contrast, var(--vg-cyan));
+}
+html[data-theme] .app .vg-header .vg-brand-mark {
+  filter:
+    drop-shadow(0 0 5px color-mix(in srgb, var(--vg-cyan) 32%, transparent))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--vg-primary) 20%, transparent)) !important;
+}
+html[data-theme] .app .vg-header a:hover .vg-brand-mark {
+  filter:
+    drop-shadow(0 0 8px color-mix(in srgb, var(--vg-cyan) 42%, transparent))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--vg-primary) 30%, transparent)) !important;
+  transform: translateY(-.5px);
+}
