@@ -41,8 +41,37 @@ public static class AuthEndpoints {
  a.MapPost("/password",async(PasswordDto x,AppDb db,HttpContext c,IConfiguration cfg)=>{
  await CaptchaEndpoints.Budget(db,cfg,"change-password:"+c.Id(),5);await using var passwordTx=await db.Database.BeginTransactionAsync();await db.Lock(c.Id());var u=await c.Actor(db);Rules.Require(x.CurrentPassword.Length<=128&&Security.Hasher.VerifyHashedPassword(u,u.PasswordHash,x.CurrentPassword)!=PasswordVerificationResult.Failed,"كلمة المرور الحالية غير صحيحة.");Rules.Password(x.NewPassword);Rules.Require(x.NewPassword!=x.CurrentPassword,"اختر كلمة مرور مختلفة.");u.PasswordHash=Security.Hasher.HashPassword(u,x.NewPassword);u.MustChangePassword=false;u.AuthVersion++;await db.Sessions.Where(s=>s.UserId==u.Id).ExecuteUpdateAsync(p=>p.SetProperty(s=>s.Revoked,true));db.Log(u.Id,"PasswordChanged",u.Id);AuditLog.Emit(AuditActions.PasswordChanged,new{userId=u.Id,method="SelfService",sessionsRevoked=true,passwordNeverLogged=true},target:u.Id.ToString(),context:c,outcome:AuditOutcomes.Success,severity:AuditSeverities.Warning);await db.SaveChangesAsync();await passwordTx.CommitAsync();return Results.Ok(new{message="تم التغيير؛ سجّل الدخول بكلمة المرور الجديدة."});}).RequireAuthorization();
  var g=app.MapGroup("/api/users").RequireAuthorization().RequireRateLimiting("play");
- g.MapGet("",async(AppDb db,HttpContext c,string? search,int? page,string? role,string? approval)=>{
- var u=await c.Actor(db);Rules.Require(u.Role is "Doctor" or "Admin" or "SuperAdmin","غير مصرح.","FORBIDDEN",403);var q=db.Users.AsNoTracking().AsQueryable();if(u.Role=="Doctor")q=q.Where(x=>x.Role=="Student"&&x.Approval=="Approved"&&x.Active);if(!string.IsNullOrWhiteSpace(search)){var s=search.Trim().ToLowerInvariant();q=q.Where(x=>x.Username.Contains(s)||x.FullName.Contains(s)||(x.UniversityId!=null&&x.UniversityId.Contains(s.ToUpper())));}if(role!=null)q=q.Where(x=>x.Role==role);if(approval!=null)q=q.Where(x=>x.Approval==approval);var total=await q.CountAsync();var users=await q.OrderBy(x=>x.Username).Skip((Math.Clamp(page??1,1,100000)-1)*30).Take(30).ToListAsync();return new{total,items=users.Select(target=>Security.Profile(target,u.Role!="Doctor"))};
+ g.MapGet("",async(AppDb db,HttpContext c,string? search,int? page,string? role,string? approval,bool? online)=>{
+  var actor=await c.Actor(db);
+  Rules.Require(actor.Role is "Doctor" or "Admin" or "SuperAdmin","غير مصرح.","FORBIDDEN",403);
+  if(online.HasValue)Security.Admin(actor);
+  var now=DateTime.UtcNow;
+  var activeSessions=db.Sessions.AsNoTracking().Where(s=>!s.Revoked&&s.ExpiresAt>now);
+  var livePresence=db.AccountPresences.AsNoTracking().Where(p=>p.UntilUtc>now)
+   .Join(activeSessions.Where(s=>s.BrowserId.HasValue),p=>new{p.UserId,p.Family,p.BrowserId},s=>new{s.UserId,s.Family,BrowserId=s.BrowserId!.Value},(p,s)=>p.UserId).Distinct()
+   .Where(id=>db.Users.Any(account=>account.Id==id&&account.Active));
+  var q=db.Users.AsNoTracking().AsQueryable();
+  if(actor.Role=="Doctor")q=q.Where(x=>x.Role=="Student"&&x.Approval=="Approved"&&x.Active);
+  if(!string.IsNullOrWhiteSpace(search)){var term=search.Trim().ToLowerInvariant();q=q.Where(x=>x.Username.Contains(term)||x.FullName.Contains(term)||(x.UniversityId!=null&&x.UniversityId.Contains(term.ToUpper())));}
+  if(role!=null)q=q.Where(x=>x.Role==role);
+  if(approval!=null)q=q.Where(x=>x.Approval==approval);
+  if(online==true)q=q.Where(x=>livePresence.Contains(x.Id));else if(online==false)q=q.Where(x=>!livePresence.Contains(x.Id));
+  var total=await q.CountAsync();
+  var users=await q.OrderBy(x=>x.Username).Skip((Math.Clamp(page??1,1,100000)-1)*30).Take(30).ToListAsync();
+  var presenceByUser=new Dictionary<Guid,LiveAccountPresence>();
+  if(actor.Role is "Admin" or "SuperAdmin"){
+   var userIds=users.Select(x=>x.Id).ToArray();
+   var rows=await(from p in db.AccountPresences.AsNoTracking()
+    join s in db.Sessions.AsNoTracking().Where(s=>s.BrowserId.HasValue) on new{p.UserId,p.Family,p.BrowserId} equals new{s.UserId,s.Family,BrowserId=s.BrowserId!.Value}
+    join d in db.BrowserDevices.AsNoTracking() on p.BrowserId equals d.Id
+    where userIds.Contains(p.UserId)&&p.UntilUtc>now&&!s.Revoked&&s.ExpiresAt>now&&db.Users.Any(account=>account.Id==p.UserId&&account.Active)
+    select new{p.UserId,p.UpdatedAt,p.BrowserId,d.Agent}).ToListAsync();
+   foreach(var row in rows.GroupBy(x=>x.UserId).Select(g=>g.OrderByDescending(x=>x.UpdatedAt).First()))presenceByUser[row.UserId]=new(row.UpdatedAt,row.BrowserId,row.Agent);
+  }
+  return new{total,items=users.Select(target=>{
+   var onlineNow=presenceByUser.TryGetValue(target.Id,out var presence);
+   return new{email=actor.Role!="Doctor"?target.Email:null,target.Id,target.Username,target.FullName,target.UniversityId,target.AcademicYear,target.StudyProgram,academicIdentityNeedsReview=target.Role=="Student"&&!AcademicIdentity.Valid(target.StudyProgram,target.AcademicYear),target.Role,target.Approval,target.Active,target.Catalog,target.MustChangePassword,target.AvatarAssetId,target.BackgroundId,isOnline=onlineNow,lastSeenAt=onlineNow?(DateTime?)presence!.UpdatedAt:null,browserId=onlineNow?(Guid?)presence!.BrowserId:null,browserAgent=onlineNow?presence!.Agent:null};
+  })};
  });
  g.MapPost("/accounts",AccountProvisioning.Create);
  g.MapPost("/staff",AccountProvisioning.CreateStaff);
@@ -59,5 +88,6 @@ public static class AuthEndpoints {
  g.MapGet("/identity-requests",async(AppDb db,HttpContext c)=>{Security.Admin(await c.Actor(db));return await db.IdentityRequests.Where(x=>x.Status=="Pending").Join(db.Users,r=>r.StudentId,u=>u.Id,(r,u)=>new{r.Id,u.Username,r.UniversityId,r.AcademicYear,r.StudyProgram,r.CreatedAt}).OrderBy(x=>x.CreatedAt).ToListAsync();});
  g.MapPost("/identity-requests/{id:guid}",async(Guid id,DecisionDto x,AppDb db,HttpContext c)=>{var a=await c.Actor(db);Security.Admin(a);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var r=await db.IdentityRequests.SingleOrDefaultAsync(r=>r.Id==id)??throw new DomainError("NOT_FOUND","الطلب غير موجود.",404);Rules.Require(r.Status=="Pending","تمت مراجعة الطلب.","CONFLICT",409);r.Status=x.Approve?"Approved":"Rejected";if(x.Approve){AcademicIdentity.Validate(r.StudyProgram,r.AcademicYear);var u=await db.Users.SingleAsync(u=>u.Id==r.StudentId);await db.Lock(ExperienceEndpoints.IdentityLock);await ExperienceEndpoints.EnsureIdentity(db,u.Username,r.UniversityId,u.Id);u.UniversityId=r.UniversityId;u.AcademicYear=r.AcademicYear;u.StudyProgram=r.StudyProgram;}db.Log(a.Id,"IdentityReviewed",id,r.Status);await db.SaveChangesAsync();await tx.CommitAsync();return Results.Ok();});
  }
+ private sealed record LiveAccountPresence(DateTime UpdatedAt,Guid BrowserId,string Agent);
  static readonly string DummyHash=Security.Hasher.HashPassword(new User(),"DummyPassword934!NeverUsed");
 }
