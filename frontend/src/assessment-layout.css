@@ -1,0 +1,371 @@
+/* Unified final layout for the active assessment and compact global header. */
+
+/* Keep every navigation item visible on phones: brand/actions on row one, nav below. */
+@media (max-width: 800px) {
+  .app .vg-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "brand" "actions" "nav";
+    align-items: center !important;
+    gap: 8px 10px !important;
+    min-height: 0 !important;
+    padding: 10px clamp(12px, 4vw, 24px) 8px !important;
+  }
+  .app .vg-header > .vg-wordmark { grid-area: brand; justify-self: start; width: max-content; max-width: 100%; min-width: 0; gap: 7px; }
+  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 30px; height: 32px; flex: none; }
+  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(16px, 5vw, 21px); }
+  .app .vg-header > .vg-header-actions {
+    grid-area: actions;
+    justify-self: stretch;
+    display: flex !important;
+    min-width: 0;
+    gap: 2px !important;
+    justify-content: flex-start;
+  }
+  .app .vg-header .vg-primary-nav {
+    grid-area: nav;
+    display: flex !important;
+    width: 100%;
+    min-width: 0;
+    flex: none !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px !important;
+    padding-top: 4px;
+    border-top: 1px solid color-mix(in srgb, var(--vg-line) 48%, transparent);
+  }
+  .app .vg-header .vg-primary-nav > .header-nav-item {
+    flex: 1 1 auto;
+    min-width: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 6px clamp(6px, 2vw, 12px) !important;
+    font-size: clamp(11px, 3vw, 13px) !important;
+    white-space: normal !important;
+  }
+  .app .vg-header .cyber-controls { gap: 0 !important; }
+  .app .vg-header .cyber-controls .header-btn,
+  .app .vg-header .notification-bell,
+  .app .vg-header .vg-menu-trigger,
+  .app .vg-header .r10-guide-launcher {
+    box-sizing: border-box !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 5px !important;
+  }
+  .app .vg-header .vg-profile { margin-inline: 1px; }
+  .app .vg-header .vg-profile .avatar { width: 32px; height: 32px; }
+  .app .vg-header .vg-menu-trigger > span,
+  .app .vg-header .vg-menu-trigger > svg:last-child { display: none !important; }
+}
+
+@media (max-width: 380px) {
+  .app .vg-header { column-gap: 4px !important; }
+  .app .vg-header > .vg-wordmark { gap: 4px; }
+  .app .vg-header > .vg-wordmark .vg-brand-mark { width: 24px; height: 27px; }
+  .app .vg-header > .vg-wordmark .vg-wordmark-text { font-size: clamp(14px, 4.5vw, 16px); }
+  .app .vg-header > .vg-header-actions { gap: 0 !important; }
+  .app .vg-header .cyber-controls .header-btn,
+  .app .vg-header .notification-bell,
+  .app .vg-header .vg-menu-trigger,
+  .app .vg-header .r10-guide-launcher { width: 31px !important; min-width: 31px !important; }
+  .app .vg-header .vg-primary-nav > .header-nav-item { font-size: 10.5px !important; }
+}
+
+/* All active tabs share the same state, including the Paths dialog trigger.
+   Its former special .active state was styled separately from NavLink's
+   aria-current state, which made that item look like a different color system. */
+html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, [aria-current="page"]) {
+  color: var(--vg-primary) !important;
+  background: color-mix(in srgb, var(--vg-primary) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--vg-primary) 22%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vg-primary) 18%, transparent) inset !important;
+}
+html[data-theme] .app .vg-header .vg-primary-nav > .header-nav-item:is(.active, [aria-current="page"]) svg {
+  color: currentColor !important;
+}
+
+/* Active assessment: one predictable viewport-derived desktop grid. */
+.app .workspace:has(.learner-page.r8-assessment-active) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: visible;
+}
+.app .workspace:has(.learner-page.r8-assessment-active) > main {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px clamp(14px, 2.5vw, 36px) 52px;
+  scrollbar-gutter: stable;
+}
+.app .learner-page.r8-assessment-active {
+  min-width: 0;
+  padding-bottom: 0 !important;
+}
+.app .learner-page.r8-assessment-active .r8-assessment-stage {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+  width: 100%;
+  height: clamp(340px, calc(100dvh - 404px), 620px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 10px 0 12px !important;
+  padding: 0 !important;
+}
+.app .learner-page.r8-assessment-active .exam-question-map {
+  box-sizing: border-box;
+  position: static !important;
+  align-self: stretch !important;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+.app .learner-page.r8-assessment-active .exam-question-map nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  min-height: 0;
+  max-height: none !important;
+  overflow: auto !important;
+}
+.app .learner-page.r8-assessment-active .exam-paper {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+  min-height: 0;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  background: var(--vg-card-bg, var(--vg-surface)) !important;
+  border: 1px solid var(--vg-line) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.app .learner-page.r8-assessment-active .exam-paper-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 8px;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 18px clamp(14px, 3vw, 32px) !important;
+  background: var(--vg-surface) !important;
+  border-radius: 14px;
+}
+.app .learner-page.r8-assessment-active .exam-paper > .question > h3 {
+  position: static !important;
+  color: var(--vg-text) !important;
+  font-size: clamp(16px, 1.25vw, 19px) !important;
+  line-height: 1.85 !important;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  background: none !important;
+  text-shadow: none !important;
+}
+.app .learner-page.r8-assessment-active .question-options {
+  display: grid !important;
+  gap: 10px !important;
+  margin-top: 8px !important;
+}
+.app .learner-page.r8-assessment-active .answer-option {
+  min-height: 52px !important;
+  padding: 12px 16px !important;
+  background: color-mix(in srgb, var(--vg-surface-2) 60%, transparent) !important;
+  border: 1px solid var(--vg-line) !important;
+  color: var(--vg-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.app .learner-page.r8-assessment-active .answer-option:hover,
+.app .learner-page.r8-assessment-active .answer-option.checked {
+  border-color: color-mix(in srgb, var(--vg-primary) 62%, var(--vg-line)) !important;
+  background: color-mix(in srgb, var(--vg-primary) 12%, var(--vg-surface)) !important;
+  color: var(--vg-text) !important;
+}
+.app .learner-page.r8-assessment-active .answer-option .option-letter {
+  color: var(--vg-primary) !important;
+  background: color-mix(in srgb, var(--vg-primary) 10%, var(--vg-surface)) !important;
+  border-color: color-mix(in srgb, var(--vg-primary) 38%, transparent) !important;
+  box-shadow: none !important;
+}
+.app .learner-page.r8-assessment-active .exam-paper-nav {
+  flex: 0 0 auto !important;
+  position: static !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, .85fr) minmax(0, 1fr) !important;
+  align-items: center;
+  gap: 12px !important;
+  padding: 12px 0 2px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.app .learner-page.r8-assessment-active .exam-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-start: 0;
+}
+.app .learner-page.r8-assessment-active .exam-nav-btn {
+  min-width: 0;
+  min-height: 42px;
+  white-space: normal;
+}
+.app .learner-page.r8-assessment-active .exam-nav-progress {
+  max-width: none;
+  min-width: 0;
+  text-align: center;
+}
+.app .learner-page.r8-assessment-active .exam-last-hint { grid-column: 1 / -1; }
+.app .learner-page.r8-assessment-active .exam-hud,
+.exam-hud {
+  position: fixed !important;
+  inset: auto 0 0 !important;
+  z-index: 1190 !important;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 7px 14px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--vg-bg) 94%, transparent) !important;
+  border-top: 1px solid var(--vg-line) !important;
+  color: var(--vg-text) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--vg-text) 8%, transparent);
+}
+.app .learner-page.r8-assessment-active .exam-mobile-fab { display: none !important; }
+
+@media (max-width: 1000px) {
+  .app .learner-page.r8-assessment-active .r8-assessment-stage {
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 12px !important;
+    margin-block: 10px 14px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map {
+    order: -1;
+    align-self: auto !important;
+    max-height: none !important;
+    padding: 14px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map nav { display: none; }
+  .app .learner-page.r8-assessment-active .exam-question-map.is-open nav {
+    display: flex;
+    max-height: 180px !important;
+    overflow: auto !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-question-map .question-map-legend,
+  .app .learner-page.r8-assessment-active .exam-question-map > small { display: none; }
+  .app .learner-page.r8-assessment-active .exam-question-map.is-open .question-map-legend { display: flex; }
+  .app .learner-page.r8-assessment-active .exam-paper {
+    height: min(580px, calc(100dvh - 390px)) !important;
+    min-height: 350px;
+    max-height: none !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-paper-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-nav-progress {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .app .learner-page.r8-assessment-active .exam-paper-nav > .exam-nav-btn {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .app .learner-page.r8-assessment-active .exam-nav-actions { display: contents; }
+  .app .learner-page.r8-assessment-active .exam-nav-actions .question-next {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .app .learner-page.r8-assessment-active .exam-nav-actions .exam-submit-ghost {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .app .learner-page.r8-assessment-active .exam-paper-nav .exam-nav-btn {
+    width: 100%;
+    padding-inline: 5px !important;
+    font-size: 11px !important;
+  }
+  .app .learner-page.r8-assessment-active .exam-last-hint { grid-column: 1 / -1; }
+  .app .workspace:has(.learner-page.r8-assessment-active) > main { padding-inline: 14px; }
+}
+
+@media (max-width: 520px) {
+  .app .learner-page.r8-assessment-active .exam-paper {
+    height: min(620px, calc(100dvh - 360px)) !important;
+    min-height: 340px;
+  }
+  .app .learner-page.r8-assessment-active .exam-paper-nav .exam-nav-btn { min-height: 44px; padding-inline: 8px !important; }
+  .app .learner-page.r8-assessment-active .exam-nav-actions > * { flex-basis: 100%; }
+  .exam-hud { justify-content: space-around; gap: 6px; font-size: 10px; }
+  .exam-hud .exam-hud-chip { font-size: 10px; }
+  .exam-hud .exam-hud-sep { display: none; }
+  .exam-hud .exam-hud-chip.is-secure .exam-hud-label,
+  .exam-hud .exam-hud-chip.is-progress { display: none; }
+}
+
+html[data-theme="light"] .app .learner-page.r8-assessment-active .exam-paper,
+html[data-theme="light"] .app .learner-page.r8-assessment-active .exam-paper > .question,
+html[data-theme="light"] .app .learner-page.r8-assessment-active .exam-question-map {
+  background: var(--vg-card-bg, var(--vg-surface)) !important;
+  color: var(--vg-text) !important;
+}
+.app .learner-page.r8-assessment-active .exam-question-map h3,
+.app .learner-page.r8-assessment-active .exam-question-map nav button.current,
+.app .learner-page.r8-assessment-active .exam-question-map nav button.answered,
+.app .learner-page.r8-assessment-active .exam-question-map .question-map-legend,
+.app .learner-page.r8-assessment-active .exam-question-map .question-map-legend > span {
+  color: var(--vg-text) !important;
+}
+.app .learner-page.r8-assessment-active .exam-question-map nav button.current {
+  background: color-mix(in srgb, var(--vg-primary) 22%, var(--vg-surface)) !important;
+  border-color: var(--vg-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vg-primary) 20%, transparent) !important;
+  transform: none !important;
+  animation: none !important;
+}
+.app .learner-page.r8-assessment-active .exam-question-map nav button.answered {
+  background: color-mix(in srgb, var(--vg-success, #10b981) 16%, var(--vg-surface)) !important;
+  border-color: color-mix(in srgb, var(--vg-success, #10b981) 48%, transparent) !important;
+}
+.exam-hud {
+  direction: ltr;
+  font-family: var(--vg-font-en-tech);
+}
+.exam-hud .exam-hud-chip { color: var(--vg-text) !important; }
+.exam-hud .exam-hud-mono { color: var(--vg-primary) !important; }
+html[data-theme="light"] .exam-hud { color: var(--vg-text) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .app .learner-page.r8-assessment-active *, .exam-hud { scroll-behavior: auto; }
+}
