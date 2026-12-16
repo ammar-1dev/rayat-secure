@@ -4,8 +4,8 @@
 
 | العائلة | الأوزان | الدور في المنصة | الترخيص |
 |---|---|---|---|
-| **Rakkas** | 400 | العناوين الكبرى العربية فقط (`--vg-font-ar-display`) | SIL Open Font License 1.1 |
-| **El Messiri** | 400 / 600 / 700 | النص العربي والواجهة بالكامل (`--vg-font-ar-body`) | SIL Open Font License 1.1 |
+| **IBM Plex Sans Arabic** | 400 / 500 / 600 / 700 | النص العربي والعناوين في الواجهة (`--vg-font-ar-body`, `--vg-font-ar-display`) | SIL Open Font License 1.1 |
+| **Rakkas** و **El Messiri** | متعددة | احتياطي للاتينية والتوافق القديم | SIL Open Font License 1.1 |
 | **Michroma** | 400 | الشعار RayatSecure والعناوين الإنجليزية الكبرى (`--vg-font-en-logo`) | SIL Open Font License 1.1 |
 | **Rajdhani** | 500 / 700 | النص التقني والأرقام والساعة (`--vg-font-en-tech`) | SIL Open Font License 1.1 |
 | **Share Tech Mono** | 400 | النصوص الطرفية والكود (`--vg-font-en-mono`) | SIL Open Font License 1.1 |
@@ -15,7 +15,7 @@
 
 - كل ملفات `.woff2` مُصفّحة بامتداد `unicode-range` (عربي / لاتيني فقط) — لا تُنزَّل الشرائح السيريلية أو الديفاناغارية إطلاقًا.
 - `--vg-font-*` هي المتغيرات المرجعية الوحيدة؛ أي تعديل مستقبلي يتم من `tokens.css` قسم 0.
-- ملفات الخطوط القديمة (IBM Plex Arabic، Space Grotesk، Sora Wordmark) إما أُزيلت من الاستخدام أو تُرجِعها "جسر التوافق" في `fonts.css` إلى العائلات الجديدة، فلا تُنتج طلبات شبكة.
+- خط IBM Plex Sans Arabic محلي ومحمّل للأحرف العربية فقط؛ تبقى خطوط اللاتينية والكود مستقلة.
 - ملفات التراخيص النصية الكاملة (`LICENSE` الخاصة بكل عائلة) مرفقة في هذا المجلد.
 
 © 2026 RayatSecure — الأخطاء الأصلية محفوظة لمصمميها الأصليين بموجب OFL.
