@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Moon, Sun, Activity, Zap } from "lucide-react";
+import { Moon, Sun, Activity, Accessibility } from "lucide-react";
 
 export type Lang = "ar" | "en";
 export type Theme = "dark" | "light";
@@ -20,6 +20,8 @@ type CyberCtx = {
   lang: Lang;
   theme: Theme;
   motion: MotionPref;
+  glow: boolean;
+  toggleGlow: () => void;
   setTheme: (t: Theme) => void;
   setMotion: (m: MotionPref) => void;
   toggleTheme: () => void;
@@ -62,6 +64,8 @@ export function CyberProvider({ children }: { children: ReactNode }) {
     return prefers ? "reduced" : stored;
   });
 
+  const [glow, setGlow] = useState(() => readStored<"on" | "off">("rayat_glow", "off", ["on", "off"]) === "on");
+
   useEffect(() => {
     const root = document.documentElement;
     root.lang = "ar";
@@ -69,6 +73,7 @@ export function CyberProvider({ children }: { children: ReactNode }) {
     root.dataset.lang = "ar";
     root.dataset.theme = theme;          /* مصدر الحقيقة — تعتمد عليه 47 ورقة أنماط + Playwright */
     root.dataset.motion = motion;
+    root.dataset.glow = glow ? "on" : "off";
     /* مرآة الأصناف للمواصفة: تعمل وحدها إن غاب السمت، وتُبقي التوافق حيًّا.
        تُضاف على html وbody معًا حتى تعمل القواعد المكتوبة بأي منهما. */
     root.classList.toggle("light-theme", theme === "light");
@@ -86,18 +91,20 @@ export function CyberProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("rayat_theme", theme);
       localStorage.setItem("cyberlabs_theme", theme);
       localStorage.setItem("rayat_motion", motion);
+      localStorage.setItem("rayat_glow", glow ? "on" : "off");
     } catch { /* التخزين معطّل: الإعدادات تعمل لهذه الجلسة */ }
-  }, [theme, motion]);
+  }, [theme, motion, glow]);
 
   const value = useMemo<CyberCtx>(() => ({
-    lang, theme, motion,
+    lang, theme, motion, glow,
+    toggleGlow: () => setGlow(g => !g),
     setTheme: setThemeState,
     setMotion: setMotionState,
     toggleTheme: () => setThemeState((t) => (t === "dark" ? "light" : "dark")),
     toggleMotion: () => setMotionState((m) => (m === "full" ? "reduced" : "full")),
     t: (ar) => ar,
     label: (v) => LABELS_AR[v] || v,
-  }), [theme, motion]);
+  }), [theme, motion, glow]);
 
   return <CyberContext.Provider value={value}>{children}</CyberContext.Provider>;
 }
@@ -110,7 +117,7 @@ export function useCyber(): CyberCtx {
 
 /** أدوات الشريط العلوي: المظهر وتقليل الحركة. لا مبدّل لغة في الواجهة. */
 export function CyberControls() {
-  const { theme, motion, toggleTheme, toggleMotion, t } = useCyber();
+  const { theme, motion, glow, toggleTheme, toggleMotion, toggleGlow, t } = useCyber();
   return (
     <div className="cyber-controls" role="group" aria-label={t("إعدادات العرض", "Display settings")}>
       <button className="header-btn" type="button" onClick={toggleTheme}
@@ -118,10 +125,14 @@ export function CyberControls() {
         aria-pressed={theme === "light"}>
         {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
       </button>
-      <button className="header-btn" type="button" onClick={toggleMotion}
-        title="تقليل المؤثرات الزخرفية؛ يستمر الترحيب ومؤشر الانتظار" aria-label={t("تقليل الحركة", "Reduce motion")}
+      <button className="header-btn vg-glow-toggle" type="button" onClick={toggleGlow}
+        title={glow ? "إيقاف توهج العناصر" : "تفعيل توهج العناصر"} aria-label="توهج العناصر" aria-pressed={glow}>
+        <Activity size={15} />
+      </button>
+      <button className="header-btn vg-motion-toggle" type="button" onClick={toggleMotion}
+        title="تقليل المؤثرات المتحركة" aria-label={t("تقليل الحركة", "Reduce motion")}
         aria-pressed={motion === "reduced"}>
-        {motion === "reduced" ? <Activity size={15} /> : <Zap size={15} />}
+        <Accessibility size={15} />
       </button>
     </div>
   );

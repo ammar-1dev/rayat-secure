@@ -32,6 +32,7 @@ import "./fame-board.css";
 import "./assessment-layout.css";  /* تخطيط موحّد للاختبار والهيدر المتجاوب */
 import "./layout-overlap.css";  /* مسافات عناوين كتالوج المختبرات */
 import "./catalog-daylight.css";  /* ألوان كتالوج المختبرات في الوضع النهاري فقط */
+import "./element-glow.css";  /* توهج اختياري مستقل عن إعداد الحركة */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {
@@ -39,6 +40,7 @@ import "./catalog-daylight.css";  /* ألوان كتالوج المختبرات 
     const t = localStorage.getItem("rayat_theme") === "light" ? "light" : "dark";
     const r = document.documentElement;
     r.dataset.theme = t;
+    r.dataset.glow = localStorage.getItem("rayat_glow") === "on" ? "on" : "off";
     r.classList.toggle("light-theme", t === "light");
     r.classList.toggle("dark-theme", t === "dark");
     document.body && document.body.classList.toggle("light-theme", t === "light");

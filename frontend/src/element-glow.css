@@ -1,0 +1,37 @@
+/* Optional, static glow: readable in both themes and independent of motion preferences.
+   Limit the effect to meaningful surfaces/controls rather than every nested span. */
+html[data-glow="on"] .app {
+  --glow-rgb: 34, 211, 238;
+  --glow-shadow: 0 0 0 1px rgba(var(--glow-rgb), .30), 0 0 18px rgba(var(--glow-rgb), .28), 0 7px 23px rgba(0, 0, 0, .22);
+  --glow-control-shadow: 0 0 0 1px rgba(var(--glow-rgb), .25), 0 0 12px rgba(var(--glow-rgb), .30);
+}
+html[data-theme="light"][data-glow="on"] .app {
+  --glow-rgb: 0, 132, 151;
+  --glow-shadow: 0 0 0 1px rgba(var(--glow-rgb), .22), 0 0 19px rgba(var(--glow-rgb), .20), 0 6px 20px rgba(16, 71, 85, .12);
+  --glow-control-shadow: 0 0 0 1px rgba(var(--glow-rgb), .22), 0 0 12px rgba(var(--glow-rgb), .23);
+}
+html[data-glow="on"] .app :is(.vg-surface, .panel, .studio-panel, .lab-card, .ck-card, .top5-board, .challenge-promo, .library-tile, .cert-card, .vg-menu-trigger, .vg-mega-menu) {
+  box-shadow: var(--glow-shadow) !important;
+}
+html[data-glow="on"] .app :is(button, a.button, .header-btn, .header-nav-item, .ck-pill2, .top5-others .top5-entry):not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--glow-control-shadow) !important;
+}
+/* Preserve the podium's rank colors and geometry. */
+html[data-glow="on"] .app .top5-podium .top5-rank-1 { filter: drop-shadow(0 0 12px rgba(245, 191, 55, .7)); }
+html[data-glow="on"] .app .top5-podium .top5-rank-2 { filter: drop-shadow(0 0 9px rgba(172, 205, 220, .65)); }
+html[data-glow="on"] .app .top5-podium .top5-rank-3 { filter: drop-shadow(0 0 9px rgba(205, 127, 50, .65)); }
+html[data-glow="on"] .app .vg-glow-toggle {
+  color: var(--vg-accent, #22d3ee) !important;
+  border-color: currentColor !important;
+  background: rgba(var(--glow-rgb), .13) !important;
+  box-shadow: 0 0 0 1px rgba(var(--glow-rgb), .4), 0 0 19px rgba(var(--glow-rgb), .5) !important;
+}
+/* Keep strong focus outlines provided by the platform; no glow animation or flashing. */
+@media print { html[data-glow="on"] .app :is(.vg-surface, .panel, .studio-panel, .lab-card, .ck-card, .top5-board, .challenge-promo, button, a.button) { box-shadow: none !important; filter: none !important; } }
+/* Daylight catalog contains older high-specificity shadow rules. */
+html[data-theme="light"][data-glow="on"] .app .r8-catalog.cockpit :is(.ck-card, .top5-board, .challenge-promo, .top5-others .top5-entry) {
+  box-shadow: var(--glow-shadow) !important;
+}
+html[data-theme="light"][data-glow="on"] .app .r8-catalog.cockpit :is(button, a.button):not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--glow-control-shadow) !important;
+}
