@@ -1,0 +1,18 @@
+/* Let Arabic display-font ascenders and descenders breathe in the catalog heading.
+   Scoped to the catalog; the transparent global navigation is unchanged. */
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar .ck-cmd-title {
+  gap: 8px !important;
+  min-width: 0;
+}
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar .ck-eyebrow {
+  line-height: 1.6;
+  min-height: 15px;
+}
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar .ck-cmd-title h1 {
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere;
+}
+.r8-catalog.cockpit .ck-topglass .ck-cmdbar .ck-cmd-sub {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}

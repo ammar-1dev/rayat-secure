@@ -30,6 +30,7 @@ import "./assessment-ux.css";  /* 17.4.52 — UX التقييم: إنهاء مش
 import "./official-palette-bridge.css";  /* 17.4.63 — جسر رموز الهوية فوق ألوان المكونات القديمة */
 import "./fame-board.css";
 import "./assessment-layout.css";  /* تخطيط موحّد للاختبار والهيدر المتجاوب */
+import "./layout-overlap.css";  /* مسافات عناوين كتالوج المختبرات */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {
