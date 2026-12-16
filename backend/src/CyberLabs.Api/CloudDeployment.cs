@@ -53,7 +53,7 @@ public static class CloudDeployment
                 :"SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND c.relkind IN ('r','p','v','m','S','f')",connection);
             if(Convert.ToInt64(await command.ExecuteScalarAsync())!=0)throw new InvalidOperationException("CLOUD_DATABASE_NOT_EMPTY: application schema is populated but installation marker is absent. Preserve database, files and keys; do not force initialization.");
             if(Directory.EnumerateFileSystemEntries(c["Storage:Root"]!).Any())throw new InvalidOperationException("CLOUD_STORAGE_NOT_EMPTY: storage contains files but installation marker is absent. Do not delete them to bypass protection.");
-            var password=c["Bootstrap:Password"]??"";Rules.Password(password);Security.Username(c["Bootstrap:Username"]??"owner");
+            var password=c["Bootstrap:Password"]??"";Rules.Password(password);Security.Username(c["Bootstrap:Username"]??"own");
             Save(marker,identity); // يحفظ النية قبل الترحيل ليستأنف فشلاً جزئياً دون تبديل المفاتيح.
         }
         if(schema=="cyberlabs")await SecureSchema(cs,true);
@@ -64,7 +64,7 @@ public static class CloudDeployment
             if(!await db.Users.AnyAsync(u=>u.Role=="SuperAdmin"))
             {
                 var password=c["Bootstrap:Password"]??"";Rules.Password(password);
-                var username=c["Bootstrap:Username"]??"owner";Security.Username(username);
+                var username=c["Bootstrap:Username"]??"own";Security.Username(username);
                 var u=new User{Username=username.ToLowerInvariant(),FullName="مالك المنصة",Role="SuperAdmin",Approval="Approved"};
                 u.PasswordHash=Security.Hasher.HashPassword(u,password);db.Users.Add(u);await db.SaveChangesAsync();
             }

@@ -78,7 +78,7 @@ postgresql://postgres.<project-ref>:<PASSWORD>@aws-0-<region>.pooler.supabase.co
 | `Database__Provider` | `Supabase` |
 | `Jwt__Key` | مفتاح عشوائي ≥ 48 حرفًا (الملف المحلي بجانب هذا الدليل يحتوي مفاتيح مولّدة) |
 | `Security__FlagKey` | مفتاح عشوائي |
-| `Bootstrap__Username` | `owner` |
+| `Bootstrap__Username` | `own` |
 | `Bootstrap__Password` | كلمة مرور قوية 12+ حرفًا |
 
 **لا تضبط `PORT`** — Railway يمرّره، والسكربت يبني `ASPNETCORE_URLS` منه.

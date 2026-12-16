@@ -55,7 +55,7 @@ git push -u origin main
 | `DATABASE_URL` | `` `${{Postgres.DATABASE_URL}}` `` | Reference من قائمة Variables ← Add Reference |
 | `Jwt__Key` | سر عشوائي ≥ 48 حرفًا | `openssl rand -base64 48` |
 | `Security__FlagKey` | سر عشوائي | `openssl rand -base64 32` |
-| `Bootstrap__Username` | `owner` | |
+| `Bootstrap__Username` | `own` | |
 | `Bootstrap__Password` | كلمة مرور قوية | 12+ حرفًا، كبير/صغير/رقم/رمز — مثل `RayatAdmin2026!` |
 | `Cloud__PublicOrigin` | اتركه فارغًا | يُستنتج تلقائيًا من `RAILWAY_PUBLIC_DOMAIN` |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | مضبوط في الـ Dockerfile أصلًا |
