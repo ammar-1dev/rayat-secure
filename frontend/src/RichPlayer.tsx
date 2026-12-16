@@ -352,10 +352,10 @@ function VerifiedVideo({
   useEffect(() => {
     completed.current = disabled;
   }, [disabled]);
-  const beat = async () => {
+  const beat = async (positionOverride?: number) => {
     if (!nonce.current || completed.current || !video.current) return;
     if (busyBeat.current) return busyBeat.current;
-    const position = video.current.currentTime;
+    const position = positionOverride ?? video.current.currentTime;
     busyBeat.current = (async () => {
       try {
         const x = await api(root + "/heartbeat", "POST", {
@@ -554,7 +554,9 @@ function VerifiedVideo({
               setAttemptFailed(false);
               try {
                 await busyBeat.current;
-                const heartbeat = await beat();
+                // After any in-flight pulse completes, confirm the exact reached checkpoint.
+                // The server still validates elapsed time and rejects unobserved seeks.
+                const heartbeat = await beat(checkpoint.seconds);
                 if (
                   !heartbeat ||
                   heartbeat.verifiedSeconds < checkpoint.seconds - 0.2

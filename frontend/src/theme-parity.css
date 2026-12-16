@@ -28,17 +28,17 @@ html:not([data-theme="light"]) .app .vg-header,
   align-items: center !important;
 }
 
-/* النهاري: خلفية = خلفية الصفحة تمامًا (شفافة) · بلا ظل · خيط سماوي 1px فقط */
+/* غطاء فاتح شبه معتم مع ضبابية يمنع تداخل نص الصفحة مع القائمة الثابتة. */
 html[data-theme="light"] .app .vg-header,
 html[data-theme="light"] .vg-header,
 html[data-theme="light"] .app .vg-header[class],
 html[data-theme="light"] .app .vg-header.vg-header-glass {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: rgba(246, 250, 252, .96) !important;
+  background-color: rgba(246, 250, 252, .96) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  box-shadow: 0 2px 12px rgba(11, 25, 44, .08) !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(0, 128, 128, .14) !important;
 }

@@ -748,3 +748,18 @@ html[data-theme="light"] .exam-submit-ghost { color: #BE123C; border-color: #F43
 /* الإدخال أثناء الانتظار: يبدو «مشغولًا» بوضوح لا «معطلًا» */
 .sim-command-edit textarea:disabled { opacity: .72; cursor: progress; }
 .sim-command-edit textarea:disabled + button { cursor: progress; }
+
+/* Keep the checkpoint header reachable: legacy learner rules made the card taller
+   than the video overlay and flex-end clipped its top. */
+.app .learner-page .verified-video .video-quiz-overlay {
+  align-items: center; justify-content: center; padding: 12px;
+}
+.app .learner-page .verified-video .video-quiz-overlay .checkpoint-question {
+  position: relative; inset: auto; flex: 0 1 auto;
+  width: min(600px, 100%); max-height: 100%; min-height: 0;
+  margin: 0 auto; overflow-y: auto; justify-content: flex-start;
+  overscroll-behavior: contain;
+}
+.app .learner-page .verified-video:fullscreen .video-quiz-overlay .checkpoint-question {
+  max-height: calc(100dvh - 32px); margin: 0 auto;
+}

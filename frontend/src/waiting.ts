@@ -27,6 +27,7 @@ export function needsWaiting(path: string, method: string) {
     !(path.startsWith("/assignments/uploads") && !path.endsWith("/submit")) &&
     !/^\/assignments\/[^/]+\/uploads$/.test(path) &&
     !path.startsWith("/library/uploads") &&
+    !/^\/play\/runs\/[^/]+\/sections\/[^/]+\/videos\/[^/]+\/checkpoints\/[^/]+$/.test(path) &&
     method !== "GET" &&
     method !== "HEAD" &&
     !(method === "PUT" && /^\/manage\/labs\/[^/]+$/.test(path)) &&

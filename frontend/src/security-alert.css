@@ -20,6 +20,9 @@
   -webkit-font-smoothing: antialiased;
 }
 
+.sa-content { position: relative; z-index: 2; width: min(560px, 100%); margin: auto; min-width: 0; }
+.sa-content .sa-card { width: 100%; }
+
 /* ── الخلفية الحيّة ─────────────────────────────────────────── */
 .sa-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 

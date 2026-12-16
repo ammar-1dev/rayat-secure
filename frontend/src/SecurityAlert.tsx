@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { createPortal } from 'react-dom';
 import './security-alert.css';
 
 export type SecurityAlertProps = {
@@ -63,7 +64,7 @@ export function SecurityAlert({
   const retry = onRetry ?? (() => location.reload());
   const login = onLogin ?? (() => { location.href = '/login'; });
 
-  return (
+  return createPortal(
     <div className="sa-screen" dir="rtl" data-theme={document.documentElement.dataset.theme || "dark"}
       data-screen-theme={document.documentElement.dataset.theme || "dark"}>
       {/* الخلفية الحيّة */}
@@ -78,7 +79,7 @@ export function SecurityAlert({
         <div className="sa-axis-v" />
       </div>
 
-      <div>
+      <div className="sa-content">
         {/* البطاقة الزجاجية */}
         <section className="sa-card" role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId}>
           <span className="sa-bracket tl" aria-hidden="true" /><span className="sa-bracket tr" aria-hidden="true" />
@@ -124,6 +125,7 @@ export function SecurityAlert({
           رمز الحالة <code>403</code> · إن تكررت المشكلة راجع مسؤول المنصة مع الاحتفاظ برمز الخطأ.
         </p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
