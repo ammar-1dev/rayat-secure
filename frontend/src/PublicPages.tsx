@@ -38,11 +38,9 @@ import {
   Target,
   Route as RouteIcon,
   CheckCircle2,
-  ShieldCheck as ShieldIcon,
   Zap,
   Radar,
   LayoutDashboard,
-  Crosshair,
   Crown,
   Search as SearchIcon,
 } from "lucide-react";
@@ -173,27 +171,16 @@ export function LabCatalog() {
     <div className={'r8-catalog cockpit'+(user?' is-personal':'')}>
       <div className="ck-stage" aria-hidden="true"><i className="ck-grid"/><i className="ck-orb a"/><i className="ck-orb b"/></div>
       <section id="catalog" className="ck-shell">
+        <h1 className="sr-only">المختبرات</h1>
         <i className="ck-corner tr" aria-hidden="true"/><i className="ck-corner bl" aria-hidden="true"/>
 
-        {/* ═══ 17.4.35 · Command Bar موحّد (عنوان + بحث + فلاتر) + قاعة المشاهير يمينًا ═══ */}
+        {/* لوحة المتصدرين ثم البحث والفلاتر والتحديات */}
         <header className="ck-cmd ck-cmd2 ck-topglass">
           <i className="ck-hud tl" aria-hidden="true"/><i className="ck-hud tr" aria-hidden="true"/>
           <i className="ck-hud bl" aria-hidden="true"/><i className="ck-hud br" aria-hidden="true"/>
-          <section className="ck-cmdbar ck-cmdbar-split" aria-label="شريط القيادة — العنوان ثم البحث والفلاتر">
-            <div className="ck-cmdbar-head">
-              <div className="ck-cmd-title">
-                <span className="ck-eyebrow"><ShieldIcon size={10}/> SECURE PERIMETER</span>
-                <h1>اكتشف المختبرات</h1>
-                <p className="ck-cmd-sub">اكتشف مختبرات سيبرانية تفاعلية — تحديات وسيناريوهات هجوم وبيئات تدريب آمنة.</p>
-                <div className="ck-cmd-stats">
-                  <span className="ck-mini"><b>{(labData?.total ?? 0)}</b> لاب</span>
-                  {labDemo||boardDemo?<span className="ck-mini demo">عرض تجريبي</span>:null}
-                  <span className="ck-cmd-count"><Crosshair size={11}/> <b>{totalCount}</b> نتيجة</span>
-                </div>
-              </div>
-            </div>
-
+          <section className="ck-cmdbar ck-cmdbar-split" aria-label="البحث والفلاتر">
             <div className="ck-cmdbar-row2">
+            {labDemo || boardDemo ? <span className="ck-mini demo" role="status">عرض تجريبي</span> : null}
             <label className="ck-pillsearch">
               <SearchInput value={search} onChange={setSearch} placeholder="ابحث عن لاب…"/>
             </label>

@@ -9,16 +9,6 @@ html[data-theme="light"] .r8-catalog.cockpit .ck-cmd.ck-cmd2.ck-topglass {
   border-color: #bdd9df;
   box-shadow: 0 8px 24px -20px rgba(25, 76, 90, .25), inset 0 1px 0 #fff;
 }
-html[data-theme="light"] .r8-catalog.cockpit .ck-topglass .ck-cmd-title h1 {
-  
-  
-  
-  
-  
-  color: #102e40 !important;
-  -webkit-text-fill-color: #102e40 !important;
-}
-html[data-theme="light"] .r8-catalog.cockpit .ck-cmd-sub { color: #3f5d6e !important; }
 html[data-theme="light"] .r8-catalog.cockpit .top5-board {
   background: radial-gradient(ellipse at 50% 35%, rgba(243, 207, 125, .13), transparent 40%), linear-gradient(120deg, #f8fcfd, #e6f2f5);
   border-color: #afd3da;
