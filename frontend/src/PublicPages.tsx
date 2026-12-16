@@ -1,4 +1,4 @@
-import {TopFive} from './TopFive';
+import {TopFive, ChallengesCard} from './TopFive';
 import "./studio.css";
 import {useRetryCountdown} from "./RetryCountdown";
 import { AcademicFields, academicLabel } from "./Academic";
@@ -214,6 +214,7 @@ export function LabCatalog() {
           </section>
 
           <TopFive entries={boardData} loading={board.loading} error={!!board.error}/>
+          <ChallengesCard available={!!(labData?.total || labData?.items?.length || filtered)} onExplore={()=>{if(filtered)setParams({},{replace:true,preventScrollReset:true});requestAnimationFrame(()=>document.getElementById('available-labs')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}}/>
         </header>
 
         {/* ═══ شبكة 8 بطاقات (4×2) ═══ */}
