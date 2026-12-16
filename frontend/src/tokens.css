@@ -12,7 +12,7 @@
 
 /* ── 0) نظام الخطوط الموحد (17.4.49) — التطبيق عبر متغيرات ──────────
    كل الخطوط محلية (woff2 في src/fonts) فلا طلب شبكة وقت التشغيل.
-   عربي: IBM Plex Sans Arabic للعناوين والنص/الواجهة
+   عربي: Amiri للعناوين والنص/الواجهة
    إنجليزي: Michroma للشعار · Rajdhani للـHUD · Share Tech Mono للطرفية · Inter للنص */
 :root {
   --vg-font-ar-display: 'RayatSecure Arabic', 'Rakkas', 'El Messiri', sans-serif;

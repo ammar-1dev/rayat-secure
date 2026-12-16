@@ -3,7 +3,7 @@
    --------------------------------------------------------------------
    كل ملفات الخط محلية في src/fonts/ — لا Google Fonts ولا CDN وقت التشغيل.
    المصادر الأصلية: Google Fonts (OFL 1.1) — التفاصيل في fonts/CREDITS.md
-   ├─ عربي: IBM Plex Sans Arabic للعناوين والنصوص
+   ├─ عربي: Amiri للعناوين والنصوص
    ├─ لاتيني: Michroma (شعار/عناوين إنجليزية) · Rajdhani (HUD تقني)
    │           Share Tech Mono (طرفية/كود) · Inter (نص إنجليزي عادي)
    الاستخدام في CSS عبر متغيرات tokens.css:
@@ -149,7 +149,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-0.woff2) format('woff2');
+  src: url(./fonts/amiri-regular.ttf) format('truetype');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
@@ -158,7 +158,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-1.woff2) format('woff2');
+  src: url(./fonts/amiri-regular.ttf) format('truetype');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
@@ -167,7 +167,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-2.woff2) format('woff2');
+  src: url(./fonts/amiri-bold.ttf) format('truetype');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
@@ -176,7 +176,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(./fonts/ibm-arabic-3.woff2) format('woff2');
+  src: url(./fonts/amiri-bold.ttf) format('truetype');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }

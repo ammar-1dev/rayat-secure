@@ -13,3 +13,8 @@ test('student greeting uses the same clear Arabic family',async({page})=>{
  await page.route('**/api/**',route=>{const p=new URL(route.request().url()).pathname;if(p==='/api/auth/refresh')return route.fulfill({json:{accessToken:'test',user:student}});if(p.startsWith('/api/auth/page/'))return route.fulfill({json:{}});if(p==='/api/policy/status')return route.fulfill({json:{accepted:true,policy:{published:true}}});if(p==='/api/play/my-progress')return route.fulfill({json:[]});return route.fulfill({json:{}})});
  await page.goto('/student');const heading=page.locator('.formal-welcome h2');await expect(heading).toBeVisible();await expect(heading).toContainText('بشار');expect(await heading.evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^"RayatSecure Arabic"/);
 });
+test('Arabic vocalization loads in regular and bold Arabic font',async({page})=>{
+ await page.goto('/login');
+ const result=await page.evaluate(async()=>{const text='مَرْحَبًا بِكَ، مَسَاءُ الْخَيْرِ وَأَهْلًا وَسَهْلًا';await Promise.all([document.fonts.load('400 30px "RayatSecure Arabic"',text),document.fonts.load('700 30px "RayatSecure Arabic"',text)]);return {regular:document.fonts.check('400 30px "RayatSecure Arabic"',text),bold:document.fonts.check('700 30px "RayatSecure Arabic"',text)};});
+ expect(result).toEqual({regular:true,bold:true});
+});
