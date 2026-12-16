@@ -1033,6 +1033,34 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("GroupCreationPermissions");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CanContribute")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("CanCreateCategories")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ChangedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("ChangedById");
+
+                    b.ToTable("LibraryPermissions");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.IdentityRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1316,6 +1344,9 @@ namespace CyberLabs.Infrastructure.Migrations
 
                     b.Property<int>("Order")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("CreatedWithoutApproval")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
@@ -2887,6 +2918,21 @@ namespace CyberLabs.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
+                {
+                    b.HasOne("CyberLabs.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CyberLabs.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.LibraryCategoryProposal", b =>
