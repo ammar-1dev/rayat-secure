@@ -3,7 +3,7 @@ import {useUnsaved} from './InterfaceSafety';
 import {useEffect,useRef,useState} from 'react';
 import {ShapeBackdrop} from './Brand';
 import {Link,useParams} from 'react-router-dom';
-import {BookOpen,FolderTree,Upload,ShieldCheck,FileArchive,FileText,FileImage,FileVideo,ArrowLeft} from 'lucide-react';
+import {BookOpen,FolderTree,Upload,ShieldCheck,FileArchive,FileText,FileImage,FileVideo,ArrowLeft,ArrowRight,Download,ShieldCheck as VerifyIcon,Info} from 'lucide-react';
 import {api,refresh,request} from './api';
 import {useAuth,useAction,ErrorBox,Loading,Modal} from './ui';
 import {DownloadCard,LinkText} from './LinkCard';
@@ -17,10 +17,13 @@ function libraryFileExtension(name: unknown) {
  const dot = filename.lastIndexOf('.');
  return dot > 0 && dot < filename.length - 1 ? filename.slice(dot + 1).toUpperCase() : '';
 }
+function libraryFileIcon(extension: string) {
+ return ['ZIP','RAR','7Z','TAR','GZ','BZ2','XZ'].includes(extension) ? FileArchive : ['PNG','JPG','JPEG','WEBP','GIF'].includes(extension) ? FileImage : ['MP4','WEBM','MOV'].includes(extension) ? FileVideo : FileText;
+}
 function LibraryTile({item, category}:{item:any;category:string}) {
  const name = typeof item.name === 'string' && item.name.trim() ? item.name : 'ملف بدون اسم';
  const extension = libraryFileExtension(name);
- const Icon = ['ZIP','RAR','7Z','TAR','GZ','BZ2','XZ'].includes(extension) ? FileArchive : ['PNG','JPG','JPEG','WEBP','GIF'].includes(extension) ? FileImage : ['MP4','WEBM','MOV'].includes(extension) ? FileVideo : FileText;
+ const Icon = libraryFileIcon(extension);
  return <article className="panel library-tile vg-surface" key={item.id}>
   <ShapeBackdrop kind="ticket"/>
   <div className="library-file-heading">
@@ -35,9 +38,35 @@ function LibraryTile({item, category}:{item:any;category:string}) {
   <Link className="library-open" to={'/library/'+item.id}><span><b>اضغط هنا</b><small>عرض المادة وتنزيل الملف</small></span><ArrowLeft size={19} aria-hidden="true"/></Link>
  </article>;
 }
+function LibraryDetail({detail,category,canEdit,busy,onDownload}:{detail:any;category:string;canEdit:boolean;busy:boolean;onDownload:()=>void}) {
+ const name=typeof detail.name==='string' && detail.name.trim()?detail.name:'ملف بدون اسم';
+ const ext=libraryFileExtension(name), Icon=libraryFileIcon(ext);
+ return <article className="panel library-detail library-detail-card">
+  <Link className="vg-library-back library-detail-back" to="/library"><ArrowRight size={16} aria-hidden="true"/> جميع المواد</Link>
+  <header className="library-detail-header">
+   {category && <span className="library-detail-category">{category}</span>}
+   <h2>{detail.title}</h2>
+   {detail.description && <p className="prose"><LinkText text={detail.description}/></p>}
+  </header>
+  <section className="library-detail-file" aria-label="تفاصيل الملف المرفق">
+   <div className="library-detail-file-row">
+    <span className="library-detail-file-icon" aria-hidden="true"><Icon size={27}/></span>
+    <div className="library-detail-file-copy"><span>الملف المرفق</span><bdi dir="auto" className="library-detail-filename">{name}</bdi><small><bdi dir="ltr">{size(detail.bytes)}</bdi> · مادة منشورة</small></div>
+    <span className="library-detail-ext" dir="ltr">{ext||'ملف'}</span>
+   </div>
+   <button type="button" className="library-detail-download" disabled={busy} onClick={onDownload}><Download size={20} aria-hidden="true"/><span><b>اضغط هنا — تحميل الملف</b><small>يبدأ تنزيل الملف على جهازك</small></span><ArrowLeft size={18} aria-hidden="true"/></button>
+  </section>
+  <section className="library-detail-security" aria-labelledby="library-hash-heading">
+   <div className="library-detail-security-title"><VerifyIcon size={18} aria-hidden="true"/><div><h3 id="library-hash-heading">بصمة الملف <bdi dir="ltr">SHA-256</bdi></h3><p>للمقارنة والتحقق من تطابق الملف، وليست ضمانًا لأمانه.</p></div></div>
+   <code className="file-hash">{detail.sha256}</code>
+  </section>
+  <p className="library-detail-notice"><Info size={17} aria-hidden="true"/><span>قد تُنشر بعض المواد دون مراجعة مستقلة، ولا يضمن النشر خلو المحتوى من المخاطر. افحص ملاءمة الأدوات وحقوق استخدامها قبل تشغيلها.</span></p>
+  {canEdit && <Link className="library-detail-edit" to={'/library/manage?edit='+detail.id}>تقديم تعديل لهذه المادة <ArrowLeft size={14} aria-hidden="true"/></Link>}
+ </article>;
+}
 export function LibraryPage(){const {id}=useParams(),{user}=useAuth();const staff=['SuperAdmin','Admin','Doctor'].includes(user?.role||'');const [cats,setCats]=useState<any[]>([]),[items,setItems]=useState<any[]>([]),[detail,setDetail]=useState<any>(null),[q,setQ]=useState(''),[category,setCategory]=useState(''),[page,setPage]=useState(1),[total,setTotal]=useState(0),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);const {busy,run}=useAction();
 useEffect(()=>{let live=true;const controller=new AbortController(),options={signal:controller.signal};setLoading(true);setError('');const t=setTimeout(()=>Promise.all([api('/library/categories','GET',undefined,options),api(id?'/library/items/'+id:'/library/items?'+new URLSearchParams({q,page:String(page),...(category?{category}:{})}),'GET',undefined,options)]).then(([c,x])=>{if(!live)return;setCats(c);if(id)setDetail(x);else{setItems(x.items);setTotal(x.total)}}).catch(e=>{if(live&&!controller.signal.aborted)setError(e.message)}).finally(()=>live&&setLoading(false)),180);return()=>{live=false;clearTimeout(t);controller.abort()}},[id,q,category,page,retry]);
-return <section className="library-page"><header className="library-header"><div><span className="eyebrow">مكتبة موارد RayatSecure</span><h1><BookOpen/> المكتبة</h1><p>أدوات وكورسات ومواد تعليمية معتمدة، في مكان واحد.</p></div>{staff&&<Link className="button secondary" to="/library/manage">إدارة المكتبة</Link>}</header>{error&&<ErrorBox text={error} retry={()=>setRetry(n=>n+1)}/>} {id?<>{loading?<Loading/>:!error&&detail&&<article className="panel library-detail"><Link className="vg-library-back" to="/library">← جميع المواد</Link><p className="eyebrow">{categoryPath(cats,detail.categoryId)}</p><h2>{detail.title}</h2><p className="prose"><LinkText text={detail.description}/></p><div className="file-summary"><FileArchive/><div><strong>{detail.name}</strong><small>{size(detail.bytes)} · مادة منشورة</small></div></div><DownloadCard label="اضغط هنا — تحميل الملف" disabled={busy} onClick={()=>run(()=>downloadLibrary(detail.uploadId))}/><label>SHA-256 — بصمة الملف وليست ضمانًا لأمانه<code className="file-hash">{detail.sha256}</code></label><p className="notice">قد تُنشر بعض المواد دون مراجعة مستقلة، ولا يضمن النشر خلو المحتوى من المخاطر. افحص ملاءمة الأدوات وحقوق استخدامها قبل تشغيلها.</p>{staff&&(user?.role==='SuperAdmin'||user?.id===detail.ownerId)&&<Link to={'/library/manage?edit='+detail.id}>تقديم تعديل لهذه المادة</Link>}</article>}</>:<><div className="library-filters"><label>بحث<input value={q} onChange={e=>{setQ(e.target.value);setPage(1)}} placeholder="اسم التطبيق أو الكورس…"/></label><label>التصنيف<select aria-label="التصنيف" value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">جميع التصنيفات</option>{cats.map(c=><option key={c.id} value={c.id}>{categoryPath(cats,c.id)}</option>)}</select></label></div><div className="library-layout"><aside className="panel library-tree"><h3><FolderTree size={18}/> التصنيفات</h3><button className={!category?'active':''} onClick={()=>{setCategory('');setPage(1)}}>جميع المواد</button>{cats.map(c=><button key={c.id} className={category===c.id?'active':''} onClick={()=>{setCategory(c.id);setPage(1)}}>{categoryPath(cats,c.id)}</button>)}</aside><div>{loading?<Loading/>:error?null:<><p>{total} مادة معتمدة · يشمل اختيار التصنيف فروعه</p><div className="library-grid">{items.map(x=><LibraryTile key={x.id} item={x} category={categoryPath(cats,x.categoryId)}/>)}</div>{!items.length&&<div className="panel">لا توجد مواد منشورة مطابقة. المواد المعلقة لا تظهر للطلاب.</div>}<div className="actions"><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>السابق</button><span>صفحة {page}</span><button disabled={page*30>=total} onClick={()=>setPage(p=>p+1)}>التالي</button></div></>}</div></div></>}</section>}
+return <section className="library-page"><header className="library-header"><div><span className="eyebrow">مكتبة موارد RayatSecure</span><h1><BookOpen/> المكتبة</h1><p>أدوات وكورسات ومواد تعليمية معتمدة، في مكان واحد.</p></div>{staff&&<Link className="button secondary" to="/library/manage">إدارة المكتبة</Link>}</header>{error&&<ErrorBox text={error} retry={()=>setRetry(n=>n+1)}/>} {id?<>{loading?<Loading/>:!error&&detail&&<LibraryDetail detail={detail} category={categoryPath(cats,detail.categoryId)} canEdit={!!(staff&&(user?.role==='SuperAdmin'||user?.id===detail.ownerId))} busy={busy} onDownload={()=>run(()=>downloadLibrary(detail.uploadId))}/>}</>:<><div className="library-filters"><label>بحث<input value={q} onChange={e=>{setQ(e.target.value);setPage(1)}} placeholder="اسم التطبيق أو الكورس…"/></label><label>التصنيف<select aria-label="التصنيف" value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">جميع التصنيفات</option>{cats.map(c=><option key={c.id} value={c.id}>{categoryPath(cats,c.id)}</option>)}</select></label></div><div className="library-layout"><aside className="panel library-tree"><h3><FolderTree size={18}/> التصنيفات</h3><button className={!category?'active':''} onClick={()=>{setCategory('');setPage(1)}}>جميع المواد</button>{cats.map(c=><button key={c.id} className={category===c.id?'active':''} onClick={()=>{setCategory(c.id);setPage(1)}}>{categoryPath(cats,c.id)}</button>)}</aside><div>{loading?<Loading/>:error?null:<><p>{total} مادة معتمدة · يشمل اختيار التصنيف فروعه</p><div className="library-grid">{items.map(x=><LibraryTile key={x.id} item={x} category={categoryPath(cats,x.categoryId)}/>)}</div>{!items.length&&<div className="panel">لا توجد مواد منشورة مطابقة. المواد المعلقة لا تظهر للطلاب.</div>}<div className="actions"><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>السابق</button><span>صفحة {page}</span><button disabled={page*30>=total} onClick={()=>setPage(p=>p+1)}>التالي</button></div></>}</div></div></>}</section>}
 const emptyForm={itemId:'',baseRevisionId:'',title:'',description:'',categoryId:'',uploadId:'',reviewedFile:false};
 export function LibraryManager(){const {user}=useAuth(),owner=user?.role==='SuperAdmin',reviewer=user?.role==='SuperAdmin'||user?.role==='Admin';const {busy,run}=useAction();const [tab,setTab]=useState('upload'),[cats,setCats]=useState<any[]>([]),[revisions,setRevisions]=useState<any[]>([]),[proposals,setProposals]=useState<any[]>([]),[uploads,setUploads]=useState<any[]>([]),[error,setError]=useState(''),[form,setForm]=useState(emptyForm),[category,setCategory]=useState({id:'',parentId:'',name:'',order:0,baseVersion:0}),[progress,setProgress]=useState({active:false,received:0,bytes:0,phase:''}),[review,setReview]=useState<any>(null),[reason,setReason]=useState(''),[checked,setChecked]=useState(false),[pendingPage,setPendingPage]=useState(1),[permissions,setPermissions]=useState<any>(null);const file=useRef<File|null>(null),session=useRef<string>(''),controller=useRef<AbortController|null>(null),uploadLock=useRef(false);const[dirty,setDirty]=useState(false);useUnsaved(dirty||progress.active,'مسودة مادة المكتبة أو الرفع الجاري');
 const reload=async()=>{const access=await api('/library/permissions/me');setPermissions(access);const [c,r,p,u]=await Promise.all([api('/library/categories'),api('/library/revisions?page='+pendingPage),api('/library/category-proposals?page='+pendingPage),api('/library/uploads')]);setCats(c);setRevisions(r);setProposals(p);setUploads(Array.isArray(u)?u:(u?.items||[]))};
