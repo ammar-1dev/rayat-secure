@@ -8,14 +8,26 @@ import { CyberControls, useCyber } from './cyber';
 import { NotificationBell } from './Notifications';
 import { BrandMark, ShapeBackdrop } from './Brand';
 import { PathsDialog } from './PathExplorer';
+import { NavigationSearch, type NavigationSearchItem } from './NavigationSearch';
+import { homeDestination } from './homeDestination';
 export type NavigationLink = [string, string, LucideIcon];
 export function TopNavigation({links}:{links:NavigationLink[]}) {
   const branding=useBranding(),guide=useStudentGuide(),toast=useToast();
   const {user,logout}=useAuth(),{label}=useCyber(),location=useLocation(),navigate=useNavigate();
-  const [open,setOpen]=useState(false),[paths,setPaths]=useState(false);
+  const [open,setOpen]=useState(false),[paths,setPaths]=useState(false),[searchOpen,setSearchOpen]=useState(false);
   const menu=useRef<HTMLDivElement>(null),mobileMenu=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),mobileTrigger=useRef<HTMLButtonElement>(null);
-  const workspace=user?.role==='Student'?'/student':user?.role==='Doctor'?'/rooms':'/admin';
+  const workspace=homeDestination(user?.role);
   const extra=links.filter((item,i,arr)=>arr.findIndex(x=>x[0]===item[0])===i);
+  const searchItems:NavigationSearchItem[]=[
+    {label:'الرئيسية',to:workspace,Icon:LayoutDashboard,group:'التنقل الرئيسي'},
+    {label:'المختبرات',to:'/labs',Icon:BookOpen,group:'التنقل الرئيسي'},
+    {label:'المسارات',action:'paths' as const,Icon:GraduationCap,group:'التنقل الرئيسي'},
+    {label:'المكتبة',to:'/library',Icon:BookOpen,group:'التنقل الرئيسي'},
+    ...extra.map(([to,text,Icon])=>({to,label:text,Icon,group:'المزيد'})),
+    ...(user?.role==='Student'&&user.approval==='Approved'?[{label:'دليل المنصة',action:'guide' as const,Icon:BookOpen,group:'أدوات'}]:[]),
+    ...(user?[{label:'تسجيل الخروج',action:'logout' as const,Icon:LogOut,group:'الحساب'}]:[]),
+    ...(user?[{label:'الملف الشخصي',to:'/profile',Icon:UsersRound,group:'الحساب'},{label:'جلسات حسابي',to:'/account/sessions',Icon:LayoutDashboard,group:'الحساب'}]:[{label:'تسجيل الدخول',to:'/login',Icon:LayoutDashboard,group:'الحساب'},{label:'إنشاء حساب',to:'/register',Icon:UsersRound,group:'الحساب'},{label:'الشروط والخصوصية',to:'/policy',Icon:BookOpen,group:'معلومات'}]),
+  ].filter((item,index,all)=>all.findIndex(x=>x.label===item.label&&x.to===item.to&&x.action===item.action)===index);
   useEffect(()=>{setOpen(false);setPaths(false)},[location.pathname]);
   useEffect(()=>{
     if(!open)return;
@@ -39,13 +51,14 @@ export function TopNavigation({links}:{links:NavigationLink[]}) {
           {['Doctor','Student'].includes(user?.role||'')&&<NavLink className="header-nav-item" to="/assignments">التعلّم الجامعي</NavLink>}
         </nav>
         <div className="vg-header-actions">
-          <Link className="icon header-btn vg-header-search" to="/?focus=search#catalog" aria-label="البحث عن مختبر" title="البحث عن مختبر"><Search size={17}/></Link>
+          <button type="button" className="icon header-btn vg-header-search" aria-label="البحث في المنصة" title="البحث في المنصة" onClick={()=>{setOpen(false);setSearchOpen(true)}}><Search size={17}/></button>
           {user?.role==='Student'&&user.approval==='Approved'&&<button type="button" className="icon r10-guide-launcher" aria-label="دليل المنصة" title="دليل المنصة المصوّر" onClick={()=>guide.openHelp().catch(e=>toast(e.message,true))}><BookOpen size={18}/></button>}
           {user&&branding.notificationsEnabled&&<NotificationBell/>}<CyberControls/>
           {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><span className="avatar">{user.avatarAssetId?<img src={'/api/assets/'+user.avatarAssetId+'/content'} alt=""/>:user.fullName?.slice(0,1)}</span></Link>:<Link to="/login" className="button primary small header-btn vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
           <button ref={trigger} className={'vg-menu-trigger icon header-btn '+(open?'selected':'')} aria-label={open?'إغلاق القائمة':'فتح القائمة'} aria-expanded={open} aria-controls="vg-tools-menu" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}<span>المزيد</span><ChevronDown size={12}/></button>
         </div>
         <nav aria-label="جميع الخيارات" className="vg-mobile-tools-nav">
+          <button type="button" onClick={()=>{setOpen(false);setSearchOpen(true)}}><Search size={17}/><span>البحث في المنصة</span></button>
           {extra.map(([to,text,Icon])=><NavLink key={to} to={to} end onClick={()=>setOpen(false)}><Icon size={17}/><span>{text}</span></NavLink>)}
           <button type="button" onClick={()=>{setOpen(false);setPaths(true)}}><GraduationCap size={17}/><span>استكشاف دوائر المسارات</span></button>
           {!user&&<><Link to="/paths" onClick={()=>setOpen(false)}>كل المسارات</Link><Link to="/library" onClick={()=>setOpen(false)}>مكتبة الموارد</Link><Link to="/policy" onClick={()=>setOpen(false)}>الشروط والخصوصية</Link></>}
@@ -53,6 +66,7 @@ export function TopNavigation({links}:{links:NavigationLink[]}) {
       </div>
       {open&&<div ref={menu} id="vg-tools-menu" className="vg-mega-menu"><ShapeBackdrop kind="shell"/><div className="vg-menu-intro"><span className="eyebrow">مساحتك، في مكان واحد</span><h2>{user?label(user.role):'اكتشف RayatSecure'}</h2><p>من المعرفة إلى الممارسة، كل خطوة واضحة.</p>{user?<Link to={workspace} className="button secondary small"><LayoutDashboard size={16}/> لوحة حسابي</Link>:<Link to="/register" className="button primary small"><GraduationCap size={16}/> انضم إلى المنصة</Link>}</div><nav aria-label="جميع الأدوات" className="vg-menu-links">{extra.map(([to,text,Icon])=><NavLink key={to} to={to} end onClick={()=>setOpen(false)}><Icon size={17}/><span>{text}</span><ArrowLeft size={12}/></NavLink>)}<button onClick={()=>{setOpen(false);setPaths(true)}}><GraduationCap size={17}/><span>استكشاف دوائر المسارات</span><ArrowLeft size={12}/></button>{!user&&<><Link to="/paths">كل المسارات</Link><Link to="/library">مكتبة الموارد</Link><Link to="/policy">الشروط والخصوصية</Link></>}</nav>{user&&<div className="vg-menu-account"><span>{user.fullName}<small>{label(user.role)}</small></span><Link to="/account/sessions" className="button secondary small">جلسات حسابي</Link><button className="secondary small" onClick={()=>logout().finally(()=>navigate('/'))}><LogOut size={15}/> تسجيل الخروج</button></div>}</div>}
     </header>
+    {searchOpen&&<NavigationSearch items={searchItems} onClose={()=>setSearchOpen(false)} onPaths={()=>{setSearchOpen(false);setTimeout(()=>setPaths(true),0)}} onLogout={()=>{if(window.confirm('هل تريد تسجيل الخروج؟')){setSearchOpen(false);logout().finally(()=>navigate('/'))}}} onGuide={()=>{setSearchOpen(false);guide.openHelp().catch(e=>toast(e.message,true))}}/>}
     {paths&&<PathsDialog onClose={()=>setPaths(false)}/>}
   </>;
 }

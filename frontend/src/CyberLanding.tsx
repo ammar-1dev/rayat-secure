@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Home, ChevronDown } from 'lucide-react';
-import { useData } from './ui';
+import { useAuth, useData } from './ui';
+import { homeDestination } from './homeDestination';
 
 /* ============================================================
    CyberLanding — الشاشة الافتتاحية الاحترافية
@@ -306,6 +307,7 @@ function HeroMetrics({ total }: { total: number }) {
 
 /* ── 5 · الشاشة الكاملة ─────────────────────────────────── */
 export function CyberLanding({ total }: { total: number }) {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const live = useLiveLatency(2000);
   const { text, done } = useTypewriter(['معرفة تُعمّق فهمك.', 'وتجربة تصنع مهارتك.']);
@@ -346,7 +348,7 @@ export function CyberLanding({ total }: { total: number }) {
             <button className="button primary cl-cta" onClick={() => navigate('/labs')}>
               الدخول للمختبرات <ArrowLeft size={17} />
             </button>
-            <button className="button secondary" onClick={() => navigate('/')}>
+            <button className="button secondary" onClick={() => navigate(homeDestination(user?.role))}>
               العودة للرئيسية <Home size={16} />
             </button>
           </div>
