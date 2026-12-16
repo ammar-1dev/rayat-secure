@@ -28,13 +28,13 @@ html:not([data-theme="light"]) .app .vg-header,
   align-items: center !important;
 }
 
-/* سطح فاتح معتم يمنع ظهور نص الصفحة خلف الهيدر الثابت حتى أثناء التمرير. */
+/* هيدر فاتح بعتامة 80% وضبابية، لتظهر الخلفية بلطف عند التمرير. */
 html[data-theme="light"] .app .vg-header,
 html[data-theme="light"] .vg-header,
 html[data-theme="light"] .app .vg-header[class],
 html[data-theme="light"] .app .vg-header.vg-header-glass {
-  background: #F4F7F9 !important;
-  background-color: #F4F7F9 !important;
+  background: rgba(244, 247, 249, .8) !important;
+  background-color: rgba(244, 247, 249, .8) !important;
   background-image: none !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
   backdrop-filter: blur(18px) saturate(1.15) !important;

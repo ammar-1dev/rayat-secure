@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck, FlaskConical, ChevronDown } from 'lucide-react';
-import { useAuth, useData } from './ui';
+import { ArrowLeft, ShieldCheck, Home, ChevronDown } from 'lucide-react';
+import { useData } from './ui';
 
 /* ============================================================
    CyberLanding — الشاشة الافتتاحية الاحترافية
@@ -306,7 +306,6 @@ function HeroMetrics({ total }: { total: number }) {
 
 /* ── 5 · الشاشة الكاملة ─────────────────────────────────── */
 export function CyberLanding({ total }: { total: number }) {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const live = useLiveLatency(2000);
   const { text, done } = useTypewriter(['معرفة تُعمّق فهمك.', 'وتجربة تصنع مهارتك.']);
@@ -344,11 +343,11 @@ export function CyberLanding({ total }: { total: number }) {
             <span className="cl-cursor" aria-hidden="true" />
           </p>
           <div className="actions">
-            <button className="button primary cl-cta" onClick={() => navigate(user?.role === 'Student' ? '/student' : user ? '/paths' : '/register')}>
-              ابدأ خطوتك التالية <ArrowLeft size={17} />
+            <button className="button primary cl-cta" onClick={() => navigate('/labs')}>
+              الدخول للمختبرات <ArrowLeft size={17} />
             </button>
-            <button className="button secondary" onClick={() => navigate('/labs')}>
-              ادخل المختبرات <FlaskConical size={16} />
+            <button className="button secondary" onClick={() => navigate('/')}>
+              العودة للرئيسية <Home size={16} />
             </button>
           </div>
           <HeroMetrics total={total} />

@@ -5,7 +5,7 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','src');
 const read=name=>readFileSync(join(root,name),'utf8');
-test('light header covers underlying page while maintaining backdrop blur',()=>{const css=read('theme-parity.css');assert.match(css,/background: #F4F7F9 !important/);assert.match(css,/backdrop-filter: blur\(18px\)/)});
+test('light header covers underlying page while maintaining backdrop blur',()=>{const css=read('theme-parity.css');assert.match(css,/background: rgba\(244, 247, 249, \.8\) !important/);assert.match(css,/backdrop-filter: blur\(18px\)/)});
 test('video checkpoint remains scrollable and aligned to the overlay',()=>{const css=read('assessment-ux.css');assert.match(css,/video-quiz-overlay \.checkpoint-question \{[\s\S]*?max-height: 100%;[\s\S]*?overflow-y: auto/)});
 test('checkpoint submission uses local spinner and confirms exact watched point',()=>{const wait=read('waiting.ts'),player=read('RichPlayer.tsx');assert.match(wait,/checkpoints\\\/\[\^\/\]\+\$\/\.test\(path\)/);assert.match(player,/await busyBeat\.current;[\s\S]*?await beat\(checkpoint\.seconds\)/);assert.match(player,/const position = positionOverride \?\? video\.current\.currentTime/)});
 test('security alert is portaled to the viewport and its card is centered',()=>{assert.match(read('SecurityAlert.tsx'),/return createPortal\([\s\S]*?document\.body/);assert.match(read('security-alert.css'),/\.sa-content \{[^}]*width: min\(560px, 100%\); margin: auto/)});
