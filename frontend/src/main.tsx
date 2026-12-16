@@ -31,6 +31,7 @@ import "./official-palette-bridge.css";  /* 17.4.63 — جسر رموز الهو
 import "./fame-board.css";
 import "./assessment-layout.css";  /* تخطيط موحّد للاختبار والهيدر المتجاوب */
 import "./layout-overlap.css";  /* مسافات عناوين كتالوج المختبرات */
+import "./catalog-daylight.css";  /* ألوان كتالوج المختبرات في الوضع النهاري فقط */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {
@@ -44,3 +45,4 @@ import "./layout-overlap.css";  /* مسافات عناوين كتالوج الم
   } catch { /* التخزين معطّل: الافتراضي الداكن */ }
 })();
 createRoot(document.getElementById("root")!).render(<ToursProvider><App /><WaitingOverlay /></ToursProvider>);
+
