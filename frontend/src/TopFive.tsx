@@ -1,0 +1,32 @@
+import {Crown, Trophy, ShieldCheck, ArrowLeft} from 'lucide-react';
+
+type Leader = {username: string; points: number};
+type TopFiveProps = {entries: Leader[] | null; loading: boolean; error: boolean};
+
+function displayName(name: string, rank: number) {
+  return /^demo_[a-z0-9]+$/i.test(name) ? `مستخدم تجريبي ${rank}` : name;
+}
+function LeaderCard({entry, rank}: {entry: Leader; rank: number}) {
+  const name = displayName(entry.username, rank);
+  return <li className={`top5-entry top5-rank-${rank}`}>
+    <div className="top5-place"><span>المركز <b>{rank}</b></span>{rank === 1 ? <Crown aria-hidden="true" size={20}/> : rank < 4 ? <Trophy aria-hidden="true" size={17}/> : null}</div>
+    <div className="top5-person"><span className="top5-orbit"><span className="top5-avatar" aria-hidden="true">{name.startsWith('مستخدم تجريبي') ? 'RS' : String(name || '?').slice(0,2).toUpperCase()}</span></span><bdi className="top5-name">{name}</bdi></div>
+    <div className="top5-score"><strong>{Number(entry.points).toLocaleString('ar')}</strong><span>نقطة</span></div>
+  </li>;
+}
+export function TopFive({entries, loading, error}: TopFiveProps) {
+  const list = (entries || []).slice(0,5);
+  return <section className="top5-board" aria-labelledby="top5-heading">
+    <header className="top5-header"><div><span className="top5-eyebrow"><Trophy size={15} aria-hidden="true"/> تصنيف المختبرات</span><h2 id="top5-heading" lang="en" dir="ltr">TOP <span>5</span></h2><p>الأعلى نقاطًا في المختبرات المكتملة</p></div><span className="top5-live"><i/> الترتيب المباشر</span></header>
+    {loading && !entries ? <p className="top5-status" role="status">جارٍ تحميل الترتيب…</p> : error && !entries ? <p className="top5-status" role="status">تعذر تحميل الترتيب حاليًا.</p> : list.length === 0 ? <p className="top5-status">لا توجد نتائج مكتملة بعد.</p> : <>
+      <ol className="top5-podium">{list.slice(0,3).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+1}/>)}</ol>
+      {list.length>3 && <ol className="top5-others" start={4}>{list.slice(3,5).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+4}/>)}</ol>}
+    </>}
+  </section>;
+}
+export function ChallengesCard({available,onExplore}:{available:boolean;onExplore:()=>void}) {
+  return <section className="challenge-promo" aria-labelledby="challenge-promo-title">
+    <span className="challenge-icon"><ShieldCheck size={26} aria-hidden="true"/></span><div className="challenge-copy"><span className="challenge-kicker">NEXT CHALLENGE</span><h2 id="challenge-promo-title">تحديات جديدة قادمة قريبًا</h2><p>استعد لاختبار مهاراتك، وطوّر خبرتك مع المختبرات التفاعلية.</p></div>
+    <button type="button" className="challenge-action" disabled={!available} onClick={onExplore}>{available?'استكشف المختبرات المتاحة':'لا توجد مختبرات متاحة الآن'} <ArrowLeft size={17} aria-hidden="true"/></button>
+  </section>;
+}

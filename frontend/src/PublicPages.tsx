@@ -1,3 +1,4 @@
+import {TopFive, ChallengesCard} from './TopFive';
 import "./studio.css";
 import {useRetryCountdown} from "./RetryCountdown";
 import { AcademicFields, academicLabel } from "./Academic";
@@ -212,22 +213,12 @@ export function LabCatalog() {
             </div>
           </section>
 
-          <section className="fame-board" aria-labelledby="fame-board-heading">
-            <div className="fame-board-heading">
-              <div><span className="fame-board-kicker"><Trophy size={17} aria-hidden="true"/> لوحة المتصدرين</span><h2 id="fame-board-heading">قاعة المشاهير</h2><p>أفضل خمسة متعلمين حسب مجموع نقاط المختبرات المكتملة</p></div>
-              <span className="fame-board-count">أفضل 5</span>
-            </div>
-            {board.loading && !boardData ? <p className="fame-board-status" role="status">جارٍ تحميل الترتيب…</p> : board.error && !boardData ? <p className="fame-board-status" role="status">تعذر تحميل الترتيب حاليًا.</p> : !(boardData||[]).length ? <p className="fame-board-status">لا توجد نتائج مكتملة بعد.</p> :
-              <ol className="fame-board-list">{(boardData||[]).slice(0,5).map((r:any,i:number)=><li className={'fame-entry fame-rank-'+(i+1)} key={r.username}>
-                <div className="fame-entry-top"><span className="fame-rank">المركز {i+1}</span>{i<3&&<Trophy size={16} aria-hidden="true"/>}</div>
-                <div className="fame-person"><span className="fame-avatar" aria-hidden="true">{String(r.username||'?').slice(0,2).toUpperCase()}</span><bdi className="fame-name" title={r.username}>{r.username}</bdi></div>
-                <div className="fame-score"><strong>{Number(r.points).toLocaleString('ar')}</strong><span>نقطة</span></div>
-              </li>)}</ol>}
-          </section>
+          <TopFive entries={boardData} loading={board.loading} error={!!board.error}/>
+          <ChallengesCard available={!!(labData?.total || labData?.items?.length || filtered)} onExplore={()=>{if(filtered)setParams({},{replace:true,preventScrollReset:true});requestAnimationFrame(()=>document.getElementById('available-labs')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}}/>
         </header>
 
         {/* ═══ شبكة 8 بطاقات (4×2) ═══ */}
-        <div className="ck-main">
+        <div className="ck-main" id="available-labs">
           {q.loading ? (
             <div className="ck-cards-skeleton" aria-busy="true">
               <PageSkeleton />
@@ -251,7 +242,7 @@ export function LabCatalog() {
               <p className="ck-pg-note">صفحة {page} من {Math.max(1,Math.ceil(totalCount/PAGE_SIZE))} · {totalCount} لاب</p>
             </>
           ) : (
-            <Empty title={filtered ? 'لا توجد نتائج مطابقة' : 'مساحة لتحديات جديدة'} text={filtered ? 'جرّب كلمات أبسط أو امسح البحث والفلاتر، فهذه ليست مشكلة نشر.' : 'لم تُنشر لابات بعد. سيظهر المحتوى هنا عندما تعتمده الإدارة.'}>
+            <Empty title={filtered ? 'لا توجد نتائج مطابقة' : 'لا توجد مختبرات متاحة الآن'} text={filtered ? 'جرّب كلمات أبسط أو امسح البحث والفلاتر، فهذه ليست مشكلة نشر.' : 'ستظهر المختبرات هنا عندما تعتمدها الإدارة.'}>
               {filtered && <button type="button" className="secondary" onClick={() => setParams({},{replace:true})}>مسح البحث والفلاتر</button>}
             </Empty>
           )}
