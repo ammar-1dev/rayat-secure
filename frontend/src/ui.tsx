@@ -1,3 +1,4 @@
+import {useInitialPending, useInRouteReadyBoundary} from "./RouteReady";
 import type { CaptchaProof } from "./Captcha";
 import { BrandLoader } from "./Waiting";
 import { loadingStore } from "./waiting";
@@ -131,6 +132,7 @@ export function useData<T = any>(path: string | null, timeoutMs?: number) {
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0);
+  useInitialPending(!!path && loading);
   useEffect(() => {
     let live = true;
     const controller = new AbortController();
@@ -171,6 +173,7 @@ export function useDataMany<T = any>(paths: string[]) {
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0);
+  useInitialPending(loading && !!key);
   useEffect(() => {
     let live = true;
     const controller = new AbortController();
@@ -280,15 +283,16 @@ export function useAction() {
 /** محمّل الشاشة: غلاف زجاجي ثابت يغطي النافذة، الشعار في المنتصف تمامًا.
  *  للاستخدام على مستوى الصفحة/المسار فقط (Guard · Suspense · حماية الجلسة). */
 export function LoadingScreen({ label }: { label?: string } = {}) {
-  /* لودر عالمي واحد لكل «تنقّل صفحة»: skeleton — الليزر بقي للحالات غير المعروفة */
+  const inBoundary = useInRouteReadyBoundary();
   void label;
-  return <PageSkeleton />;
+  return inBoundary ? <PageSkeleton /> : <div className="catalog-initial-loader" role="status" aria-label="جارٍ تجهيز الصفحة"><LaserLogoLoader size={180}/></div>;
 }
 
 /** هيكل صفحة كامل (Skeleton) — يُعرض في Suspense والتنقّل بدل الليزر،
    فلا يتراكب مع تحميل صفحة آخر. نقاط @keyframes موجودة في refinements.css
    (vgSkShimmer)؛ هذا الـwrapper يوحّد الشكل عبر الموقع. */
 export function PageSkeleton() {
+  useInitialPending(true);
   return (
     <div className="vg-page-skeleton" role="status" aria-live="polite" aria-busy="true">
       <div className="vgs-row vgs-head"><i className="vgs-avatar" /><span className="vgs-lines">
@@ -303,6 +307,7 @@ export function PageSkeleton() {
 
 /** محمّل مضمّن: نفس الشعار متمركزًا داخل مساحة القسم نفسه (لا يغطي الشاشة). */
 export function Loading({ label }: { label?: string } = {}) {
+  useInitialPending(true);
   void label; // لا نصوص إطلاقًا — الشعار وحده
   return (
     <div className="vg-inline-loading vg-cl-slot">
@@ -313,6 +318,7 @@ export function Loading({ label }: { label?: string } = {}) {
 
 /** أجسام هيكلية لعرض شكل المحتوى أثناء وصول بياناته — بدل محمّل ثانٍ. */
 export function LoadingBlock({ lines = 4, height = 16 }: { lines?: number; height?: number }) {
+  useInitialPending(true);
   return (
     <div className="vg-block-skeleton" aria-hidden="true">
       <div className="vg-sk">
@@ -627,6 +633,7 @@ export function useCatalog(collection?: string) {
     [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useInitialPending(loading);
   useEffect(() => {
     let live = true; const controller=new AbortController();
     setLoading(true); setError("");

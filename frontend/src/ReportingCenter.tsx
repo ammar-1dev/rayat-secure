@@ -1,3 +1,4 @@
+import {useInitialPending} from './RouteReady';
 import { useAutoTour } from "./tours";
 import { TOUR_REPORTS } from "./tour-data";
 import {lazy,Suspense,useCallback,useEffect,useRef,useState} from 'react';
@@ -16,10 +17,11 @@ export default function ReportingCenter(){
  useAutoTour(TOUR_REPORTS);
  const {user}=useAuth(),toast=useToast(),location=useLocation(),doctor=user?.role==='Doctor';
  const [catalog,setCatalog]=useState<Catalog|null>(null),[config,setConfig]=useState<ReportConfig|null>(null),[error,setError]=useState(''),[catalogError,setCatalogError]=useState(''),[tab,setTab]=useState('builder'),[busy,setBusy]=useState(false),[job,setJob]=useState<Job|null>(null),[signature,setSignature]=useState(''),[history,setHistory]=useState<Job[]>([]),[deleting,setDeleting]=useState<Job|null>(null),[preview,setPreview]=useState<any>(null),[previewError,setPreviewError]=useState(''),[paging,setPaging]=useState({page:1,student:1,attempt:1,questionPage:1});
+ const [initialHistoryLoading,setInitialHistoryLoading]=useState(true);useInitialPending(initialHistoryLoading);
  const mounted=useRef(true),catalogRef=useRef<Catalog|null>(null),pollAgain=useRef(0),[pollVersion,setPollVersion]=useState(0),[previewVersion,setPreviewVersion]=useState(0);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  const loadHistory=useCallback(async()=>{const result=await api<{items:Job[]}>('/reporting/jobs');if(mounted.current)setHistory(result.items);return result.items},[]);
- useEffect(()=>{const abort=new AbortController();setCatalogError('');api<Catalog>('/reporting/catalog','GET',undefined,{signal:abort.signal}).then(data=>{catalogRef.current=data;setCatalog(data)}).catch(e=>{if(!abort.signal.aborted)setCatalogError(e.message)});loadHistory().catch(e=>{if(!abort.signal.aborted)setError(e.message)});return()=>abort.abort()},[loadHistory]);
+ useEffect(()=>{const abort=new AbortController();setCatalogError('');api<Catalog>('/reporting/catalog','GET',undefined,{signal:abort.signal}).then(data=>{catalogRef.current=data;setCatalog(data)}).catch(e=>{if(!abort.signal.aborted)setCatalogError(e.message)});loadHistory().catch(e=>{if(!abort.signal.aborted)setError(e.message)}).finally(()=>{if(!abort.signal.aborted)setInitialHistoryLoading(false)});return()=>abort.abort()},[loadHistory]);
  useEffect(()=>{if(!catalog)return;const params=new URLSearchParams(location.search),dataset=catalog.datasets.find(d=>d.key===params.get('dataset'))||catalog.datasets[0];setConfig(reportFromUrl(dataset,params,doctor));},[catalog,location.search,doctor]);
  const dataset=catalog?.datasets.find(d=>d.key===config?.dataset),pending=reportPending(job?.state),stale=!!config&&!!job&&signature!==reportSignature(config),problem=config?reportConfigProblem(config):'';
  const change=<K extends keyof ReportConfig>(key:K,value:ReportConfig[K])=>setConfig(previous=>previous?{...previous,[key]:value}:previous);

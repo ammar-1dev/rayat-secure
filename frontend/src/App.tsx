@@ -1,3 +1,4 @@
+import {RouteReadyBoundary} from "./RouteReady";
 const ManagedOperations=lazy(()=>import("./EnvironmentCenter"));
 import {StudentGuideProvider} from './StudentGuide';
 const StudentGroups=lazy(()=>import('./StudentGroups'));
@@ -194,7 +195,7 @@ function Shell() {
         <TopNavigation links={links}/>
         <main id="main-content" tabIndex={-1}><RetryCountdown/>{user?.role === "SuperAdmin" && !user.mustChangePassword && <BackupReminderNotice/>}
           <PolicyGate>
-            <RouteBoundary><Suspense fallback={<LoadingScreen />}>
+            <RouteReadyBoundary key={location.pathname}><RouteBoundary><Suspense fallback={<LoadingScreen />}>
               <Warmup />
               <Routes>
                 <Route
@@ -478,7 +479,7 @@ function Shell() {
                   }
                 />
               </Routes>
-            </Suspense></RouteBoundary>
+            </Suspense></RouteBoundary></RouteReadyBoundary>
           </PolicyGate>
         </main>
         <footer>

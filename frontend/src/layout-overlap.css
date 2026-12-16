@@ -23,3 +23,8 @@
   background: var(--vg-bg, #091321);
 }
 html[data-theme="light"] .catalog-initial-loader { background: var(--vg-bg, #f6fbf9); }
+
+.route-ready-overlay { position: fixed; inset: 0; z-index: 10050; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; text-align: center; background: var(--vg-bg, #091321); color: var(--vg-text, #eaf4fb); }
+html[data-theme="light"] .route-ready-overlay { background: var(--vg-bg, #f6fbf9); color: var(--vg-text, #173751); }
+.route-ready-slow { max-width: 28rem; line-height: 1.8; }
+.route-ready-slow button { cursor: pointer; padding: .65rem 1rem; border: 1px solid var(--vg-accent, #24c6d1); border-radius: 8px; color: inherit; background: transparent; }
