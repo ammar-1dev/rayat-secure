@@ -1,0 +1,3 @@
+import {test,expect} from '@playwright/test';
+test('disabled review shows only score and no review action',async({page})=>{await page.goto('/tests/fixtures/answer-review-harness.html?allowed=false');await expect(page.locator('.attempt-result-page')).toContainText('50%');await expect(page.getByText('المراجعة غير متاحة لهذا الاختبار؛ نتيجتك محفوظة.')).toBeVisible();await expect(page.getByRole('button',{name:'مراجعة إجاباتي'})).toHaveCount(0);await expect(page.locator('.result-review-list')).toHaveCount(0)});
+test('allowed review keeps its existing button',async({page})=>{await page.goto('/tests/fixtures/answer-review-harness.html?allowed=true');await expect(page.getByRole('button',{name:'مراجعة إجاباتي'})).toBeVisible()});

@@ -51,7 +51,7 @@ export function useLabDraft(id: string | undefined, loaded: any) {
       s.practice ??= [];
       s.taskMode ??= "Static";
       /* 17.4.52 — أقسام قديمة قد تفتقد كائن test فتنكسر لوحة وضع التقييم */
-      s.test ??= { minutes: 15, count: 1, attempts: 3, cooldownMinutes: 0, passPercentage: 70, penalties: [0, 10, 20] };
+      s.test ??= { minutes: 15, count: 1, attempts: 3, cooldownMinutes: 0, passPercentage: 70, allowAnswerReview: true, penalties: [0, 10, 20] };
     }
     ctx.model = m;
     show(ctx, { saveState: "saved", saveError: "" });

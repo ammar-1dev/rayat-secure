@@ -198,7 +198,7 @@ export function Player() {
     clearAttemptDraftIfUnchanged(attempt.id,{answers,reviewQuestionIds:reviewIds,currentQuestionId:currentQuestionId||''});
     setAttempt(a);
     const d=q.data?.definition;const section=[...(d?.modules||[]).flatMap((m:any)=>m.sections),...(d?.finalTest?[d.finalTest]:[])].find((s:any)=>s.id===selected);
-    setResult({attempt:a,labMaximum:q.data?.lab.totalPoints,passPercentage:section?.test.passPercentage,maximumPoints:(section?.points||0)-(section?.practice||[]).reduce((n:number,p:any)=>n+p.points,0)});
+    setResult({attempt:a,allowAnswerReview:(a as any).allowAnswerReview ?? (section?.test?.allowAnswerReview!==false),labMaximum:q.data?.lab.totalPoints,passPercentage:section?.test.passPercentage,maximumPoints:(section?.points||0)-(section?.practice||[]).reduce((n:number,p:any)=>n+p.points,0)});
     } finally { submitting.current = false; }
   };
   useEffect(() => {

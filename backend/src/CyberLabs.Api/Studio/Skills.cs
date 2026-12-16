@@ -35,8 +35,12 @@ public static class Skills
             .Where(l => l.Published && !l.Archived && l.RoomId == null)
             .Select(l => new { l.Id, l.Name, l.Description, l.Kind, l.TotalPoints, l.Definition, l.CreatedAt })
             .ToListAsync();
-        return rows.Select(r => new LabMeta(r.Id, r.Name, r.Description, r.Kind,
+        var result=rows.Select(r => new LabMeta(r.Id, r.Name, r.Description, r.Kind,
             r.TotalPoints, r.CreatedAt, Safe(r.Definition))).ToList();
+        var ids=result.Select(l=>l.Id).ToArray();var overrides=await db.AssessmentReviewPolicies.AsNoTracking().Where(p=>ids.Contains(p.LabId)).ToListAsync();
+        var map=overrides.ToDictionary(p=>(p.LabId,p.SectionId),p=>p.AllowAnswerReview);
+        foreach(var lab in result)foreach(var section in lab.Definition.Sections())if(map.TryGetValue((lab.Id,section.Id),out var allowed))section.Test.AllowAnswerReview=allowed;
+        return result;
     }
 
     private static string Level(double p) => p >= 70 ? "متقدم" : p >= 35 ? "متوسط" : "مبتدئ";
@@ -95,7 +99,9 @@ public static class Skills
             .Take(1000).ToListAsync();
         var labs = await PublishedLabs(db);
         var byId = labs.ToDictionary(l => l.Id);
-        var grouped = wrong.GroupBy(x => x.QuestionId).OrderByDescending(g => g.Count()).Take(20).ToList();
+        // A disabled review must not reappear through the separate skills error-review page.
+        var grouped = wrong.Where(x => byId.TryGetValue(x.LabId, out var source) && ExperienceEndpoints.AnswerReviewAllowed(source.Definition,x.SectionId))
+            .GroupBy(x => x.QuestionId).OrderByDescending(g => g.Count()).Take(20).ToList();
         var items = new List<object>();
         foreach (var g in grouped)
         {

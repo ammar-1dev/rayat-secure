@@ -58,6 +58,7 @@ export function Builder() {
     [preview, setPreview] = useState(false),
     [visual, setVisual] = useState(true),
     [issues, setIssues] = useState<string[] | null>(null),
+    [reviewPolicies,setReviewPolicies]=useState<Record<string,boolean>>({}),
     [flag, setFlag] = useState(""),
     { busy, run } = useAction(),
     toast = useToast(),
@@ -485,6 +486,10 @@ export function Builder() {
                 </small>
               </div>
             )}
+            {stage === "content" && s?.type === "SectionTest" && <div className="panel" aria-label="إعداد مراجعة الاختبار">
+              <label className="check"><input type="checkbox" checked={reviewPolicies[s.id] ?? (s.test.allowAnswerReview!==false)} disabled={busy} onChange={e=>{const allowed=e.target.checked;if(!locked){section(x=>{x.test.allowAnswerReview=allowed});return;}if(!confirm('تغيير سياسة المراجعة يطبّق فورًا على هذا الاختبار، بما في ذلك المحاولات السابقة. لن تتغير الأسئلة أو الدرجات. متابعة؟'))return;run(async()=>{await api('/manage/labs/'+id+'/sections/'+s.id+'/answer-review','PUT',{allowAnswerReview:allowed});setReviewPolicies(old=>({...old,[s.id]:allowed}));},'تم تحديث سياسة مراجعة الإجابات.');}}/> السماح للطالب بمراجعة إجاباته بعد التسليم</label>
+              <p className="muted">عند الإيقاف تظهر النتيجة والنقاط فقط، دون تفاصيل الإجابات أو مراجعة الأخطاء. عند التفعيل تبقى المراجعة لمرة واحدة. {locked?'تغيير الإعداد يطبّق فورًا على المحاولات السابقة والجديدة دون تعديل المحتوى.':'يُحفظ هذا الاختيار مع مسودة الاختبار.'}</p>
+            </div>}
             <fieldset disabled={locked || busy}>
               {stage === "basic" || stage === "structure" ? (
                 <>

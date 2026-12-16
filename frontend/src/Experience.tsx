@@ -11,7 +11,7 @@ export function ClarificationPanel({runId,section,items,closed,onChange,assistan
  useEffect(()=>{setAnswers({});setOpen('');},[runId,section.id]);
  return <aside className="clarification-sidebar"><div className="assistant-heading"><span className="assistant-orb">✦</span><div><h3>مساحة التوضيح</h3><small>إجابات أعدّها مؤلف الدرس، وليست مولّدة بالذكاء الاصطناعي</small></div></div><div className="clarification-list">{!(section.clarifications||[]).length&&<p>لم يُضف المؤلف أسئلة توضيحية لهذا القسم.</p>}{(section.clarifications||[]).map((q:any)=>{const used=items.some((i:any)=>i.itemId===q.id&&i.kind==='Clarification');return <section className="clarification-card" key={q.id}><button disabled={busy||(closed&&!used)} aria-expanded={open===q.id} onClick={()=>{if(open===q.id){setOpen('');return;}if(answers[q.id]){setOpen(q.id);return;}if(!used&&!confirm(`كشف هذا الحل يخصم ${q.cost} نقطة من درجة القسم مرة واحدة. لن تصبح درجة القسم سالبة. هل تتابع؟`))return;run(async()=>{const x=await api(`/play/runs/${runId}/sections/${section.id}/clarifications/${q.id}/reveal`,'POST',{confirm:true});setAnswers(a=>({...a,[q.id]:x.answer}));setOpen(q.id);onChange();});}}>{q.question}<small>{used?'تم الكشف — دون خصم جديد':closed?'درجة القسم مغلقة':`تكلفة الكشف: ${q.cost} نقطة`}</small></button>{open===q.id&&answers[q.id]&&<div className="assistant-answer"><RichText value={answers[q.id]}/></div>}</section>})}</div>{assistantEnabled&&<LocalLabChat key={runId+':'+section.id} runId={runId} sectionId={section.id} closed={chatClosed}/>}</aside>;
 }
-export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,onContinue}:any){
+export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,onContinue,allowAnswerReview=true}:any){
  const [review,setReview]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[consumed,setConsumed]=useState(false);
  const reviewRequest=useRef(crypto.randomUUID());
  const outcome=resultPresentation(attempt.passed);
@@ -25,7 +25,7 @@ export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,o
  return <section className={'attempt-result-page r8-result is-'+outcome.tone+(review?' is-review':'')} aria-labelledby="attempt-result-title">
   <header className="result-outcome">
    <span className="result-status-icon" aria-hidden="true">{review?<ClipboardCheck size={27}/>:attempt.passed?<CircleCheck size={28}/>:<CircleX size={28}/>}</span>
-   <div><span className="eyebrow">نتيجة التقييم · المحاولة {attempt.number}</span><h1 id="attempt-result-title">{review?'مراجعة إجابات المحاولة':outcome.title}</h1><p>{review?'إجابتك وحالتها، دون كشف الحل الصحيح.':attempt.passed?'أحسنت. تم تثبيت نتيجتك.':'راجع إجاباتك قبل المتابعة.'}</p></div>
+   <div><span className="eyebrow">نتيجة التقييم · المحاولة {attempt.number}</span><h1 id="attempt-result-title">{review?'مراجعة إجابات المحاولة':outcome.title}</h1><p>{review?'إجابتك وحالتها، دون كشف الحل الصحيح.':attempt.passed?'أحسنت. تم تثبيت نتيجتك.':allowAnswerReview?'راجع إجاباتك قبل المتابعة.':'تم تثبيت نتيجتك.'}</p></div>
   </header>
   <div className="result-metrics">
    <div className="result-your-score"><strong><bdi>{attempt.percentage}%</bdi></strong><span>نتيجتك</span><div className="result-score-track" aria-hidden="true" style={{'--score':visualPercent(attempt.percentage)+'%','--pass':visualPercent(passPercentage)+'%'} as CSSProperties}><i/><b title={'حد الاجتياز '+passPercentage+'%'}/></div></div>
@@ -41,11 +41,11 @@ export function AttemptResult({attempt,passPercentage,maximumPoints,labMaximum,o
     {!q.correct&&q.guidance&&<div className="guidance"><strong>إرشاد بعد التسليم</strong><p>{q.guidance}</p></div>}
    </article>)}
   </div>}
-  {!review&&<p className="result-review-hint"><Info size={15}/>{consumed?'المراجعة مغلقة؛ ملخصك محفوظ.':'المراجعة مرة واحدة؛ بعد مغادرتها يبقى الملخص.'}</p>}
+  {!review&&<p className="result-review-hint"><Info size={15}/>{!allowAnswerReview?'المراجعة غير متاحة لهذا الاختبار؛ نتيجتك محفوظة.':consumed?'المراجعة مغلقة؛ ملخصك محفوظ.':'المراجعة مرة واحدة؛ بعد مغادرتها يبقى الملخص.'}</p>}
   <div className="result-actions">
-   {!review&&!consumed&&<button type="button" className="primary result-review-action" disabled={busy} onClick={openReview}><ClipboardCheck size={17}/>{busy?'جارٍ فتح المراجعة…':'مراجعة إجاباتي'}</button>}
-   <button type="button" className={review||consumed?'primary':'secondary'} disabled={busy} onClick={()=>{setReview(null);onContinue();}}>{attempt.labFinished?'إنهاء المختبر والعودة للرئيسية':'متابعة الوحدة'}<ArrowLeft size={17}/></button>
+   {allowAnswerReview&&!review&&!consumed&&<button type="button" className="primary result-review-action" disabled={busy} onClick={openReview}><ClipboardCheck size={17}/>{busy?'جارٍ فتح المراجعة…':'مراجعة إجاباتي'}</button>}
+   <button type="button" className={review||consumed||!allowAnswerReview?'primary':'secondary'} disabled={busy} onClick={()=>{setReview(null);onContinue();}}>{attempt.labFinished?'إنهاء المختبر والعودة للرئيسية':'متابعة الوحدة'}<ArrowLeft size={17}/></button>
   </div>
-  <details className="result-details"><summary>تفاصيل النتيجة{attempt.monitoring?.warningCount>0?' والمراقبة':''}</summary><div><p>تظهر إجاباتك وحالتها فقط. الإرشاد متاح عند الخطأ بعد التسليم، دون كشف الحل الصحيح. لا تتاح أسئلة هذه المحاولة المصححة عند العودة؛ الملخص والنقاط يبقيان محفوظين.</p>{attempt.monitoring?.warningCount>0&&<p>وقائع تحتاج مراجعة: {attempt.monitoring.warningCount}. لا تضيف وقتًا ولا تخصم درجات تلقائيًا.</p>}</div></details>
+  <details className="result-details"><summary>تفاصيل النتيجة{attempt.monitoring?.warningCount>0?' والمراقبة':''}</summary><div><p>{allowAnswerReview?'تظهر إجاباتك وحالتها فقط عند فتح المراجعة. الإرشاد متاح عند الخطأ دون كشف الحل الصحيح؛ الملخص والنقاط يبقيان محفوظين.':'تظهر النتيجة والنقاط فقط؛ لم يفعّل مؤلف الاختبار مراجعة الإجابات.'}</p>{attempt.monitoring?.warningCount>0&&<p>وقائع تحتاج مراجعة: {attempt.monitoring.warningCount}. لا تضيف وقتًا ولا تخصم درجات تلقائيًا.</p>}</div></details>
  </section>;
 }

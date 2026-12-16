@@ -479,6 +479,7 @@ export function newSection(type = "Explanation", points = 10) {
       attempts: 3,
       cooldownMinutes: 0,
       passPercentage: 70,
+      allowAnswerReview: true,
       penalties: [0, 10, 20],
     },
     questions: [],

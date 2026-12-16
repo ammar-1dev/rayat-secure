@@ -27,7 +27,9 @@ public static class ExperienceEndpoints {
   if(d.Sections().Any()&&d.Sections().All(s=>progress.ContainsKey(s.Id))){r.FinishedAt??=DateTime.UtcNow;r.CompletionReason="Completed";}
   await db.SaveChangesAsync();await AchievementsEngine.Grant(r.StudentId,db);
  }
- public static object Review(Attempt a,Definition d){var answers=Json.Read<Dictionary<Guid,List<Guid>>>(a.Answers);var section=d.Sections().Single(s=>s.Id==a.SectionId);
+ public static bool AnswerReviewAllowed(Definition d,Guid sectionId)=>d.Sections().SingleOrDefault(s=>s.Id==sectionId)?.Test.AllowAnswerReview==true;
+ public static void RequireAnswerReview(Definition d,Guid sectionId)=>Rules.Require(AnswerReviewAllowed(d,sectionId),"مراجعة الإجابات غير متاحة لهذا الاختبار؛ نتيجتك محفوظة.","REVIEW_DISABLED",403);
+ public static object Review(Attempt a,Definition d){RequireAnswerReview(d,a.SectionId);var answers=Json.Read<Dictionary<Guid,List<Guid>>>(a.Answers);var section=d.Sections().Single(s=>s.Id==a.SectionId);
    return new{a.Id,a.Number,a.Percentage,a.Passed,a.AwardedPoints,passPercentage=section.Test.PassPercentage,maximumPoints=ContentRules.CorePoints(section),questions=Json.Read<List<Question>>(a.Questions).Select(q=>new{q.Id,q.Text,q.Type,q.Weight,correct=ReviewQueries.Correct(q,answers),guidance=ReviewQueries.Correct(q,answers)?null:q.Guidance,selectedAnswers=q.Options.Where(o=>answers.GetValueOrDefault(q.Id,[]).Contains(o.Id)).Select(o=>new{o.Id,o.Text})})};}
  public static void Map(WebApplication app){
   var g=app.MapGroup("/api/play").RequireAuthorization().RequireRateLimiting("play").AddEndpointFilter<PolicyFilter>();
@@ -43,7 +45,7 @@ public static class ExperienceEndpoints {
    await tx.CommitAsync();c.Response.Headers.CacheControl="no-store";return new{item.Id,item.Answer,item.Cost,chargedNow=!used,r.Points};
   });
   g.MapPost("/attempts/{id:guid}/review",async(Guid id,AppDb db,HttpContext c)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var a=await db.Attempts.SingleOrDefaultAsync(a=>a.Id==id)??throw new DomainError("NOT_FOUND","المحاولة غير موجودة.",404);var(r,l,d)=await PlayEndpoints.Access(a.RunId,u,db,false,c);Rules.Require(a.SubmittedAt!=null,"لم يتم تصحيح المحاولة بعد.","NOT_SUBMITTED",409);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var a=await db.Attempts.SingleOrDefaultAsync(a=>a.Id==id)??throw new DomainError("NOT_FOUND","المحاولة غير موجودة.",404);var(r,l,d)=await PlayEndpoints.Access(a.RunId,u,db,false,c);Rules.Require(a.SubmittedAt!=null,"لم يتم تصحيح المحاولة بعد.","NOT_SUBMITTED",409);RequireAnswerReview(d,a.SectionId);
    var key="review:"+a.Id;
    var hasRequest=c.Request.Query.TryGetValue("requestId",out var requestText);
    var requestId=Guid.Empty;if(hasRequest)Rules.Require(Guid.TryParse(requestText,out requestId),"معرف فتح المراجعة غير صالح.");

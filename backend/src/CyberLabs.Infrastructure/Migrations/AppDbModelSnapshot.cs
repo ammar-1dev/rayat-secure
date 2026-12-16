@@ -2101,6 +2101,17 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("Runs");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
+                {
+                    b.Property<Guid>("LabId").HasColumnType("uuid");
+                    b.Property<Guid>("SectionId").HasColumnType("uuid");
+                    b.Property<bool>("AllowAnswerReview").HasColumnType("boolean");
+                    b.Property<Guid>("ChangedById").HasColumnType("uuid");
+                    b.Property<DateTime>("ChangedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("LabId", "SectionId");
+                    b.ToTable("AssessmentReviewPolicies");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.ReportBranding", b =>
                 {
                     b.Property<int>("Id").HasColumnType("integer");
@@ -3196,6 +3207,11 @@ namespace CyberLabs.Infrastructure.Migrations
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
+                {
+                    b.HasOne("CyberLabs.Domain.Lab", null).WithMany().HasForeignKey("LabId").OnDelete(DeleteBehavior.Restrict).IsRequired();
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.SectionActivity", b =>
