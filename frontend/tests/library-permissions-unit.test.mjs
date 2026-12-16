@@ -49,3 +49,14 @@ test('library management interface exposes hierarchical permission controls and 
   assert.match(api, /needsIndependentReview=!direct/);
   assert.match(ui, /منح النشر دون مراجعة/);
  });
+
+test('permission update uses the server-confirmed values immediately without blocking on reloads', () => {
+  const start = ui.indexOf('function LibraryPermissionsPanel(');
+  const panel = ui.slice(start);
+  assert.match(panel, /const saved=await api\('\/library\/permissions\/'\+row\.id,'PUT'/);
+  assert.match(panel, /item\.id===row\.id\?\{\.\.\.item,\.\.\.saved,changedBy:null\}/);
+  assert.match(panel, /finally\{updating\.current=false;setBusy\(false\)\}/);
+  assert.match(panel, /if\(version===loadVersion\.current\)setData\(result\)/);
+  assert.doesNotMatch(panel, /await onChanged\(\)/);
+  assert.doesNotMatch(panel, /await load\(\);await/);
+});
