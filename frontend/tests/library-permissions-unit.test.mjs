@@ -15,6 +15,8 @@ test('library publishing is hierarchical, explicitly granted, and reviewer-only'
   assert.match(api, /Security\.Admin\(u\).*LibraryRevision/);
   assert.match(api, /await Author\(u,db\);Rules\.Require\(x\.Title/);
   assert.doesNotMatch(api, /if\(u\.Role=="SuperAdmin"\)await ApproveRevision/);
+  assert.doesNotMatch(api, /where[^;\n]*u\.Role is/);
+  assert.match(api, /where \(u\.Role=="Admin"\|\|u\.Role=="SuperAdmin"\)/);
 });
 
 test('direct category creation is owner-granted, otherwise categories go through review', () => {
