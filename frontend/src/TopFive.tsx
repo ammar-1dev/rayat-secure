@@ -1,7 +1,7 @@
 import {Crown, Trophy, ShieldCheck, ArrowLeft} from 'lucide-react';
 
 type Leader = {username: string; points: number};
-type TopFiveProps = {entries: Leader[] | null; loading: boolean; error: boolean};
+type TopFiveProps = {entries: Leader[] | null; loading: boolean; error: boolean; onRetry?: () => void};
 
 function LeaderCard({entry, rank}: {entry: Leader; rank: number}) {
   const name = entry.username || '—';
@@ -11,12 +11,12 @@ function LeaderCard({entry, rank}: {entry: Leader; rank: number}) {
     <div className="top5-score"><i className="top5-score-dot" aria-hidden="true"/><strong>{Number(entry.points).toLocaleString('ar')}</strong><span>نقطة</span></div>
   </li>;
 }
-export function TopFive({entries, loading, error}: TopFiveProps) {
+export function TopFive({entries, loading, error, onRetry}: TopFiveProps) {
   const list = (entries || []).slice(0,5);
   return <section className="top5-board" aria-labelledby="top5-heading">
     <span className="top5-floor" aria-hidden="true"/>
     <header className="top5-header"><div><span className="top5-eyebrow"><Trophy size={15} aria-hidden="true"/> تصنيف المختبرات</span><h2 id="top5-heading" lang="en" dir="ltr">TOP <span>5</span></h2><p>الأعلى نقاطًا في المختبرات المكتملة</p></div><span className="top5-live"><i/> الترتيب المباشر</span></header>
-    {loading && !entries ? <p className="top5-status" role="status">جارٍ تحميل الترتيب…</p> : error && !entries ? <p className="top5-status" role="status">تعذر تحميل الترتيب حاليًا.</p> : list.length === 0 ? <p className="top5-status">لا توجد نتائج مكتملة بعد.</p> : <>
+    {loading && !entries ? <p className="top5-status" role="status">جارٍ تحميل الترتيب…</p> : error && !entries ? <p className="top5-status" role="status">تعذر تحميل الترتيب حاليًا. {onRetry && <button type="button" className="secondary" onClick={onRetry}>إعادة المحاولة</button>}</p> : list.length === 0 ? <p className="top5-status">لا توجد نتائج مكتملة بعد.</p> : <>
       <ol className="top5-podium">{list.slice(0,3).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+1}/>)}</ol>
       {list.length>3 && <ol className="top5-others" start={4}>{list.slice(3,5).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+4}/>)}</ol>}
     </>}

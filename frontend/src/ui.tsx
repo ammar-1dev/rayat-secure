@@ -126,7 +126,7 @@ export function Guard({
     );
   return <>{children}</>;
 }
-export function useData<T = any>(path: string | null) {
+export function useData<T = any>(path: string | null, timeoutMs?: number) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -144,7 +144,7 @@ export function useData<T = any>(path: string | null) {
        إشعارات، أي polling. تظهر skeletons مكانها عند الحاجة فقط. */
     const ambient = /^\/(collections\/(Specialization|Difficulty)|labs\?|me$|auth\/page|notifications|tours)/.test(path);
     const done = ambient ? () => {} : loadingStore.begin("page");
-    api<T>(path, "GET", undefined, {signal: controller.signal})
+    api<T>(path, "GET", undefined, {signal: controller.signal, timeoutMs})
       .then((d) => {
         if (live) setData(d);
       })
@@ -158,7 +158,7 @@ export function useData<T = any>(path: string | null) {
     return () => {
       live = false; controller.abort();
     };
-  }, [path, version]);
+  }, [path, version, timeoutMs]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   return { data, error, loading, reload, setData };
 }

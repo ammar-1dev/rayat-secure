@@ -1,3 +1,4 @@
+import { LaserLogoLoader } from "./LaserLogoLoader";
 import {TopFive, ChallengesCard} from './TopFive';
 import "./studio.css";
 import {useRetryCountdown} from "./RetryCountdown";
@@ -142,7 +143,11 @@ export function LabCatalog() {
   const setFilters = (values:Record<string,string>) => update(Object.fromEntries(dimensions.map(key=>[key,values[key]||''])));
   const debounced = useDebounced(search, 300);
   const query = new URLSearchParams(Object.entries({search:debounced,sort,kind,page:String(page),...filters}).filter(([,value])=>value!==''));
-  const q = useData('/labs?' + query), board = useData('/leaderboard');
+  const q = useData('/labs?' + query, 15000), board = useData('/leaderboard', 15000);
+  const [initialReady, setInitialReady] = useState(false);
+  useEffect(() => {
+    if (!q.loading && !board.loading) setInitialReady(true);
+  }, [q.loading, board.loading]);
   // عرض تجريبي: عند تعذّر الوصول للـAPI تظهر بيانات نموذجية بدل رسالة خطأ خام
   const labDemo = q.data ? null : demoLabs('/labs?' + query, isDemoJson(q.error));
   const boardDemo = board.data ? null : (isDemoJson(board.error) ? demoBoard() : null);
@@ -161,6 +166,8 @@ export function LabCatalog() {
   // ترقيم الصفحات محليًا عندما تكون البيانات تجريبية (يُحتسب سيرفر للبيانات الحقيقية)
   const paged = labDemo ? sortedItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : sortedItems;
   const totalCount = labDemo ? sortedItems.length : (labData?.total ?? 0);
+
+  if (!initialReady) return <div className="catalog-initial-loader" role="status" aria-live="polite" aria-busy="true"><LaserLogoLoader size={180}/><span className="sr-only">جارٍ تجهيز صفحة المختبرات</span></div>;
 
   return (
     <div className={'r8-catalog cockpit'+(user?' is-personal':'')}>
@@ -213,7 +220,7 @@ export function LabCatalog() {
             </div>
           </section>
 
-          <TopFive entries={boardData} loading={board.loading} error={!!board.error}/>
+          <TopFive entries={boardData} loading={board.loading} error={!!board.error} onRetry={board.reload}/>
           <ChallengesCard available={!!(labData?.total || labData?.items?.length || filtered)} onExplore={()=>{if(filtered)setParams({},{replace:true,preventScrollReset:true});requestAnimationFrame(()=>document.getElementById('available-labs')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}}/>
         </header>
 
