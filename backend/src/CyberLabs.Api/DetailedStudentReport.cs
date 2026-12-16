@@ -9,7 +9,7 @@ namespace CyberLabs.Api;
 public sealed record DetailedReportSection(Guid Id, string Title, string Type, DateTime? EnteredAt, DateTime? CompletedAt);
 public sealed record DetailedReportModule(Guid Id, string Title, IReadOnlyList<DetailedReportSection> Sections);
 public sealed record DetailedReportAttempt(Guid Id, Guid SectionId, int Number, DateTime StartedAt, DateTime SubmittedAt, bool Passed, decimal Percentage, decimal AwardedPoints, IReadOnlyList<ReportQuestionR14> Questions);
-public sealed record DetailedReportLab(Guid RunId, string Name, string Room, DateTime StartedAt, DateTime? FinishedAt, decimal Points, decimal MaximumPoints, IReadOnlyList<DetailedReportModule> Modules, IReadOnlyList<DetailedReportAttempt> Attempts);
+public sealed record DetailedReportLab(Guid RunId, string Name, string Room, DateTime StartedAt, DateTime? FinishedAt, decimal Points, decimal MaximumPoints, IReadOnlyList<DetailedReportModule> Modules, IReadOnlyList<DetailedReportAttempt> Attempts, string RoomCreator = "");
 
 public static class DetailedStudentReport
 {
@@ -40,7 +40,7 @@ public static class DetailedStudentReport
     /// </summary>
     public static DetailedReportLab Lab(Run run, Lab lab, string room, Definition definition,
         IEnumerable<SectionActivity> activities, IEnumerable<Attempt> attempts,
-        IReadOnlyDictionary<Guid, List<AssessmentAnswer>> facts, List<string> notes)
+        IReadOnlyDictionary<Guid, List<AssessmentAnswer>> facts, List<string> notes, string roomCreator = "")
     {
         var selected = attempts.Where(a => a.RunId == run.Id && a.SubmittedAt.HasValue)
             .OrderBy(a => a.CreatedAt).ThenBy(a => a.Number)
@@ -49,7 +49,7 @@ public static class DetailedStudentReport
                 StudentAnswersOnly(ReportingR14.Questions(a, facts.GetValueOrDefault(a.Id, []), notes))))
             .ToArray();
         return new(run.Id, lab.Name, room, run.CreatedAt, run.FinishedAt, run.Points,
-            lab.TotalPoints, Sections(definition, activities.Where(i => i.RunId == run.Id)), selected);
+            lab.TotalPoints, Sections(definition, activities.Where(i => i.RunId == run.Id)), selected, roomCreator);
     }
 
     /// <summary>Return only selected responses. The correct-answer key is never copied.</summary>

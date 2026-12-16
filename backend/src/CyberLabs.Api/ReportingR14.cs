@@ -38,19 +38,22 @@ public sealed record ReportDatasetR14(string Key,string Label,string Description
 public sealed record ReportPersonR14(Guid Id,string FullName,string UniversityId,string Username,string Program,int Year,bool Active,string Approval,DateTime CreatedAt,string Email);
 public sealed record ReportOptionR14(string Text,bool Selected,bool Correct,Guid? ImageAssetId);
 public sealed record ReportQuestionR14(Guid Id,string Text,string Type,decimal Weight,decimal EarnedWeight,bool Correct,bool Answered,string VerdictSource,List<ReportOptionR14> Options,Guid? ImageAssetId);
-public sealed record ReportAttemptR14(Guid Id,Guid RunId,Guid? RoomId,string Lab,string Room,string Section,int Number,DateTime CreatedAt,DateTime SubmittedAt,DateTime ExpiresAt,bool Passed,decimal Percentage,decimal AwardedPoints,decimal RunPoints,decimal LabPoints,int Warnings,List<ReportQuestionR14> Questions,List<string> Notes);
+public sealed record ReportAttemptR14(Guid Id,Guid RunId,Guid? RoomId,string Lab,string Room,string Section,int Number,DateTime CreatedAt,DateTime SubmittedAt,DateTime ExpiresAt,bool Passed,decimal Percentage,decimal AwardedPoints,decimal RunPoints,decimal LabPoints,int Warnings,List<ReportQuestionR14> Questions,List<string> Notes,string RoomCreator="");
 public sealed class ReportStudentArchiveR14 {
  public Guid StudentId {get;set;}
  public Dictionary<string,string> Identity {get;set;}=[];
  public List<ReportAttemptR14> Attempts {get;set;}=[];
  public List<DetailedReportLab> Labs {get;set;}=[];
 }
+public sealed record ReportRoomContextR14(string Name,string Creator);
 public sealed class ReportSnapshotR14 {
  public int Format {get;set;}=1;
  public DateTime SnapshotAt {get;set;}=DateTime.UtcNow;
  public string Title {get;set;}="";
  public string Institution {get;set;}="";
  public string Dataset {get;set;}="";
+ public byte[] LogoPng {get;set;}=[];
+ public List<ReportRoomContextR14> RoomContexts {get;set;}=[];
  public string Filters {get;set;}="";
  public List<ReportColumnR14> Columns {get;set;}=[];
  public List<Dictionary<string,string>> Rows {get;set;}=[];
@@ -100,7 +103,7 @@ public static class ReportingR14 {
   Rules.Require(!x.IncludeArchivedGroups||x.Dataset is "groups" or "memberships","المجموعات المؤرشفة متاحة في جدولي المجموعات وأعضائها فقط.");
   var from=Date(x.FromDate);var to=Date(x.ToDate);Rules.Require(from==null||to==null||from<=to,"تاريخ البداية بعد النهاية.");
   Rules.Require(x.Paper is "A4" or "A3"&&(x.SortBy==""||x.Columns.Contains(x.SortBy)),"المقاس أو عمود الترتيب غير صالح.");
-  Rules.Require(x.Format!="pdf"||x.Dataset is "exam-archive" or "student-detail"||x.Columns.Count<=(x.Paper=="A3"?16:10),"للوضوح: حتى10أعمدة في PDF A4 أو16فيA3؛ اختر Excel للأعمدة الأكثر.","REPORT_PDF_COLUMNS");
+  Rules.Require(x.Format!="pdf"||x.Dataset is "exam-archive" or "student-detail"||x.Columns.Count+(x.Dataset is "rooms" or "room-members" or "results" or "attempts"?1:0)<=(x.Paper=="A3"?16:10),"للوضوح: حتى10أعمدة في PDF A4 أو16فيA3؛ اختر Excel للأعمدة الأكثر.","REPORT_PDF_COLUMNS");
  }
  public static DateTime? Date(string? value){if(value=="")return null;Rules.Require(value!=null&&DateTime.TryParseExact(value,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var _),"التاريخ بصيغة yyyy-MM-dd وبتوقيت UTC.");var date=DateTime.ParseExact(value!,"yyyy-MM-dd",CultureInfo.InvariantCulture);Rules.Require(date.Year is >=2000 and <=9998,"التاريخ خارج النطاق.");return DateTime.SpecifyKind(date,DateTimeKind.Utc);}
  public static string Utc(DateTime? d)=>d?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'",CultureInfo.InvariantCulture)??"—";

@@ -47,7 +47,8 @@ public class DetailedStudentReportTests
         var attempt = new Attempt { RunId = run.Id, SectionId = section.Id, Number = 1, SubmittedAt = DateTime.UtcNow, Questions = Json.Write(new[] { question }), Answers = Json.Write(new Dictionary<Guid, List<Guid>> { [question.Id] = [wrong.Id] }), Percentage = 0, AwardedPoints = 0 };
         var ongoing = new Attempt { RunId = run.Id, SectionId = section.Id, Number = 2 };
         var otherRun = new Attempt { RunId = Guid.NewGuid(), SectionId = section.Id, SubmittedAt = DateTime.UtcNow };
-        var report = DetailedStudentReport.Lab(run, new Lab { Name = "مختبر", TotalPoints = 10 }, "غرفة", definition, [], [attempt, ongoing, otherRun], new Dictionary<Guid, List<AssessmentAnswer>>(), []);
+        var report = DetailedStudentReport.Lab(run, new Lab { Name = "مختبر", TotalPoints = 10 }, "غرفة", definition, [], [attempt, ongoing, otherRun], new Dictionary<Guid, List<AssessmentAnswer>>(), [], "د. منشئ الغرفة");
+        Assert.Equal("د. منشئ الغرفة", report.RoomCreator);
         Assert.Equal(8, report.Points);
         Assert.Single(report.Attempts);
         Assert.Single(report.Attempts[0].Questions[0].Options);

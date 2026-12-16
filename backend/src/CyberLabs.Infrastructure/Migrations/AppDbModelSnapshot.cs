@@ -2101,6 +2101,15 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("Runs");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.ReportBranding", b =>
+                {
+                    b.Property<int>("Id").HasColumnType("integer");
+                    b.Property<bool>("Enabled").HasColumnType("boolean");
+                    b.Property<byte[]>("LogoPng").IsRequired().HasColumnType("bytea");
+                    b.HasKey("Id");
+                    b.ToTable("ReportBranding");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.SectionActivity", b =>
                 {
                     b.Property<Guid>("RunId").HasColumnType("uuid");

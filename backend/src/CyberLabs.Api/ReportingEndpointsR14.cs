@@ -4,11 +4,24 @@ using CyberLabs.Domain;
 using CyberLabs.Infrastructure;
 using CyberLabs.Transfer;
 using Microsoft.EntityFrameworkCore;
+using ImageMagick;
 namespace CyberLabs.Api;
 
+public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng);
 public static class ReportingEndpointsR14 {
  public static void Map(WebApplication app){
   var routes=app.MapGroup("/api/reporting").RequireAuthorization().RequireRateLimiting("reporting-read").AddEndpointFilter(async(context,next)=>{var c=context.HttpContext;ReportingR14.Staff(await c.Actor(c.RequestServices.GetRequiredService<AppDb>()));c.Response.Headers.CacheControl="no-store, private";c.Response.Headers.Pragma="no-cache";c.Response.Headers["X-Content-Type-Options"]="nosniff";return await next(context);});
+  routes.MapGet("/branding",async(AppDb db)=>{var item=await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1);return new{enabled=item?.Enabled??false,logoPng=item?.LogoPng??[]};});
+  routes.MapPut("/branding",async(ReportBrandingInput input,HttpContext c,AppDb db)=>{
+   Security.SameOrigin(c);var actor=await c.Actor(db);Rules.Require(ReportingR14.IsAdmin(actor),"إعداد شعار التقارير للإدارة فقط.","FORBIDDEN",403);
+   var item=await db.ReportBranding.SingleOrDefaultAsync(x=>x.Id==1);if(item==null){item=new ReportBranding();db.ReportBranding.Add(item);}
+   if(input.LogoPng!=null){var bytes=input.LogoPng;Rules.Require(bytes.Length is >0 and <=1048576,"اختر صورة PNG أو JPEG بحجم لا يتجاوز 1 ميغابايت.","REPORT_LOGO_INVALID",422);
+    bool png=bytes.Length>=8&&bytes.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10});bool jpg=bytes.Length>=3&&bytes[0]==255&&bytes[1]==216&&bytes[2]==255;Rules.Require(png||jpg,"الصيغ المدعومة للشعار PNG وJPEG فقط.","REPORT_LOGO_INVALID",422);
+    try{MediaContent.Initialize();using var image=new MagickImage();image.Read(bytes,new MagickReadSettings{FrameIndex=0,FrameCount=1});Rules.Require(image.Width>0&&image.Height>0&&image.Width<=6000&&image.Height<=6000&&(long)image.Width*image.Height<=16000000,"أبعاد الشعار كبيرة جدًا.","REPORT_LOGO_INVALID",422);image.AutoOrient();if(image.Width>600||image.Height>600)image.Resize(new MagickGeometry(600,600){IgnoreAspectRatio=false});image.Strip();item.LogoPng=image.ToByteArray(MagickFormat.Png);Rules.Require(item.LogoPng.Length<=1048576,"تعذر تصغير الشعار إلى الحجم المسموح.","REPORT_LOGO_INVALID",422);}
+    catch(MagickException){throw new DomainError("REPORT_LOGO_INVALID","تعذر قراءة الصورة؛ اختر ملف PNG أو JPEG صالحًا.",422);}
+   }
+   Rules.Require(!input.Enabled||item.LogoPng.Length>0,"ارفع الشعار قبل تفعيله.","REPORT_LOGO_INVALID",422);item.Enabled=input.Enabled;db.Log(actor.Id,"ReportBrandingChanged","platform");await db.SaveChangesAsync();return new{enabled=item.Enabled,logoPng=item.LogoPng};
+  }).RequireRateLimiting("reporting-create");
   routes.MapGet("/catalog",async(HttpContext c,AppDb db)=>{var actor=await c.Actor(db);return new{version="RayatSecure-Reporting-1",datasets=ReportingR14.Datasets.Select(d=>d with{Columns=d.Columns.Where(col=>!col.AdminOnly||ReportingR14.IsAdmin(actor)).ToList()}),limits=new{rows=ReportingR14.MaxRows,students=ReportingR14.MaxStudents,questions=ReportingR14.MaxQuestions,fileMiB=ReportingR14.MaxFileBytes/1048576,hours=ReportingR14.Lifetime.TotalHours,perUser=ReportJobsR14.MaxPerUser},scope=actor.Role=="Doctor"?"نتائج وأوراق غرفك فقط. استعراض المجموعات وبيانات الطلاب وفق صلاحية الاستعراض الحالية، وليس إذنًا لإدارة مجموعات الآخرين.":"الغرف المصرح بها ونتائج التعلم العام، مع فصل نطاق التقرير صراحة.",generalAllowed=ReportingR14.IsAdmin(actor)};});
   routes.MapGet("/options/{kind}",Options);
   routes.MapGet("/jobs",async(ReportJobsR14 store,HttpContext c,AppDb db)=>new{items=store.List(await c.Actor(db))});
@@ -23,7 +36,7 @@ public static class ReportingEndpointsR14 {
     archive=new{student=st,students=s.Students.Count,identity=person.Identity,studentChoices=s.Students.Select((p,i)=>new{index=i+1,label=p.Identity.GetValueOrDefault("fullName")??p.Identity.GetValueOrDefault("universityId")??p.Identity.GetValueOrDefault("username")??"طالب "+(i+1)}),attempt=at,attempts=person.Attempts.Select((v,i)=>new{index=i+1,label=v.Lab+" / "+v.Section+" / "+v.Room+" / #"+v.Number}),a.Lab,a.Room,a.Section,a.Number,a.SubmittedAt,a.ExpiresAt,a.Passed,a.Percentage,a.AwardedPoints,a.RunPoints,a.LabPoints,rawEarned=a.Questions.Sum(q=>q.EarnedWeight),rawPossible=a.Questions.Sum(q=>q.Weight),questionPage=qp,questionPages=(int)Math.Ceiling(a.Questions.Count/10.0),questionCount=a.Questions.Count,questions,notes=a.Notes};
    }
    if(s.Dataset=="student-detail"&&s.Students.Count>0){Rules.Require(st<=s.Students.Count,"صفحة الطالب خارج النطاق.");var person=s.Students[st-1];detail=new{student=st,students=s.Students.Count,identity=person.Identity,studentChoices=s.Students.Select((v,i)=>new{index=i+1,label=v.Identity.GetValueOrDefault("fullName")??v.Identity.GetValueOrDefault("universityId")??v.Identity.GetValueOrDefault("username")??"طالب "+(i+1)}),labs=person.Labs};}
-   return Results.Ok(new{s.Title,s.Institution,s.Dataset,s.SnapshotAt,s.Filters,s.Columns,total=s.Rows.Count,page=p,pageSize=30,rows=s.Rows.Skip((p-1)*30).Take(30).ToList(),s.Notes,archive,detail,previewNote="معاينة نصية. الصور تُضمّن في الملف النهائي بعد التحقق من أصولها؛ وجود صورة مفقودة يمنع نشر ورقة ناقصة."});
+   return Results.Ok(new{s.Title,s.Institution,s.Dataset,s.SnapshotAt,s.Filters,s.Columns,s.RoomContexts,total=s.Rows.Count,page=p,pageSize=30,rows=s.Rows.Skip((p-1)*30).Take(30).ToList(),s.Notes,archive,detail,previewNote="معاينة نصية. الصور تُضمّن في الملف النهائي بعد التحقق من أصولها؛ وجود صورة مفقودة يمنع نشر ورقة ناقصة."});
   });
   routes.MapPost("/jobs/{id:guid}/export",async(Guid id,HttpContext c,AppDb db,ReportJobsR14 store)=>{Security.SameOrigin(c);var actor=await c.Actor(db);var job=store.Get(id,actor.Id);using var use=store.Use(job);await Authorize(job,actor,db,c.RequestAborted);store.Export(job);return Results.Accepted("/api/reporting/jobs/"+id,job.View());}).RequireRateLimiting("reporting-create");
   routes.MapDelete("/jobs/{id:guid}",async(Guid id,HttpContext c,AppDb db,ReportJobsR14 store)=>{Security.SameOrigin(c);var actor=await c.Actor(db);var job=store.Get(id,actor.Id);store.Delete(job);AuditLog.Emit(AuditActions.ReportCancelled,new{jobId=id,derivedCacheOnly=true,downloadedArchivesAndOriginalsUntouched=true},target:id.ToString(),context:c,outcome:AuditOutcomes.Success);return Results.NoContent();});
