@@ -7,7 +7,7 @@ test('primary home action opens labs, secondary action returns to home',()=>{
  assert.match(landing,/onClick=\{\(\) => navigate\('\/labs'\)\}>\s*الدخول للمختبرات/);
  assert.match(landing,/onClick=\{\(\) => navigate\('\/'\)\}>\s*العودة للرئيسية/);
 });
-test('light header uses 80 percent opacity and backdrop blur',()=>{
- assert.match(css,/background: rgba\(244, 247, 249, \.8\) !important/);
- assert.match(css,/backdrop-filter: blur\(18px\)/);
+test('light header matches dark-mode transparency and backdrop blur',()=>{
+ assert.match(css,/background: transparent !important/);
+ assert.match(css,/backdrop-filter: blur\(16px\)/);
 });

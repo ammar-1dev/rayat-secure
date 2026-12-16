@@ -28,16 +28,16 @@ html:not([data-theme="light"]) .app .vg-header,
   align-items: center !important;
 }
 
-/* هيدر فاتح بعتامة 80% وضبابية، لتظهر الخلفية بلطف عند التمرير. */
+/* هيدر فاتح شفاف وضبابي مماثل للوضع الداكن. */
 html[data-theme="light"] .app .vg-header,
 html[data-theme="light"] .vg-header,
 html[data-theme="light"] .app .vg-header[class],
 html[data-theme="light"] .app .vg-header.vg-header-glass {
-  background: rgba(244, 247, 249, .8) !important;
-  background-color: rgba(244, 247, 249, .8) !important;
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
-  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
+  backdrop-filter: blur(16px) saturate(1.4) !important;
   box-shadow: 0 2px 12px rgba(11, 25, 44, .08) !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(0, 128, 128, .14) !important;
