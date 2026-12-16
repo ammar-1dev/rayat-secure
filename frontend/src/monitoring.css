@@ -1,0 +1,12 @@
+.monitoring-dashboard { display:grid; gap: .9rem; }
+.monitoring-dashboard > h3 { margin: .5rem 0 0; font-size: 1.02rem; }
+.monitoring-selector { display:flex; flex-wrap:wrap; align-items:end; gap: .8rem; padding: 1rem; border:1px solid color-mix(in srgb,var(--vg-accent, #00c7ae) 30%, transparent); border-radius: 16px; }
+.monitoring-selector h3, .monitoring-selector p { flex-basis:100%; margin:0; }
+.monitoring-selector p { opacity:.75; font-size:.9rem; }
+.monitoring-selector label { display:grid; gap:.35rem; flex: 1 1 220px; font-weight:700; }
+.monitoring-selector select, .monitoring-row select { width:100%; min-width:0; padding:.65rem .75rem; border-radius:10px; }
+.monitoring-row { display:grid; gap:.55rem; margin:0; border-radius:14px; overflow-wrap:anywhere; }
+.monitoring-row p { margin:0; }
+.monitoring-row .actions { flex-wrap:wrap; }
+.monitoring-row > button { justify-self:start; }
+@media (max-width:480px) { .monitoring-selector label { flex-basis:100%; } .monitoring-row .actions > button { flex:1 1 100%; } }

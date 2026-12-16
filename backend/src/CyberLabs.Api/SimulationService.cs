@@ -33,7 +33,7 @@ public static class SimulationService {
  public static async Task<(Run?,Lab?,Definition?,Section?,Attempt?)> Access(SimulationSession s,User u,HttpContext c,AppDb db,bool interactive){
   Rules.Require(s.OwnerId==u.Id,"جلسة غير موجودة.","NOT_FOUND",404);
   if(s.Preview){Author(u);return(null,null,null,null,null);}
-  var(r,l,d)=await PlayEndpoints.Access(s.RunId!.Value,u,db,false);var section=d.Sections().Single(x=>x.Id==s.SectionId);
+  var(r,l,d)=await PlayEndpoints.Access(s.RunId!.Value,u,db,false,c);var section=d.Sections().Single(x=>x.Id==s.SectionId);
   Attempt? attempt=null;if(s.AttemptId is Guid aid){attempt=await db.Attempts.SingleAsync(a=>a.Id==aid);await AssessmentMonitor.Bound(attempt,c,db);}
   if(r.RoomId is Guid rid){await db.Lock(rid);var room=await db.Rooms.SingleAsync(x=>x.Id==rid);s.Deadline=Min(s.Deadline,room.ExpiresAt??DateTime.MaxValue);if(room.Status!="Active")s.Deadline=Min(s.Deadline,room.ClosedAt??DateTime.UtcNow);}
   if(interactive){Rules.Require(r.FinishedAt==null,"تم تثبيت نتيجة هذا التشغيل.","RUN_FINISHED",409);Rules.Require(r.RoomId!=null||l.Published&&!l.Archived,"اللاب غير متاح.","LAB_UNAVAILABLE",409);if(attempt!=null)AssessmentMonitor.Writable(attempt);}

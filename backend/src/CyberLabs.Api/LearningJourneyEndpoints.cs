@@ -29,11 +29,11 @@ public static class LearningJourneyEndpoints{
    var e=await db.Enrollments.SingleOrDefaultAsync(e=>e.StudentId==u.Id&&e.LabId==id);if(e==null){e=new(){StudentId=u.Id,LabId=id};db.Enrollments.Add(e);db.Log(u.Id,"LabEnrolled",id);await db.SaveChangesAsync();}await tx.CommitAsync();return new{enrolled=true,e.EnrolledAt};
   });
   g.MapGet("/runs/{id:guid}/summary",async(Guid id,AppDb db,HttpContext c)=>{
-   var(r,l,d)=await PlayEndpoints.Access(id,await c.Actor(db),db,false);var attempts=await db.Attempts.AsNoTracking().Where(a=>a.RunId==id).OrderBy(a=>a.Number).ToListAsync();
+   var(r,l,d)=await PlayEndpoints.Access(id,await c.Actor(db),db,false,c);var attempts=await db.Attempts.AsNoTracking().Where(a=>a.RunId==id).OrderBy(a=>a.Number).ToListAsync();
    return new{id=r.Id,r.LabId,l.Name,l.TotalPoints,r.Points,startedAt=r.CreatedAt,r.FinishedAt,r.RoomId,r.CompletionReason,elapsedSeconds=Math.Max(0,((r.FinishedAt??DateTime.UtcNow)-r.CreatedAt).TotalSeconds),exams=d.Sections().Where(s=>s.Type is "SectionTest" or "Practical").Select(s=>new{s.Id,s.Title,maximumPoints=ContentRules.CorePoints(s),attempts=attempts.Where(a=>a.SectionId==s.Id).Select(a=>new{a.Number,a.Percentage,a.WarningCount,a.AwardedPoints,a.Passed,a.SubmittedAt,a.ExpiresAt})})};
   });
   g.MapGet("/runs/{id:guid}/review",async(Guid id,AppDb db,HttpContext c)=>{
-   var(r,l,d)=await PlayEndpoints.Access(id,await c.Actor(db),db,false);Rules.Require(r.FinishedAt!=null,"مراجعة الاطلاع متاحة بعد إنهاء اللاب.","RUN_NOT_FINISHED",409);return new{name=l.Name,content=ReviewQueries.ReadOnly(d)};
+   var(r,l,d)=await PlayEndpoints.Access(id,await c.Actor(db),db,false,c);Rules.Require(r.FinishedAt!=null,"مراجعة الاطلاع متاحة بعد إنهاء اللاب.","RUN_NOT_FINISHED",409);return new{name=l.Name,content=ReviewQueries.ReadOnly(d)};
   });
  }
 }

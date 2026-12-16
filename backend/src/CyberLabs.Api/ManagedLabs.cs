@@ -91,14 +91,14 @@ public static class ManagedLabs {
   g.MapPost("/sessions/{id:guid}/stop",async(Guid id,AppDb db,HttpContext c)=>{Security.Admin(await c.Actor(db));var row=await db.ManagedSessions.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id)??throw new DomainError("NOT_FOUND","الجلسة غير موجودة.",404);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(row.StudentId);var x=await db.ManagedSessions.SingleAsync(x=>x.Id==id);x.RequestedAction="Stop";x.ActionAt=DateTime.UtcNow;x.Revision++;db.Log(c.Id(),"ManagedSessionStopRequested",id);await db.SaveChangesAsync();await tx.CommitAsync();return Results.Ok();});
   var p=app.MapGroup("/api/play/runs/{id:guid}/sections/{sid:guid}").RequireAuthorization().RequireRateLimiting("play").AddEndpointFilter<PolicyFilter>();
   p.MapGet("/flags",async(Guid id,Guid sid,AppDb db,HttpContext c,FileVault vault,IConfiguration cfg)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false);var s=TaskSection(d,sid);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false,c);var s=TaskSection(d,sid);
    var flags=await Flags(r,s,l,db,vault,cfg);var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.Kind=="TaskFlag"&&i.SectionId==sid).Select(i=>i.ItemId).ToListAsync()).ToHashSet();
    var assignment=await db.TaskAssignments.AsNoTracking().SingleOrDefaultAsync(a=>a.RunId==id&&a.SectionId==sid);var session=await Session(db,id,sid);await tx.CommitAsync();
    var selected=CatalogRules.Assigned(session);
    return new{assigned=selected==null?null:new{selected.Title,selected.Description,selected.Version},flags=flags.Select(f=>Objective(f,solved)),s.MinimumFlags,s.SequentialFlags,canFinish=CanFinish(s,flags,solved),closed=Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)||await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),targetUrl=assignment?.TargetUrl,fileUrl=assignment?.TemplateAssetId!=null?$"/api/play/runs/{id}/sections/{sid}/task-file/content":null,fileName=assignment?.FileName,environment=s.TaskMode=="ManagedEnvironment"?await View(session,db,s):null};
   });
   p.MapPost("/flags/{flagId:guid}",async(Guid id,Guid sid,Guid flagId,FlagDto x,AppDb db,HttpContext c,FileVault vault,IConfiguration cfg)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true);var s=TaskSection(d,sid);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true,c);var s=TaskSection(d,sid);
    Rules.Require(!Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)&&!await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),"أُغلقت المهمة.","SECTION_CLOSED",409);await Live(db,r,s);Rules.Require(x.Flag.Length is >0 and <=500,"الفلاغ غير صالح.");
    var flags=await Flags(r,s,l,db,vault,cfg);var f=flags.SingleOrDefault(f=>f.Id==flagId)??throw new DomainError("NOT_FOUND","فلاغ غير مسند لهذه المهمة.",404);
    var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.SectionId==sid&&i.Kind=="TaskFlag").Select(i=>i.ItemId).ToListAsync()).ToHashSet();
@@ -112,14 +112,14 @@ public static class ManagedLabs {
    await tx.CommitAsync();return new{correct,alreadySolved=false};
   });
   p.MapPost("/flags/finish",async(Guid id,Guid sid,AppDb db,HttpContext c,FileVault vault,IConfiguration cfg)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false);var s=TaskSection(d,sid);if(await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid)){await tx.CommitAsync();return new{r.Points,r.FinishedAt};}await PlayEndpoints.Access(id,u,db,true);await Live(db,r,s);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false,c);var s=TaskSection(d,sid);if(await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid)){await tx.CommitAsync();return new{r.Points,r.FinishedAt};}await PlayEndpoints.Access(id,u,db,true,c);await Live(db,r,s);
    var flags=await Flags(r,s,l,db,vault,cfg);var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.SectionId==sid&&i.Kind=="TaskFlag").Select(i=>i.ItemId).ToListAsync()).ToHashSet();
    Rules.Require(CanFinish(s,flags,solved),"لم تستوفِ الفلاغات المطلوبة بعد.","FLAGS_REQUIRED",409);
    await LearningService.Record(r,d,s,s.Id,"Task",0,db);var session=await Session(db,id,sid);if(session!=null){session.RequestedAction="Stop";session.ActionAt=DateTime.UtcNow;session.Revision++;await db.SaveChangesAsync();}
    await tx.CommitAsync();return new{r.Points,r.FinishedAt};
   });
   p.MapPost("/environment/start",async(Guid id,Guid sid,AppDb db,HttpContext c,ManagedAgentClient client)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);await db.Lock(QueueLock);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true);var s=TaskSection(d,sid);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);await db.Lock(QueueLock);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true,c);var s=TaskSection(d,sid);
    Rules.Require(s.TaskMode=="ManagedEnvironment"&&client.Enabled&&(!CatalogRules.Shared(s)||client.SharedEnabled),"خدمة البيئات غير مهيأة؛ راجع الإدارة.","LABS_NOT_CONFIGURED",409);Rules.Require(!Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid),"المهمة مكتملة.","SECTION_CLOSED",409);
    var session=await Session(db,id,sid);
    if(session==null){
@@ -148,7 +148,7 @@ public static class ManagedLabs {
    await tx.CommitAsync();return await View(session,db,s);
   });
   p.MapPost("/environment/{action}",async(Guid id,Guid sid,string action,AppDb db,HttpContext c,ManagedAgentClient client)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true);var s=TaskSection(d,sid);Rules.Require(s.TaskMode=="ManagedEnvironment","ليست بيئة مُدارة.");
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true,c);var s=TaskSection(d,sid);Rules.Require(s.TaskMode=="ManagedEnvironment","ليست بيئة مُدارة.");
    var x=await Session(db,id,sid)??throw new DomainError("NOT_FOUND","ابدأ البيئة أولًا.",404);var t=await db.ManagedTemplates.SingleAsync(t=>t.Id==x.TemplateId);
    if(action is "open" or "connector"){
     await Live(db,r,s);var grant=await client.Call<AgentGrant>(t.Worker,HttpMethod.Post,$"control/sessions/{x.Id}/grant",new AgentGrantRequest(await db.Sessions.Where(z=>z.Id==Guid.Parse(c.User.FindFirst("session_id")!.Value)).Select(z=>z.Family).SingleAsync()));var w=client.Worker(t.Worker);

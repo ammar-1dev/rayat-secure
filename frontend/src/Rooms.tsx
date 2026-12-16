@@ -145,6 +145,7 @@ function RoomForm({
   const labs = useCatalog(),
     [name, setName] = useState(existing?.room.name || ""),
     [top, setTop] = useState(existing?.room.showTopThree ?? true),
+    [bindBrowser,setBindBrowser] = useState(existing?.room.bindBrowser ?? false),
     [labIds, setLabs] = useState<string[]>(
       existing?.labs.map((l: any) => l.id) || [],
     ),
@@ -162,6 +163,7 @@ function RoomForm({
             const x = {
               name,
               showTopThree: top,
+              bindBrowser,
               labIds,
               ...targetPayload(target),
             };
@@ -182,6 +184,7 @@ function RoomForm({
             onChange={(e) => setName(e.target.value)}
           />
         </Field>
+        <label className="check"><input type="checkbox" checked={bindBrowser} onChange={e=>setBindBrowser(e.target.checked)}/> ربط الطالب بمتصفح واحد طوال الغرفة</label>
         <label className="check">
           <input
             type="checkbox"
@@ -240,7 +243,7 @@ export function RoomDetail() {
     return () => clearInterval(t);
   }, [id, q.data?.room.status]);
   if (q.loading && !q.data) return <Loading />;
-  if (q.error) return <ErrorBox text={q.error} retry={q.reload} />;
+  if (q.error) return <><ErrorBox text={q.error} retry={q.reload} />{q.error.includes("الغرفة مرتبطة بمتصفح آخر")&&<div className="panel"><p>اطلب موافقة مشرف الغرفة لاستخدام متصفح بديل.</p><button disabled={busy} onClick={()=>run(()=>api("/rooms/"+id+"/browser-request","POST"),"أُرسل طلب اعتماد المتصفح للمشرف.")}>طلب اعتماد متصفح بديل</button></div>}</>;
   if (!q.data) return null;
   const { room: r, labs, members, leaderboard } = q.data;
   const completedRun = (lid: string) =>

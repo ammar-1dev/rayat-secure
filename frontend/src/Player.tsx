@@ -227,7 +227,7 @@ export function Player() {
   if (q.data?.run?.finishedAt)
     return <Navigate to={"/results/" + id} replace />;
   if (q.loading && !q.data) return <Loading />;
-  if (q.error) return <ErrorBox text={q.error} retry={q.reload} />;
+  if (q.error) return <><ErrorBox text={q.error} retry={q.reload} />{q.error.includes("المحاولة مرتبطة بمتصفح آخر")&&<div className="panel"><p>إذا تعذّر استخدام متصفحك السابق، اطلب اعتماد هذا المتصفح من المراقب.</p><button disabled={busy} onClick={()=>run(()=>api("/assessment/approval/request","POST",{runId:id}),"أُرسل طلب اعتماد المتصفح إلى المراقب.")}>طلب اعتماد متصفح بديل</button></div>}</>;
   if (!q.data) return null;
   const { lab, definition: d, run: r } = q.data,
     all = [

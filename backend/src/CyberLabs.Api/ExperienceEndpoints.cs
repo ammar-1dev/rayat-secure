@@ -32,18 +32,18 @@ public static class ExperienceEndpoints {
  public static void Map(WebApplication app){
   var g=app.MapGroup("/api/play").RequireAuthorization().RequireRateLimiting("play").AddEndpointFilter<PolicyFilter>();
   g.MapPost("/runs/{id:guid}/continue",async(Guid id,AppDb db,HttpContext c)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false);
-   if(r.FinishedAt==null){await PlayEndpoints.Access(id,u,db,true);await Reconcile(r,d,db);}var progress=Json.Read<Dictionary<Guid,decimal>>(r.Progress);var items=await db.RunItems.Where(i=>i.RunId==id).ToListAsync();await tx.CommitAsync();return new{r.FinishedAt,r.Points,progress,missing=Missing(d,items,progress)};
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false,c);
+   if(r.FinishedAt==null){await PlayEndpoints.Access(id,u,db,true,c);await Reconcile(r,d,db);}var progress=Json.Read<Dictionary<Guid,decimal>>(r.Progress);var items=await db.RunItems.Where(i=>i.RunId==id).ToListAsync();await tx.CommitAsync();return new{r.FinishedAt,r.Points,progress,missing=Missing(d,items,progress)};
   });
   g.MapPost("/runs/{id:guid}/sections/{sid:guid}/clarifications/{cid:guid}/reveal",async(Guid id,Guid sid,Guid cid,RevealDto x,AppDb db,HttpContext c)=>{
-   Rules.Require(x.Confirm,"أكد تكلفة كشف الإجابة أولًا.","CONFIRM_REQUIRED",409);var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false);
+   Rules.Require(x.Confirm,"أكد تكلفة كشف الإجابة أولًا.","CONFIRM_REQUIRED",409);var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,false,c);
    var s=d.Sections().SingleOrDefault(s=>s.Id==sid)??throw new DomainError("NOT_FOUND","القسم غير موجود.",404);var item=s.Clarifications.SingleOrDefault(q=>q.Id==cid)??throw new DomainError("NOT_FOUND","التوضيح غير موجود.",404);
    var used=await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==cid&&i.Kind=="Clarification");
-   if(!used){await PlayEndpoints.Access(id,u,db,true);Rules.Require(!Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid),"أُغلقت درجة هذا القسم؛ لا يمكن شراء توضيح جديد بعد إكماله.","SECTION_CLOSED",409);db.RunItems.Add(new(){RunId=id,SectionId=sid,ItemId=cid,Kind="Clarification",Points=item.Cost});db.Log(u.Id,"ClarificationRevealed",cid,Json.Write(new{runId=id,sectionId=sid,cost=item.Cost}));await db.SaveChangesAsync();await Reconcile(r,d,db);}
+   if(!used){await PlayEndpoints.Access(id,u,db,true,c);Rules.Require(!Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid),"أُغلقت درجة هذا القسم؛ لا يمكن شراء توضيح جديد بعد إكماله.","SECTION_CLOSED",409);db.RunItems.Add(new(){RunId=id,SectionId=sid,ItemId=cid,Kind="Clarification",Points=item.Cost});db.Log(u.Id,"ClarificationRevealed",cid,Json.Write(new{runId=id,sectionId=sid,cost=item.Cost}));await db.SaveChangesAsync();await Reconcile(r,d,db);}
    await tx.CommitAsync();c.Response.Headers.CacheControl="no-store";return new{item.Id,item.Answer,item.Cost,chargedNow=!used,r.Points};
   });
   g.MapPost("/attempts/{id:guid}/review",async(Guid id,AppDb db,HttpContext c)=>{
-   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var a=await db.Attempts.SingleOrDefaultAsync(a=>a.Id==id)??throw new DomainError("NOT_FOUND","المحاولة غير موجودة.",404);var(r,l,d)=await PlayEndpoints.Access(a.RunId,u,db,false);Rules.Require(a.SubmittedAt!=null,"لم يتم تصحيح المحاولة بعد.","NOT_SUBMITTED",409);
+   var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var a=await db.Attempts.SingleOrDefaultAsync(a=>a.Id==id)??throw new DomainError("NOT_FOUND","المحاولة غير موجودة.",404);var(r,l,d)=await PlayEndpoints.Access(a.RunId,u,db,false,c);Rules.Require(a.SubmittedAt!=null,"لم يتم تصحيح المحاولة بعد.","NOT_SUBMITTED",409);
    var key="review:"+a.Id;
    var hasRequest=c.Request.Query.TryGetValue("requestId",out var requestText);
    var requestId=Guid.Empty;if(hasRequest)Rules.Require(Guid.TryParse(requestText,out requestId),"معرف فتح المراجعة غير صالح.");

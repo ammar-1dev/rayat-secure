@@ -53,7 +53,7 @@ public record ResetDto(string Password);
 public record LabDto(string Name,string Description,string Kind,decimal TotalPoints,int Minutes,Definition Definition,int Revision);
 public record PublishDto(bool Published);
 public record FlagDto(string Flag);
-public record RoomDto(string Name,bool ShowTopThree,List<Guid> LabIds,List<Guid> StudentIds,List<Guid>? GroupIds=null,Dictionary<Guid,int>? GroupRevisions=null);
+public record RoomDto(string Name,bool ShowTopThree,List<Guid> LabIds,List<Guid> StudentIds,List<Guid>? GroupIds=null,Dictionary<Guid,int>? GroupRevisions=null,bool BindBrowser=false);
 public record JoinDto(string Code);
 public record StartDto(Guid? RoomId);
 public record AnswerDto(Dictionary<Guid,List<Guid>> Answers,List<Guid>? ReviewQuestionIds=null,Guid? CurrentQuestionId=null);

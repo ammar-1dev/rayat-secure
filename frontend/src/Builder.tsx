@@ -931,6 +931,7 @@ export function Builder() {
                           showMinutesHint
                           onChange={(patch)=>section(x=>{Object.assign(x.test,patch)})}
                         />
+                        <label className="check"><input type="checkbox" checked={!!s.test.bindBrowser} disabled={locked} onChange={e=>section(x=>{x.test.bindBrowser=e.target.checked})}/> ربط المحاولة بالمتصفح الذي يبدأها</label>
                         <div className="notice">في وضع الاختبار: يتطلب اعتماد المتصفح، وكل مغادرة تُسجل إنذارًا وانتظارًا حتى موافقة المراقب أو5 دقائق؛ الوقت لا يتوقف. لا تفعّله على عمل يحتاج أدوات خارجية — استخدم وضع المحاكاة الحرة بدلًا منه.</div>
                         <div className="form-grid">
                           {[

@@ -16,7 +16,7 @@ public static class ReaderRequirements {
  }
  public static void Map(RouteGroupBuilder g){
   g.MapPost("/runs/{id:guid}/sections/{sid:guid}/blocks/{bid:guid}/review-items",async(Guid id,Guid sid,Guid bid,ReviewItemDto x,HttpContext c,AppDb db)=>{
-   var actor=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(actor.Id);var(r,_,d)=await PlayEndpoints.Access(id,actor,db,true);
+   var actor=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(actor.Id);var(r,_,d)=await PlayEndpoints.Access(id,actor,db,true,c);
    var s=d.Sections().SingleOrDefault(s=>s.Id==sid)??throw new DomainError("NOT_FOUND","القسم غير موجود.",404);var b=s.Blocks.SingleOrDefault(b=>b.Id==bid);
    Rules.Require(b!=null&&ContentRules.ReadingItemsRequired(b)&&b.FocusItems.Any(i=>i.Id==x.ItemId),"عنصر مراجعة خارج محتوى القسم.");
    if(!await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==bid)){
