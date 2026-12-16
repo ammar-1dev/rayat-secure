@@ -12,15 +12,15 @@
 
 /* ── 0) نظام الخطوط الموحد (17.4.49) — التطبيق عبر متغيرات ──────────
    كل الخطوط محلية (woff2 في src/fonts) فلا طلب شبكة وقت التشغيل.
-   عربي: Amiri للعناوين والنص/الواجهة
+   عربي: Amiri للعناوين · El Messiri للنص/الواجهة
    إنجليزي: Michroma للشعار · Rajdhani للـHUD · Share Tech Mono للطرفية · Inter للنص */
 :root {
-  --vg-font-ar-display: 'RayatSecure Arabic', 'Rakkas', 'El Messiri', sans-serif;
-  --vg-font-ar-body:    'RayatSecure Arabic', 'El Messiri', 'Segoe UI', Tahoma, sans-serif;
-  --vg-font-en-logo:    'Michroma', 'RayatSecure Arabic', sans-serif;
-  --vg-font-en-tech:    'Rajdhani', 'Space Grotesk', 'RayatSecure Arabic', sans-serif;
+  --vg-font-ar-display: 'RayatSecure Display', 'Rakkas', 'El Messiri', sans-serif;
+  --vg-font-ar-body:    'El Messiri', 'Segoe UI', Tahoma, sans-serif;
+  --vg-font-en-logo:    'Michroma', sans-serif;
+  --vg-font-en-tech:    'Rajdhani', 'Space Grotesk', sans-serif;
   --vg-font-en-mono:    'Share Tech Mono', ui-monospace, monospace;
-  --vg-font-en-body:    'Inter', 'RayatSecure Arabic', 'Segoe UI', sans-serif;
+  --vg-font-en-body:    'Inter', 'Segoe UI', sans-serif;
   /* توافقيات قديمة تشير للخطوط الجديدة */
   --vg-font-mono:       var(--vg-font-en-mono);
 }
@@ -35,7 +35,7 @@ textarea,
 .app {
   font-family: var(--vg-font-ar-body);
 }
-/* عناوين واضحة بالخط العربي الموحد مع الحفاظ على تدرج الأوزان */
+/* عناوين بخط نسخي مع المحافظة على خط النصوص مع الحفاظ على تدرج الأوزان */
 h1,
 h2,
 .cl-title,

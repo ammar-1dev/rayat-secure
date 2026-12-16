@@ -16,7 +16,7 @@
   overflow: auto;
   background: var(--vg-bg, #0b1120);
   color: #e6f1f7;
-  font-family: var(--vg-font-ar-body), "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

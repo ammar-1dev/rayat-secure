@@ -3,7 +3,7 @@
    --------------------------------------------------------------------
    كل ملفات الخط محلية في src/fonts/ — لا Google Fonts ولا CDN وقت التشغيل.
    المصادر الأصلية: Google Fonts (OFL 1.1) — التفاصيل في fonts/CREDITS.md
-   ├─ عربي: Amiri للعناوين والنصوص
+   ├─ عربي: Amiri للعناوين · El Messiri للنصوص
    ├─ لاتيني: Michroma (شعار/عناوين إنجليزية) · Rajdhani (HUD تقني)
    │           Share Tech Mono (طرفية/كود) · Inter (نص إنجليزي عادي)
    الاستخدام في CSS عبر متغيرات tokens.css:
@@ -145,7 +145,7 @@
    بذلك تعمل 69 قاعدة CSS قديمة تلقائيًا دون لمسها، ثم نستبدلها
    تدريجيًا بمتغيرات --vg-font-* في tokens.css.                    */
 @font-face {
-  font-family: 'RayatSecure Arabic';
+  font-family: 'RayatSecure Display';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -154,7 +154,7 @@
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: 'RayatSecure Arabic';
+  font-family: 'RayatSecure Display';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -163,7 +163,7 @@
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: 'RayatSecure Arabic';
+  font-family: 'RayatSecure Display';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -172,11 +172,47 @@
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: 'RayatSecure Arabic';
+  font-family: 'RayatSecure Display';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url(./fonts/amiri-bold.ttf) format('truetype');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/elmessiri-400-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/elmessiri-400-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/elmessiri-600-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
+                 U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'RayatSecure Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/elmessiri-700-arabic.woff2) format('woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+08E3-08FF,
                  U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
