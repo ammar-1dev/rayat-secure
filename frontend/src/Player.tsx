@@ -74,6 +74,7 @@ export function Player() {
     { busy, run } = useAction(),
     expired = useRef(""),
     lastAttempt = useRef(""),
+    enteredSections = useRef(new Set<string>()),
     saving = useRef<Promise<any> | null>(null),
     saveSequence = useRef(0),
     clock = useRef({ server: Date.now(), local: performance.now() });
@@ -95,6 +96,11 @@ export function Player() {
       if (!all.some((section:any)=>section.id===selected))setSelected(initialSectionId(all,q.data.attempts||[],q.data.run?.progress||{}));
     }
   }, [q.data, selected]);
+  useEffect(()=>{
+    if(!id||!selected||!q.data?.definition||q.data?.run?.finishedAt)return;
+    const sections=[...q.data.definition.modules.flatMap((m:any)=>m.sections),...(q.data.definition.finalTest?[q.data.definition.finalTest]:[])];
+    const key=id+':'+selected;if(!enteredSections.current.has(key)&&sections.some((section:any)=>section.id===selected)){enteredSections.current.add(key);void api('/play/runs/'+id+'/sections/'+selected+'/enter','POST').catch(()=>{enteredSections.current.delete(key)});}
+  },[id,selected,q.data?.definition,q.data?.run?.finishedAt]);
   useEffect(() => {
     const a =
       q.data?.attempts.filter((a: any) => a.sectionId === selected&&[...q.data.definition.modules.flatMap((m:any)=>m.sections),...(q.data.definition.finalTest?[q.data.definition.finalTest]:[])].some((s:any)=>s.id===selected&&s.type==='SectionTest')).at(-1) ||

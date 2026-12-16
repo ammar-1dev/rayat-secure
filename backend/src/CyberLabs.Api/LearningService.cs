@@ -11,7 +11,7 @@ public static class LearningService {
   await db.SaveChangesAsync();var items=await db.RunItems.Where(i=>i.RunId==r.Id).ToListAsync();
   foreach(var s in d.Sections()){
    var required=ExperienceEndpoints.Required(s);
-   if(!progress.ContainsKey(s.Id)&&required.All(id=>items.Any(i=>i.ItemId==id)))progress[s.Id]=Net(items.Where(i=>i.SectionId==s.Id));
+   if(!progress.ContainsKey(s.Id)&&required.All(id=>items.Any(i=>i.ItemId==id))){progress[s.Id]=Net(items.Where(i=>i.SectionId==s.Id));var activity=await db.SectionActivities.SingleOrDefaultAsync(a=>a.RunId==r.Id&&a.SectionId==s.Id);if(activity==null){activity=new SectionActivity{RunId=r.Id,SectionId=s.Id};db.SectionActivities.Add(activity);}activity.CompletedAt??=DateTime.UtcNow;}
   }
   r.Progress=Json.Write(progress);r.Points=progress.Values.Sum()+items.Where(i=>!progress.ContainsKey(i.SectionId)).GroupBy(i=>i.SectionId).Sum(g=>Net(g));
   if(d.Sections().All(s=>progress.ContainsKey(s.Id))){r.FinishedAt??=DateTime.UtcNow;r.CompletionReason="Completed";}

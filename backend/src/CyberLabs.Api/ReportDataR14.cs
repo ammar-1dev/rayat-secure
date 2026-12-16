@@ -46,7 +46,8 @@ public static class ReportDataR14 {
   var people=People(x,db);var from=ReportingR14.Date(x.FromDate);var until=ReportingR14.Date(x.ToDate)?.AddDays(1);var now=DateTime.UtcNow;
   s.Notes.Add("الهوية والعضوية الحالية تُلتقطان وقت التجهيز، لا وقت بدء الاختبار. بيانات الغرفة من جمهورها المثبت، ولا يغير التقرير أي حساب أو نتيجة أو مؤقت.");
   if(x.GroupIds.Count>0&&x.Dataset is not("groups" or "rooms"))s.Notes.Add("فلتر المجموعات هنا تقاطع مع العضوية الحالية، وليس إعادة بناء جمهور غرفة قديم. مجموعات استهداف الغرفة بأسمائها المحفوظة عمود مستقل.");
-  if(x.Dataset=="students"){
+  if(x.Dataset=="student-detail"){await BuildDetailed(x,actor,db,s,ct);}
+  else if(x.Dataset=="students"){
    var q=people;if(from.HasValue)q=q.Where(p=>p.CreatedAt>=from);if(until.HasValue)q=q.Where(p=>p.CreatedAt<until);
    var persons=await LoadPeople(q,x,ct);var labels=await GroupLabels(persons.Keys,x,db,ct);var ids=persons.Keys.ToList();var counts=x.Columns.Contains("groupCount")?await db.StudentGroupMembers.Where(m=>ids.Contains(m.StudentId)&&db.StudentGroups.Any(g=>g.Id==m.GroupId&&g.DeletedAt==null)).GroupBy(m=>m.StudentId).Select(g=>new{Id=g.Key,Count=g.Count()}).ToDictionaryAsync(g=>g.Id,g=>g.Count,ct):new Dictionary<Guid,int>();
    foreach(var p in persons.Values){var row=Person(p,labels);row["groupCount"]=counts.GetValueOrDefault(p.Id).ToString();s.Rows.Add(row);}
@@ -106,6 +107,38 @@ public static class ReportDataR14 {
    if(s.Students.Count>0){s.Students=s.Students.Select((item,i)=>(item,i)).OrderBy(t=>t,Comparer<(ReportStudentArchiveR14 item,int i)>.Create((a,b)=>{var c=compare(a.item.Identity,b.item.Identity)*(x.Descending?-1:1);return c==0?a.i.CompareTo(b.i):c;})).Select(t=>t.item).ToList();s.Rows=s.Students.Select(p=>p.Identity).ToList();}else s.Rows=s.Rows.Select((item,i)=>(item,i)).OrderBy(t=>t,Comparer<(Dictionary<string,string> item,int i)>.Create((a,b)=>{var c=compare(a.item,b.item)*(x.Descending?-1:1);return c==0?a.i.CompareTo(b.i):c;})).Select(t=>t.item).ToList();
   }
   s.Notes=s.Notes.Distinct().ToList();ReportingR14.Bound(s);await tx.CommitAsync(ct);return s;
+ }
+ /// <summary>Build an authorized per-student projection; answers and keys are not logged.</summary>
+ static async Task BuildDetailed(ReportRequestR14 x,User actor,AppDb db,ReportSnapshotR14 snapshot,CancellationToken ct){
+  var people=People(x,db);var now=DateTime.UtcNow;
+  var runs=Runs(x,actor,db,people).Where(r=>r.FinishedAt!=null&&(r.RoomId==null||db.Rooms.Any(room=>room.Id==r.RoomId&&(room.Status=="Closed"||room.Status=="Expired"||room.Status=="Active"&&room.ExpiresAt<=now))));
+  var from=ReportingR14.Date(x.FromDate);var until=ReportingR14.Date(x.ToDate)?.AddDays(1);
+  if(from.HasValue)runs=runs.Where(r=>r.CreatedAt>=from);if(until.HasValue)runs=runs.Where(r=>r.CreatedAt<until);
+  var runList=await runs.OrderBy(r=>r.CreatedAt).ThenBy(r=>r.Id).Take(ReportingR14.MaxRows+1).ToListAsync(ct);if(runList.Count>ReportingR14.MaxRows)throw Large();
+  var runIds=runList.Select(r=>r.Id).ToArray();var personIds=runList.Select(r=>r.StudentId).Distinct().ToList();
+  // Explicitly selected room reports also cover members who never started a lab.
+  if(x.RoomIds.Count>0&&x.LabIds.Count==0){var members=await db.Members.AsNoTracking().Where(m=>x.RoomIds.Contains(m.RoomId)&&people.Any(p=>p.Id==m.StudentId)).Select(m=>m.StudentId).Distinct().Take(ReportingR14.MaxStudents+1).ToListAsync(ct);personIds=personIds.Union(members).ToList();}
+  if(x.StudentIds.Count>0&&x.RoomIds.Count==0&&x.LabIds.Count==0){var selectedPeople=people.Where(p=>x.StudentIds.Contains(p.Id));if(actor.Role=="Doctor")selectedPeople=selectedPeople.Where(p=>db.Members.Any(m=>m.StudentId==p.Id&&db.Rooms.Any(r=>r.Id==m.RoomId&&r.DoctorId==actor.Id)));personIds=personIds.Union(await selectedPeople.Select(p=>p.Id).ToListAsync(ct)).ToList();}
+  Rules.Require(personIds.Count<=ReportingR14.MaxStudents,"قسّم التقرير إلى مجموعات لا تتجاوز 250 طالبًا.","REPORT_TOO_LARGE",422);
+  var persons=await LoadPeople(db.Users.AsNoTracking().Where(p=>personIds.Contains(p.Id)),x,ct);var labels=await GroupLabels(personIds,x,db,ct);
+  var labIds=runList.Select(r=>r.LabId).Distinct().ToArray();var labs=await db.Labs.AsNoTracking().Where(l=>labIds.Contains(l.Id)).ToDictionaryAsync(l=>l.Id,ct);
+  var roomIds=runList.Where(r=>r.RoomId.HasValue).Select(r=>r.RoomId!.Value).Concat(x.RoomIds).Distinct().ToArray();var roomNames=await db.Rooms.AsNoTracking().Where(r=>roomIds.Contains(r.Id)).ToDictionaryAsync(r=>r.Id,r=>r.Name,ct);
+  var ids=await db.Attempts.AsNoTracking().Where(a=>runIds.Contains(a.RunId)&&a.SubmittedAt!=null).OrderBy(a=>a.CreatedAt).Take(ReportingR14.MaxRows+1).Select(a=>a.Id).ToArrayAsync(ct);if(ids.Length>ReportingR14.MaxRows)throw Large();
+  if(ids.Length>0){var budget=await db.Database.SqlQueryRaw<ReportSourceBudgetR14>("SELECT COALESCE(SUM(jsonb_array_length(\"Questions\")),0)::bigint AS \"QuestionCount\", COALESCE(SUM(octet_length(\"Questions\"::text)+octet_length(\"Answers\"::text)+octet_length(\"ArchiveEvidence\"::text)),0)::bigint AS \"Bytes\" FROM \"Attempts\" WHERE \"Id\"=ANY(@ids)",new NpgsqlParameter("ids",ids)).SingleAsync(ct);Rules.Require(budget.QuestionCount<=ReportingR14.MaxQuestions&&budget.Bytes<=16L*1024*1024,"تفاصيل التقرير كبيرة؛ قسّم النطاق.","REPORT_TOO_LARGE",422);}
+  var attempts=await db.Attempts.AsNoTracking().Where(a=>ids.Contains(a.Id)).ToListAsync(ct);var facts=await db.AssessmentAnswers.AsNoTracking().Where(a=>ids.Contains(a.AttemptId)).Take(ReportingR14.MaxQuestions+1).ToListAsync(ct);Rules.Require(facts.Count<=ReportingR14.MaxQuestions,"الأسئلة أكثر من الحد.","REPORT_TOO_LARGE",422);var factMap=facts.GroupBy(a=>a.AttemptId).ToDictionary(g=>g.Key,g=>g.ToList());
+  var activities=await db.SectionActivities.AsNoTracking().Where(a=>runIds.Contains(a.RunId)).Take(ReportingR14.MaxRows*10+1).ToListAsync(ct);Rules.Require(activities.Count<=ReportingR14.MaxRows*10,"تفاصيل الأقسام أكثر من الحد.","REPORT_TOO_LARGE",422);
+  var byRun=attempts.GroupBy(a=>a.RunId).ToDictionary(g=>g.Key,g=>(IEnumerable<Attempt>)g.ToList());var activityMap=activities.GroupBy(a=>a.RunId).ToDictionary(g=>g.Key,g=>(IEnumerable<SectionActivity>)g.ToList());
+  foreach(var person in persons.Values.OrderBy(p=>p.Username,StringComparer.OrdinalIgnoreCase)){
+   ct.ThrowIfCancellationRequested();var archive=new ReportStudentArchiveR14{StudentId=person.Id,Identity=Person(person,labels)};
+   foreach(var run in runList.Where(r=>r.StudentId==person.Id)){
+    var lab=labs[run.LabId];var room=run.RoomId is Guid rid?roomNames.GetValueOrDefault(rid,"—"):"تعلم عام";
+    archive.Labs.Add(DetailedStudentReport.Lab(run,lab,room,Json.Read<Definition>(lab.Definition),activityMap.GetValueOrDefault(run.Id,[]),byRun.GetValueOrDefault(run.Id,[]),factMap,snapshot.Notes));
+   }
+   snapshot.Students.Add(archive);snapshot.Rows.Add(archive.Identity);
+  }
+  snapshot.ScopeRooms=roomIds.ToList();snapshot.RequiresAdmin|=runList.Any(r=>r.RoomId==null);
+  snapshot.Notes.Add("تظهر التشغيلات المكتملة والمحاولات المسلّمة فقط، والغرف بعد انتهائها؛ لا تُعرض إجابات اختبار جارٍ.");
+  snapshot.Notes.Add("أسماء الموديولات والأقسام من تعريف المختبر الحالي، ولا تعني أنها لقطة تاريخية. أوقات الأقسام غير المسجلة معروضة كغير متاحة. لا يعرض التقرير مفتاح الإجابة الصحيحة.");
  }
  static ReportRequestR14 CloneWithoutGroupFilter(ReportRequestR14 x){var copy=Json.Read<ReportRequestR14>(Json.Write(x));copy.GroupIds=[];return copy;}
 }

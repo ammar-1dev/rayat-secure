@@ -43,6 +43,7 @@ public sealed class ReportStudentArchiveR14 {
  public Guid StudentId {get;set;}
  public Dictionary<string,string> Identity {get;set;}=[];
  public List<ReportAttemptR14> Attempts {get;set;}=[];
+ public List<DetailedReportLab> Labs {get;set;}=[];
 }
 public sealed class ReportSnapshotR14 {
  public int Format {get;set;}=1;
@@ -57,7 +58,7 @@ public sealed class ReportSnapshotR14 {
  public List<Guid> ScopeRooms {get;set;}=[];
  public bool RequiresAdmin {get;set;}
  public List<string> Notes {get;set;}=[];
- public int QuestionCount=>Students.Sum(s=>s.Attempts.Sum(a=>a.Questions.Count));
+ public int QuestionCount=>Students.Sum(s=>s.Attempts.Sum(a=>a.Questions.Count)+s.Labs.Sum(l=>l.Attempts.Sum(a=>a.Questions.Count)));
 }
 public static class ReportingR14 {
  public const int MaxRows=5000,MaxStudents=250,MaxQuestions=10000,MaxCharacters=4000000,MaxImageCount=64;
@@ -74,6 +75,7 @@ public static class ReportingR14 {
   new("room-members","طلاب الغرف","من قائمة أعضاء الغرفة المثبتة، بما في ذلك من لم ينضم بعد؛ لا نعيد توسعتها من المجموعات الحالية.","تاريخ إنشاء الغرفة",With(C("room","الغرفة"),C("owner","مسؤول الغرفة"),C("joinedAt","الانضمام UTC"),C("invitation","طريقة الاستهداف"),C("targetGroups","مجموعات استهداف الغرفة المحفوظة")),["fullName","universityId","username","room","joinedAt","invitation"],true,true,true,false,true),
   new("results","نتائج التشغيلات","الدرجة المحفوظة للاب، منفصلة عن النسبة الخام لمحاولة اختبار واحدة. للدكتور غرفه فقط.","تاريخ بدء تشغيل اللاب",With(C("room","الغرفة"),C("lab","اللاب"),C("kind","نوع اللاب"),C("points","نقاط اللاب المحفوظة","number"),C("labPoints","حد نقاط اللاب","number"),C("status","حالة التشغيل"),C("reason","سبب الإكمال"),C("createdAt","البدء UTC"),C("finishedAt","التثبيت UTC"),C("attempts","عدد المحاولات","number"),C("warnings","وقائع المراقبة","number")),["fullName","universityId","username","room","lab","points","labPoints","status"],true,true,true,true,true),
   new("attempts","ملخص محاولات الاختبار","رقم كل محاولة ونسبتها الخام ونقاطها المثبتة؛ لا إعادة تصحيح أو تغيير درجات.","تاريخ تسليم المحاولة، أو إنشائها إن كانت جارية",With(C("room","الغرفة"),C("lab","اللاب"),C("section","القسم"),C("attempt","المحاولة","number"),C("percentage","النسبة الخام %","number"),C("awardedPoints","نقاط المحاولة المحفوظة","number"),C("points","نقاط اللاب المحفوظة","number"),C("status","حالة المحاولة"),C("submittedAt","التسليم UTC"),C("createdAt","البدء UTC"),C("expiresAt","الموعد UTC"),C("warnings","وقائع المراقبة","number")),["fullName","universityId","username","room","lab","section","attempt","percentage","awardedPoints","status"],true,true,true,true,true),
+  new("student-detail","تقارير الطلاب التفصيلية","تقرير مستقل لكل طالب، للمختبرات المكتملة والأقسام والمحاولات المسلّمة، دون عرض مفتاح الإجابة.","تاريخ بدء المختبر",Person,["fullName","universityId","username","year"],true,true,true,true,true),
   new("exam-archive","أرشيف أوراق الاختبار","لكل طالب أسئلته وخياراته بترتيب اللقطة، وما اختاره والصواب والخطأ والنتيجة المسجلة. للمحاولات المسلّمة والتشغيلات المنتهية والغرف المغلقة فقط.","تاريخ تسليم المحاولة",Person,["fullName","universityId","username","program","year","groups"],true,true,true,true,true)
  ];
  public static void Staff(User u)=>Rules.Require(u.Active&&u.Approval=="Approved"&&u.Role is "Doctor" or "Admin" or "SuperAdmin","التقارير للمخولين من الإدارة والدكاترة فقط.","FORBIDDEN",403);
@@ -81,9 +83,9 @@ public static class ReportingR14 {
  public static ReportDatasetR14 Dataset(string key)=>Datasets.SingleOrDefault(x=>x.Key==key)??throw new DomainError("REPORT_DATASET","اختر جدول تقارير معتمدًا؛ لا تصدير لجداول قاعدة البيانات الداخلية.");
  public static IReadOnlyList<ReportColumnR14> Columns(ReportRequestR14 x,User u){var available=Dataset(x.Dataset).Columns.Where(c=>!c.AdminOnly||IsAdmin(u)).ToDictionary(c=>c.Key);Rules.Require(x.Columns is {Count:>0 and <=24}&&x.Columns.Distinct().Count()==x.Columns.Count&&x.Columns.All(available.ContainsKey),"اختر أعمدة معتمدة دون تكرار؛ بعض الأعمدة للإدارة فقط.","REPORT_COLUMNS");return x.Columns.Select(k=>available[k]).ToList();}
  public static void Validate(ReportRequestR14 x,User u){
-  Staff(u);var d=Dataset(x.Dataset);Columns(x,u);Rules.Require(x.Dataset!="exam-archive"||x.Columns.Any(c=>c is "fullName" or "universityId" or "username"),"اختر حقل هوية واحدًا على الأقل لتمييز ورقة كل طالب: الاسم أو الرقم الجامعي أو اسم المستخدم.","REPORT_IDENTITY_REQUIRED");
+  Staff(u);var d=Dataset(x.Dataset);Columns(x,u);Rules.Require(x.Dataset is not ("exam-archive" or "student-detail")||x.Columns.Any(c=>c is "fullName" or "universityId" or "username"),"اختر حقل هوية واحدًا على الأقل لتمييز ورقة كل طالب: الاسم أو الرقم الجامعي أو اسم المستخدم.","REPORT_IDENTITY_REQUIRED");
   Rules.Require(x.Format is "pdf" or "xlsx"&&x.Layout is "combined" or "individual","الصيغ المتاحة PDF وExcel، والتنظيم ملف موحد أو ملفات طلاب داخل ZIP.","REPORT_FORMAT");
-  Rules.Require(x.Layout=="combined"||x.Dataset=="exam-archive","الملفات المستقلة لكل طالب تخص أرشيف الاختبار؛ الجداول العادية تصدر موحدة.");
+  Rules.Require(x.Layout=="combined"||x.Dataset is "exam-archive" or "student-detail","الملفات المستقلة لكل طالب تخص أرشيف الاختبار؛ الجداول العادية تصدر موحدة.");
   Rules.Require(x.Title!=null&&x.Title.Trim().Length<=160&&x.Institution!=null&&x.Institution.Trim().Length<=160&&!x.Title.Any(char.IsControl)&&!x.Institution.Any(char.IsControl),"العنوان والجهة حتى160محرفًا دون محارف تحكم.");
   foreach(var ids in new[]{x.RoomIds,x.GroupIds,x.StudentIds,x.LabIds})Rules.Require(ids!=null&&ids.Count<=250&&ids.All(id=>id!=Guid.Empty)&&ids.Distinct().Count()==ids.Count,"اختيار المعرفات غير صالح أو مكرر.");
   Rules.Require(x.RoomIds.Count<=50&&x.GroupIds.Count<=50&&x.LabIds.Count<=50,"اختر حتى50غرفة أو مجموعة أو لاب في التقرير.");
@@ -91,14 +93,14 @@ public static class ReportingR14 {
   Rules.Require(x.Search!=null&&x.Search.Length<=100&&!x.Search.Any(char.IsControl)&&x.Program is "" or "Bachelor" or "Diploma"&&(!x.Year.HasValue||x.Year is >=1 and <=4)&&x.StudentState is "all" or "active" or "inactive","البحث أو البرنامج أو السنة أو حالة الطالب غير صالحة.");
   Rules.Require(d.People||x.Program==""&&!x.Year.HasValue&&x.StudentState=="all","فلتر هوية الطالب لا يخص هذا الجدول.");
   Rules.Require(x.Outcome is "all" or "passed" or "failed"&&x.RunState is "all" or "finished" or "ongoing"&&x.RoomState is "all" or "Draft" or "Active" or "Closed" or "Expired"&&x.AttemptPolicy is "all" or "latest","اختيار الحالة أو المحاولات غير صالح.");
-  Rules.Require(x.Scope is "all" or "rooms" or "general"&&(x.Scope=="all"||x.Dataset is "results" or "attempts" or "exam-archive"),"نطاق النتائج غير صالح.");Rules.Require(x.Scope!="general"||IsAdmin(u),"التعلم العام للإدارة؛ تقارير الدكتور تخص غرفه فقط.","FORBIDDEN",403);Rules.Require(x.Scope!="general"||x.RoomIds.Count==0,"نطاق التعلم العام لا يقبل تحديد غرف.");
+  Rules.Require(x.Scope is "all" or "rooms" or "general"&&(x.Scope=="all"||x.Dataset is "results" or "attempts" or "exam-archive" or "student-detail"),"نطاق النتائج غير صالح.");Rules.Require(x.Scope!="general"||IsAdmin(u),"التعلم العام للإدارة؛ تقارير الدكتور تخص غرفه فقط.","FORBIDDEN",403);Rules.Require(x.Scope!="general"||x.RoomIds.Count==0,"نطاق التعلم العام لا يقبل تحديد غرف.");
   Rules.Require(x.Outcome=="all"||x.Dataset is "attempts" or "exam-archive","نتيجة المحاولة تخص جدول المحاولات والأرشيف.");
   Rules.Require(x.RunState=="all"||x.Dataset=="results","حالة التشغيل تخص النتائج.");Rules.Require(x.RoomState=="all"||x.Dataset=="rooms","حالة الغرفة تخص جدول الغرف.");
   Rules.Require(x.AttemptPolicy=="all"||x.Dataset is "attempts" or "exam-archive","سياسة آخر محاولة تخص المحاولات والأرشيف.");
   Rules.Require(!x.IncludeArchivedGroups||x.Dataset is "groups" or "memberships","المجموعات المؤرشفة متاحة في جدولي المجموعات وأعضائها فقط.");
   var from=Date(x.FromDate);var to=Date(x.ToDate);Rules.Require(from==null||to==null||from<=to,"تاريخ البداية بعد النهاية.");
   Rules.Require(x.Paper is "A4" or "A3"&&(x.SortBy==""||x.Columns.Contains(x.SortBy)),"المقاس أو عمود الترتيب غير صالح.");
-  Rules.Require(x.Format!="pdf"||x.Dataset=="exam-archive"||x.Columns.Count<=(x.Paper=="A3"?16:10),"للوضوح: حتى10أعمدة في PDF A4 أو16فيA3؛ اختر Excel للأعمدة الأكثر.","REPORT_PDF_COLUMNS");
+  Rules.Require(x.Format!="pdf"||x.Dataset is "exam-archive" or "student-detail"||x.Columns.Count<=(x.Paper=="A3"?16:10),"للوضوح: حتى10أعمدة في PDF A4 أو16فيA3؛ اختر Excel للأعمدة الأكثر.","REPORT_PDF_COLUMNS");
  }
  public static DateTime? Date(string? value){if(value=="")return null;Rules.Require(value!=null&&DateTime.TryParseExact(value,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var _),"التاريخ بصيغة yyyy-MM-dd وبتوقيت UTC.");var date=DateTime.ParseExact(value!,"yyyy-MM-dd",CultureInfo.InvariantCulture);Rules.Require(date.Year is >=2000 and <=9998,"التاريخ خارج النطاق.");return DateTime.SpecifyKind(date,DateTimeKind.Utc);}
  public static string Utc(DateTime? d)=>d?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'",CultureInfo.InvariantCulture)??"—";
@@ -110,7 +112,7 @@ public static class ReportingR14 {
  public static string SheetName(string? value,int index){var text=Regex.Replace(XmlText(value),@"[\\/\[\]*?:'\p{Cf}]"," ").Trim();if(text.Length==0)text="طالب";var suffix="-"+index.ToString("D3",CultureInfo.InvariantCulture);var max=31-suffix.Length;if(text.Length>max){text=text[..max];if(char.IsHighSurrogate(text[^1]))text=text[..^1];}return text+suffix;}
  public static void Bound(ReportSnapshotR14 s){
   Rules.Require(s.Rows.Count<=MaxRows&&s.Students.Count<=MaxStudents&&s.QuestionCount<=MaxQuestions,"تجاوز التقرير حدود الصفوف/الطلاب/الأسئلة؛ قسّمه بالمجموعات أو اللاب أو التاريخ.","REPORT_TOO_LARGE",422);
-  long chars=s.Rows.Sum(r=>r.Values.Sum(x=>(long)x.Length));foreach(var student in s.Students)foreach(var a in student.Attempts)foreach(var q in a.Questions)chars+=q.Text.Length+q.Options.Sum(o=>o.Text.Length);
+  long chars=s.Rows.Sum(r=>r.Values.Sum(x=>(long)x.Length));foreach(var student in s.Students){foreach(var a in student.Attempts)foreach(var q in a.Questions)chars+=q.Text.Length+q.Options.Sum(o=>o.Text.Length);foreach(var lab in student.Labs){chars+=lab.Name.Length+lab.Room.Length;foreach(var module in lab.Modules){chars+=module.Title.Length;foreach(var section in module.Sections)chars+=section.Title.Length;}foreach(var a in lab.Attempts)foreach(var q in a.Questions)chars+=q.Text.Length+q.Options.Sum(o=>o.Text.Length);}}
   Rules.Require(chars<=MaxCharacters&&s.Rows.SelectMany(r=>r.Values).All(x=>x.Length<=32767),"النص أكبر من حدود التقرير أو خليةExcel؛ قلّل نطاق التصدير أو أزل العمود الطويل.","REPORT_TOO_LARGE",422);
  }
  public static List<ReportQuestionR14> Questions(Attempt attempt,IReadOnlyList<AssessmentAnswer> facts,List<string> notes){
