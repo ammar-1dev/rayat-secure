@@ -199,3 +199,36 @@
   .sa-actions { flex-direction: column; align-items: stretch; }
   .sa-foot { flex-wrap: wrap; justify-content: center; text-align: center; }
 }
+
+/* تنسيق فاتح مستقل للبطاقة المحمولة إلى body؛ تباين واضح دون وهج يحجب النص. */
+.sa-screen[data-theme="light"] {
+  background: radial-gradient(ellipse at 8% 8%, rgba(14,165,169,.15), transparent 38%),
+              radial-gradient(ellipse at 95% 90%, rgba(61,127,198,.13), transparent 40%), #eef4f7;
+  color: #10283c;
+}
+.sa-screen[data-theme="light"] .sa-card {
+  background: rgba(255,255,255,.97);
+  border-color: #c6dce3;
+  box-shadow: 0 24px 65px rgba(18,48,67,.18), 0 4px 14px rgba(18,48,67,.08), inset 0 1px 0 #fff;
+}
+.sa-screen[data-theme="light"] .sa-title { color: #10283c; }
+.sa-screen[data-theme="light"] .sa-desc { color: #3d5668; }
+.sa-screen[data-theme="light"] .sa-chip { color: #7a4a03; background: #fff7e6; border-color: #e8c785; }
+.sa-screen[data-theme="light"] .sa-code { color: #075a69; background: #eaf7f8; border-color: #88c6cf; }
+.sa-screen[data-theme="light"] .sa-code svg { stroke: #075a69; }
+.sa-screen[data-theme="light"] .sa-btn-ghost { color: #075a69; background: #fff; border-color: #79b5bd; }
+.sa-screen[data-theme="light"] .sa-btn-ghost:hover { background: #e9f6f7; border-color: #168999; }
+.sa-screen[data-theme="light"] .sa-btn-primary { color: #06242b; box-shadow: 0 8px 22px rgba(10,135,153,.22); }
+.sa-screen[data-theme="light"] .sa-foot { color: #566f7c; border-color: #dbe8ec; }
+.sa-screen[data-theme="light"] .sa-foot b { color: #345667; }
+.sa-screen[data-theme="light"] .sa-ready { color: #087457; }
+.sa-screen[data-theme="light"] .sa-hint { color: #4a6372; }
+.sa-screen[data-theme="light"] .sa-bracket { border-color: #37aab4; filter: none; }
+.sa-screen[data-theme="light"] .sa-grid { opacity: .55; }
+.sa-screen[data-theme="light"] .sa-radar { opacity: .35; }
+@media (max-width: 640px) {
+  .sa-screen { padding: 18px; }
+  .sa-content .sa-card { padding: 28px 20px 24px; }
+  .sa-shield-wrap { width: 92px; height: 92px; margin-bottom: 20px; }
+  .sa-code-row { margin-bottom: 22px; }
+}

@@ -117,12 +117,12 @@ export function SecurityAlert({
 
           <footer className="sa-foot" aria-hidden="true">
             <span>RAYATSECURE · <b>SECURE SESSION GUARD</b></span>
-            <span className="sa-ready"><i />SYS.ONLINE</span>
+            <span className="sa-ready"><i />SESSION PROTECTION</span>
           </footer>
         </section>
 
         <p className="sa-hint">
-          رمز الحالة <code>403</code> · إن تكررت المشكلة راجع مسؤول المنصة مع الاحتفاظ برمز الخطأ.
+          إن تكررت المشكلة، راجع مسؤول المنصة مع الاحتفاظ برمز الخطأ.
         </p>
       </div>
     </div>,
