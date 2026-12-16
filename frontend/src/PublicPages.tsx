@@ -28,7 +28,6 @@ import {
   BookOpen,
   Cpu,
   Flame,
-  ChevronsUp,
   ShieldCheck,
   Terminal,
   LockKeyhole,
@@ -213,59 +212,17 @@ export function LabCatalog() {
             </div>
           </section>
 
-          <section className="ck-lead ck-fame" aria-label="قاعة المشاهير — منصة تتويج أفضل 5">
-            <span className="ck-fame-fx" aria-hidden="true">
-              {[[4,0,9,'c'],[13,2.1,11,'g'],[21,4.4,8,'c'],[30,1.2,12,'g'],[38,3.3,9,'c'],[47,5.1,10,'g'],[55,0.6,8,'c'],[63,2.7,11,'g'],[71,4.8,9,'c'],[79,1.8,12,'g'],[87,3.9,10,'c'],[94,5.6,9,'g']].map(([x,d,t,k],i)=>(
-                <i key={i} className={"pfx "+k} style={{left:x+"%",animationDelay:d+"s",animationDuration:t+"s"}}/>
-              ))}
-            </span>
-            <header className="ck-lead-head">
-              <span className="lh"><Trophy size={12}/> <b>قاعة المشاهير</b></span>
-              <span>أفضل 5</span>
-            </header>
-
-            {/* منصة التتويج: 2 يسارًا · 1 وسطًا أعلى · 3 يمينًا */}
-            <div className="ck-podium2">
-              {[1,2,3].map((rank) => {
-                const r = (boardData||[])[rank-1]; if(!r) return null;
-                return (
-                  <div key={r.username} className={"ck-step rk"+rank}>
-                    
-                    <span className={"ck-step-crown c"+rank} aria-hidden="true">
-                      <ChevronsUp size={rank===1?13:10}/>
-                    </span>
-                    {rank===1
-                      ? (
-                        <span className="ck-avwrap">
-                          <i className="ck-radar" aria-hidden="true"/>
-                          <i className="ck-er" aria-hidden="true"/>
-                          <span className="ck-step-av">{String(r.username||'?').slice(0,2).toUpperCase()}</span>
-                          <i className="ck-scanv" aria-hidden="true"/>
-                        </span>
-                      )
-                      : <span className="ck-step-av">{String(r.username||'?').slice(0,2).toUpperCase()}</span>}
-                    <b className="ck-step-name" title={r.username}>{r.username}</b>
-                    <span className="ck-ptsrow">
-                      <strong className="ck-step-pts">{r.points}</strong>
-                      <small className="ck-ptlbl">pts</small>
-                      <i className="ck-live" aria-hidden="true"/>
-                    </span>
-                  </div>
-                );
-              })}
+          <section className="fame-board" aria-labelledby="fame-board-heading">
+            <div className="fame-board-heading">
+              <div><span className="fame-board-kicker"><Trophy size={17} aria-hidden="true"/> لوحة المتصدرين</span><h2 id="fame-board-heading">قاعة المشاهير</h2><p>أفضل خمسة متعلمين حسب مجموع نقاط المختبرات المكتملة</p></div>
+              <span className="fame-board-count">أفضل 5</span>
             </div>
-
-            {/* 4 و5 — قائمة مضغوطة */}
-            <ol className="ck-lead-list ck-lead-mini">
-              {(boardData||[]).slice(3,5).map((r: any, i: number) => (
-                <li key={r.username} className="ck-lead-row">
-                  <i className="ck-lead-pos">{i+4}</i>
-                  <span className="ck-lead-av">{String(r.username||'?').slice(0,2).toUpperCase()}</span>
-                  <b className="ck-lead-name">{r.username}</b>
-                  <strong className="ck-lead-pts">{r.points}</strong>
-                </li>
-              ))}
-            </ol>
+            {board.loading && !boardData ? <p className="fame-board-status" role="status">جارٍ تحميل الترتيب…</p> : board.error && !boardData ? <p className="fame-board-status" role="status">تعذر تحميل الترتيب حاليًا.</p> : !(boardData||[]).length ? <p className="fame-board-status">لا توجد نتائج مكتملة بعد.</p> :
+              <ol className="fame-board-list">{(boardData||[]).slice(0,5).map((r:any,i:number)=><li className={'fame-entry fame-rank-'+(i+1)} key={r.username}>
+                <div className="fame-entry-top"><span className="fame-rank">المركز {i+1}</span>{i<3&&<Trophy size={16} aria-hidden="true"/>}</div>
+                <div className="fame-person"><span className="fame-avatar" aria-hidden="true">{String(r.username||'?').slice(0,2).toUpperCase()}</span><bdi className="fame-name" title={r.username}>{r.username}</bdi></div>
+                <div className="fame-score"><strong>{Number(r.points).toLocaleString('ar')}</strong><span>نقطة</span></div>
+              </li>)}</ol>}
           </section>
         </header>
 

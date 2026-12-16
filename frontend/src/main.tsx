@@ -28,6 +28,7 @@ import "./tokens.css";  /* المصدر القانوني — آخر استيرا
 import "./theme-parity.css";  /* 17.4.50 — تكافؤ الثيم: يفوز على كل ما سبق */
 import "./assessment-ux.css";  /* 17.4.52 — UX التقييم: إنهاء مشروح · حظر · وضع التقييم */
 import "./official-palette-bridge.css";  /* 17.4.63 — جسر رموز الهوية فوق ألوان المكونات القديمة */
+import "./fame-board.css";
 import "./assessment-layout.css";  /* تخطيط موحّد للاختبار والهيدر المتجاوب */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
