@@ -1041,6 +1041,9 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<bool>("CanContribute")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("CanPublishWithoutReview")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("CanCreateCategories")
                         .HasColumnType("boolean");
 

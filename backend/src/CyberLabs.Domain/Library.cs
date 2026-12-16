@@ -3,6 +3,7 @@ namespace CyberLabs.Domain;
 public class LibraryPermission {
  public Guid UserId { get; set; }
  public bool CanContribute { get; set; }
+ public bool CanPublishWithoutReview { get; set; }
  public bool CanCreateCategories { get; set; }
  public int Revision { get; set; } = 1;
  public Guid ChangedById { get; set; }

@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const api = readFileSync(join(root, 'backend/src/CyberLabs.Api/LibraryEndpoints.cs'), 'utf8');
 const ui = readFileSync(join(root, 'frontend/src/Library.tsx'), 'utf8');
 
-test('library publishing is hierarchical, explicitly granted, and reviewer-only', () => {
+test('library publishing is hierarchical, with direct publication explicitly granted', () => {
   assert.match(api, /CanGrant\(User actor,User target\).*Rank\(actor\.Role\)>Rank\(target\.Role\)/);
   assert.match(api, /CanContribute\(User user,bool explicitlyEnabled\)=>user\.Role=="SuperAdmin"\|\|Rank\(user\.Role\)>0&&explicitlyEnabled/);
   assert.match(api, /CanCreateCategories\(User user,bool explicitlyEnabled\)=>user\.Role=="SuperAdmin"\|\|Rank\(user\.Role\)>0&&explicitlyEnabled/);
@@ -40,3 +40,12 @@ test('library management interface exposes hierarchical permission controls and 
   assert.match(ui, /إرسال للمراجعة/);
   assert.match(ui, /اعتماد المشرف أو المالك/);
 });
+
+ test('direct publication requires its own permission and does not invent a reviewer', () => {
+  assert.match(api, /CanPublishWithoutReview\(User user,bool explicitlyEnabled\)/);
+  assert.match(api, /request.CanPublishWithoutReview&&permission\?\.CanPublishWithoutReview!=true/);
+  assert.match(api, /await HasDirectPublication\(actor,db\)/);
+  assert.match(api, /LibraryRevisionPublishedWithoutReview/);
+  assert.match(api, /needsIndependentReview=!direct/);
+  assert.match(ui, /منح النشر دون مراجعة/);
+ });

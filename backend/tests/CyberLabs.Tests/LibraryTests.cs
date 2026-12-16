@@ -26,4 +26,6 @@ public class LibraryTests {
  public void Library_contribution_requires_an_explicit_staff_grant_except_for_owner(string role,bool granted,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanContribute(new User{Role=role},granted));
  [Theory][InlineData("SuperAdmin",false,true)][InlineData("Admin",false,false)][InlineData("Admin",true,true)][InlineData("Doctor",false,false)][InlineData("Doctor",true,true)][InlineData("Student",true,false)]
  public void Direct_category_creation_requires_owner_or_owner_granted_staff_permission(string role,bool granted,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanCreateCategories(new User{Role=role},granted));
+ [Theory][InlineData("SuperAdmin",false,true)][InlineData("Admin",false,false)][InlineData("Admin",true,true)][InlineData("Doctor",false,false)][InlineData("Doctor",true,true)][InlineData("Student",true,false)]
+ public void Direct_publication_requires_a_staff_grant_except_owner(string role,bool granted,bool expected)=>Assert.Equal(expected,LibraryEndpoints.CanPublishWithoutReview(new User{Role=role},granted));
 }
