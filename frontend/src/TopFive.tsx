@@ -3,14 +3,11 @@ import {Crown, Trophy, ShieldCheck, ArrowLeft} from 'lucide-react';
 type Leader = {username: string; points: number};
 type TopFiveProps = {entries: Leader[] | null; loading: boolean; error: boolean};
 
-function displayName(name: string, rank: number) {
-  return /^demo_[a-z0-9]+$/i.test(name) ? `مستخدم تجريبي ${rank}` : name;
-}
 function LeaderCard({entry, rank}: {entry: Leader; rank: number}) {
-  const name = displayName(entry.username, rank);
+  const name = entry.username || '—';
   return <li className={`top5-entry top5-rank-${rank}`}>
-    <div className="top5-place"><span>{rank > 3 ? <b className="top5-badge">{rank}</b> : <>المركز <b>{rank}</b></>}</span>{rank === 1 ? <span className="top5-insignia" aria-hidden="true"><ShieldCheck className="top5-shield" size={16}/><Crown size={20}/></span> : rank < 4 ? <Trophy aria-hidden="true" size={17}/> : null}</div>
-    <div className="top5-person"><span className="top5-orbit">{rank === 1 && <svg className="top5-radar" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" strokeWidth=".8" strokeDasharray="2 5"/></svg>}<span className="top5-avatar" aria-hidden="true">{name.startsWith('مستخدم تجريبي') ? 'RS' : String(name || '?').slice(0,2).toUpperCase()}</span></span><bdi className="top5-name">{name}</bdi></div>
+    <div className="top5-place"><span className="top5-rank-label">المركز <b>{rank}</b></span>{rank === 1 ? <span className="top5-insignia" aria-hidden="true"><ShieldCheck className="top5-shield" size={16}/><Crown size={20}/></span> : rank < 4 ? <Trophy aria-hidden="true" size={17}/> : null}</div>
+    <div className="top5-person"><span className="top5-orbit">{rank === 1 && <svg className="top5-radar" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" strokeWidth=".8" strokeDasharray="2 5"/></svg>}<span className="top5-avatar" aria-hidden="true">{String(name || '?').slice(0,2).toUpperCase()}</span></span><bdi className="top5-name">{name}</bdi></div>
     <div className="top5-score"><i className="top5-score-dot" aria-hidden="true"/><strong>{Number(entry.points).toLocaleString('ar')}</strong><span>نقطة</span></div>
   </li>;
 }
