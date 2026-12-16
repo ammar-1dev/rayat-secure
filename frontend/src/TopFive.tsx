@@ -1,4 +1,4 @@
-import {Crown, Trophy, ShieldCheck, ArrowLeft} from 'lucide-react';
+import {Crown, Trophy} from 'lucide-react';
 
 type Leader = {username: string; points: number};
 type TopFiveProps = {entries: Leader[] | null; loading: boolean; error: boolean};
@@ -22,11 +22,5 @@ export function TopFive({entries, loading, error}: TopFiveProps) {
       <ol className="top5-podium">{list.slice(0,3).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+1}/>)}</ol>
       {list.length>3 && <ol className="top5-others" start={4}>{list.slice(3,5).map((entry,i)=><LeaderCard key={entry.username} entry={entry} rank={i+4}/>)}</ol>}
     </>}
-  </section>;
-}
-export function ChallengesCard({available,onExplore}:{available:boolean;onExplore:()=>void}) {
-  return <section className="challenge-promo" aria-labelledby="challenge-promo-title">
-    <span className="challenge-icon"><ShieldCheck size={26} aria-hidden="true"/></span><div className="challenge-copy"><span className="challenge-kicker">NEXT CHALLENGE</span><h2 id="challenge-promo-title">تحديات جديدة قادمة قريبًا</h2><p>استعد لاختبار مهاراتك، وطوّر خبرتك مع المختبرات التفاعلية.</p></div>
-    <button type="button" className="challenge-action" disabled={!available} onClick={onExplore}>{available?'استكشف المختبرات المتاحة':'لا توجد مختبرات متاحة الآن'} <ArrowLeft size={17} aria-hidden="true"/></button>
   </section>;
 }
