@@ -13,7 +13,7 @@ html[data-theme="light"][data-glow="on"] .app {
 html[data-glow="on"] .app :is(.vg-surface, .panel, .studio-panel, .lab-card, .ck-card, .top5-board, .challenge-promo, .library-tile, .cert-card, .vg-menu-trigger, .vg-mega-menu) {
   box-shadow: var(--glow-shadow) !important;
 }
-html[data-glow="on"] .app :is(button, a.button, .header-btn, .header-nav-item, .ck-pill2, .top5-others .top5-entry):not(:disabled):not([aria-disabled="true"]) {
+html[data-glow="on"] .app :is(button, a.button, .header-btn, .header-nav-item, .ck-pill2, .top5-others .top5-entry, .library-open):not(:disabled):not([aria-disabled="true"]) {
   box-shadow: var(--glow-control-shadow) !important;
 }
 /* Preserve the podium's rank colors and geometry. */
