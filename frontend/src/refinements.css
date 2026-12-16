@@ -58,10 +58,10 @@ html[data-motion=reduced] .vg-slide-thumb{transition:none}
 
 
 /* R4 daylight: clean white, deep ink and coordinated emerald/slate details. */
-html[data-theme=light] .app p,html[data-theme=light] .app small,html[data-theme=light] .app label,html[data-theme=light] .vg-primary-nav{font-weight:500}
+html[data-theme=light] .app p,html[data-theme=light] .app small,html[data-theme=light] .app label,html[data-theme=light] .vg-primary-nav{}
 html[data-theme=light] .app .vg-hero h1{color:#102d38}
 html[data-theme=light] .app .vg-shape-backdrop{filter:drop-shadow(0 9px 18px #163c4610)}
-html[data-theme=light] .app .table-wrap th{background:#e9f2ef;color:#153d42;font-weight:600}
+html[data-theme=light] .app .table-wrap th{background:#e9f2ef;color:#153d42;}
 html[data-theme=light] .app .table-wrap tbody tr:hover{background:#f4f8f6}
 html[data-theme=light] .app .search>svg{color:#315d63}
 html[data-theme=light] .app .vg-brand-mark .mark-left>path{stroke:#1a665f;stroke-opacity:.85}

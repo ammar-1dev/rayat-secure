@@ -1904,13 +1904,13 @@ html[data-theme=light] .cl-tag-soft,
 html[data-theme=light] .cl-tag-live {
   color: #0B192C !important;
   opacity: 1 !important;
-  font-weight: 600 !important;
-  letter-spacing: 1.25px !important;
+  
+  
 }
 html[data-theme=light] .cl-tag b,
 html[data-theme=light] .cl-tag .lat {
   color: #00666E !important;
-  font-weight: 700 !important;
+  
 }
 /* الفواصل والأقواس الحرفية تصبح تركوازية غامقة */
 html[data-theme=light] .cl-tag { text-shadow: none !important; }
@@ -1939,7 +1939,7 @@ html[data-theme=light] .topo-head,
 html[data-theme=light] .topo-foot {
   color: #0B192C !important;
   opacity: 1 !important;
-  font-weight: 600 !important;
+  
 }
 html[data-theme=light] .topo-head b { color: #00666E !important; }
 
@@ -1957,8 +1957,8 @@ html[data-theme=light] .clk-tick { background: rgba(11,25,44,.62) !important; }
 html[data-theme=light] .clk-core {
   box-shadow: 0 0 0 1.5px rgba(11,25,44,.42), 0 6px 20px -10px rgba(11,25,44,.38) !important;
 }
-html[data-theme=light] .clk-meta { color: #0B192C !important; font-weight: 600 !important; }
-html[data-theme=light] .clk-meta b { color: #00666E !important; font-weight: 700 !important; }
+html[data-theme=light] .clk-meta { color: #0B192C !important;  }
+html[data-theme=light] .clk-meta b { color: #00666E !important;  }
 
 /* ── 4 · الخط الزمني: مسار أوضح وأسمك ────────────────────── */
 html[data-theme=light] .cl-rail {
@@ -2465,15 +2465,15 @@ html[data-theme=light] .cl .cl-tag-soft,
 html[data-theme=light] .cl .cl-tag-live {
   color: #0B192C !important;
   opacity: 1 !important;
-  font-weight: 700 !important;
-  font-size: 12.5px !important;
-  letter-spacing: .85px !important;
+  
+  
+  
   text-shadow: none !important;
 }
 html[data-theme=light] .cl .cl-tag b,
 html[data-theme=light] .cl .cl-tag .lat {
   color: #00646E !important;
-  font-weight: 700 !important;
+  
 }
 html[data-theme=light] .cl .cl-tag-dot {
   width: 7px !important; height: 7px !important;
@@ -2921,36 +2921,36 @@ html[data-theme=light] .auth-form .vg-access-field input {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  font-size: 14px;
+  
   color: #0F172A !important;
 }
 html[data-theme=light] .auth-form .vg-access-field input::placeholder { color: #94A3B8 !important; }
 
 /* ── 4 · الـTypoغرافي: عنوان أكبر واثق ────────────────────── */
 html[data-theme=light] .auth-form h2 {
-  font-size: 32px !important;
-  font-weight: 700 !important;
+  
+  
   color: #0B192C !important;
-  letter-spacing: -.5px !important;
+  
   margin: 4px 0 8px !important;
-  line-height: 1.35;
+  
 }
 html[data-theme=light] .auth-form > p {
-  font-size: 13.5px !important;
+  
   color: #64748B !important;
   margin-bottom: 30px !important;
-  line-height: 1.7;
+  
 }
 html[data-theme=light] .auth-form .eyebrow {
-  font-size: 9px !important;
-  letter-spacing: 2.2px !important;
+  
+  
   color: #94A3B8 !important;
-  font-weight: 600 !important;
+  
   margin-bottom: 2px;
 }
 html[data-theme=light] .auth-form .vg-access-field > label {
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
+  
+  
   color: #334155 !important;
   margin-bottom: 7px !important;
 }
@@ -2997,18 +2997,18 @@ html:not([data-theme=light]) .login-forgot.vg-policy-link { color: #7CDDD0 !impo
 /* رابط التسجيل: هادئ ومركزي */
 html[data-theme=light] .auth-form .vg-auth-register {
   margin-top: 22px !important;
-  font-size: 12.5px !important;
+  
   color: #64748B !important;
 }
 html[data-theme=light] .auth-form .vg-auth-register a {
   color: #008080 !important;
-  font-weight: 600;
+  
   text-decoration: none;
 }
 html[data-theme=light] .auth-form .vg-auth-register a:hover { text-decoration: underline; }
 html[data-theme=light] .auth-form .vg-auth-secure {
   margin-top: 18px;
-  font-size: 11px;
+  
   color: #94A3B8 !important;
   opacity: .9;
 }
@@ -3097,8 +3097,8 @@ html:not([data-theme=light]) .auth-form .captcha-status {
   text-align: center;
 }
 html[data-theme=light] .auth-form .captcha-status button {
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
+  
+  
   color: #008080 !important;
   background: transparent !important;
   border: 1px solid #E2E8F0 !important;
@@ -4030,11 +4030,11 @@ html[data-theme=light] .formal-register-form .auth-corner-bl {
 }
 
 /* — العناوين — */
-html[data-theme=light] .auth-form h2 { color: #0B192C !important; letter-spacing: -.4px !important; }
+html[data-theme=light] .auth-form h2 { color: #0B192C !important;  }
 html[data-theme=light] .auth-form > p { color: #5A7184 !important; }
-html[data-theme=light] .formal-register-form > .page-heading h1 { color: #0B192C !important; font-weight: 700 !important; }
+html[data-theme=light] .formal-register-form > .page-heading h1 { color: #0B192C !important;  }
 html[data-theme=light] .formal-register-form > .page-heading p { color: #5A7184 !important; }
-html[data-theme=light] .formal-register-form label > span { color: #334155 !important; font-weight: 600 !important; }
+html[data-theme=light] .formal-register-form label > span { color: #334155 !important;  }
 
 /* — حقول الدخول: مسطّحة · 52px · سهولة التركيز — */
 html[data-theme=light] .auth-form .vg-access-field > div:not(.pwd-strength) {
@@ -4050,11 +4050,11 @@ html[data-theme=light] .auth-form .vg-access-field > div:not(.pwd-strength):focu
   border-color: rgba(0,128,128,.75) !important;
   box-shadow: 0 0 0 3px rgba(0,128,128,.12) !important;
 }
-html[data-theme=light] .auth-form .vg-access-field input { color: #0B192C !important; font-size: 15px !important; }
+html[data-theme=light] .auth-form .vg-access-field input { color: #0B192C !important;  }
 html[data-theme=light] .auth-form .vg-access-field input::placeholder { color: #94A3B8 !important; opacity: 1; }
 html[data-theme=light] .auth-form .vg-access-field > div > svg,
 html[data-theme=light] .auth-form .vg-access-field .icon { color: #64748B !important; }
-html[data-theme=light] .auth-form .vg-access-field > label { color: #334155 !important; font-weight: 600 !important; }
+html[data-theme=light] .auth-form .vg-access-field > label { color: #334155 !important;  }
 
 /* — حقول التسجيل: نفس النظام — */
 html[data-theme=light] .formal-register-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
@@ -4111,7 +4111,7 @@ html[data-theme=light] .auth-form > .primary {
   background: #008080 !important;
   border: 1px solid #008080 !important;
   color: #FFFFFF !important;
-  font-weight: 600 !important;
+  
   min-height: 48px !important;
   border-radius: 10px !important;
   box-shadow: 0 8px 20px -12px rgba(0,128,128,.55) !important;
@@ -4131,7 +4131,7 @@ html[data-theme=light] .formal-register-form form > button.text-button {
   background: transparent !important;
   border: 1px solid transparent !important;
   color: #008080 !important;
-  font-weight: 600 !important;
+  
   min-height: 38px;
 }
 html[data-theme=light] .formal-register-form form > button.text-button:hover {
@@ -4149,7 +4149,7 @@ html[data-theme=light] .formal-register-form .vg-password-toggle:hover { backgro
 html[data-theme=light] .formal-register-form .vg-policy-link { color: #008080 !important; background: transparent !important; }
 html[data-theme=light] .auth-form .vg-auth-register a,
 html[data-theme=light] .app .auth-form .vg-auth-register a {
-  background: transparent !important; color: #008080 !important; font-weight: 600 !important;
+  background: transparent !important; color: #008080 !important; 
 }
 html[data-theme=light] .auth-form .vg-password-help,
 html[data-theme=light] .auth-form .login-remember,
@@ -4169,7 +4169,7 @@ html[data-theme=light] .formal-register-form .captcha-answer {
   min-height: 34px !important; border-radius: 8px !important;
 }
 html[data-theme=light] .formal-register-form .error {
-  border-radius: 8px; background: rgba(164,33,70,.05) !important; font-size: 12.5px !important;
+  border-radius: 8px; background: rgba(164,33,70,.05) !important; 
 }
 
 /* — العمود الأيسر والشطبتان في الدخول: تركواز الفاتح — */
@@ -4239,9 +4239,9 @@ html[data-theme=light] .vg-header .vg-wordmark {
   display: inline-flex;
   align-items: center;
   height: 40px;
-  line-height: 1;
+  
 }
-html[data-theme=light] .vg-header .vg-wordmark-text { line-height: 1; display: inline-flex; align-items: baseline; }
+html[data-theme=light] .vg-header .vg-wordmark-text {  display: inline-flex; align-items: baseline; }
 
 @media (min-width: 641px) {
   html[data-theme=light] .vg-header .vg-primary-nav {
@@ -4270,10 +4270,10 @@ html[data-theme=light] .vg-header .vg-primary-nav > button {
   background: transparent !important;
   border-radius: 0 !important;
   color: #475569 !important;
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  letter-spacing: .1px;
+  
+  
+  
+  
   white-space: nowrap;
   transition: color .18s ease;
 }
@@ -4298,7 +4298,7 @@ html[data-theme=light] .vg-header .vg-primary-nav > button::after {
 html[data-theme=light] .vg-header .vg-primary-nav > a.active,
 html[data-theme=light] .vg-header .vg-primary-nav > button.active {
   color: #007A7A !important;
-  font-weight: 700 !important;
+  
   background: transparent !important;
 }
 html[data-theme=light] .vg-header .vg-primary-nav > a.active::after,
@@ -4323,8 +4323,8 @@ html[data-theme=light] .app .vg-header .vg-header-login {
   padding: 9px 18px !important;
   min-height: 40px !important;
   height: 40px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
+  
+  
   transition: background .18s ease, border-color .18s ease, color .18s ease;
 }
 html[data-theme=light] .vg-header .vg-header-login:hover,
@@ -4357,15 +4357,15 @@ html[data-theme=light] .vg-header .cyber-controls button[aria-pressed=true] {
   background: rgba(0,128,128,.10) !important;
   color: #007A7A !important;
 }
-html[data-theme=light] .vg-header .vg-menu-trigger > span { font-size: 13px; font-weight: 500; }
+html[data-theme=light] .vg-header .vg-menu-trigger > span {   }
 
 /* ── الجوال: نفس الفاصل بلا ظل ─────────────────────────────── */
 @media (max-width: 640px) {
   html[data-theme=light] .vg-header { min-height: 64px !important; gap: 10px !important; }
   html[data-theme=light] .vg-header .vg-wordmark { height: 36px !important; gap: 8px !important; }
-  html[data-theme=light] .vg-header .vg-wordmark-text { font-size: 21px !important; }
+  html[data-theme=light] .vg-header .vg-wordmark-text {  }
   html[data-theme=light] .vg-header .vg-brand-mark { width: 30px !important; height: 33px !important; }
-  html[data-theme=light] .vg-header .vg-header-login { padding: 8px 13px !important; height: 38px !important; min-height: 38px !important; font-size: 12.5px !important; }
+  html[data-theme=light] .vg-header .vg-header-login { padding: 8px 13px !important; height: 38px !important; min-height: 38px !important;  }
   html[data-theme=light] .vg-header .vg-menu-trigger > span { display: none; }
   html[data-theme=light] .vg-header .vg-header-search { display: none !important; }
   html[data-theme=light] .vg-header-actions { gap: 2px !important; }

@@ -5,5 +5,5 @@ for(const theme of ['light','dark'])for(const width of [320,390,768,1440])test(`
  await page.goto('/labs');await expect(page.locator('.route-ready-overlay')).toHaveCount(0);await page.evaluate(()=>document.fonts.ready);await expect(page.locator('.top5-entry')).toHaveCount(5);
  const result=await page.evaluate(()=>{const title=document.querySelector('.ck-cmd-title h1')!, board=document.querySelector('.top5-board')!;const info=()=>({font:getComputedStyle(title).fontFamily,background:getComputedStyle(board).background,shadow:getComputedStyle(board).boxShadow});const applied=info();const tag=document.querySelector<HTMLStyleElement>('style[data-vite-dev-id*="catalog-daylight.css"]');if(!tag?.sheet)throw Error('daylight stylesheet not found');tag.sheet.disabled=true;const without=info();tag.sheet.disabled=false;return {applied,without,overflow:document.documentElement.scrollWidth-innerWidth}});
  expect(result.overflow).toBeLessThanOrEqual(1);
- if(theme==='dark')expect(result.applied).toEqual(result.without);else{expect(result.applied.font).toContain('El Messiri');expect(result.applied.shadow).not.toEqual(result.without.shadow)}
+ if(theme==='dark')expect(result.applied).toEqual(result.without);else{expect(result.applied.font).toContain('Rakkas');expect(result.applied.shadow).not.toEqual(result.without.shadow)}
 });

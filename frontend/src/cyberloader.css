@@ -334,7 +334,7 @@ html[data-motion=reduced] .vg-cl-core-dot { animation: none !important; }
     rgba(0, 168, 168, .10) 0%, rgba(0, 128, 128, .05) 40%, transparent 72%);
 }
 [data-theme=light] .vg-cl-core-ring { border-color: rgba(0, 121, 107, .38); }
-[data-theme=light] .vg-cl-label { color: #0B192C; font-weight: 600; }
+[data-theme=light] .vg-cl-label { color: #0B192C;  }
 [data-theme=light] .vg-cl-corner { opacity: .45; }
 
 /* تقليل الحركة يشمل الإضافات */

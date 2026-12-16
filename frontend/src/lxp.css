@@ -440,7 +440,7 @@ html[data-theme="light"] .app .lx-read-btn,
 body.light .app .lx-read-btn{color:#00727f;border-color:rgba(0,128,128,.3);background:rgba(0,128,128,.05)}
 html[data-theme="light"] .app .lx-read-btn.is-done,
 body.light .app .lx-read-btn.is-done{
-  color:#ffffff!important;font-weight:700;
+  color:#ffffff!important;
   background:linear-gradient(150deg,#0fa5bb,#08697a)!important;
   border-color:transparent!important;
   box-shadow:0 10px 24px -12px rgba(8,105,122,.85);

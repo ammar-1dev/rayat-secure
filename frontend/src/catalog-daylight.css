@@ -10,11 +10,11 @@ html[data-theme="light"] .r8-catalog.cockpit .ck-cmd.ck-cmd2.ck-topglass {
   box-shadow: 0 8px 24px -20px rgba(25, 76, 90, .25), inset 0 1px 0 #fff;
 }
 html[data-theme="light"] .r8-catalog.cockpit .ck-topglass .ck-cmd-title h1 {
-  font-family: var(--vg-font-ar-body, Tahoma, sans-serif) !important;
-  font-size: clamp(20px, 1.7vw, 24px) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.6 !important;
+  
+  
+  
+  
+  
   color: #102e40 !important;
   -webkit-text-fill-color: #102e40 !important;
 }
