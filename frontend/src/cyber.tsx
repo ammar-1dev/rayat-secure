@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Moon, Sun, Activity, Accessibility } from "lucide-react";
+import { Moon, Sun, Activity } from "lucide-react";
 
 export type Lang = "ar" | "en";
 export type Theme = "dark" | "light";
@@ -117,7 +117,7 @@ export function useCyber(): CyberCtx {
 
 /** أدوات الشريط العلوي: المظهر وتقليل الحركة. لا مبدّل لغة في الواجهة. */
 export function CyberControls() {
-  const { theme, motion, glow, toggleTheme, toggleMotion, toggleGlow, t } = useCyber();
+  const { theme, glow, toggleTheme, toggleGlow, t } = useCyber();
   return (
     <div className="cyber-controls" role="group" aria-label={t("إعدادات العرض", "Display settings")}>
       <button className="header-btn" type="button" onClick={toggleTheme}
@@ -129,11 +129,7 @@ export function CyberControls() {
         title={glow ? "إيقاف توهج العناصر" : "تفعيل توهج العناصر"} aria-label="توهج العناصر" aria-pressed={glow}>
         <Activity size={15} />
       </button>
-      <button className="header-btn vg-motion-toggle" type="button" onClick={toggleMotion}
-        title="تقليل المؤثرات المتحركة" aria-label={t("تقليل الحركة", "Reduce motion")}
-        aria-pressed={motion === "reduced"}>
-        <Accessibility size={15} />
-      </button>
+
     </div>
   );
 }
