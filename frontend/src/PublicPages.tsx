@@ -122,6 +122,7 @@ export function LandingRoute({ total = 0 }: { total?: number }) {
 }
 
 /** صفحة المختبرات — الكتالوج كما كان، منفصلًا عن الصفحة الرئيسية. */
+const CATALOG_PAGE_SIZE = 8;
 export function LabCatalog() {
   const location = useLocation(), [params, setParams] = useSearchParams();
   const { user } = useAuth(), navigate = useNavigate(), { busy, run } = useAction();
@@ -140,7 +141,7 @@ export function LabCatalog() {
   const setPage = (value:number) => update({page:String(value)},false);
   const setFilters = (values:Record<string,string>) => update(Object.fromEntries(dimensions.map(key=>[key,values[key]||''])));
   const debounced = useDebounced(search, 300);
-  const query = new URLSearchParams(Object.entries({search:debounced,sort,kind,page:String(page),...filters}).filter(([,value])=>value!==''));
+  const query = new URLSearchParams(Object.entries({search:debounced,sort,kind,page:String(page),pageSize:String(CATALOG_PAGE_SIZE),...filters}).filter(([,value])=>value!==''));
   const q = useData('/labs?' + query, 15000), board = useData('/leaderboard', 15000);
   const [initialReady, setInitialReady] = useState(false);
   useEffect(() => {
@@ -159,11 +160,13 @@ export function LabCatalog() {
       return () => clearTimeout(timer);
     }
   }, [location.search]);
-  const PAGE_SIZE = 8;
+  const PAGE_SIZE = CATALOG_PAGE_SIZE;
   const sortedItems = (labData?.items || []).filter((x: any) => !kind || x.kind === kind);
   // ترقيم الصفحات محليًا عندما تكون البيانات تجريبية (يُحتسب سيرفر للبيانات الحقيقية)
   const paged = labDemo ? sortedItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : sortedItems;
   const totalCount = labDemo ? sortedItems.length : (labData?.total ?? 0);
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const firstPage = Math.max(1, Math.min(page - 3, Math.max(1, pageCount - 6)));
 
   if (!initialReady) return <div className="catalog-initial-loader" role="status" aria-live="polite" aria-busy="true"><LaserLogoLoader size={180}/><span className="sr-only">جارٍ تجهيز صفحة المختبرات</span></div>;
 
@@ -219,7 +222,7 @@ export function LabCatalog() {
             </div>
           ) : q.error && !labDemo ? (
             <ErrorBox text={q.error} retry={q.reload} />
-          ) : labData?.items.length ? (
+          ) : paged.length ? (
             <>
               <div className={"lab-grid ck-cards " + (busy ? "working" : "")}>
                 {paged.map((l: any) => (
@@ -228,13 +231,17 @@ export function LabCatalog() {
               </div>
               <nav className="ck-pager" dir="ltr" aria-label="ترقيم الصفحات">
                 <button type="button" className="ck-pg-arrow" onClick={()=>setPage(Math.max(1,page-1))} disabled={page<=1} aria-label="السابق"><ArrowLeft size={15}/></button>
-                {Array.from({length: Math.max(1, Math.ceil(totalCount / PAGE_SIZE))}).slice(0,7).map((_,i)=>(
-                  <button type="button" key={i} className={"ck-pg"+(page===i+1?" on":"")} aria-current={page===i+1?'page':undefined} onClick={()=>setPage(i+1)}>{i+1}</button>
+                {Array.from({length: Math.min(7, pageCount)}).map((_,i)=>firstPage+i).map(number=>(
+                  <button type="button" key={number} className={"ck-pg"+(page===number?" on":"")} aria-current={page===number?'page':undefined} onClick={()=>setPage(number)}>{number}</button>
                 ))}
-                <button type="button" className="ck-pg-arrow" onClick={()=>setPage(Math.min(Math.max(1,Math.ceil(totalCount/PAGE_SIZE)),page+1))} disabled={page>=Math.ceil(totalCount/PAGE_SIZE)} aria-label="التالي"><ArrowLeft size={15} style={{transform:'rotate(180deg)'}}/></button>
+                <button type="button" className="ck-pg-arrow" onClick={()=>setPage(Math.min(pageCount,page+1))} disabled={page>=pageCount} aria-label="التالي"><ArrowLeft size={15} style={{transform:'rotate(180deg)'}}/></button>
               </nav>
-              <p className="ck-pg-note">صفحة {page} من {Math.max(1,Math.ceil(totalCount/PAGE_SIZE))} · {totalCount} لاب</p>
+              <p className="ck-pg-note">صفحة {page} من {pageCount} · {totalCount} لاب</p>
             </>
+          ) : totalCount > 0 && page > 1 ? (
+            <Empty title="لا توجد مختبرات في هذه الصفحة" text="قد يكون عدد المختبرات قد تغيّر. عد إلى الصفحة الأولى لعرض المختبرات المتاحة.">
+              <button type="button" className="secondary" onClick={() => setPage(1)}>العودة إلى الصفحة الأولى</button>
+            </Empty>
           ) : (
             <Empty title={filtered ? 'لا توجد نتائج مطابقة' : 'لا توجد مختبرات متاحة الآن'} text={filtered ? 'جرّب كلمات أبسط أو امسح البحث والفلاتر، فهذه ليست مشكلة نشر.' : 'ستظهر المختبرات هنا عندما تعتمدها الإدارة.'}>
               {filtered && <button type="button" className="secondary" onClick={() => setParams({},{replace:true})}>مسح البحث والفلاتر</button>}
