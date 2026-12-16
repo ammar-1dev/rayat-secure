@@ -321,7 +321,7 @@ const regRules: Record<string, (v: string) => string> = {
   email: (v) => (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "أدخل بريدًا إلكترونيًا صحيحًا مثل name@example.com." : ""),
   fullName: (v) => (v.trim().length >= 3 ? "" : "الاسم الكامل 3 محارف على الأقل."),
   universityId: (v) => (v.trim().length >= 2 ? "" : "الرقم الجامعي مطلوب (محرفان على الأقل)."),
-  username: (v) => (/^[a-zA-Z0-9_]{3,32}$/.test(v) ? "" : "3–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية فقط."),
+  username: (v) => (/^[a-zA-Z0-9_]{4,32}$/.test(v) ? "" : "4–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية فقط."),
   password: (v) => (v.length >= 12 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) ? "" : "12+ محرفًا بحرف كبير وصغير ورقم."),
 };
 export function Register() {
@@ -465,13 +465,13 @@ export function Register() {
         </div>
         <Field
           label="اسم المستخدم"
-          hint="3–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية."
+          hint="4–32 محرفًا: أحرف إنجليزية وأرقام وشرطة سفلية."
           {...fieldState("username")}
         >
           <input
             name="username"
             required
-            pattern="[a-zA-Z0-9_]{3,32}"
+            pattern="[a-zA-Z0-9_]{4,32}"
             dir="ltr"
             autoComplete="username"
             onBlur={blur("username")} onChange={mark("username")}

@@ -15,7 +15,7 @@ export function AccountCreate({isOwner,onClose,onCreated}:{isOwner:boolean;onClo
  <Field label="الدور"><select name="role" value={role} onChange={e=>{setRole(e.target.value);setError('');}}><option value="Student">طالب</option><option value="Doctor">دكتور</option>{isOwner&&<option value="Admin">مشرف</option>}</select></Field>
  <Field label="البريد الإلكتروني"><input name="email" type="email" required maxLength={254} dir="ltr" autoComplete="email"/></Field>
  <Field label="الاسم الكامل"><input name="fullName" required minLength={3} maxLength={160}/></Field>
- <Field label="اسم المستخدم" hint="أحرف إنجليزية وأرقام وشرطة سفلية، 3–32 محرفًا."><input name="username" required pattern="[a-zA-Z0-9_]{3,32}" dir="ltr" autoComplete="off"/></Field>
+ <Field label="اسم المستخدم" hint="أحرف إنجليزية وأرقام وشرطة سفلية، 4–32 محرفًا."><input name="username" required pattern="[a-zA-Z0-9_]{4,32}" dir="ltr" autoComplete="off"/></Field>
  {role==='Student'&&<div className="form-row"><Field label="الرقم الأكاديمي"><input name="universityId" required minLength={2} maxLength={64} dir="ltr"/></Field><AcademicFields/></div>}
  <Field label="كلمة مرور مؤقتة" hint="12–128 محرفًا، مع حرف كبير وصغير ورقم. سلّمها لصاحب الحساب عبر وسيلة آمنة."><input name="password" type="password" required minLength={12} maxLength={128} dir="ltr" autoComplete="new-password"/></Field>
  <Field label="تأكيد كلمة المرور المؤقتة"><input name="confirmPassword" type="password" required minLength={12} maxLength={128} dir="ltr" autoComplete="new-password"/></Field>
