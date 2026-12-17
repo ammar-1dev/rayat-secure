@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 namespace CyberLabs.Domain;
 
 public class TaskFlagObjective {
+ public bool FlagContentOnly {get;set;}
  public Guid Id {get;set;}=Guid.NewGuid();
  public Guid CatalogSourceId {get;set;}
  public string Key {get;set;}="FLAG1";

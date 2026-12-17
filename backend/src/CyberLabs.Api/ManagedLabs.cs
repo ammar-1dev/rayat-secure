@@ -42,14 +42,14 @@ public static class ManagedLabs {
   Rules.Require(valid,"يجب أن تكون بوابة الهدف على أصل مستقل وببصمة العامل المعتمدة، دون بيانات مستخدم أو إعادة توجيه غير موثوقة.","GATEWAY_ORIGIN_UNSAFE",409);
  }
  public static readonly Guid QueueLock=Guid.Parse("cffb5b01-568b-49a8-ad00-545f145a9969");
- public static object Objective(TaskFlagObjective f,ISet<Guid> solved,string? dynamicPrefix=null)=>new{f.Id,f.Key,f.Title,f.Question,f.Points,f.Required,FlagHint=dynamicPrefix==null?f.FlagHint:dynamicPrefix+"{"+new string('*',32)+"}",solved=solved.Contains(f.Id)};
+ public static object Objective(TaskFlagObjective f,ISet<Guid> solved,string? dynamicPrefix=null)=>new{f.Id,f.Key,f.Title,f.Question,f.Points,f.Required,FlagHint=dynamicPrefix==null?f.FlagHint:f.FlagContentOnly?FlagHints.WithPrefix(f.FlagHint,dynamicPrefix):dynamicPrefix+"{"+new string('*',32)+"}",solved=solved.Contains(f.Id)};
  public static async Task<List<TaskFlagObjective>> Flags(Run r,Section s,Lab l,AppDb db,FileVault vault,IConfiguration cfg){
   if(CatalogRules.Shared(s))return CatalogRules.Assigned(await Session(db,r.Id,s.Id))?.Flags??[];
   if(s.TaskMode is "LinkPool" or "ZipPool"){
    var a=await db.TaskAssignments.SingleOrDefaultAsync(a=>a.RunId==r.Id&&a.SectionId==s.Id);
    if(a==null)a=await ZipTasks.Assign(r.Id,s,db,vault,LabSecrets.For(l,cfg));
    var list=Json.Read<List<TaskFlagObjective>>(a.FlagsJson);
-   if(list.Count==0)return [new(){Id=s.Id,Key="FLAG1",Title="فلاغ الهدف المخصص",Points=ContentRules.CorePoints(s),FlagHash=a.FlagHash,FlagHint=s.TaskVariants.FirstOrDefault(v=>v.FlagHash==a.FlagHash)?.FlagHint??""}];
+   if(list.Count==0)return [new(){Id=s.Id,Key="FLAG1",Title="فلاغ الهدف المخصص",Points=ContentRules.CorePoints(s),FlagHash=a.FlagHash,FlagContentOnly=a.FlagContentOnly,FlagHint=s.TaskVariants.FirstOrDefault(v=>v.FlagHash==a.FlagHash)?.FlagHint??""}];
    return list;
   }
   return s.Flags;
@@ -95,7 +95,7 @@ public static class ManagedLabs {
    var flags=await Flags(r,s,l,db,vault,cfg);var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.Kind=="TaskFlag"&&i.SectionId==sid).Select(i=>i.ItemId).ToListAsync()).ToHashSet();
    var assignment=await db.TaskAssignments.AsNoTracking().SingleOrDefaultAsync(a=>a.RunId==id&&a.SectionId==sid);var session=await Session(db,id,sid);await tx.CommitAsync();
    var selected=CatalogRules.Assigned(session);
-   return new{assigned=selected==null?null:new{selected.Title,selected.Description,selected.Version},flags=flags.Select(f=>Objective(f,solved,s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)?session?.FlagPrefix??"RayatSecure":null)),s.MinimumFlags,s.SequentialFlags,canFinish=CanFinish(s,flags,solved),closed=Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)||await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),targetUrl=assignment?.TargetUrl,fileUrl=assignment?.TemplateAssetId!=null?$"/api/play/runs/{id}/sections/{sid}/task-file/content":null,fileName=assignment?.FileName,environment=s.TaskMode=="ManagedEnvironment"?await View(session,db,s):null};
+   return new{assigned=selected==null?null:new{selected.Title,selected.Description,selected.Version},flags=flags.Select(f=>Objective(f,solved,s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)?session?.FlagPrefix??"RayatSecure":f.FlagContentOnly?assignment?.FlagPrefix:null)),s.MinimumFlags,s.SequentialFlags,canFinish=CanFinish(s,flags,solved),closed=Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)||await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),targetUrl=assignment?.TargetUrl,fileUrl=assignment?.TemplateAssetId!=null?$"/api/play/runs/{id}/sections/{sid}/task-file/content":null,fileName=assignment?.FileName,environment=s.TaskMode=="ManagedEnvironment"?await View(session,db,s):null};
   });
   p.MapPost("/flags/{flagId:guid}",async(Guid id,Guid sid,Guid flagId,FlagDto x,AppDb db,HttpContext c,FileVault vault,IConfiguration cfg)=>{
    var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true,c);var s=TaskSection(d,sid);
@@ -106,7 +106,7 @@ public static class ManagedLabs {
    Rules.Require(!s.SequentialFlags||flags.TakeWhile(z=>z.Id!=flagId).All(z=>solved.Contains(z.Id)),"أكمل الفلاغات السابقة أولًا.","FLAG_ORDER",409);
    var expected=f.FlagHash;if(s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)){var session=(await Session(db,id,sid))!;expected=Security.HashFlag(LabSecrets.Verifier(l,cfg),ManagedRules.PersonalFlag(LabSecrets.Verifier(l,cfg),session.Id,f.Id,session.FlagPrefix));}
    var verifier=CatalogRules.Shared(s)?CatalogRules.Assigned(await Session(db,r.Id,s.Id))!.Verifier:LabSecrets.Verifier(l,cfg);
-   var correct=ManagedRules.EqualHash(expected,Security.HashFlag(verifier,x.Flag));
+   var value=x.Flag;var valid=true;if(f.FlagContentOnly){var assignment=await db.TaskAssignments.AsNoTracking().SingleOrDefaultAsync(a=>a.RunId==id&&a.SectionId==sid);valid=FlagStandard.TryExtract(x.Flag,assignment?.FlagPrefix,out value);}var correct=valid&&ManagedRules.EqualHash(expected,Security.HashFlag(verifier,value));
    db.Log(u.Id,"TaskFlagSubmission",flagId,Json.Write(new{runId=id,sectionId=sid,correct}));
    if(correct)await LearningService.Record(r,d,s,f.Id,"TaskFlag",f.Points,db);else await db.SaveChangesAsync();
    await tx.CommitAsync();return new{correct,alreadySolved=false};

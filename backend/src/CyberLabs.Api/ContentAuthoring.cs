@@ -37,12 +37,12 @@ public static class ContentAuthoring {
   Rules.Require(d.Prerequisites.Count<=30,"قائمة المتطلبات غير صالحة.");
   Rules.Require(d.Objectives.Length<=4000&&d.Tools.Length<=4000&&d.Notes.Length<=4000,"نصوص الأهداف أو الأدوات أو الملاحظات طويلة.");
  }
- public static void PrepareFlags(List<TaskFlagObjective> flags,List<TaskFlagObjective> old,IConfiguration cfg,bool dynamic=false){
+ public static void PrepareFlags(List<TaskFlagObjective> flags,List<TaskFlagObjective> old,IConfiguration cfg,bool dynamic=false,bool contentOnly=false){
   Rules.Require(flags.Count<=20,"الحد 20 فلاغًا للمهمة.");
   foreach(var f in flags){
    if(dynamic){f.FlagHash="";f.NewFlag=null;f.FlagHint="RAYAT{"+new string('*',32)+"}";continue;}
-   if(f.NewFlag!=null){Rules.Require(f.NewFlag.Trim().Length is >=3 and <=500,"قيمة الفلاغ من 3 إلى 500 محرف.");f.FlagHash=Security.HashFlag(cfg["Security:FlagKey"]!,f.NewFlag);f.FlagHint=FlagHints.Create(f.NewFlag);}
-   else f.FlagHash=old.FirstOrDefault(o=>o.Id==f.Id)?.FlagHash??"";
+   if(f.NewFlag!=null){Rules.Require(contentOnly?FlagStandard.IsValidContent(f.NewFlag):f.NewFlag.Trim().Length is >=3 and <=500,contentOnly?"أدخل محتوى الفلاغ فقط دون البادئة والأقواس (حتى 400 محرف).":"قيمة الفلاغ من 3 إلى 500 محرف.");f.FlagContentOnly=contentOnly;f.FlagHash=Security.HashFlag(cfg["Security:FlagKey"]!,f.NewFlag);f.FlagHint=FlagHints.Create(f.NewFlag);}
+   else {var previous=old.FirstOrDefault(o=>o.Id==f.Id);f.FlagHash=previous?.FlagHash??"";f.FlagContentOnly=previous?.FlagContentOnly??false;}
    f.NewFlag=null;
   }
  }

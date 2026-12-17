@@ -448,7 +448,7 @@ export function RichSectionEditor({
                     />
                   </Field>
                   {!v.flags?.length&&<>
-                  <Field label={"فلاغ الرابط " + (i + 1)}>
+                  <Field label={"محتوى فلاغ الرابط " + (i + 1)} hint="أدخل المحتوى فقط دون البادئة أو الأقواس؛ تضيف المنصة بادئة الإدارة.">
                     <input
                       type="password"
                       autoComplete="new-password"
@@ -551,11 +551,11 @@ export function RichSectionEditor({
                   )}
                   {!v.flags?.length&&<>
                   <Field
-                    label={`فلاغ الملف ${i + 1}`}
+                    label={`محتوى فلاغ الملف ${i + 1}`}
                     hint={
                       v.flagHash
                         ? "الفلاغ محفوظ؛ اتركه فارغًا للإبقاء عليه، أو أدخل بديلًا."
-                        : "مطلوب قبل نشر المهمة. لا يوضع في اسم الملف."
+                        : "أدخل المحتوى فقط دون البادئة أو الأقواس؛ تضيف المنصة بادئة الإدارة."
                     }
                   >
                     <input

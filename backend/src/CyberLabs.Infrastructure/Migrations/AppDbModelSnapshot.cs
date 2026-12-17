@@ -2522,6 +2522,8 @@ namespace CyberLabs.Infrastructure.Migrations
 
                     b.Property<string>("FlagPrefix").HasColumnType("text");
 
+                    b.Property<bool>("FlagContentOnly").HasColumnType("boolean");
+
                     b.Property<string>("FlagHash")
                         .IsRequired()
                         .HasColumnType("text");
