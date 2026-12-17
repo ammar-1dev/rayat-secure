@@ -240,6 +240,9 @@ namespace CyberLabs.Infrastructure.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<bool?>("Timed").HasColumnType("boolean");
+                    b.Property<bool>("RequireAllAnswers").HasColumnType("boolean");
+
                     b.Property<bool>("BlockClipboard")
                         .HasColumnType("boolean");
 
@@ -1505,6 +1508,8 @@ namespace CyberLabs.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("FlagPrefix").HasColumnType("text");
+
                     b.Property<DateTime?>("ActionAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2116,6 +2121,7 @@ namespace CyberLabs.Infrastructure.Migrations
                 {
                     b.Property<int>("Id").HasColumnType("integer");
                     b.Property<bool>("Enabled").HasColumnType("boolean");
+                    b.Property<string>("FlagPrefix").IsRequired().HasColumnType("text");
                     b.Property<byte[]>("LogoPng").IsRequired().HasColumnType("bytea");
                     b.HasKey("Id");
                     b.ToTable("ReportBranding");
@@ -2513,6 +2519,8 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("FlagPrefix").HasColumnType("text");
 
                     b.Property<string>("FlagHash")
                         .IsRequired()

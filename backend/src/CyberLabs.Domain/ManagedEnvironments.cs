@@ -37,6 +37,7 @@ public class ManagedTargetTemplate:Entity {
  public DateTime VerifiedAt {get;set;}
 }
 public class ManagedLabSession:Entity {
+ public string? FlagPrefix {get;set;}
  public Guid StudentId {get;set;}
  public Guid RunId {get;set;}
  public Guid SectionId {get;set;}
@@ -58,7 +59,7 @@ public class ManagedLabSession:Entity {
 public static partial class ManagedRules {
  public static bool Flexible(Section s)=>s.Flags.Count>0||s.TaskVariants.Any(v=>v.Flags.Count>0)||s.TaskMode=="ManagedEnvironment";
  public static bool FlagKey(string s)=>Regex.IsMatch(s,@"\A[A-Z][A-Z0-9_]{0,31}\z",RegexOptions.CultureInvariant);
- public static string PersonalFlag(string secret,Guid session,Guid flag)=>"RayatSecure{"+Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret),Encoding.UTF8.GetBytes("managed-r15:"+session.ToString("N")+":"+flag.ToString("N"))))[..32].ToLowerInvariant()+"}";
+ public static string PersonalFlag(string secret,Guid session,Guid flag,string? prefix=null)=>(prefix??"RayatSecure")+"{"+Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret),Encoding.UTF8.GetBytes("managed-r15:"+session.ToString("N")+":"+flag.ToString("N"))))[..32].ToLowerInvariant()+"}";
  public static bool EqualHash(string a,string b)=>a.Length==64&&b.Length==64&&CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(a),Encoding.ASCII.GetBytes(b));
  public static bool Complete(Section s,ISet<Guid> solved){
   if(s.Flags.Count==0)return false;

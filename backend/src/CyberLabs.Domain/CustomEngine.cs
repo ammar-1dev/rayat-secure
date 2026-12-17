@@ -68,7 +68,8 @@ public static class CustomEngine {
  /// </summary>
  public static string FlagValue(string secret,string key){
   var hex=Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret),Encoding.UTF8.GetBytes("custom-r1:"+key.ToUpperInvariant())))[..32].ToLowerInvariant();
-  return "RAYAT{"+hex+"}";
+  var open=secret.IndexOf('{');var prefix=open>0?secret[..open]:"RAYAT";
+  return FlagStandard.IsValidPrefix(prefix)?FlagStandard.Compose(prefix,hex):"RAYAT{"+hex+"}";
  }
 
  /// <summary>Returns the flag value the student must find, for a given key ("" = the legacy single flag).</summary>

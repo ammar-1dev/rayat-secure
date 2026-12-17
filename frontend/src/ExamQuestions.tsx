@@ -94,12 +94,13 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
       <div className="exam-nav-progress-track" aria-hidden="true"><i style={{width:answeredPercent(answered,qs.length)+'%'}}/></div>
       <bdi className="exam-nav-progress-count">{answered} / {qs.length}</bdi>
     </div>
+    {attempt.requireAllAnswers&&qs.some((q:any)=>!(answers[q.id]?.length))&&<small>أجب عن جميع الأسئلة قبل التسليم.</small>}
     <div className="exam-nav-actions">
       {examFooterActions(index,qs.length).next
         ? <button type="button" className="question-next exam-nav-btn is-next" disabled={disabled} onClick={()=>setCurrentId(qs[index+1].id)}>السؤال التالي<ChevronLeft size={16}/></button>
         : <button type="button" className="question-next exam-nav-btn is-next" disabled aria-describedby="exam-last-hint">السؤال التالي<ChevronLeft size={16}/></button>}
       {examFooterActions(index,qs.length).submit&&(
-        <button type="button" data-tour="e-submit" className="exam-submit-ghost exam-nav-btn" disabled={disabled||!onSubmit} onClick={onSubmit}>
+        <button type="button" data-tour="e-submit" className="exam-submit-ghost exam-nav-btn" disabled={disabled||!onSubmit||(attempt.requireAllAnswers&&qs.some((q:any)=>!(answers[q.id]?.length)))} onClick={onSubmit}>
           <Send size={15}/>تسليم الاختبار
         </button>
       )}
@@ -118,16 +119,16 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
   </button>
   {examFooterActions(index,qs.length).next
     ? <button type="button" aria-label="السؤال التالي" disabled={disabled} onClick={()=>setCurrentId(qs[index+1].id)}><ChevronLeft size={17}/></button>
-    : <button type="button" aria-label="تسليم الاختبار" disabled={disabled||!onSubmit} className="fab-submit" onClick={onSubmit}><Send size={16}/></button>}
+    : <button type="button" aria-label="تسليم الاختبار" disabled={disabled||!onSubmit||(attempt.requireAllAnswers&&qs.some((q:any)=>!(answers[q.id]?.length)))} className="fab-submit" onClick={onSubmit}><Send size={16}/></button>}
  </div>
  {/* ═══ شريط حالة بيئة الاختبار (HUD) — يُرسم في body عبر Portal ═══ */}
  {createPortal(
   <div className="exam-hud" role="status" aria-live="polite">
-   <span className="exam-hud-chip is-secure"><i className="exam-hud-dot" aria-hidden="true"/>SECURE EXAM MODE: ACTIVE</span>
+   <span className="exam-hud-chip is-secure"><i className="exam-hud-dot" aria-hidden="true"/>{attempt.monitoring?.restricted?"MONITORED EXAM":"EXAM"}</span>
    <span className="exam-hud-sep" aria-hidden="true"/>
    <span className="exam-hud-chip is-time"><Lock size={13} aria-hidden="true"/><span className="exam-hud-label">TIME REMAINING</span><bdi dir="ltr" className={'exam-hud-mono'+(lowTime?' is-low':'')} data-exam-clock>{remaining!=null?clock(remaining):'--:--'}</bdi></span>
    <span className="exam-hud-sep" aria-hidden="true"/>
-   <span className="exam-hud-chip is-anticheat"><ShieldCheck size={14} aria-hidden="true"/>ANTI-CHEAT: ENABLED</span>
+   <span className="exam-hud-chip is-anticheat"><ShieldCheck size={14} aria-hidden="true"/>{attempt.monitoring?.restricted?"MONITORING: ON":"MONITORING: OFF"}</span>
    <span className="exam-hud-sep" aria-hidden="true"/>
    <span className="exam-hud-chip is-progress"><bdi>{answered}</bdi> / <bdi>{qs.length}</bdi> <span className="exam-hud-label">ANSWERED</span></span>
   </div>,

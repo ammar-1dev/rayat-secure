@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using ImageMagick;
 namespace CyberLabs.Api;
 
+public sealed record FlagPrefixInput(string? Prefix);
 public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng);
 public static class ReportingEndpointsR14 {
  public static void Map(WebApplication app){
@@ -21,6 +22,13 @@ public static class ReportingEndpointsR14 {
     catch(MagickException){throw new DomainError("REPORT_LOGO_INVALID","تعذر قراءة الصورة؛ اختر ملف PNG أو JPEG صالحًا.",422);}
    }
    Rules.Require(!input.Enabled||item.LogoPng.Length>0,"ارفع الشعار قبل تفعيله.","REPORT_LOGO_INVALID",422);item.Enabled=input.Enabled;db.Log(actor.Id,"ReportBrandingChanged","platform");await db.SaveChangesAsync();return new{enabled=item.Enabled,logoPng=item.LogoPng};
+  }).RequireRateLimiting("reporting-create");
+  routes.MapGet("/flag-prefix",async(AppDb db)=>new{prefix=(await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1))?.FlagPrefix??FlagStandard.DefaultPrefix});
+  routes.MapPut("/flag-prefix",async(FlagPrefixInput input,HttpContext c,AppDb db)=>{
+   Security.SameOrigin(c);var actor=await c.Actor(db);Rules.Require(ReportingR14.IsAdmin(actor),"الإعداد للإدارة فقط.","FORBIDDEN",403);
+   var raw=input.Prefix?.Trim()??"";Rules.Require(raw.Length==0||FlagStandard.IsValidPrefix(raw),"البادئة من 1 إلى 32 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية.","FLAG_PREFIX_INVALID",422);
+   var item=await db.ReportBranding.SingleOrDefaultAsync(x=>x.Id==1);if(item==null){item=new ReportBranding();db.ReportBranding.Add(item);}
+   item.FlagPrefix=FlagStandard.PrefixOrDefault(raw);db.Log(actor.Id,"FlagPrefixChanged","platform");await db.SaveChangesAsync();return new{prefix=item.FlagPrefix};
   }).RequireRateLimiting("reporting-create");
   routes.MapGet("/catalog",async(HttpContext c,AppDb db)=>{var actor=await c.Actor(db);return new{version="RayatSecure-Reporting-1",datasets=ReportingR14.Datasets.Select(d=>d with{Columns=d.Columns.Where(col=>!col.AdminOnly||ReportingR14.IsAdmin(actor)).ToList()}),limits=new{rows=ReportingR14.MaxRows,students=ReportingR14.MaxStudents,questions=ReportingR14.MaxQuestions,fileMiB=ReportingR14.MaxFileBytes/1048576,hours=ReportingR14.Lifetime.TotalHours,perUser=ReportJobsR14.MaxPerUser},scope=actor.Role=="Doctor"?"نتائج وأوراق غرفك فقط. استعراض المجموعات وبيانات الطلاب وفق صلاحية الاستعراض الحالية، وليس إذنًا لإدارة مجموعات الآخرين.":"الغرف المصرح بها ونتائج التعلم العام، مع فصل نطاق التقرير صراحة.",generalAllowed=ReportingR14.IsAdmin(actor)};});
   routes.MapGet("/options/{kind}",Options);

@@ -42,7 +42,7 @@ public static class ManagedLabs {
   Rules.Require(valid,"يجب أن تكون بوابة الهدف على أصل مستقل وببصمة العامل المعتمدة، دون بيانات مستخدم أو إعادة توجيه غير موثوقة.","GATEWAY_ORIGIN_UNSAFE",409);
  }
  public static readonly Guid QueueLock=Guid.Parse("cffb5b01-568b-49a8-ad00-545f145a9969");
- public static object Objective(TaskFlagObjective f,ISet<Guid> solved)=>new{f.Id,f.Key,f.Title,f.Question,f.Points,f.Required,f.FlagHint,solved=solved.Contains(f.Id)};
+ public static object Objective(TaskFlagObjective f,ISet<Guid> solved,string? dynamicPrefix=null)=>new{f.Id,f.Key,f.Title,f.Question,f.Points,f.Required,FlagHint=dynamicPrefix==null?f.FlagHint:dynamicPrefix+"{"+new string('*',32)+"}",solved=solved.Contains(f.Id)};
  public static async Task<List<TaskFlagObjective>> Flags(Run r,Section s,Lab l,AppDb db,FileVault vault,IConfiguration cfg){
   if(CatalogRules.Shared(s))return CatalogRules.Assigned(await Session(db,r.Id,s.Id))?.Flags??[];
   if(s.TaskMode is "LinkPool" or "ZipPool"){
@@ -95,7 +95,7 @@ public static class ManagedLabs {
    var flags=await Flags(r,s,l,db,vault,cfg);var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.Kind=="TaskFlag"&&i.SectionId==sid).Select(i=>i.ItemId).ToListAsync()).ToHashSet();
    var assignment=await db.TaskAssignments.AsNoTracking().SingleOrDefaultAsync(a=>a.RunId==id&&a.SectionId==sid);var session=await Session(db,id,sid);await tx.CommitAsync();
    var selected=CatalogRules.Assigned(session);
-   return new{assigned=selected==null?null:new{selected.Title,selected.Description,selected.Version},flags=flags.Select(f=>Objective(f,solved)),s.MinimumFlags,s.SequentialFlags,canFinish=CanFinish(s,flags,solved),closed=Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)||await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),targetUrl=assignment?.TargetUrl,fileUrl=assignment?.TemplateAssetId!=null?$"/api/play/runs/{id}/sections/{sid}/task-file/content":null,fileName=assignment?.FileName,environment=s.TaskMode=="ManagedEnvironment"?await View(session,db,s):null};
+   return new{assigned=selected==null?null:new{selected.Title,selected.Description,selected.Version},flags=flags.Select(f=>Objective(f,solved,s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)?session?.FlagPrefix??"RayatSecure":null)),s.MinimumFlags,s.SequentialFlags,canFinish=CanFinish(s,flags,solved),closed=Json.Read<Dictionary<Guid,decimal>>(r.Progress).ContainsKey(sid)||await db.RunItems.AnyAsync(i=>i.RunId==id&&i.ItemId==sid),targetUrl=assignment?.TargetUrl,fileUrl=assignment?.TemplateAssetId!=null?$"/api/play/runs/{id}/sections/{sid}/task-file/content":null,fileName=assignment?.FileName,environment=s.TaskMode=="ManagedEnvironment"?await View(session,db,s):null};
   });
   p.MapPost("/flags/{flagId:guid}",async(Guid id,Guid sid,Guid flagId,FlagDto x,AppDb db,HttpContext c,FileVault vault,IConfiguration cfg)=>{
    var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var(r,l,d)=await PlayEndpoints.Access(id,u,db,true,c);var s=TaskSection(d,sid);
@@ -104,7 +104,7 @@ public static class ManagedLabs {
    var solved=(await db.RunItems.Where(i=>i.RunId==id&&i.SectionId==sid&&i.Kind=="TaskFlag").Select(i=>i.ItemId).ToListAsync()).ToHashSet();
    if(solved.Contains(f.Id)){await tx.CommitAsync();return new{correct=true,alreadySolved=true};}
    Rules.Require(!s.SequentialFlags||flags.TakeWhile(z=>z.Id!=flagId).All(z=>solved.Contains(z.Id)),"أكمل الفلاغات السابقة أولًا.","FLAG_ORDER",409);
-   var expected=f.FlagHash;if(s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)){var session=(await Session(db,id,sid))!;expected=Security.HashFlag(LabSecrets.Verifier(l,cfg),ManagedRules.PersonalFlag(LabSecrets.Verifier(l,cfg),session.Id,f.Id));}
+   var expected=f.FlagHash;if(s.TaskMode=="ManagedEnvironment"&&!CatalogRules.Shared(s)){var session=(await Session(db,id,sid))!;expected=Security.HashFlag(LabSecrets.Verifier(l,cfg),ManagedRules.PersonalFlag(LabSecrets.Verifier(l,cfg),session.Id,f.Id,session.FlagPrefix));}
    var verifier=CatalogRules.Shared(s)?CatalogRules.Assigned(await Session(db,r.Id,s.Id))!.Verifier:LabSecrets.Verifier(l,cfg);
    var correct=ManagedRules.EqualHash(expected,Security.HashFlag(verifier,x.Flag));
    db.Log(u.Id,"TaskFlagSubmission",flagId,Json.Write(new{runId=id,sectionId=sid,correct}));
@@ -143,6 +143,7 @@ public static class ManagedLabs {
     }
     DateTime? hard=null;if(r.RoomId is Guid roomId)hard=(await db.Rooms.SingleAsync(x=>x.Id==roomId)).ExpiresAt;
     session=new(){StudentId=u.Id,RunId=id,SectionId=sid,TemplateId=candidates[RandomNumberGenerator.GetInt32(candidates.Count)].Id,Minutes=s.Managed.Minutes,HardDeadline=hard};    }
+    if(!CatalogRules.Shared(s))session.FlagPrefix=FlagStandard.PrefixOrDefault((await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(z=>z.Id==1))?.FlagPrefix);
     db.ManagedSessions.Add(session);db.Log(u.Id,"ManagedEnvironmentAssigned",session.Id,Json.Write(new{runId=id,sectionId=sid,templateId=session.TemplateId}));await db.SaveChangesAsync();
    }
    await tx.CommitAsync();return await View(session,db,s);
@@ -202,7 +203,7 @@ public sealed class ManagedEnvironmentWorker(IServiceScopeFactory scopes,Managed
      var shared=CatalogRules.Shared(s);
      var occupied=await db.ManagedSessions.CountAsync(q=>q.Id!=x.Id&&q.State!="Queued"&&q.State!="Expired"&&q.State!="Stopped"&&q.State!="Failed"&&(q.CatalogExerciseId!=null)==shared,ct);
      if(occupied>=(shared?client.SharedCapacity:client.Capacity)||shared&&!client.SharedEnabled){x.Detail="بانتظار سعة آمنة؛ لم يبدأ الوقت.";await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return;}
-     var values=shared?new Dictionary<string,string>():s.Flags.ToDictionary(f=>f.Key,f=>ManagedRules.PersonalFlag(LabSecrets.Verifier(l,cfg),x.Id,f.Id));
+     var values=shared?new Dictionary<string,string>():s.Flags.ToDictionary(f=>f.Key,f=>ManagedRules.PersonalFlag(LabSecrets.Verifier(l,cfg),x.Id,f.Id,x.FlagPrefix));
      var started=await client.Call<AgentStatus>(t.Worker,HttpMethod.Post,$"control/sessions/{x.Id}/start",new AgentStartRequest(x.Id,t.RemoteId,t.Fingerprint,values,x.Minutes,x.HardDeadline,x.Revision),ct);
      x.State=started.State;x.Detail=shared?"جارٍ التحقق من جاهزية الهدف المشترك؛ وقتك لم يبدأ.":"جارٍ تجهيز نسخة مستقلة؛ الوقت لم يبدأ.";
     }

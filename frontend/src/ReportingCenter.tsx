@@ -39,7 +39,7 @@ export default function ReportingCenter(){
  return <div className="r14-reports">
   <Heading eyebrow="ACADEMIC RECORDS / RAYATSECURE" title="مركز التقارير والأرشفة" text="اختر بياناتك وأعمدتك، راجع اللقطة، ثم نزّل سجلًا جاهزًا للأرشفة والطباعة."><span className="r14-private"><ShieldCheck size={17}/>بيانات أكاديمية خاصة</span></Heading>
   {!doctor&&<div className="r14-tabs" role="group" aria-label="أقسام التقارير"><button className={tab==='builder'?'selected':''} onClick={()=>setTab('builder')} aria-pressed={tab==='builder'}><SlidersHorizontal size={17}/>منشئ التقارير</button><button className={tab==='analytics'?'selected':''} onClick={()=>setTab('analytics')} aria-pressed={tab==='analytics'}>التحليلات والتصدير السابق</button></div>}
-  {tab==='builder'&&<ReportBrandingSettings editable={!doctor}/>}
+  {tab==='builder'&&<><ReportBrandingSettings editable={!doctor}/>{!doctor&&<FlagPrefixSettings/>}</>}
   {tab==='analytics'?<Suspense fallback={<Loading/>}><LegacyReports/></Suspense>:<>
   <div className="r14-scope-note"><ShieldCheck size={18}/><p>{catalog.scope}<small>بلا إنترنت. تجهيز محدود في الخلفية، ولا يوقف مؤقت اختبار أو يغيّر درجة محفوظة.</small></p></div>
   {error&&<ErrorBox text={error} retry={refreshStatus}/>}
@@ -85,6 +85,13 @@ function ReportBrandingSettings({editable}:{editable:boolean}){
  const save=async(nextEnabled:boolean)=>{setWorking(true);setError('');setMessage('');try{const x=await api<{enabled:boolean;logoPng:string}>('/reporting/branding','PUT',{enabled:nextEnabled,logoPng:pendingLogo});setSavedLogo(x.logoPng||'');setPendingLogo(null);setEnabled(x.enabled);setMessage('تم حفظ إعداد الشعار للتقارير الجديدة.')}catch(e){setError((e as Error).message)}finally{setWorking(false)}};
  const image=pendingLogo||savedLogo;
  return <section className="r14-section r14-branding"><div className="r14-section-head"><span><ShieldCheck size={20}/></span><div><h2>هوية التقارير</h2><p>شعار موحّد للجامعة أو الشركة يظهر في ملفات PDF وExcel الجديدة.</p></div></div><div className="r14-branding-body"><div className="r14-branding-logo">{image?<img src={'data:image/png;base64,'+image} alt="شعار الجهة"/>:<span>لا يوجد شعار</span>}</div><div><strong>{enabled?'الشعار مفعّل':'الشعار غير مفعّل'}</strong>{editable?<><p>PNG أو JPEG، حتى 1 ميغابايت. يبقى الشعار محفوظًا عند إيقافه.</p><input aria-label="اختيار صورة شعار التقارير" type="file" accept="image/png,image/jpeg" onChange={e=>choose(e.target.files?.[0])}/><div className="r14-inline-actions"><button type="button" disabled={working||!image} onClick={()=>save(true)}>{working?'جارٍ الحفظ…':'حفظ وتفعيل الشعار'}</button><button type="button" disabled={working||!enabled} onClick={()=>save(false)}>إيقاف الشعار</button></div></>:<p>تدير الإدارة الشعار، ويُستخدم تلقائيًا في التقارير الجديدة عند تفعيله.</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</div></div></section>;
+}
+
+function FlagPrefixSettings(){
+ const [prefix,setPrefix]=useState('rayat'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{let live=true;api<{prefix:string}>('/reporting/flag-prefix').then(x=>{if(live)setPrefix(x.prefix)}).catch(()=>{if(live)setMessage('تعذر تحميل البادئة')});return()=>{live=false}},[]);
+ const save=async()=>{setBusy(true);setMessage('');try{const x=await api<{prefix:string}>('/reporting/flag-prefix','PUT',{prefix});setPrefix(x.prefix);setMessage('تم الحفظ للأنشطة المدعومة الجديدة؛ الجلسات الحالية لا تتغير.')}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}};
+ return <section className="r14-section"><h2>بادئة الفلاغات</h2><p>تطبق على المحاكاة والبيئات المستقلة والملفات المخصصة الجديدة. لا تغيّر الملفات الثابتة أو البيئات المشتركة تلقائيًا؛ الافتراضي rayat.</p><input dir="ltr" aria-label="بادئة الفلاغ" maxLength={32} value={prefix} onChange={e=>setPrefix(e.target.value)}/><button type="button" disabled={busy} onClick={save}>حفظ البادئة</button>{message&&<p role="status">{message}</p>}</section>;
 }
 
 function ScopePicker({kind,title,allLabel,selected,onChange,max,archived=false,roomIds=[]}:{kind:string;title:string;allLabel:string;selected:string[];onChange:(ids:string[])=>void;max:number;archived?:boolean;roomIds?:string[]}){

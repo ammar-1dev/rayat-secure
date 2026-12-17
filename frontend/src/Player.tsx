@@ -624,7 +624,7 @@ export function Player() {
                         <strong className="attempt-bar-no">المحاولة {attempt.number}</strong>
                         <small className="attempt-bar-save" hidden={!!attempt.monitoring?.held}>{answerStatus}</small>
                         {!attempt.submittedAt && !(attempt as any).enforcedExpiry && (
-                          <span className="exam-timer is-free" title="محاكاة حرة: بلا مؤقت ولا رصد">
+                          <span className="exam-timer is-free" title="لا يوجد مؤقت إلزامي">
                             <Clock3 size={16} aria-hidden="true" />
                             <span className="exam-timer-label">بلا مؤقت</span>
                           </span>
@@ -638,7 +638,7 @@ export function Player() {
                               {String(seconds % 60).padStart(2, "0")}
                             </b>
                           </span>
-                        ) : (
+                        ) : attempt.submittedAt ? (
                           <span
                             className={
                               "badge " +
@@ -648,7 +648,7 @@ export function Player() {
                             {attempt.passed ? "ناجح" : "لم تنجح"} ·{" "}
                             {attempt.percentage}%
                           </span>
-                        )}
+                        ) : null}
                         {!attempt.submittedAt && (attempt as any).enforcedExpiry && (()=>{const total=Math.max(1,Math.round((new Date((attempt as any).enforcedExpiry).getTime()-new Date(attempt.startedAt||attempt.serverTime).getTime())/1000));const pct=Math.max(0,Math.min(100,(seconds/total)*100));return <div className="exam-timer-track" aria-hidden="true"><i style={{width:pct.toFixed(2)+'%'}} className={seconds<60?'is-critical':''}/></div>})()}
                       </div>
                       <AssessmentGuard attempt={attempt} beforeLeave={()=>persist()} onState={monitoring=>{setAttempt((a:any)=>({...a,monitoring}));setLastViolation(monitoring);}}/>
