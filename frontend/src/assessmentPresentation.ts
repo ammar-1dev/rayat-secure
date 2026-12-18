@@ -11,14 +11,9 @@ export function questionFooterAction(index:number,count:number):'next'|'submit'|
  return index===count-1?'submit':'next';
 }
 
-/**
- * 17.4.59 — هل يظهر زر «تسليم الاختبار» في التذييل الآن؟
- * السياسة: زر التسليم حاضر دائمًا (مع تأكيد) بدل أن يختفي من الأسئلة الوسطى
- * ويظهر فجأة في الأخير. في السؤال الأخير يبقى زر «التالي» معطّلًا بوضوح.
- * «التالي» يظهر فقط إذا وُجد سؤال تالٍ حقيقي — لا زر ميت.
- */
+/** Action is next until the last question, then submit. Confirmation remains in the player. */
 export function examFooterActions(index: number, count: number): { next: boolean; submit: boolean } {
   const valid = Number.isInteger(index) && Number.isInteger(count) && count > 0 && index >= 0 && index < count;
   if (!valid) return { next: false, submit: false };
-  return { next: index < count - 1, submit: true };
+  return { next: index < count - 1, submit: index === count - 1 };
 }

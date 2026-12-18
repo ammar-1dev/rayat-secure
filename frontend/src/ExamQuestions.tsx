@@ -3,7 +3,7 @@ import { TOUR_EXAM } from "./tour-data";
 import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Bookmark,BookmarkCheck,ChevronLeft,ChevronRight,Check,Send,Circle,ShieldCheck,Lock} from 'lucide-react';
-import {questionFooterAction,examFooterActions} from './assessmentPresentation';
+import {examFooterActions} from './assessmentPresentation';
 import {answeredPercent} from './interfacePresentation';
 import {AssetImage} from './AssetPicker';
 
@@ -98,7 +98,7 @@ export function ExamQuestions({attempt,answers,setAnswers,disabled,optionsShown,
     <div className="exam-nav-actions">
       {examFooterActions(index,qs.length).next
         ? <button type="button" className="question-next exam-nav-btn is-next" disabled={disabled} onClick={()=>setCurrentId(qs[index+1].id)}>السؤال التالي<ChevronLeft size={16}/></button>
-        : <button type="button" className="question-next exam-nav-btn is-next" disabled aria-describedby="exam-last-hint">السؤال التالي<ChevronLeft size={16}/></button>}
+        : null}
       {examFooterActions(index,qs.length).submit&&(
         <button type="button" data-tour="e-submit" className="exam-submit-ghost exam-nav-btn" disabled={disabled||!onSubmit||(attempt.requireAllAnswers&&qs.some((q:any)=>!(answers[q.id]?.length)))} onClick={onSubmit}>
           <Send size={15}/>تسليم الاختبار

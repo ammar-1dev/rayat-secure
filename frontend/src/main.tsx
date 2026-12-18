@@ -34,6 +34,7 @@ import "./layout-overlap.css";  /* مسافات عناوين كتالوج الم
 import "./catalog-daylight.css";  /* ألوان كتالوج المختبرات في الوضع النهاري فقط */
 import "./element-glow.css";  /* توهج اختياري مستقل عن إعداد الحركة */
 import "./typography-parity.css";  /* خط نهاري مطابق لخط الوضع الليلي */
+import "./exam-focus.css";
 import "./library-cards.css";  /* بطاقات ملفات المكتبة */
 import "./captcha-redesign.css";  /* بطاقة التحقق */
 import "./profile-avatar.css";
