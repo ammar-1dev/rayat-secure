@@ -50,7 +50,7 @@ export function Rooms() {
         title="الغرف التنافسية"
         text="تعلّم جماعي، نتائج مستقلة، وتجربة تمتد لساعتين."
       >
-        {user?.role === "Doctor" && (
+        {user && ["Doctor", "Admin", "SuperAdmin"].includes(user.role) && (
           <button className="primary" onClick={() => setCreate(true)}>
             <Plus size={18} />
             إنشاء غرفة
