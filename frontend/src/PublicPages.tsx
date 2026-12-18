@@ -610,14 +610,17 @@ export function Password() {
 }
 export function Profile() {
   const { user } = useAuth(),
-    { busy, run } = useAction(),[identityDirty,setIdentityDirty]=useState(false);
+    { busy, run } = useAction(),[identityDirty,setIdentityDirty]=useState(false),
+    profileBackgrounds = useData("/backgrounds");
+  const profileBackground = profileBackgrounds.data?.find((b: any) => b.active && b.id === user?.backgroundId);
   useUnsaved(identityDirty,'طلب تحديث الهوية الأكاديمية');
   return (
     <>
       <Heading title="ملفي الشخصي" text="بيانات الحساب والهوية الأكاديمية." />
       <div className="two-col">
         <section className="panel">
-          <div className="profile-large">
+          <div className={"profile-large" + (profileBackground ? " profile-large-with-cover" : "")}>
+            {profileBackground && <img className="profile-header-cover" src={profileBackground.url} alt="" aria-hidden="true" onError={e => { e.currentTarget.style.display="none"; e.currentTarget.parentElement?.classList.remove("profile-large-with-cover"); }} />}
             <span className="avatar">
               {user?.avatarAssetId ? (
                 <img

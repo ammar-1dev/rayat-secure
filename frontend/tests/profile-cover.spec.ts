@@ -1,0 +1,11 @@
+import {test,expect} from '@playwright/test';
+const a='a1111111-1111-4111-8111-111111111111', b='b1111111-1111-4111-8111-111111111111';
+const img=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==','base64');
+for(const theme of ['light','dark'])for(const width of [390,1440])test(`profile cover only ${theme} ${width}`,async({page})=>{
+ let selected=b;const user=()=>({id:'student1',username:'amm',fullName:'عمار',role:'Student',approval:'Approved',active:true,backgroundId:selected});
+ await page.setViewportSize({width,height:900});await page.addInitScript(t=>{localStorage.setItem('rayat_theme',t);localStorage.setItem('rayat_tours_seen_v1',JSON.stringify({profile:'seen',student:'seen'}))},theme);
+ await page.route('**/api/**',route=>{const p=new URL(route.request().url()).pathname;if(p==='/api/auth/refresh')return route.fulfill({json:{accessToken:'test',user:user()}});if(p==='/api/policy/status')return route.fulfill({json:{accepted:true}});if(p==='/api/backgrounds')return route.fulfill({json:[{id:b,assetId:a,active:true,name:'خلفية',url:'/api/assets/'+a+'/content'}]});if(p==='/api/assets/'+a+'/content')return route.fulfill({contentType:'image/png',body:img});if(p==='/api/profile/background'&&route.request().method()==='PATCH'){selected=route.request().postDataJSON().backgroundId;return route.fulfill({json:user()})}if(p.startsWith('/api/auth/page/'))return route.fulfill({json:{}});return route.fulfill({json:{}})});
+ await page.goto('/profile');const header=page.locator('.profile-large');await expect(header.locator('.profile-header-cover')).toHaveAttribute('src','/api/assets/'+a+'/content');await expect(header.locator('.avatar')).toBeVisible();await expect(page.locator('.user-wallpaper')).toHaveCount(0);
+ await page.getByLabel('الخلفية المعتمدة').selectOption('');await page.getByRole('button',{name:'حفظ الخلفية'}).click();await expect(header.locator('.profile-header-cover')).toHaveCount(0);
+ await page.getByLabel('الخلفية المعتمدة').selectOption(b);await page.getByRole('button',{name:'حفظ الخلفية'}).click();await expect(header.locator('.profile-header-cover')).toBeVisible();await page.reload();await expect(header.locator('.profile-header-cover')).toBeVisible();await page.goto('/labs');await expect(page.locator('.profile-header-cover,.user-wallpaper')).toHaveCount(0);
+});

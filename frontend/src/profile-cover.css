@@ -1,0 +1,7 @@
+/* غلاف الملف الشخصي فقط، دون تغيير خلفية صفحات المنصة. */
+.app .profile-large.profile-large-with-cover {position:relative;isolation:isolate;overflow:hidden;min-height:140px;padding:22px;border-radius:14px;background:#14232f;color:#fff}
+.app .profile-large .profile-header-cover {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.app .profile-large.profile-large-with-cover::before {content:"";position:absolute;inset:0;z-index:-1;background:rgba(4,15,25,.72);pointer-events:none}
+.app .profile-large.profile-large-with-cover h2,.app .profile-large.profile-large-with-cover span[dir] {color:#fff!important}
+.app .profile-large.profile-large-with-cover .avatar {border:2px solid #fff;background:#f4f8fa;color:#183645;overflow:hidden;box-shadow:0 2px 12px #0008}
+.app .profile-large.profile-large-with-cover .avatar img{width:100%;height:100%;object-fit:cover}
