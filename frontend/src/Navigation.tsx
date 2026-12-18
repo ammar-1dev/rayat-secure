@@ -58,7 +58,6 @@ export function TopNavigation({links}:{links:NavigationLink[]}) {
           {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><ProfileAvatar/></Link>:<Link to="/login" className="button primary small header-btn vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
           <button ref={trigger} className={'vg-menu-trigger icon header-btn '+(open?'selected':'')} aria-label={open?'إغلاق القائمة':'فتح القائمة'} aria-expanded={open} aria-controls="vg-tools-menu" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}<span>المزيد</span><ChevronDown size={12}/></button>
         </div>
-        {user&&<Link className="vg-mobile-sessions" to="/account/sessions" onClick={()=>setOpen(false)}><UsersRound size={18}/> جلسات حسابي</Link>}
         {user&&<button type="button" className="vg-mobile-logout" onClick={()=>{setOpen(false);logout().finally(()=>navigate('/'))}}><LogOut size={18}/> تسجيل الخروج</button>}
         <nav aria-label="جميع الخيارات" className="vg-mobile-tools-nav">
           <button type="button" onClick={()=>{setOpen(false);setSearchOpen(true)}}><Search size={17}/><span>البحث في المنصة</span></button>
