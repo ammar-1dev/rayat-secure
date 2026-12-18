@@ -36,7 +36,9 @@ const RoadmapPage = lazy(() => import("./Roadmap").then(m => ({ default: m.Roadm
 import { PolicyPage, PolicyManager, PolicyGate } from "./Policy";
 import { TaxonomyManager } from "./Taxonomy";
 import { LabOverview, RunResults, LessonReview } from "./LearningJourney";
-import { useState, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
+import { api } from "./api";
+import "./profile-background.css";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -121,6 +123,16 @@ function Shell() {
     [mobile, setMobile] = useState(false),
     { theme, t, label } = useCyber();
   const branding = useBranding();
+  const [wallpaper, setWallpaper] = useState<{id:string;assetId:string}|null>(null);
+  useEffect(() => {
+    let active = true;
+    setWallpaper(null);
+    if (!user?.id || !user.backgroundId) return () => { active = false; };
+    api<Array<{id:string;assetId:string;active:boolean}>>("/backgrounds")
+      .then(rows => { if (!active) return; const row = rows.find(x => x.active && x.id === user.backgroundId); if (row && /^[a-f0-9-]{36}$/i.test(row.assetId)) setWallpaper({id:row.id,assetId:row.assetId}); })
+      .catch(() => { if (active) setWallpaper(null); });
+    return () => { active = false; };
+  }, [user?.id, user?.backgroundId]);
   const admin = user && ["Admin", "SuperAdmin"].includes(user.role);
   // §6.4/6.5 — calm zones: player, quizzes, results, builders, dense ops screens.
   const calm = /^\/(play|review|results|reports|builder|assignments|monitoring|ops|studio|admin\/reports)/.test(location.pathname);
@@ -191,6 +203,7 @@ function Shell() {
   return (
     <div className={"app " + theme + (calm ? " cyber-calm" : "") + (access ? " vg-access" : "") + (home ? " home-view" : "")}>
       <AmbientScene access={access} calm={calm}/><PointerHalo calm={calm}/><RouteFocus/>
+      {wallpaper && wallpaper.id === user?.backgroundId && <div className="user-wallpaper" aria-hidden="true"><img key={wallpaper.assetId} src={"/api/assets/"+wallpaper.assetId+"/content"} alt="" onError={()=>setWallpaper(null)}/></div>}
       <div className="workspace">
         <TopNavigation links={links}/>
         <main id="main-content" tabIndex={-1}><RetryCountdown/>{user?.role === "SuperAdmin" && !user.mustChangePassword && <BackupReminderNotice/>}
