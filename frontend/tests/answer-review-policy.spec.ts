@@ -14,7 +14,7 @@ for(const published of [false,true])test(`review option works for ${published?'p
   return route.fulfill({json:{}});
  });
  page.on('dialog',d=>d.accept());await page.goto('/builder/lab1?section=sec1');
- if(!published)await page.getByRole('button',{name:'فتح الإعدادات التفصيلية'}).click();
+ await page.getByRole('button',{name:'فتح الإعدادات التفصيلية'}).click();
  const toggle=page.getByLabel('السماح للطالب بمراجعة إجاباته بعد التسليم');await expect(toggle).toBeChecked();await toggle.click();await expect(toggle).not.toBeChecked();
  if(published)await expect.poll(()=>update?.allowAnswerReview).toBe(false);
 });

@@ -486,9 +486,13 @@ export function Builder() {
                 </small>
               </div>
             )}
-            {stage === "content" && locked && s?.type === "SectionTest" && <div className="panel" aria-label="إعداد مراجعة الاختبار">
+            {stage === "content" && !visual && s?.type === "SectionTest" && <div className="panel" aria-label="إعدادات التقييم">
+              <h3>إعدادات التقييم</h3>
+              <AssessmentModeToggle test={s.test} disabled={locked||busy} showMinutesHint onChange={patch=>section(x=>{Object.assign(x.test,patch)})}/>
+              <label className="check"><input type="checkbox" checked={!!s.test.bindBrowser} disabled={locked||busy} onChange={e=>section(x=>{if(x.test.timed==null)x.test.timed=!!(x.test.restricted||x.test.bindBrowser);x.test.bindBrowser=e.target.checked})}/> ربط المحاولة بالمتصفح الذي يبدأها</label>
               <label className="check"><input type="checkbox" checked={reviewPolicies[s.id] ?? (s.test.allowAnswerReview!==false)} disabled={busy} onChange={e=>{const allowed=e.target.checked;if(!locked){section(x=>{x.test.allowAnswerReview=allowed});return;}if(!confirm('تغيير سياسة المراجعة يطبّق فورًا على هذا الاختبار، بما في ذلك المحاولات السابقة. لن تتغير الأسئلة أو الدرجات. متابعة؟'))return;run(async()=>{await api('/manage/labs/'+id+'/sections/'+s.id+'/answer-review','PUT',{allowAnswerReview:allowed});setReviewPolicies(old=>({...old,[s.id]:allowed}));},'تم تحديث سياسة مراجعة الإجابات.');}}/> السماح للطالب بمراجعة إجاباته بعد التسليم</label>
-              <p className="muted">عند الإيقاف تظهر النتيجة والنقاط فقط، دون تفاصيل الإجابات أو مراجعة الأخطاء. عند التفعيل تبقى المراجعة لمرة واحدة. {locked?'تغيير الإعداد يطبّق فورًا على المحاولات السابقة والجديدة دون تعديل المحتوى.':'يُحفظ هذا الاختيار مع مسودة الاختبار.'}</p>
+              <p className="muted">عند إيقاف المراجعة تظهر النتيجة والنقاط فقط دون تفاصيل الإجابات. {locked?'التغيير يطبّق فورًا على المحاولات السابقة والجديدة.':'يُحفظ الاختيار مع المسودة.'}</p>
+              {s.test.restricted && <div className="notice">عند تفعيل رصد المغادرة يلزم اعتماد المتصفح، وتسجل المغادرة إنذارًا وانتظارًا حتى موافقة المراقب أو 5 دقائق؛ الوقت لا يتوقف.</div>}
             </div>}
             <fieldset disabled={locked || busy}>
               {stage === "basic" || stage === "structure" ? (
@@ -929,16 +933,6 @@ export function Builder() {
                     {s.type === "Practical" && <PracticalSectionEditor section={s} edit={section} disabled={locked}/>}
                     {s.type === "SectionTest" && (
                       <>
-                        <h3>إعدادات التقييم</h3>
-                        <AssessmentModeToggle
-                          test={s.test}
-                          disabled={locked}
-                          showMinutesHint
-                          onChange={(patch)=>section(x=>{Object.assign(x.test,patch)})}
-                        />
-                        <label className="check"><input type="checkbox" checked={!!s.test.bindBrowser} disabled={locked} onChange={e=>section(x=>{if(x.test.timed==null)x.test.timed=!!(x.test.restricted||x.test.bindBrowser);x.test.bindBrowser=e.target.checked})}/> ربط المحاولة بالمتصفح الذي يبدأها</label>
-                        {!locked && <><label className="check"><input type="checkbox" checked={s.test.allowAnswerReview!==false} onChange={e=>section(x=>{x.test.allowAnswerReview=e.target.checked})}/> السماح للطالب بمراجعة إجاباته بعد التسليم</label><p className="muted">عند إيقاف المراجعة تظهر النتيجة والنقاط فقط دون تفاصيل الإجابات.</p></>}
-                        {s.test.restricted && <div className="notice">عند تفعيل رصد المغادرة يلزم اعتماد المتصفح، وتسجل المغادرة إنذارًا وانتظارًا حتى موافقة المراقب أو 5 دقائق؛ الوقت لا يتوقف.</div>}
                         <div className="form-grid">
                           {[
                             ["minutes", "مدة الاختبار بالدقائق"],

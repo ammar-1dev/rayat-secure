@@ -8,7 +8,7 @@ using ImageMagick;
 namespace CyberLabs.Api;
 
 public sealed record FlagPrefixInput(string? Prefix);
-public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng);
+public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng, bool RemoveLogo = false);
 public static class ReportingEndpointsR14 {
  public static void Map(WebApplication app){
   var routes=app.MapGroup("/api/reporting").RequireAuthorization().RequireRateLimiting("reporting-read").AddEndpointFilter(async(context,next)=>{var c=context.HttpContext;ReportingR14.Staff(await c.Actor(c.RequestServices.GetRequiredService<AppDb>()));c.Response.Headers.CacheControl="no-store, private";c.Response.Headers.Pragma="no-cache";c.Response.Headers["X-Content-Type-Options"]="nosniff";return await next(context);});
@@ -16,6 +16,8 @@ public static class ReportingEndpointsR14 {
   routes.MapPut("/branding",async(ReportBrandingInput input,HttpContext c,AppDb db)=>{
    Security.SameOrigin(c);var actor=await c.Actor(db);Rules.Require(ReportingR14.IsAdmin(actor),"إعداد شعار التقارير للإدارة فقط.","FORBIDDEN",403);
    var item=await db.ReportBranding.SingleOrDefaultAsync(x=>x.Id==1);if(item==null){item=new ReportBranding();db.ReportBranding.Add(item);}
+   Rules.Require(!input.RemoveLogo||(!input.Enabled&&input.LogoPng==null),"تعذر حذف الشعار وتفعيله أو استبداله في الطلب نفسه.","REPORT_LOGO_INVALID",422);
+   if(input.RemoveLogo){item.LogoPng=[];item.Enabled=false;}
    if(input.LogoPng!=null){var bytes=input.LogoPng;Rules.Require(bytes.Length is >0 and <=1048576,"اختر صورة PNG أو JPEG بحجم لا يتجاوز 1 ميغابايت.","REPORT_LOGO_INVALID",422);
     bool png=bytes.Length>=8&&bytes.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10});bool jpg=bytes.Length>=3&&bytes[0]==255&&bytes[1]==216&&bytes[2]==255;Rules.Require(png||jpg,"الصيغ المدعومة للشعار PNG وJPEG فقط.","REPORT_LOGO_INVALID",422);
     try{MediaContent.Initialize();using var image=new MagickImage();image.Read(bytes,new MagickReadSettings{FrameIndex=0,FrameCount=1});Rules.Require(image.Width>0&&image.Height>0&&image.Width<=6000&&image.Height<=6000&&(long)image.Width*image.Height<=16000000,"أبعاد الشعار كبيرة جدًا.","REPORT_LOGO_INVALID",422);image.AutoOrient();if(image.Width>600||image.Height>600)image.Resize(new MagickGeometry(600,600){IgnoreAspectRatio=false});image.Strip();item.LogoPng=image.ToByteArray(MagickFormat.Png);Rules.Require(item.LogoPng.Length<=1048576,"تعذر تصغير الشعار إلى الحجم المسموح.","REPORT_LOGO_INVALID",422);}
