@@ -303,3 +303,6 @@
     flex-wrap: wrap;
   }
 }
+.session-details{min-width:0;overflow-wrap:anywhere}
+.session-details bdi{font-family:monospace;unicode-bidi:isolate;overflow-wrap:anywhere}
+.session-pagination{margin-top:20px;justify-content:center}
