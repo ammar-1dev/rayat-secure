@@ -2132,6 +2132,7 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<int>("Id").HasColumnType("integer");
                     b.Property<bool>("Enabled").HasColumnType("boolean");
                     b.Property<string>("FlagPrefix").IsRequired().HasColumnType("text");
+                    b.Property<string>("Institution").IsRequired().HasColumnType("text");
                     b.Property<byte[]>("LogoPng").IsRequired().HasColumnType("bytea");
                     b.HasKey("Id");
                     b.ToTable("ReportBranding");

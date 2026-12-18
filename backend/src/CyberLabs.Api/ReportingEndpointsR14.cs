@@ -8,14 +8,15 @@ using ImageMagick;
 namespace CyberLabs.Api;
 
 public sealed record FlagPrefixInput(string? Prefix);
-public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng, bool RemoveLogo = false);
+public sealed record ReportBrandingInput(bool Enabled, byte[]? LogoPng, bool RemoveLogo = false, string? Institution = null);
 public static class ReportingEndpointsR14 {
  public static void Map(WebApplication app){
   var routes=app.MapGroup("/api/reporting").RequireAuthorization().RequireRateLimiting("reporting-read").AddEndpointFilter(async(context,next)=>{var c=context.HttpContext;ReportingR14.Staff(await c.Actor(c.RequestServices.GetRequiredService<AppDb>()));c.Response.Headers.CacheControl="no-store, private";c.Response.Headers.Pragma="no-cache";c.Response.Headers["X-Content-Type-Options"]="nosniff";return await next(context);});
-  routes.MapGet("/branding",async(AppDb db)=>{var item=await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1);return new{enabled=item?.Enabled??false,logoPng=item?.LogoPng??[]};});
+  routes.MapGet("/branding",async(AppDb db)=>{var item=await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1);return new{enabled=item?.Enabled??false,logoPng=item?.LogoPng??[],institution=item?.Institution??""};});
   routes.MapPut("/branding",async(ReportBrandingInput input,HttpContext c,AppDb db)=>{
    Security.SameOrigin(c);var actor=await c.Actor(db);Rules.Require(ReportingR14.IsAdmin(actor),"إعداد شعار التقارير للإدارة فقط.","FORBIDDEN",403);
    var item=await db.ReportBranding.SingleOrDefaultAsync(x=>x.Id==1);if(item==null){item=new ReportBranding();db.ReportBranding.Add(item);}
+   if(input.Institution!=null){Rules.Require(input.Institution.Trim().Length<=160&&!input.Institution.Any(char.IsControl),"اسم الجهة حتى 160 محرفًا دون محارف تحكم.","REPORT_INSTITUTION_INVALID",422);item.Institution=input.Institution.Trim();}
    Rules.Require(!input.RemoveLogo||(!input.Enabled&&input.LogoPng==null),"تعذر حذف الشعار وتفعيله أو استبداله في الطلب نفسه.","REPORT_LOGO_INVALID",422);
    if(input.RemoveLogo){item.LogoPng=[];item.Enabled=false;}
    if(input.LogoPng!=null){var bytes=input.LogoPng;Rules.Require(bytes.Length is >0 and <=1048576,"اختر صورة PNG أو JPEG بحجم لا يتجاوز 1 ميغابايت.","REPORT_LOGO_INVALID",422);
@@ -23,7 +24,7 @@ public static class ReportingEndpointsR14 {
     try{MediaContent.Initialize();using var image=new MagickImage();image.Read(bytes,new MagickReadSettings{FrameIndex=0,FrameCount=1});Rules.Require(image.Width>0&&image.Height>0&&image.Width<=6000&&image.Height<=6000&&(long)image.Width*image.Height<=16000000,"أبعاد الشعار كبيرة جدًا.","REPORT_LOGO_INVALID",422);image.AutoOrient();if(image.Width>600||image.Height>600)image.Resize(new MagickGeometry(600,600){IgnoreAspectRatio=false});image.Strip();item.LogoPng=image.ToByteArray(MagickFormat.Png);Rules.Require(item.LogoPng.Length<=1048576,"تعذر تصغير الشعار إلى الحجم المسموح.","REPORT_LOGO_INVALID",422);}
     catch(MagickException){throw new DomainError("REPORT_LOGO_INVALID","تعذر قراءة الصورة؛ اختر ملف PNG أو JPEG صالحًا.",422);}
    }
-   Rules.Require(!input.Enabled||item.LogoPng.Length>0,"ارفع الشعار قبل تفعيله.","REPORT_LOGO_INVALID",422);item.Enabled=input.Enabled;db.Log(actor.Id,"ReportBrandingChanged","platform");await db.SaveChangesAsync();return new{enabled=item.Enabled,logoPng=item.LogoPng};
+   Rules.Require(!input.Enabled||item.LogoPng.Length>0,"ارفع الشعار قبل تفعيله.","REPORT_LOGO_INVALID",422);item.Enabled=input.Enabled;db.Log(actor.Id,"ReportBrandingChanged","platform");await db.SaveChangesAsync();return new{enabled=item.Enabled,logoPng=item.LogoPng,institution=item.Institution};
   }).RequireRateLimiting("reporting-create");
   routes.MapGet("/flag-prefix",async(AppDb db)=>new{prefix=(await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1))?.FlagPrefix??FlagStandard.DefaultPrefix});
   routes.MapPut("/flag-prefix",async(FlagPrefixInput input,HttpContext c,AppDb db)=>{

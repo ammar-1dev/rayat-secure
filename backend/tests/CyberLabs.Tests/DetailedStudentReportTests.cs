@@ -51,20 +51,21 @@ public class DetailedStudentReportTests
         Assert.Equal("د. منشئ الغرفة", report.RoomCreator);
         Assert.Equal(8, report.Points);
         Assert.Single(report.Attempts);
-        Assert.Single(report.Attempts[0].Questions[0].Options);
-        Assert.DoesNotContain("المفتاح", Json.Write(report));
+        Assert.Equal(2, report.Attempts[0].Questions[0].Options.Count);
+        Assert.Contains(report.Attempts[0].Questions[0].Options, o => o.Correct && o.Text == "المفتاح");
+        Assert.Contains(report.Attempts[0].Questions[0].Options, o => o.Selected && o.Text == "إجابة الطالب");
     }
 
     [Fact]
-    public void Student_answer_projection_excludes_unselected_correct_answer_key()
+    public void Activities_use_recorded_completion_and_never_invent_start_times()
     {
-        var question = new ReportQuestionR14(Guid.NewGuid(), "سؤال", "SingleChoice", 1, 0, false, true, "نتيجة محفوظة",
-            [new ReportOptionR14("اختيار الطالب", true, false, null), new ReportOptionR14("المفتاح الصحيح السري", false, true, null)], null);
-        var projected = DetailedStudentReport.StudentAnswersOnly([question]).Single();
-        Assert.Single(projected.Options);
-        Assert.Equal("اختيار الطالب", projected.Options[0].Text);
-        Assert.False(projected.Options[0].Correct);
-        Assert.False(projected.Correct);
-        Assert.DoesNotContain("المفتاح الصحيح السري", Json.Write(projected));
+        var flag = new TaskFlagObjective { Title = "إنجاز المهمة", Points = 5 };
+        var section = new Section { Flags = [flag] };
+        var at = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var item = new RunItem { SectionId = section.Id, ItemId = flag.Id, Kind = "TaskFlag", Points = 5, CreatedAt = at };
+        var definition = new Definition { FinalTest = section };
+        var report = DetailedStudentReport.Sections(definition, [], [item]).Single().Sections.Single();
+        Assert.Null(report.EnteredAt); Assert.Null(report.CompletedAt);
+        Assert.Equal("إنجاز المهمة", report.Items.Single().Label); Assert.Equal(at, report.Items.Single().CompletedAt);
     }
 }

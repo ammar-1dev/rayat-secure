@@ -43,7 +43,7 @@ public static class ReportDataR14 {
  public static async Task<ReportSnapshotR14> Build(ReportRequestR14 x,User actor,AppDb db,CancellationToken ct){
   await Access(x,actor,db,ct);await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY",ct);
   var d=ReportingR14.Dataset(x.Dataset);var s=new ReportSnapshotR14{Dataset=x.Dataset,Title=x.Title.Trim()==""?d.Label:x.Title.Trim(),Institution=x.Institution.Trim(),Columns=ReportingR14.Columns(x,actor).ToList(),Filters=Filters(x),RequiresAdmin=x.Columns.Contains("email")};
-  var branding=await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(b=>b.Id==1,ct);if(branding?.Enabled==true)s.LogoPng=branding.LogoPng;
+  var branding=await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(b=>b.Id==1,ct);if(branding?.Enabled==true)s.LogoPng=branding.LogoPng;if(s.Institution=="")s.Institution=branding?.Institution??"";
   var people=People(x,db);var from=ReportingR14.Date(x.FromDate);var until=ReportingR14.Date(x.ToDate)?.AddDays(1);var now=DateTime.UtcNow;
   s.Notes.Add("الهوية والعضوية الحالية تُلتقطان وقت التجهيز، لا وقت بدء الاختبار. بيانات الغرفة من جمهورها المثبت، ولا يغير التقرير أي حساب أو نتيجة أو مؤقت.");
   if(x.GroupIds.Count>0&&x.Dataset is not("groups" or "rooms"))s.Notes.Add("فلتر المجموعات هنا تقاطع مع العضوية الحالية، وليس إعادة بناء جمهور غرفة قديم. مجموعات استهداف الغرفة بأسمائها المحفوظة عمود مستقل.");
@@ -132,18 +132,20 @@ public static class ReportDataR14 {
   if(ids.Length>0){var budget=await db.Database.SqlQueryRaw<ReportSourceBudgetR14>("SELECT COALESCE(SUM(jsonb_array_length(\"Questions\")),0)::bigint AS \"QuestionCount\", COALESCE(SUM(octet_length(\"Questions\"::text)+octet_length(\"Answers\"::text)+octet_length(\"ArchiveEvidence\"::text)),0)::bigint AS \"Bytes\" FROM \"Attempts\" WHERE \"Id\"=ANY(@ids)",new NpgsqlParameter("ids",ids)).SingleAsync(ct);Rules.Require(budget.QuestionCount<=ReportingR14.MaxQuestions&&budget.Bytes<=16L*1024*1024,"تفاصيل التقرير كبيرة؛ قسّم النطاق.","REPORT_TOO_LARGE",422);}
   var attempts=await db.Attempts.AsNoTracking().Where(a=>ids.Contains(a.Id)).ToListAsync(ct);var facts=await db.AssessmentAnswers.AsNoTracking().Where(a=>ids.Contains(a.AttemptId)).Take(ReportingR14.MaxQuestions+1).ToListAsync(ct);Rules.Require(facts.Count<=ReportingR14.MaxQuestions,"الأسئلة أكثر من الحد.","REPORT_TOO_LARGE",422);var factMap=facts.GroupBy(a=>a.AttemptId).ToDictionary(g=>g.Key,g=>g.ToList());
   var activities=await db.SectionActivities.AsNoTracking().Where(a=>runIds.Contains(a.RunId)).Take(ReportingR14.MaxRows*10+1).ToListAsync(ct);Rules.Require(activities.Count<=ReportingR14.MaxRows*10,"تفاصيل الأقسام أكثر من الحد.","REPORT_TOO_LARGE",422);
+  var items=await db.RunItems.AsNoTracking().Where(i=>runIds.Contains(i.RunId)).Take(ReportingR14.MaxRows*10+1).ToListAsync(ct);Rules.Require(items.Count<=ReportingR14.MaxRows*10,"تفاصيل الأنشطة أكثر من الحد.","REPORT_TOO_LARGE",422);
+  var itemMap=items.GroupBy(i=>i.RunId).ToDictionary(g=>g.Key,g=>(IEnumerable<RunItem>)g.ToList());
   var byRun=attempts.GroupBy(a=>a.RunId).ToDictionary(g=>g.Key,g=>(IEnumerable<Attempt>)g.ToList());var activityMap=activities.GroupBy(a=>a.RunId).ToDictionary(g=>g.Key,g=>(IEnumerable<SectionActivity>)g.ToList());
   foreach(var person in persons.Values.OrderBy(p=>p.Username,StringComparer.OrdinalIgnoreCase)){
    ct.ThrowIfCancellationRequested();var archive=new ReportStudentArchiveR14{StudentId=person.Id,Identity=Person(person,labels)};
    foreach(var run in runList.Where(r=>r.StudentId==person.Id)){
     var lab=labs[run.LabId];var room=run.RoomId is Guid rid?roomNames.GetValueOrDefault(rid,"—"):"تعلم عام";
-    archive.Labs.Add(DetailedStudentReport.Lab(run,lab,room,Json.Read<Definition>(lab.Definition),activityMap.GetValueOrDefault(run.Id,[]),byRun.GetValueOrDefault(run.Id,[]),factMap,snapshot.Notes,run.RoomId.HasValue?creatorNames.GetValueOrDefault(run.RoomId.Value,"غير متاح"):""));
+    archive.Labs.Add(DetailedStudentReport.Lab(run,lab,room,Json.Read<Definition>(lab.Definition),activityMap.GetValueOrDefault(run.Id,[]),byRun.GetValueOrDefault(run.Id,[]),factMap,snapshot.Notes,run.RoomId.HasValue?creatorNames.GetValueOrDefault(run.RoomId.Value,"غير متاح"):"",itemMap.GetValueOrDefault(run.Id,[])));
    }
    snapshot.Students.Add(archive);snapshot.Rows.Add(archive.Identity);
   }
   snapshot.ScopeRooms=roomIds.ToList();snapshot.RequiresAdmin|=runList.Any(r=>r.RoomId==null);
   snapshot.Notes.Add("تظهر التشغيلات المكتملة والمحاولات المسلّمة فقط، والغرف بعد انتهائها؛ لا تُعرض إجابات اختبار جارٍ.");
-  snapshot.Notes.Add("أسماء الموديولات والأقسام من تعريف المختبر الحالي، ولا تعني أنها لقطة تاريخية. أوقات الأقسام غير المسجلة معروضة كغير متاحة. لا يعرض التقرير مفتاح الإجابة الصحيحة.");
+  snapshot.Notes.Add("أسماء الموديولات والأقسام من تعريف المختبر الحالي، ولا تعني أنها لقطة تاريخية. أوقات الأقسام غير المسجلة معروضة كغير متاحة. أوقات الأنشطة هي أوقات تسجيل الإنجاز وليست أوقات البدء. يعرض التقرير الإجابات الصحيحة المحفوظة؛ يحفظ لدى الأشخاص المخوّلين فقط.");
  }
  static ReportRequestR14 CloneWithoutGroupFilter(ReportRequestR14 x){var copy=Json.Read<ReportRequestR14>(Json.Write(x));copy.GroupIds=[];return copy;}
 }

@@ -452,7 +452,7 @@ export function RoomDetail() {
             </table>
           </div>
           <Heading title="نتائج الغرفة">
-            <Link to={"/reports?dataset=exam-archive&roomId="+id} className="button primary"><Download size={16}/>أرشفة أوراق الطلاب</Link>
+            <Link to={"/reports?dataset=student-detail&roomId="+id} className="button primary"><Download size={16}/>تصدير التقارير التفصيلية للطلاب</Link>
             <Link to={"/reports?dataset=results&roomId="+id} className="button secondary">تقرير مرن للغرفة</Link>
             <button
               disabled={busy}
@@ -463,7 +463,7 @@ export function RoomDetail() {
               }
             >
               <Download size={16} />
-              تصدير CSV
+              ملخص CSV
             </button>
             {["xlsx", "pdf"].map((format) => (
               <button
@@ -479,7 +479,7 @@ export function RoomDetail() {
                 }
               >
                 <Download size={16} />
-                {format.toUpperCase()}
+                {'ملخص '+format.toUpperCase()}
               </button>
             ))}
           </Heading>
