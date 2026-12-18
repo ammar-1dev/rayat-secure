@@ -1985,6 +1985,13 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LabOrder")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
 
@@ -2048,6 +2055,9 @@ namespace CyberLabs.Infrastructure.Migrations
 
                     b.Property<Guid>("LabId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
 
                     b.HasKey("RoomId", "LabId");
 

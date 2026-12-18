@@ -1,3 +1,4 @@
+import "./room-options.css";
 import {TargetPicker} from './TargetPicker';
 import {fromAudience,targetPayload,type TargetSelection} from './targeting';
 import {useStudentGuide} from './StudentGuide';
@@ -48,7 +49,7 @@ export function Rooms() {
       <Heading
         eyebrow="غرف التحدّي"
         title="الغرف التنافسية"
-        text="تعلّم جماعي، نتائج مستقلة، وتجربة تمتد لساعتين."
+        text="تعلّم جماعي، نتائج مستقلة، ومدة تحددها إدارة الغرفة."
       >
         {user && ["Doctor", "Admin", "SuperAdmin"].includes(user.role) && (
           <button className="primary" onClick={() => setCreate(true)}>
@@ -146,6 +147,8 @@ function RoomForm({
     [name, setName] = useState(existing?.room.name || ""),
     [top, setTop] = useState(existing?.room.showTopThree ?? true),
     [bindBrowser,setBindBrowser] = useState(existing?.room.bindBrowser ?? false),
+    [duration,setDuration] = useState(existing?.room.durationMinutes ?? 120),
+    [labOrder,setLabOrder] = useState(existing?.room.labOrder ?? "Free"),
     [labIds, setLabs] = useState<string[]>(
       existing?.labs.map((l: any) => l.id) || [],
     ),
@@ -164,6 +167,8 @@ function RoomForm({
               name,
               showTopThree: top,
               bindBrowser,
+              durationMinutes: Number(duration),
+              labOrder,
               labIds,
               ...targetPayload(target),
             };
@@ -183,6 +188,16 @@ function RoomForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+        </Field>
+        <Field label="مدة الغرفة بالدقائق">
+          <input type="number" min={1} max={10080} required value={duration} onChange={e=>setDuration(Number(e.target.value))}/>
+        </Field>
+        <p className="r10-mini-note">تبدأ المدة عند تشغيل الغرفة؛ من دقيقة حتى 7 أيام.</p>
+        <Field label="طريقة المرور على المختبرات">
+          <select value={labOrder} onChange={e=>setLabOrder(e.target.value)}>
+            <option value="Free">حر (عشوائي باختيار الطالب) — يبدأ بأي مختبر</option>
+            <option value="Sequential">بالترتيب — يُنهي السابق أولًا</option>
+          </select>
         </Field>
         <label className="check"><input type="checkbox" checked={bindBrowser} onChange={e=>setBindBrowser(e.target.checked)}/> ربط الطالب بمتصفح واحد طوال الغرفة</label>
         <label className="check">
@@ -213,6 +228,7 @@ function RoomForm({
             </label>
           ))}
         </div>
+        {labOrder === "Sequential" && labIds.length>0 && <div className="room-lab-order"><h4>ترتيب المختبرات المختارة</h4>{labIds.map((id,index)=><div className="room-order-row" key={id}><span>{index+1}. {labs.data?.find((l:any)=>l.id===id)?.name||existing?.labs?.find((l:any)=>l.id===id)?.name||id}</span><button type="button" className="small secondary" disabled={index===0} aria-label={'تقديم المختبر '+(index+1)} onClick={()=>setLabs(old=>{const next=[...old];[next[index-1],next[index]]=[next[index],next[index-1]];return next})}>↑</button><button type="button" className="small secondary" disabled={index===labIds.length-1} aria-label={'تأخير المختبر '+(index+1)} onClick={()=>setLabs(old=>{const next=[...old];[next[index+1],next[index]]=[next[index],next[index+1]];return next})}>↓</button></div>)}<small>إنهاء المختبر السابق يفتح الذي يليه.</small></div>}
         </div><TargetPicker value={target} onChange={setTarget} disabled={busy} context="الغرفة"/>
         <div className="r10-room-form-footer"><p className="r10-mini-note">حفظ الإعدادات لا يشغّل الغرفة أو مؤقتها.</p><button className="primary" disabled={busy}>
           حفظ الغرفة
@@ -282,7 +298,7 @@ export function RoomDetail() {
               disabled={busy}
               onClick={() => {
                 if (
-                  confirm("سيُقفل إعداد الغرفة ويبدأ عدّ الساعتين. تشغيل الآن؟")
+                  confirm("سيُقفل إعداد الغرفة وتبدأ مدتها المحددة. تشغيل الآن؟")
                 )
                   run(async () => {
                     const x = await api("/rooms/" + id + "/start", "POST");
@@ -346,7 +362,7 @@ export function RoomDetail() {
       <div className="two-col">
         <section className="panel">
           <h2>محتوى الغرفة</h2>
-          {labs.map((l: any) => (
+          {labs.map((l: any, labIndex: number) => (
             <div className="list-row" key={l.id}>
               <div>
                 <h3>{l.name}</h3>
@@ -371,7 +387,7 @@ export function RoomDetail() {
               ) : (
                 <button
                   className="primary"
-                  disabled={busy || r.status !== "Active"}
+                  disabled={busy || r.status !== "Active" || myRuns.loading || (r.labOrder === "Sequential" && labs.slice(0,labIndex).some((prev:any)=>!completedRun(prev.id)))}
                   title={
                     r.status !== "Active"
                       ? "الغرفة ليست نشطة"
@@ -384,7 +400,7 @@ export function RoomDetail() {
                     })
                   }
                 >
-                  ابدأ <ArrowLeft size={16} />
+                  {r.labOrder === "Sequential" && labs.slice(0,labIndex).some((prev:any)=>!completedRun(prev.id)) ? "أكمل المختبر السابق" : "ابدأ"} <ArrowLeft size={16} />
                 </button>
               )}
             </div>
@@ -399,6 +415,7 @@ export function RoomDetail() {
             leaderboard.map((x: any, i: number) => (
               <div className="leader" key={x.username}>
                 <span className={"rank rank" + i}>{i + 1}</span>
+                {x.backgroundAssetId && <img className="room-leader-avatar" src={"/api/assets/"+x.backgroundAssetId+"/content"} alt="" onError={e=>{e.currentTarget.style.display="none"}}/>}
                 <strong>{x.username}</strong>
                 <span className="push">{x.points} نقطة</span>
               </div>

@@ -63,7 +63,7 @@ export function Player() {
     [practiceOpen, setPracticeOpen] = useState(false),
     [readIds, setReadIds] = useState<string[]>([]),
     [contentLanguage, setContentLanguage] = useState<ContentLang>(() => { try { return sessionStorage.getItem('rayat-content-language') === 'ar' ? 'ar' : 'en'; } catch { return 'en'; } }),
-    [result,setResult]=useState<any>(null),[missing,setMissing]=useState<any[]>([]),
+    [result,setResult]=useState<any>(null),[missing,setMissing]=useState<any[]>([]),[startError,setStartError]=useState(""),
     [attempt, setAttempt] = useState<any>(null),
     [answers, setAnswers] = useState<Record<string, string[]>>({}),
     [flag, setFlag] = useState(""),
@@ -594,27 +594,26 @@ export function Player() {
                         التصحيح بعد التسليم فقط. يبدأ الوقت فور بدء المحاولة
                         ويستمر عند إغلاق الصفحة.
                       </p>
+                      {startError && <p role="alert" className="notice">{startError}</p>}
                       <button
                         disabled={busy}
                         className="primary"
-                        onClick={() =>
-                          run(() => guide.beforeExam(async () => {
-                            const a = await api(
-                              "/play/runs/" +
-                                id +
-                                "/sections/" +
-                                s.id +
-                                "/attempts",
-                              "POST",
-                            );
-                            lastAttempt.current = a.id;
-                            setAttempt(a);
-                            setAnswers(a.answers || {});
-                          }))
-                        }
+                        onClick={() => run(async () => {
+                          setStartError("");
+                          try {
+                            await guide.beforeExam(async () => {
+                              const a = await api("/play/runs/" + id + "/sections/" + s.id + "/attempts", "POST");
+                              lastAttempt.current = a.id;
+                              setAttempt(a);
+                              setAnswers(a.answers || {});
+                            });
+                          } catch (error) {
+                            setStartError((error as Error).message || "تعذر بدء الاختبار. أعد المحاولة أو تواصل مع المشرف.");
+                          }
+                        })}
                       >
                         <Play size={17} />
-                        بدء الاختبار
+                        {busy ? "جارٍ بدء الاختبار…" : "بدء الاختبار"}
                       </button>
                     </div>
                   )}
