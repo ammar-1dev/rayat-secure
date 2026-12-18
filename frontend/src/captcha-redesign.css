@@ -1,0 +1,49 @@
+/* تسجيل الدخول والتسجيل: بطاقة تحقق واضحة ومريحة على الشاشات الصغيرة. */
+html .app .captcha-box {
+  --cap-bg:#111e2b; --cap-fg:#f1f7fa; --cap-muted:#b9cad4; --cap-border:#426171;
+  --cap-input:#192b3a; --cap-accent:#72d6df;
+  background:var(--cap-bg)!important; border:1px solid var(--cap-border)!important;
+  border-radius:16px!important; padding:16px!important; margin:18px 0!important;
+  color:var(--cap-fg)!important; box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+html[data-theme=light] .app .captcha-box {
+  --cap-bg:#f4fafb; --cap-fg:#132c38; --cap-muted:#405b68; --cap-border:#9fbec5;
+  --cap-input:#fff; --cap-accent:#006c78;
+}
+html .app .captcha-row {display:grid!important;grid-template-columns:minmax(0,1fr) 48px!important;gap:10px!important;align-items:stretch!important}
+html .app .captcha-row .captcha-check {
+  grid-column:1/-1; width:100%; min-width:0; min-height:48px; padding:8px 10px!important;
+  display:flex; justify-content:flex-start; gap:10px; border:0!important; border-radius:10px!important;
+  background:transparent!important; color:var(--cap-fg)!important; font-size:15px!important;
+  font-weight:700; white-space:normal; text-align:start; line-height:1.5;
+}
+html .app .captcha-row .captcha-check > span:not(.sr-only) {
+  width:24px!important;height:24px!important;flex:0 0 24px;display:grid;place-items:center;
+  border:2px solid var(--cap-accent)!important;border-radius:6px!important;
+  color:var(--cap-accent)!important;background:transparent!important;
+}
+html .app .captcha-row .captcha-picture {
+  grid-column:1/-1; width:100%!important; height:clamp(86px,25vw,126px)!important;
+  min-width:0; max-width:none; border-radius:10px!important; border:1px solid #9bb0b7!important;
+  background:#fff!important; padding:7px!important; overflow:hidden;
+}
+html .app .captcha-row .captcha-picture img {width:100%;height:100%;object-fit:contain;display:block}
+html .app .captcha-row .captcha-picture svg {width:22px;height:22px;padding:3px;bottom:6px;left:6px;border-radius:5px;color:#284654;background:#edf7f9}
+html .app .captcha-row .captcha-answer {
+  grid-column:1; width:100%!important; max-width:none!important; min-width:0!important; height:48px!important;
+  margin:0!important; padding:8px 12px!important; text-align:center!important; font-size:16px!important;
+  border:1px solid var(--cap-border)!important;border-radius:10px!important;
+  background:var(--cap-input)!important;color:var(--cap-fg)!important;
+}
+html .app .captcha-row .captcha-answer::placeholder {color:var(--cap-muted)!important;opacity:1}
+html .app .captcha-row .captcha-reload {
+  grid-column:2; width:48px!important;min-width:48px; height:48px!important; padding:0!important;
+  display:grid;place-items:center;border:1px solid var(--cap-border)!important;border-radius:10px!important;
+  background:var(--cap-input)!important;color:var(--cap-accent)!important;
+}
+html .app .captcha-row .captcha-reload svg{width:20px;height:20px}
+html .app .captcha-box > small {display:flex;align-items:flex-start;gap:7px;margin-top:12px;color:var(--cap-muted)!important;font-size:13px!important;line-height:1.7}
+html .app .captcha-box > small svg{flex:none;margin-top:4px;color:var(--cap-accent)}
+html .app .captcha-box .captcha-error {color:#ffb5b5!important;font-size:14px}
+html[data-theme=light] .app .captcha-box .captcha-error {color:#9b2433!important}
+html .app .captcha-box button:focus-visible,html .app .captcha-box input:focus-visible{outline:3px solid var(--cap-accent)!important;outline-offset:3px}

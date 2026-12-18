@@ -35,6 +35,7 @@ import "./catalog-daylight.css";  /* ألوان كتالوج المختبرات 
 import "./element-glow.css";  /* توهج اختياري مستقل عن إعداد الحركة */
 import "./typography-parity.css";  /* خط نهاري مطابق لخط الوضع الليلي */
 import "./library-cards.css";  /* بطاقات ملفات المكتبة */
+import "./captcha-redesign.css";  /* بطاقة التحقق */
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {

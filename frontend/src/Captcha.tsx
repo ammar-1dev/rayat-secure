@@ -4,18 +4,17 @@ import { Check, RefreshCw, ShieldCheck, ZoomIn } from "lucide-react";
 import { api } from "./api";
 import { useData, Modal } from "./ui";
 import "./security056.css";
-export type CaptchaProof = { id: string; answer: string; assistanceCode?:string };
+export type CaptchaProof = { id: string; answer: string };
 export function useCaptcha(purpose: "Login" | "Register") {
   const status = useData("/auth/captcha/status"),
     [challenge, setChallenge] = useState<any>(null),
     [answer, setAnswer] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [zoom, setZoom] = useState(false), [assisted,setAssisted]=useState(false),[assistanceCode,setAssistanceCode]=useState("");
+    [zoom, setZoom] = useState(false);
   const reset = () => {
     setChallenge(null);
     setAnswer("");
-    setAssistanceCode("");
     setZoom(false);
     status.reload();
   };
@@ -51,7 +50,6 @@ export function useCaptcha(purpose: "Login" | "Register") {
     if (status.loading || status.error)
       throw Error("تعذر تأكيد حالة حماية الدخول؛ أعد التحقق من الاتصال.");
     if (!status.data?.enabled) return undefined;
-    if(purpose==="Login"&&assisted){if(!/^[a-f0-9]{64}$/i.test(assistanceCode.trim()))throw Error("الصق رمز المساعدة الذي أصدرته الإدارة، وهو 64 خانة.");return {id:"00000000-0000-0000-0000-000000000000",answer:"",assistanceCode:assistanceCode.trim()};}
     if (!challenge || !answer.trim())
       throw Error("اضغط أنا لست روبوتًا ثم اكتب حل الصورة قبل المتابعة.");
     return { id: challenge.id, answer };
@@ -67,7 +65,7 @@ export function useCaptcha(purpose: "Login" | "Register") {
     <div className="captcha-status">جارٍ التحقق من إعدادات الأمان…</div>
   ) : !status.data?.enabled ? null : (
     <div className="captcha-box">
-      {!assisted&&<div className="captcha-row">
+      <div className="captcha-row">
         <button
           className="captcha-check"
           type="button"
@@ -83,7 +81,7 @@ export function useCaptcha(purpose: "Login" | "Register") {
           {busy
             ? <span className="sr-only">جارٍ تحميل التحقق…</span>
             : challenge
-              ? "أكمل حل الصورة"
+              ? "اكتب الرمز لإكمال التحقق"
               : "أنا لست روبوتًا"}
         </button>
         {challenge && (
@@ -96,7 +94,7 @@ export function useCaptcha(purpose: "Login" | "Register") {
             >
               <img
                 src={challenge.imageUrl}
-                alt="صورة تحقق؛ اكتب ناتج المسألة أو الرمز الظاهر"
+                alt="صورة التحقق؛ اكتب الرمز الظاهر"
               />
               <ZoomIn size={12} />
             </button>
@@ -109,7 +107,7 @@ export function useCaptcha(purpose: "Login" | "Register") {
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder="الحل"
+              placeholder="اكتب الرمز الظاهر في الصورة"
               dir="auto"
             />
             <button
@@ -123,12 +121,10 @@ export function useCaptcha(purpose: "Login" | "Register") {
             </button>
           </>
         )}
-      </div>}
-      {purpose==="Login"&&<div className="vg-accessible-auth"><label className="check"><input type="checkbox" checked={assisted} onChange={e=>{setAssisted(e.target.checked);setError("")}}/> لا أستطيع استخدام الصورة — أستخدم رمز مساعدة من الإدارة</label>{assisted&&<><p>اطلب من إدارة الجامعة رمزًا مؤقتًا لحسابك عبر وسيلة التواصل الرسمية. يمكنك نسخه ولصقه؛ لا يلزم حل لغز أو نسخ صورة. ستظل كلمة مرورك مطلوبة.</p><label>رمز المساعدة<input aria-label="رمز المساعدة المؤقت من الإدارة" value={assistanceCode} onChange={e=>setAssistanceCode(e.target.value)} maxLength={64} dir="ltr" autoComplete="one-time-code" spellCheck={false}/></label></>}</div>}
-      {challenge && !assisted && (
+      </div>
+      {challenge && (
         <small>
-          <ShieldCheck size={12} /> يُفحص الحل مع الإرسال. كل صورة لمحاولة
-          واحدة، وتنتهي خلال3 دقائق.
+          <ShieldCheck size={12} /> يُفحص الحل مع الإرسال. اكتب الرمز كما يظهر، ثم اضغط زر المتابعة. الصورة صالحة لمدة 3 دقائق.
         </small>
       )}
       {error && (
