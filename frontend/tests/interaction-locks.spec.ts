@@ -1,0 +1,12 @@
+import {test,expect} from '@playwright/test';
+test('waiting in fullscreen releases locks after the request',async({page})=>{
+ const user={id:'u1',username:'stu',fullName:'طالب',role:'Student',approval:'Approved',active:true};
+ const sec={id:'sec1',title:'اختبار الغرفة',type:'SectionTest',points:100,content:'',blocks:[],practice:[],clarifications:[],test:{minutes:15,count:1,attempts:3,passPercentage:70}};
+ await page.route('**/api/**',async r=>{const p=new URL(r.request().url()).pathname;
+ if(p==='/api/auth/refresh')return r.fulfill({json:{accessToken:'test',user}});if(p.startsWith('/api/auth/page/'))return r.fulfill({json:{}});if(p==='/api/policy/status')return r.fulfill({json:{accepted:true}});if(p==='/api/student-guide')return r.fulfill({json:{required:false,version:1,hasActiveAttempt:false}});
+ if(p==='/api/play/runs/run1')return r.fulfill({json:{serverTime:new Date().toISOString(),run:{id:'run1',roomId:'room1',labId:'lab1',progress:{},finishedAt:null},lab:{id:'lab1',name:'اختبار',kind:'Exam',totalPoints:100},definition:{modules:[],finalTest:sec,assistant:{enabled:false}},attempts:[],items:[],videos:[]}});
+ if(p.endsWith('/attempts')){await new Promise(resolve=>setTimeout(resolve,1400));return r.fulfill({status:409,json:{message:'تجربة'}})}return r.fulfill({json:{}})});
+ await page.goto('/play/run1');await expect(page.getByRole('button',{name:'بدء الاختبار',exact:true})).toBeVisible();await expect(page.locator('.route-ready-overlay')).toHaveCount(0);
+ await page.evaluate(()=>{const b=document.createElement('button');b.id='test-fullscreen';b.textContent='Fullscreen';b.style.cssText='position:fixed;left:100px;top:100px;z-index:100000';b.onclick=()=>document.querySelector<HTMLElement>('.app')!.requestFullscreen();document.body.append(b)});
+ await page.locator('#test-fullscreen').click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);await page.getByRole('button',{name:'بدء الاختبار',exact:true}).click();await expect(page.locator('.vg-wait-overlay')).toBeVisible();await expect.poll(()=>page.locator('.vg-wait-overlay').evaluate(e=>e.parentElement===document.fullscreenElement)).toBe(true);await page.evaluate(()=>document.exitFullscreen());await expect.poll(()=>page.locator('.app').evaluate((e:HTMLElement)=>e.inert)).toBe(true);await expect(page.locator('.vg-wait-overlay')).toHaveCount(0);await expect(page.locator('.app')).not.toHaveAttribute('inert','');
+});

@@ -1,3 +1,4 @@
+import {lockInert, lockBodyScroll} from "./interactionLocks";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { waitingStore, loadingStore } from "./waiting";
@@ -27,13 +28,9 @@ export function WaitingOverlay() {
   useEffect(() => {
     if (!active) return;
     const app = document.querySelector<HTMLElement>(".app");
-    const wasInert = app?.inert ?? false,
-      previous =
-        items[0]?.restoreFocus ||
-        (document.activeElement as HTMLElement | null);
-    const overflow = document.body.style.overflow;
-    if (app && !fullscreen) app.inert = true;
-    document.body.style.overflow = "hidden";
+    const previous = items[0]?.restoreFocus || (document.activeElement as HTMLElement | null);
+    const releaseInert = lockInert(fullscreen ? null : app);
+    const releaseScroll = lockBodyScroll();
     panel.current?.focus();
     const keepFocus = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
@@ -43,8 +40,8 @@ export function WaitingOverlay() {
     };
     document.addEventListener("keydown", keepFocus);
     return () => {
-      if (app) app.inert = wasInert;
-      document.body.style.overflow = overflow;
+      releaseInert();
+      releaseScroll();
       document.removeEventListener("keydown", keepFocus);
       requestAnimationFrame(() => {
         if (!waitingStore.getSnapshot().length && previous?.isConnected)

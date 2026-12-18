@@ -1,3 +1,4 @@
+import {lockInert} from './interactionLocks';
 import {createContext, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {LaserLogoLoader} from './LaserLogoLoader';
@@ -35,9 +36,7 @@ export function RouteReadyBoundary({children}: {children: ReactNode}) {
   useEffect(() => {
     if (ready) return;
     const app = document.querySelector<HTMLElement>('.app');
-    const previous = app?.inert ?? false;
-    if (app) app.inert = true;
-    return () => {if (app) app.inert = previous;};
+    return lockInert(app);
   }, [ready]);
   return <Context.Provider value={gate}>{children}{!ready && createPortal(<div className="route-ready-overlay" role="status" aria-live="polite" aria-busy={!slow}>
     <LaserLogoLoader size={180}/><span className="sr-only">جارٍ تجهيز الصفحة</span>

@@ -1,3 +1,4 @@
+import {lockInert, lockBodyScroll} from './interactionLocks';
 import { useEffect, useRef, type RefObject } from 'react';
 
 /** Shared focus/scroll handling for the new welcome and path explorer. */
@@ -5,17 +6,16 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
   const close = useRef(onClose); close.current = onClose;
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    const backgrounds = new Map<HTMLElement, boolean>();
+    const backgrounds = new Map<HTMLElement, () => void>();
     const lockBackground = () => document.querySelectorAll<HTMLElement>('.app').forEach(app => {
-      if (!backgrounds.has(app)) { backgrounds.set(app, app.inert); app.inert = true; }
+      if (!backgrounds.has(app)) backgrounds.set(app, lockInert(app));
     });
     lockBackground();
     // PageSession can mount the shell after a successful login while the welcome is already open.
     const observer = new MutationObserver(lockBackground);
     const root = document.getElementById('root');
     if (root) observer.observe(root, { childList: true, subtree: true });
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScroll = lockBodyScroll();
     const focusables = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]') || [])
       .filter(el => el.getClientRects().length > 0 && !el.closest('[hidden]'));
     (focusables()[0] || ref.current)?.focus({ preventScroll: true });
@@ -31,8 +31,8 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
     return () => {
       document.removeEventListener('keydown', key);
       observer.disconnect();
-      backgrounds.forEach((wasInert, app) => { if (app.isConnected) app.inert = wasInert; });
-      document.body.style.overflow = overflow;
+      backgrounds.forEach(release => release());
+      releaseScroll();
       requestAnimationFrame(() => {
         if (previous?.isConnected && !previous.closest('[inert]')) previous.focus({preventScroll:true});
         else if (!document.querySelector('[aria-modal="true"]')) document.getElementById('main-content')?.focus({preventScroll:true});
