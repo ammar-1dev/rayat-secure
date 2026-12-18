@@ -36,7 +36,7 @@ import "./element-glow.css";  /* توهج اختياري مستقل عن إعد�
 import "./typography-parity.css";  /* خط نهاري مطابق لخط الوضع الليلي */
 import "./library-cards.css";  /* بطاقات ملفات المكتبة */
 import "./captcha-redesign.css";  /* بطاقة التحقق */
-import "./profile-cover.css";
+import "./profile-avatar.css";
 /* PART 1 · إقلاع فوري للثيم: يمنع وميض الوضع الداكن لحظة تحميل الوضع الفاتح.
    يقرأ نفس مفتاح CyberProvider (rayat_theme) ويكتب السمت + الصنف قبل أول رسم. */
 (function () {

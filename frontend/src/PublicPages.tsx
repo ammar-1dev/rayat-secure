@@ -1,3 +1,4 @@
+import {ProfileAvatar} from "./ProfileAvatar";
 import { LaserLogoLoader } from "./LaserLogoLoader";
 import {TopFive, ChallengesCard} from './TopFive';
 import "./studio.css";
@@ -610,27 +611,15 @@ export function Password() {
 }
 export function Profile() {
   const { user } = useAuth(),
-    { busy, run } = useAction(),[identityDirty,setIdentityDirty]=useState(false),
-    profileBackgrounds = useData("/backgrounds");
-  const profileBackground = profileBackgrounds.data?.find((b: any) => b.active && b.id === user?.backgroundId);
+    { busy, run } = useAction(),[identityDirty,setIdentityDirty]=useState(false);
   useUnsaved(identityDirty,'طلب تحديث الهوية الأكاديمية');
   return (
     <>
       <Heading title="ملفي الشخصي" text="بيانات الحساب والهوية الأكاديمية." />
       <div className="two-col">
         <section className="panel">
-          <div className={"profile-large" + (profileBackground ? " profile-large-with-cover" : "")}>
-            {profileBackground && <img className="profile-header-cover" src={profileBackground.url} alt="" aria-hidden="true" onError={e => { e.currentTarget.style.display="none"; e.currentTarget.parentElement?.classList.remove("profile-large-with-cover"); }} />}
-            <span className="avatar">
-              {user?.avatarAssetId ? (
-                <img
-                  src={"/api/assets/" + user.avatarAssetId + "/content"}
-                  alt="صورتي"
-                />
-              ) : (
-                user?.fullName[0]
-              )}
-            </span>
+          <div className="profile-large">
+            <ProfileAvatar />
             <div>
               <h2>{user?.fullName}</h2>
               <span dir="ltr">@{user?.username}</span>

@@ -1,0 +1,8 @@
+/* الصورة المختارة داخل دائرة الحساب، لا خلف الصفحة أو البطاقة. */
+.app .profile-large .avatar,.app .vg-profile .avatar {overflow:hidden;flex-shrink:0}
+.app .profile-large .avatar img,.app .vg-profile .avatar img {width:100%;height:100%;object-fit:cover;display:block}
+.app .vg-mobile-logout {display:none}
+@media(max-width:800px){
+ .app .vg-header .vg-mobile-logout {display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;width:100%;margin:8px 0;padding:8px 14px;border:1px solid #b35d64;border-radius:10px;background:#5b2333;color:#fff;font-weight:700}
+ html[data-theme=light] .app .vg-header .vg-mobile-logout {background:#fff2f1;border-color:#bc5a54;color:#861d24}
+}

@@ -39,7 +39,7 @@ export function ProfileAppearance() {
   useUnsaved(name!==(user?.fullName||'')||avatar!==(user?.avatarAssetId||'')||background!==(user?.backgroundId||''),'مظهر الحساب');
   return (
     <section className="panel appearance">
-      <Heading title={isStudent?'خلفية الملف الشخصي':'مظهر الحساب'} text={isStudent?'اختر خلفية لصورتك الشخصية من القائمة المعتمدة. لا يتغير مظهر بقية المنصة.':'صور خاصة وخلفيات معتمدة من الإدارة.'} />
+      <Heading title={isStudent?'الصورة الشخصية':'مظهر الحساب'} text={isStudent?'اختر صورة لحسابك من القائمة المعتمدة؛ ستظهر بدل حرف اسمك.':'صور خاصة وخلفيات معتمدة من الإدارة.'} />
       {backgrounds.loading&&<Loading/>}{backgrounds.error&&<ErrorBox text={backgrounds.error} retry={backgrounds.reload}/>}
       {bg && <img className="profile-cover" src={bg.url} alt={bg.name} />}
       {!locked&&<Field label="الاسم المعروض">

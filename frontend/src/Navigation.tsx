@@ -1,3 +1,4 @@
+import {ProfileAvatar} from "./ProfileAvatar";
 import {useStudentGuide} from './StudentGuide';
 import {useBranding} from './Branding';
 import { useEffect, useRef, useState } from 'react';
@@ -54,9 +55,10 @@ export function TopNavigation({links}:{links:NavigationLink[]}) {
           <button type="button" className="icon header-btn vg-header-search" aria-label="البحث في المنصة" title="البحث في المنصة" onClick={()=>{setOpen(false);setSearchOpen(true)}}><Search size={17}/></button>
           {user?.role==='Student'&&user.approval==='Approved'&&<button type="button" className="icon r10-guide-launcher" aria-label="دليل المنصة" title="دليل المنصة المصوّر" onClick={()=>guide.openHelp().catch(e=>toast(e.message,true))}><BookOpen size={18}/></button>}
           {user&&branding.notificationsEnabled&&<NotificationBell/>}<CyberControls/>
-          {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><span className="avatar">{user.avatarAssetId?<img src={'/api/assets/'+user.avatarAssetId+'/content'} alt=""/>:user.fullName?.slice(0,1)}</span></Link>:<Link to="/login" className="button primary small header-btn vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
+          {user?<Link className="vg-profile" to="/profile" aria-label={'الملف الشخصي — '+user.fullName} title={user.fullName+' · '+label(user.role)}><ProfileAvatar/></Link>:<Link to="/login" className="button primary small header-btn vg-header-login">تسجيل الدخول <ArrowLeft size={14}/></Link>}
           <button ref={trigger} className={'vg-menu-trigger icon header-btn '+(open?'selected':'')} aria-label={open?'إغلاق القائمة':'فتح القائمة'} aria-expanded={open} aria-controls="vg-tools-menu" onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}<span>المزيد</span><ChevronDown size={12}/></button>
         </div>
+        {user&&<button type="button" className="vg-mobile-logout" onClick={()=>{setOpen(false);logout().finally(()=>navigate('/'))}}><LogOut size={18}/> تسجيل الخروج</button>}
         <nav aria-label="جميع الخيارات" className="vg-mobile-tools-nav">
           <button type="button" onClick={()=>{setOpen(false);setSearchOpen(true)}}><Search size={17}/><span>البحث في المنصة</span></button>
           {extra.map(([to,text,Icon])=><NavLink key={to} to={to} end onClick={()=>setOpen(false)}><Icon size={17}/><span>{text}</span></NavLink>)}
