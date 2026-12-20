@@ -178,6 +178,28 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("AssessmentReservations");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
+                {
+                    b.Property<Guid>("LabId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowAnswerReview")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ChangedById")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("LabId", "SectionId");
+
+                    b.ToTable("AssessmentReviewPolicies");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.AssessmentWarning", b =>
                 {
                     b.Property<Guid>("Id")
@@ -240,9 +262,6 @@ namespace CyberLabs.Infrastructure.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
-                    b.Property<bool?>("Timed").HasColumnType("boolean");
-                    b.Property<bool>("RequireAllAnswers").HasColumnType("boolean");
-
                     b.Property<bool>("BlockClipboard")
                         .HasColumnType("boolean");
 
@@ -285,6 +304,9 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<bool>("RequireAllAnswers")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("Restricted")
                         .HasColumnType("boolean");
 
@@ -309,6 +331,9 @@ namespace CyberLabs.Infrastructure.Migrations
 
                     b.Property<DateTime?>("SubmittedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool?>("Timed")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("TrackingAt")
                         .HasColumnType("timestamp with time zone");
@@ -1036,37 +1061,6 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("GroupCreationPermissions");
                 });
 
-            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("CanContribute")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("CanPublishWithoutReview")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("CanCreateCategories")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("ChangedById")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("UserId");
-
-                    b.HasIndex("ChangedById");
-
-                    b.ToTable("LibraryPermissions");
-                });
-
             modelBuilder.Entity("CyberLabs.Domain.IdentityRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1344,15 +1338,15 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("CreatedWithoutApproval")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("Order")
                         .HasColumnType("integer");
-
-                    b.Property<bool>("CreatedWithoutApproval")
-                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
@@ -1402,6 +1396,37 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("LibraryItems");
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CanContribute")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("CanCreateCategories")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("CanPublishWithoutReview")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ChangedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("ChangedById");
+
+                    b.ToTable("LibraryPermissions");
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.LibraryRevision", b =>
@@ -1508,8 +1533,6 @@ namespace CyberLabs.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("FlagPrefix").HasColumnType("text");
-
                     b.Property<DateTime?>("ActionAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1531,6 +1554,9 @@ namespace CyberLabs.Infrastructure.Migrations
 
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FlagPrefix")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("HardDeadline")
                         .HasColumnType("timestamp with time zone");
@@ -1972,6 +1998,31 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("Backgrounds");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.ReportBranding", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("FlagPrefix")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Institution")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("LogoPng")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ReportBranding");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.Room", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1990,18 +2041,18 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LabOrder")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<Guid>("DoctorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2121,38 +2172,6 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("Runs");
                 });
 
-            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
-                {
-                    b.Property<Guid>("LabId").HasColumnType("uuid");
-                    b.Property<Guid>("SectionId").HasColumnType("uuid");
-                    b.Property<bool>("AllowAnswerReview").HasColumnType("boolean");
-                    b.Property<Guid>("ChangedById").HasColumnType("uuid");
-                    b.Property<DateTime>("ChangedAt").HasColumnType("timestamp with time zone");
-                    b.HasKey("LabId", "SectionId");
-                    b.ToTable("AssessmentReviewPolicies");
-                });
-
-            modelBuilder.Entity("CyberLabs.Domain.ReportBranding", b =>
-                {
-                    b.Property<int>("Id").HasColumnType("integer");
-                    b.Property<bool>("Enabled").HasColumnType("boolean");
-                    b.Property<string>("FlagPrefix").IsRequired().HasColumnType("text");
-                    b.Property<string>("Institution").IsRequired().HasColumnType("text");
-                    b.Property<byte[]>("LogoPng").IsRequired().HasColumnType("bytea");
-                    b.HasKey("Id");
-                    b.ToTable("ReportBranding");
-                });
-
-            modelBuilder.Entity("CyberLabs.Domain.SectionActivity", b =>
-                {
-                    b.Property<Guid>("RunId").HasColumnType("uuid");
-                    b.Property<Guid>("SectionId").HasColumnType("uuid");
-                    b.Property<DateTime?>("EnteredAt").HasColumnType("timestamp with time zone");
-                    b.Property<DateTime?>("CompletedAt").HasColumnType("timestamp with time zone");
-                    b.HasKey("RunId", "SectionId");
-                    b.ToTable("SectionActivities");
-                });
-
             modelBuilder.Entity("CyberLabs.Domain.RunItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2185,6 +2204,25 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("RunItems");
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.SectionActivity", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EnteredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("RunId", "SectionId");
+
+                    b.ToTable("SectionActivities");
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.Session", b =>
@@ -2231,15 +2269,36 @@ namespace CyberLabs.Infrastructure.Migrations
 
             modelBuilder.Entity("CyberLabs.Domain.SimulationEvent", b =>
                 {
-                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
-                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
-                    b.Property<Guid>("SessionId").HasColumnType("uuid");
-                    b.Property<int>("Sequence").HasColumnType("integer");
-                    b.Property<string>("Kind").IsRequired().HasColumnType("text");
-                    b.Property<string>("Input").IsRequired().HasColumnType("text");
-                    b.Property<string>("Output").IsRequired().HasColumnType("text");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Output")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
-                    b.HasIndex("SessionId", "Sequence").IsUnique();
+
+                    b.HasIndex("SessionId", "Sequence")
+                        .IsUnique();
+
                     b.ToTable("SimulationEvents");
                 });
 
@@ -2263,10 +2322,14 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("LibraryProfile")
                         .HasColumnType("jsonb");
 
-                    b.Property<string>("Kind")
+                    b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -2553,12 +2616,14 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("FlagPrefix").HasColumnType("text");
-
-                    b.Property<bool>("FlagContentOnly").HasColumnType("boolean");
+                    b.Property<bool>("FlagContentOnly")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("FlagHash")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FlagPrefix")
                         .HasColumnType("text");
 
                     b.Property<string>("FlagsJson")
@@ -2733,6 +2798,15 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.HasOne("CyberLabs.Domain.Attempt", null)
                         .WithMany()
                         .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
+                {
+                    b.HasOne("CyberLabs.Domain.Lab", null)
+                        .WithMany()
+                        .HasForeignKey("LabId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -3002,21 +3076,6 @@ namespace CyberLabs.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
-                {
-                    b.HasOne("CyberLabs.Domain.User", null)
-                        .WithMany()
-                        .HasForeignKey("ChangedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("CyberLabs.Domain.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("CyberLabs.Domain.LibraryCategoryProposal", b =>
                 {
                     b.HasOne("CyberLabs.Domain.User", null)
@@ -3036,6 +3095,21 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.HasOne("CyberLabs.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.LibraryPermission", b =>
+                {
+                    b.HasOne("CyberLabs.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CyberLabs.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -3140,11 +3214,6 @@ namespace CyberLabs.Infrastructure.Migrations
 
             modelBuilder.Entity("CyberLabs.Domain.MediaAsset", b =>
                 {
-                    b.HasOne("CyberLabs.Domain.SimulationPackage", null)
-                        .WithMany()
-                        .HasForeignKey("SimulationPackageId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("CyberLabs.Domain.Lab", null)
                         .WithMany()
                         .HasForeignKey("LabId")
@@ -3155,6 +3224,11 @@ namespace CyberLabs.Infrastructure.Migrations
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("CyberLabs.Domain.SimulationPackage", null)
+                        .WithMany()
+                        .HasForeignKey("SimulationPackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.Member", b =>
@@ -3257,17 +3331,16 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("CyberLabs.Domain.AssessmentReviewPolicy", b =>
+            modelBuilder.Entity("CyberLabs.Domain.RunItem", b =>
                 {
-                    b.HasOne("CyberLabs.Domain.Lab", null).WithMany().HasForeignKey("LabId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("CyberLabs.Domain.Run", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.SectionActivity", b =>
-                {
-                    b.HasOne("CyberLabs.Domain.Run", null).WithMany().HasForeignKey("RunId").OnDelete(DeleteBehavior.Restrict).IsRequired();
-                });
-
-            modelBuilder.Entity("CyberLabs.Domain.RunItem", b =>
                 {
                     b.HasOne("CyberLabs.Domain.Run", null)
                         .WithMany()
@@ -3287,7 +3360,11 @@ namespace CyberLabs.Infrastructure.Migrations
 
             modelBuilder.Entity("CyberLabs.Domain.SimulationEvent", b =>
                 {
-                    b.HasOne("CyberLabs.Domain.SimulationSession", null).WithMany().HasForeignKey("SessionId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("CyberLabs.Domain.SimulationSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.SimulationPackage", b =>
