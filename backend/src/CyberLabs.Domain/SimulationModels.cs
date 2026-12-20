@@ -30,6 +30,10 @@ public class SimEnvironment {
  public List<SimComponent> Components {get;set;}=[];
  /// <summary>Which board skin the UI draws: arduino / esp32. Empty = plain declarative terminal.</summary>
  public string Board {get;set;}="";
+ /// <summary>Code engine: programming language used for execution grading (cpp/python). Data only.</summary>
+ public string Language {get;set;}="cpp";
+ /// <summary>Code engine: hidden model solution used for the CodeMatches text-comparison goal. Never sent to students.</summary>
+ public string Reference {get;set;}="";
 }
 public class SimFile {public string Path {get;set;}="";public string Content {get;set;}="";public bool Directory {get;set;} public string Permissions {get;set;}="644";}
 public class SimDevice {public string Name {get;set;}="R1";public List<SimPort> Interfaces {get;set;}=[];public List<SimRoute> Routes {get;set;}=[];}
@@ -39,12 +43,35 @@ public class SimLink {public string From {get;set;}="";public string FromPort {g
 public class SimApp {
  public int Format {get;set;}=1;public string Key {get;set;}="my-app";public string Version {get;set;}="1.0.0";public string Name {get;set;}="تطبيق جديد";public string Engine {get;set;}="Linux";
  public string Instructions {get;set;}=""; public List<SimGoal> Goals {get;set;}=[];
+ /// <summary>Code engine: the starter code shown in the single editor (max 4000 chars).</summary>
+ public string Code {get;set;}="";
 }
 public class SimGoal {
  public Guid Id {get;set;}=Guid.NewGuid();public string Title {get;set;}="هدف جديد";public string Kind {get;set;}="FileExists";public string Path {get;set;}="";public string Expected {get;set;}="";public string Device {get;set;}="";public string Port {get;set;}="";public string Flag {get;set;}="";
  /// <summary>Custom engine: points this goal contributes toward the unlock threshold.</summary>
  public decimal Points {get;set;}
+ /// <summary>Code engine: text-comparison threshold (percent) for the CodeMatches goal.</summary>
+ public decimal MinimumPercent {get;set;}
+ /// <summary>Code engine: functional test cases for the CodeExecutes goal.</summary>
+ public List<SimTestCase> TestCases {get;set;}=[];
 }
+/// <summary>Code engine: one functional test case (stdin input and expected stdout).</summary>
+public class SimTestCase {public string Input {get;set;}="";public string Expected {get;set;}="";}
+/// <summary>Code engine: outcome of executing student code against the test cases.</summary>
+public class CodeExecutionResult {
+ public bool Compiled {get;set;}
+ public bool Executed {get;set;}
+ public int ExitCode {get;set;}
+ public string Stdout {get;set;}="";
+ public string Stderr {get;set;}="";
+ public string Error {get;set;}="";
+ public List<SimTestCaseOutcome> Cases {get;set;}=[];
+ public int CasesPassed {get;set;}
+ public int CasesTotal {get;set;}
+ public decimal Percentage {get;set;}
+}
+/// <summary>Code engine: one test case outcome.</summary>
+public class SimTestCaseOutcome {public string Input {get;set;}="";public string Expected {get;set;}="";public string Actual {get;set;}="";public bool Passed {get;set;}public string Reason {get;set;}="";}
 public class SimActivity {
  public ExternalSimulationPackage? External {get;set;}
  public LocalReferenceLink? ExternalAssistantReference {get;set;}
@@ -55,7 +82,7 @@ public class SimActivity {
  public string ButtonLabel {get;set;}="افتح اللاب";public SimEnvironment Environment {get;set;}=new();public SimApp App {get;set;}=new();
  public int Minutes {get;set;}=20;public string ClockPolicy {get;set;}="Wall";public bool AllowReset {get;set;}=true;public int MaxAttempts {get;set;}=1;
 }
-public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;}
+public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;public string Mode {get;set;}="Training";}
 public class SimulationSession:Entity {
  public Guid OwnerId {get;set;}public Guid? RunId {get;set;}public Guid SectionId {get;set;}public Guid ActivityId {get;set;}public Guid? AttemptId {get;set;}public int Number {get;set;}=1;
  public bool Preview {get;set;}public string Specification {get;set;}="{}";public string State {get;set;}="{}";public string Status {get;set;}="Paused";public DateTime? Deadline {get;set;}
@@ -67,6 +94,8 @@ public class SimTranscript {public string Input {get;set;}="";public string Outp
 public class SimState {
  public Dictionary<string,string> ExternalValues {get;set;}=new(StringComparer.Ordinal);
  public ExternalSimulationGrade? ExternalGrade {get;set;}
+ /// <summary>Code engine: result of the last functional execution (outcome, exit code, stdout/stderr, per-case outcome).</summary>
+ public CodeExecutionResult? CodeResult {get;set;}
  public string RewardFlag {get;set;}="";
  public List<SimFile> Files {get;set;}=[];public string Cwd {get;set;}="/";public string Flag {get;set;}="";public string SubmittedFlag {get;set;}="";
  /// <summary>Custom engine: per-flag injected values (key → value).</summary>
@@ -84,6 +113,10 @@ public class SimState {
  public string SerialOut {get;set;}="";
  public List<SimDevice> Devices {get;set;}=[];public string Device {get;set;}="";public string Mode {get;set;}="user";public string Interface {get;set;}="";
  public List<SimTranscript> Transcript {get;set;}=[];
+ /// <summary>Code engine: the student's submitted source (max 4000 chars).</summary>
+ public string Code {get;set;}="";
+ /// <summary>Code engine: revision of the last saved code (optimistic concurrency).</summary>
+ public int Revision {get;set;}
 }
 public static class SimRules {
  public const int DocumentLimit=512*1024;
@@ -100,15 +133,17 @@ public static class SimRules {
  public static List<string> Validate(SimEnvironment? e){
   var errors=new List<string>();void C(bool ok,string msg){if(!ok)errors.Add(msg);}
   if(e==null)return["اختر أو أنشئ البيئة المحاكية."];
-  C(e.Format==1&&(e.Engine==CustomEngine.Key||SimulationAdapters.Find(e.Engine)?.Version==e.EngineVersion)&&Commands(e).Length>0,"محرك المحاكاة أو إصداره غير مدعوم.");
+  C(e.Format==1&&(e.Engine==CustomEngine.Key||SimulationAdapters.Find(e.Engine)?.Version==e.EngineVersion)&&(e.Engine==CodeSimulationEngine.Key||Commands(e).Length>0),"محرك المحاكاة أو إصداره غير مدعوم.");
   C(Key(e.Key)&&Text(e.Version,32,1)&&Text(e.Name,120,2)&&Text(e.Description,4000),"هوية البيئة أو اسمها/إصدارها غير صالح.");
   C(Text(e.Hostname,32,1)&&Regex.IsMatch(e.Hostname??"","^[a-zA-Z0-9_-]+$")&&Text(e.Username,32,1)&&Regex.IsMatch(e.Username??"","^[a-zA-Z0-9_-]+$"),"اسم المستخدم أو المضيف غير صالح.");
-  C(Text(e.StartPath,240,1)&&Text(e.Welcome,4000)&&e.Accent is "teal" or "violet" or "blue" or "amber","المظهر أو مجلد البداية غير صالح.");
+  C(Text(e.StartPath,240,1)&&Text(e.Welcome,4000)&&e.Accent is "teal" or "violet" or "blue" or "amber" or "green","المظهر أو مجلد البداية غير صالح.");
   if(e.Files==null||e.Commands==null||e.Devices==null||e.Links==null)return errors.Concat(["قوائم البيئة مطلوبة."]).ToList();
   if(e.Files.Any(f=>f==null||f.Path==null||f.Content==null||f.Permissions==null)||e.Commands.Any(c=>c==null)||e.Devices.Any(d=>d==null||d.Name==null||d.Interfaces==null||d.Routes==null||d.Interfaces.Any(p=>p==null||p.Name==null||p.Address==null)||d.Routes.Any(r=>r==null||r.Destination==null||r.NextHop==null))||e.Links.Any(l=>l==null||l.From==null||l.To==null||l.FromPort==null||l.ToPort==null))return errors.Concat(["حقول ملفات/أجهزة البيئة غير مكتملة."]).ToList();
-  C(e.Engine==CustomEngine.Key
+  C(e.Engine==CodeSimulationEngine.Key
     ? e.Commands.Count<=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
-    : e.Commands.Count is >0 and <=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count&&e.Commands.All(c=>Commands(e.Engine).Contains(c,StringComparer.OrdinalIgnoreCase))
+    : e.Engine==CustomEngine.Key
+      ? e.Commands.Count<=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
+      : e.Commands.Count is >0 and <=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count&&e.Commands.All(c=>Commands(e.Engine).Contains(c,StringComparer.OrdinalIgnoreCase))
    ,"اختر أوامر من القدرات المدعومة للمحرك فقط.");
   C(e.Files.Count<=200&&e.Files.All(f=>f!=null&&Text(f.Path,240,1)&&Text(f.Content,32768)&&Regex.IsMatch(f.Permissions??"","^[0-7]{3}$"))&&e.Files.Sum(f=>f?.Content?.Length??0)<=180000,"حدود الملفات:200 ملف/مجلد،32KiB للنص،180 ألف محرف إجمالًا، وصلاحيات من ثلاث خانات.");
   try{var paths=e.Files.Select(f=>SimulationEngine.PathOf(f.Path,"/",e.Engine)).ToList();C(paths.All(p=>p!="/")&&paths.Distinct().Count()==paths.Count,"مسارات الملفات مكررة بعد توحيدها أو تشير إلى الجذر.");var start=SimulationEngine.PathOf(e.StartPath,"/",e.Engine);foreach(var f in e.Files.Where(f=>!f.Directory)){var path=SimulationEngine.PathOf(f.Path,"/",e.Engine);C(!paths.Any(p=>p.StartsWith(path+"/"))&&start!=path&&!start.StartsWith(path+"/"),"ملف مستخدم كأنه مجلد أو مجلد بداية.");}}catch(DomainError ex){errors.Add(ex.Message);}
@@ -141,9 +176,9 @@ public static class SimRules {
  public static List<string> Validate(SimApp? a){
   if(a==null)return["اختر أو أنشئ التطبيق المرتبط بالبيئة."];
   var errors=new List<string>();
-  if(a.Format!=1||!Key(a.Key)||!Text(a.Name,120,2)||!Text(a.Version,32,1)||!Text(a.Instructions,12000)||Commands(a.Engine).Length==0)errors.Add("بيانات التطبيق أو المحرك غير صالحة.");
+  if(a.Format!=1||!Key(a.Key)||!Text(a.Name,120,2)||!Text(a.Version,32,1)||!Text(a.Instructions,12000)||(a.Engine!=CodeSimulationEngine.Key&&Commands(a.Engine).Length==0))errors.Add("بيانات التطبيق أو المحرك غير صالحة.");
   if(a.Goals!=null&&a.Goals.Any(g=>g==null||g.Title==null||g.Kind==null||g.Path==null||g.Expected==null||g.Device==null||g.Port==null))return errors.Concat(["حقول أهداف التطبيق غير مكتملة."]).ToList();
-  if(a.Goals==null||a.Goals.Count>30||(a.Engine!=CustomEngine.Key&&a.Goals.Count<1)||a.Goals.Any(g=>g==null||g.Id==Guid.Empty||!Text(g.Title,200,1)||!Text(g.Path,240)||!Text(g.Expected,4000)||!Text(g.Device,32)||!Text(g.Port,50)||g.Kind is not("FileExists" or "FileContains" or "FileEquals" or "Permission" or "Flag" or "RouterAddress" or "RouterUp" or "RouteExists" or "CommandUsed" or "CommandCount" or "Compiled" or "Uploaded" or "PinState" or "SketchHas" or "Points")))errors.Add("أضف1–30 هدفًا صالحًا.");
+  if(a.Goals==null||a.Goals.Count>30||(a.Engine!=CustomEngine.Key&&a.Goals.Count<1)||a.Goals.Any(g=>g==null||g.Id==Guid.Empty||!Text(g.Title,200,1)||!Text(g.Path,240)||!Text(g.Expected,4000)||!Text(g.Device,32)||!Text(g.Port,50)||g.Kind is not("FileExists" or "FileContains" or "FileEquals" or "Permission" or "Flag" or "RouterAddress" or "RouterUp" or "RouteExists" or "CommandUsed" or "CommandCount" or "Compiled" or "Uploaded" or "PinState" or "SketchHas" or "Points" or "CodeExecutes" or "CodeMatches")))errors.Add("أضف1–30 هدفًا صالحًا.");
   else {if(a.Goals.Any(g=>SimulationAdapters.Find(a.Engine)?.GoalKinds.Contains(g.Kind)!=true))errors.Add("نوع هدف غير مدعوم لهذا المحرك.");if(a.Goals.Select(g=>g.Id).Distinct().Count()!=a.Goals.Count)errors.Add("معرفات الأهداف مكررة.");foreach(var g in a.Goals){if(g.Kind.StartsWith("File")||g.Kind=="Permission"){if(g.Path.Length==0)errors.Add("مسار الملف مطلوب للهدف.");if(a.Engine=="Router")errors.Add("أهداف الملفات ليست لمحرك الراوترات.");}if(g.Kind=="Permission"&&!Regex.IsMatch(g.Expected,"^[0-7]{3}$"))errors.Add("صلاحية الهدف ثلاث خانات ثمانية.");
    if(a.Engine==CustomEngine.Key){
     if(g.Kind=="Flag"){
@@ -173,6 +208,20 @@ public static class SimRules {
   if(a.Environment?.Engine!=a.App?.Engine)es.Add("التطبيق والبيئة يحتاجان المحرك نفسه.");
   if(es.Count==0&&a.App!.Goals.Any(g=>(g.Kind is "RouterAddress" or "RouterUp" or "RouteExists")&&!a.Environment!.Devices.Any(d=>d.Name==g.Device&&(g.Kind=="RouteExists"||d.Interfaces.Any(p=>p.Name==g.Port)))))es.Add("هدف يشير إلى جهاز أو منفذ غير موجود.");
   if(es.Count==0&&a.Environment?.Engine==CustomEngine.Key&&a.App!.Goals.Any(g=>g.Kind=="Flag"&&!a.Environment!.Flags.Any(f=>f.Key.Equals(g.Flag,StringComparison.OrdinalIgnoreCase))))es.Add("هدف فلاغ يشير إلى مفتاح غير معرّف في البيئة.");
+  if(es.Count==0&&a.Environment?.Engine==CodeSimulationEngine.Key)
+  {
+   if(!CodeSimulationEngine.IsAllowedLanguage(a.Environment.Language))es.Add("لغة البرمجة غير مسموحة (مسموحة: cpp، python).");
+   if((a.App?.Code?.Length??0)>SimulationCodeComparison.MaxCharacters)es.Add("كود البداية كبير جدًا.");
+   if(a.App!.Goals.Any(g=>g.Kind!="CodeExecutes"&&g.Kind!="CodeMatches"))es.Add("نوع هدف غير مدعوم في محاكاة البرمجة.");
+   var executeGoals=a.App.Goals.Where(g=>g.Kind=="CodeExecutes");
+   if(executeGoals.Count()==0)es.Add("يجب تضمين هدف تنفيذ (CodeExecutes) واحد على الأقل.");
+   foreach(var g in executeGoals)
+   {
+    if(g.TestCases.Count==0)es.Add("يجب إضافة حالة اختبار واحدة على الأقل لهدف التنفيذ.");
+    foreach(var t in g.TestCases)if(t.Expected.Length>4000)es.Add("المخرجات المتوقعة طويلة جدًا.");
+   }
+   foreach(var g in a.App.Goals.Where(g=>g.Kind=="CodeMatches"))if(g.MinimumPercent<0||g.MinimumPercent>100)es.Add("نسبة التطابق يجب أن تكون بين 0 و100.");
+  }
   if(es.Count==0&&Json.Write(a).Length>DocumentLimit)es.Add("تعريف النشاط أكبر من512KiB.");
   return es;
  }

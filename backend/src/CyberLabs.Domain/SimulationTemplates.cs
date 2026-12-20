@@ -3,6 +3,7 @@ public static class SimulationTemplates {
  public static SimActivity Create(string engine){
   if(engine==CustomEngine.Key)return Custom();
   if(engine=="Arduino")return Arduino();
+  if(engine==CodeSimulationEngine.Key)return Code();
   var e=new SimEnvironment{Engine=engine,Key=engine.ToLowerInvariant()+"-starter",Name=engine=="Linux"?"Kali · مساحة لينكس":engine=="Windows"?"Windows · مساحة العمل":"Router · شبكة تجريبية",Commands=SimRules.Commands(engine).ToList(),Hostname=engine=="Linux"?"kali":"rayat",Accent=engine=="Linux"?"teal":engine=="Windows"?"blue":"violet"};
   var a=new SimApp{Engine=engine,Key=engine.ToLowerInvariant()+"-first-app",Name=engine=="Router"?"تهيئة واجهة الراوتر":"ملفك الأول والتحدي",Instructions=engine=="Router"?"اختر R1. ادخل وضع الإعداد، واضبط GigabitEthernet0/0 بعنوان10.10.10.1 وقناع255.255.255.0 ثم فعّل الواجهة. افحص الاتصال بالعنوان10.10.10.2.\nالتلميح: enable ثم configure terminal. نتائج ping في هذا الإصدار لاتصال IPv4 المباشر المدعوم فقط.":engine=="Linux"?"استكشف ملفات البيئة. أنشئ report.txt داخل /home/student واكتب فيه ready. ابحث عن ملف الفلاغ في مجلد .vault ثم سلّم الفلاغ. يمكنك استخدام help لعرض الأوامر.":"استكشف القرص الافتراضي ومستكشف الملفات. أنشئ report.txt داخل C:\\Users\\Student واكتب فيه ready. ابحث عن ملف الفلاغ داخل مجلد Documents ثم سلّمه. الأوامر التعليمية محدودة؛ هذه ليست نسخة Windows حقيقية."};
   if(engine=="Router"){
@@ -84,4 +85,31 @@ public static class SimulationTemplates {
     new(){Title="الفلاغ الثاني",Kind="Flag",Flag="FLAG2"}]};
   return new(){Environment=e,App=a};
  }
+ /// <summary>Starter programming simulation: one editor, submit-to-grade, real functional execution.</summary>
+ static SimActivity Code(string language="cpp"){
+  var isPython=language=="python";
+  var starter=isPython
+    ? "import sys\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        print(0)\n        return\n    # اكتُب حلّه هنا\n    print(0)\n\n\nmain()\n"
+    : "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string line;\n    // اكتُب حلّه هنا\n    cout << 0 << '\\n';\n    return 0;\n}\n";
+  var reference=isPython
+    ? "import sys\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if len(data) < 2:\n        print(0)\n        return\n    print(int(data[0]) + int(data[1]))\n\n\nmain()\n"
+    : "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a = 0, b = 0;\n    cin >> a >> b;\n    cout << a + b << '\\n';\n    return 0;\n}\n";
+  var e=new SimEnvironment{
+   Engine=CodeSimulationEngine.Key,Key="code-starter",Name="برمجة · "+(isPython?"Python":"C++"),Accent="green",
+   Hostname="lab",Username="student",StartPath="/",
+   Welcome="اكتب البرنامج الكامل في المحرّر ثم اضغط «تسلّم». يتم تجميع الكود وتشغيله ضد حالات الاختبار.",
+   Language=language,Reference=reference,
+   Commands=[]};
+  var a=new SimApp{Engine=CodeSimulationEngine.Key,Key="code-first-app",Name="أول حل برمجي",
+   Code=starter,
+   Instructions=isPython
+     ? "اكتب برنامج Python الكامل في المحرّر، ثم اضغط «تسلّم». يُشغَّل الكود ضد حالات الاختبار ويتم تصحيح المخرجات تلقائيًا."
+     : "اكتب برنامج C++ الكامل في المحرّر، ثم اضغط «تسلّم». يُتجمَّع الكود ويُشغَّل ضد حالات الاختبار ويتم تصحيح المخرجات تلقائيًا.",
+   Goals=[
+    new(){Title="تنفيذ ناجح للبرنامج",Kind="CodeExecutes",TestCases=[new(){Input="3 5",Expected="8"}]},
+    new(){Title="تطابق المخرجات",Kind="CodeMatches",MinimumPercent=60}]};
+  return new(){Environment=e,App=a};
+ }
+ /// <summary>Public entry for the Code engine template with an explicit language.</summary>
+ public static SimActivity CreateCode(string language="cpp")=>Code(language);
 }

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.IO;
 using CyberLabs.Domain;
 using CyberLabs.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,27 @@ public static class SimulationService {
  public static string Client(HttpContext c){var key=c.Request.Headers["X-RayatSecure-Tab"].ToString();Rules.Require(key.Length==64&&key.All(Uri.IsHexDigit),"معرّف نافذة المنصة مطلوب.","SIMULATION_CLIENT_REQUIRED",400);return key;}
  public static SimActivity Spec(SimulationSession s)=>Json.Read<SimActivity>(s.Specification);
  public static SimState State(SimulationSession s)=>Json.Read<SimState>(s.State);
- public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:e.Engine==CustomEngine.Key?e.Flags.Count>0?new SimGoal{Title="فحص",Kind="Flag",Flag=e.Flags[0].Key}:new SimGoal{Title="فحص",Kind="CommandCount",Expected="1"}:new SimGoal{Title="فحص",Kind="FileExists",Path=e.StartPath};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
+ public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine==CodeSimulationEngine.Key?new SimGoal{Title="فحص",Kind="CodeExecutes",TestCases=[new(){Input="",Expected=""}]}:e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:e.Engine==CustomEngine.Key?e.Flags.Count>0?new SimGoal{Title="فحص",Kind="Flag",Flag=e.Flags[0].Key}:new SimGoal{Title="فحص",Kind="CommandCount",Expected="1"}:new SimGoal{Title="فحص",Kind="FileExists",Path=e.StartPath};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
  public static void Check(SimActivity a){var errors=SimRules.Validate(a);Rules.Require(errors.Count==0,string.Join("\n",errors));if(a.External==null)_ = SimulationEngine.Create(a,"RAYAT{preview-check}");}
  public static SimState CreateState(SimActivity spec,string flag){if(spec.External==null)return SimulationEngine.Create(spec,flag);var values=ExternalSimulationStateMachine.Create(spec.External).Values;return new SimState{ExternalValues=values,ExternalGrade=ExternalSimulationGrader.Grade(spec.External,values)};}
  public static decimal Percentage(SimActivity spec,SimState state)=>spec.External==null?SimulationEngine.Percentage(spec,state):(state.ExternalGrade??ExternalSimulationGrader.Grade(spec.External,state.ExternalValues)).Percentage;
- public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind})},
+ /// <summary>
+ /// Execute the student's submitted source for a Code-engine simulation in an isolated,
+ /// bounded temp directory and return the functional result. The compiler/interpreter is
+ /// allow-listed (see CodeProcessRunner); the working directory is removed after grading.
+ /// Never throws on a failing program — failures become a CodeExecutionResult the UI can show.
+ /// </summary>
+ public static CodeExecutionResult ExecuteCode(SimActivity spec,SimState state)
+ {
+  var workingDir=Path.Combine(Path.GetTempPath(),"rayat-code-"+Guid.NewGuid().ToString("N"));
+  try{Directory.CreateDirectory(workingDir);return CodeSimulationEngine.Execute(spec,state,workingDir);}
+  catch(Exception ex)
+  {
+   return new CodeExecutionResult{Compiled=false,Executed=false,Error="تعذّر تنفيذ الكود. راجع إعدادات المحاكاة.",Stderr=ex.Message};
+  }
+  finally{try{if(Directory.Exists(workingDir))Directory.Delete(workingDir,true);}catch{/* best effort cleanup */}}
+ }
+ public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,code=a.Environment.Engine==CodeSimulationEngine.Key?a.App.Code:null,language=a.Environment.Engine==CodeSimulationEngine.Key?a.Environment.Language:null,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,tests=a.Environment.Engine==CodeSimulationEngine.Key?g.TestCases.Select(t=>new{t.Input,t.Expected}):null})},
    board=a.Environment.Engine==CyberLabs.Domain.CustomEngine.Key&&a.Environment.Board=="esp32"
      ? new{a.Environment.Board,components=a.Environment.Components,unlockPoints=a.Environment.UnlockPoints,serialFlags=a.Environment.Flags.Select(f=>new{f.Key,f.Title,f.Hint,command=f.SerialCommand})}
      : null};
@@ -69,6 +86,7 @@ public static class SimulationService {
   var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
   return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,transcript=hideDetail?[]:state.Transcript,
    earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
+   code=hideDetail?"":state.Code,codeResult=hideDetail?null:state.CodeResult,
    components=hideDetail?[]:state.Components,
    goals=hideDetail?[]:spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",complete=SimulationEngine.Goal(g,e,state)}).ToArray(),
    files=hideDetail?[]:state.Files.Where(f=>f.Path!=state.Cwd&&f.Path.StartsWith(prefix)&&!f.Path[prefix.Length..].Contains('/')).OrderByDescending(f=>f.Directory).ThenBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),name=f.Path[prefix.Length..],f.Directory,bytes=f.Content.Length}).ToArray(),

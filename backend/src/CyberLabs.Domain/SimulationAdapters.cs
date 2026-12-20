@@ -58,7 +58,7 @@ public sealed class CustomSimulationAdapter:ISimulationEngineAdapter {
 }
 public static class SimulationAdapters {
  // Extend this reviewed registry with a trusted adapter. No DLL scanning, eval or dynamic package execution.
- public static IReadOnlyList<ISimulationEngineAdapter> All {get;}=new ISimulationEngineAdapter[]{new LinuxSimulationAdapter(),new WindowsSimulationAdapter(),new RouterSimulationAdapter(),new CustomSimulationAdapter()};
+ public static IReadOnlyList<ISimulationEngineAdapter> All {get;}=new ISimulationEngineAdapter[]{new LinuxSimulationAdapter(),new WindowsSimulationAdapter(),new RouterSimulationAdapter(),new CustomSimulationAdapter(),new CodeSimulationAdapter()};
  public static ISimulationEngineAdapter? Find(string? key)=>All.FirstOrDefault(e=>e.Key==key);
  public static ISimulationEngineAdapter Require(string key)=>Find(key)??throw new DomainError("SIMULATION_ENGINE_MISSING","المحرك غير معتمد أو غير متوفر.");
 }

@@ -7,7 +7,7 @@ using CyberLabs.Domain;
 using CyberLabs.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 namespace CyberLabs.Api;
-public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0);
+public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0,string Mode="Training");
 public record SimOpenDto(bool NewAttempt=false);
 public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="",Dictionary<string,string>? Fields=null);
 public record SimExportDto(SimEnvironment? Environment,SimApp? App);
@@ -15,19 +15,25 @@ public record SimImportDto(string Payload);
 public record SimulationProfileUpdateDto(SimulationLibraryProfile Profile,int Revision,bool Publish=false);
 public record SimPortable(int Format,string Type,SimEnvironment? Environment,SimApp? App);
 public static class SimulationEndpoints {
+ static string NormalizeMode(string? mode)=>mode?.Trim().ToLowerInvariant() switch{ "test" or "assessment"=>"Test","training"=>"Training",_=>"Training"};
  // Limit an action independently of the package-specific validation. Allow a full
  // 4,000-character code field plus its id; larger edits can be split into batches.
  public static bool ValidExternalFieldBatch(IReadOnlyDictionary<string,string>? fields)=>
   fields!=null&&fields.Count is >0 and <=50&&
   fields.All(f=>f.Key is {Length:>0 and <=64}&&f.Value is {Length:<=4000})&&
   fields.Sum(f=>(long)f.Key.Length+f.Value.Length)<=8192;
+ /// <summary>Code engine: the student sends their source as the "code" field (plus "revision"). Bounded like external batches.</summary>
+ public static bool ValidCodeFieldBatch(IReadOnlyDictionary<string,string>? fields)=>
+  fields!=null&&fields.Count is >0 and <=4&&
+  fields.All(f=>f.Key is {Length:>0 and <=64}&&f.Value is {Length:<=SimulationCodeComparison.MaxCharacters})&&
+  fields.Sum(f=>(long)f.Key.Length+f.Value.Length)<=CodeSimulationEngine.CodeFieldLimit;
  static readonly JsonSerializerOptions Strict=new(JsonSerializerDefaults.Web){RespectNullableAnnotations=true,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
  static string ValidateDocument(SimLibraryDto x,out string name,out string engine,out string version){
   Rules.Require((x.Kind is "Environment" or "App")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"نوع/حجم إضافة غير صالح.");
   try{if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}else{var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}}
   catch(JsonException){throw new DomainError("SIMULATION_FORMAT","بنية الإضافة غير صالحة أو تحتوي حقولًا غير معتمدة. استخدم القالب الخاص بالمنصة.");}
  }
- public static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Revision,p.Active,p.Shared,profile=p.LibraryProfile==null?null:Json.Read<SimulationLibraryProfile>(p.LibraryProfile),document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
+ public static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Mode,p.Revision,p.Active,p.Shared,profile=p.LibraryProfile==null?null:Json.Read<SimulationLibraryProfile>(p.LibraryProfile),document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
  public static void Map(WebApplication app){
   // Library definitions may contain reference answers, while sessions and reviews
   // contain learner work. Do not let browsers or intermediaries retain API responses.
@@ -41,10 +47,10 @@ public static class SimulationEndpoints {
   g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=1,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
   g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
   g.MapPost("/library",async(SimLibraryDto x,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);SimulationService.Author(u);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)<500,"حد مكتبة المؤلف500 إضافة.");var p=new SimulationPackage{OwnerId=u.Id,Kind=x.Kind,Name=name,Engine=engine,Version=version,Document=doc};db.SimulationPackages.Add(p);db.Log(u.Id,"SimulationPackageCreated",p.Id,x.Kind+"/"+engine);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
+   var u=await c.Actor(db);SimulationService.Author(u);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)<500,"حد مكتبة المؤلف500 إضافة.");var p=new SimulationPackage{OwnerId=u.Id,Kind=x.Kind,Name=name,Engine=engine,Version=version,Document=doc,Mode=NormalizeMode(x.Mode)};db.SimulationPackages.Add(p);db.Log(u.Id,"SimulationPackageCreated",p.Id,x.Kind+"/"+engine);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
   });
   g.MapPut("/library/{id:guid}",async(Guid id,SimLibraryDto x,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(x.Revision==p.Revision,"تغيرت الإضافة؛ أعد تحميلها.","CONCURRENT_UPDATE",409);Rules.Require(p.Kind==x.Kind&&p.Engine==engine,"نوع الإضافة ومحركها ثابتان؛ أنشئ إضافة أخرى.");Rules.Require(p.Document==doc||p.Version!=version,"غيّر رقم الإصدار عند تعديل محتوى إضافة محفوظة. الأنشطة السابقة تحتفظ بنسختها.");p.Document=doc;p.Name=name;p.Version=version;p.Revision++;db.Log(u.Id,"SimulationPackageRevised",id,version);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
+   var u=await c.Actor(db);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(x.Revision==p.Revision,"تغيرت الإضافة؛ أعد تحميلها.","CONCURRENT_UPDATE",409);Rules.Require(p.Kind==x.Kind&&p.Engine==engine,"نوع الإضافة ومحركها ثابتان؛ أنشئ إضافة أخرى.");Rules.Require(p.Document==doc||p.Version!=version,"غيّر رقم الإصدار عند تعديل محتوى إضافة محفوظة. الأنشطة السابقة تحتفظ بنسختها.");p.Document=doc;p.Name=name;p.Version=version;p.Mode=NormalizeMode(x.Mode);p.Revision++;db.Log(u.Id,"SimulationPackageRevised",id,version);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
   });
   // The profile does not itself grant access to assets. Both files must belong to
   // this package, and the reviewed text must identify the same PDF by hash.
@@ -127,17 +133,26 @@ public static class SimulationEndpoints {
    if(s.LastRequestId==x.RequestId||s.Status is "Expired" or "Submitted"){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);}
    await SimulationService.Access(s,u,c,db,x.Kind!="Pause");Rules.Require(s.ClientKey==client&&s.LeaseUntil>DateTime.UtcNow,"جلسة الاستخدام منقطعة أو مفتوحة بنافذة أخرى؛ استأنف من زر الفتح.","SIMULATION_LEASE_EXPIRED",409);
    Rules.Require(x.Kind is "Heartbeat" or "Pause"||x.Revision==s.Revision,"تغيرت حالة المحاكاة؛ حدّثها قبل تكرار الأمر.","SIMULATION_REVISION",409);
-   Rules.Require(spec.External==null?x.Kind!="Fields":x.Kind is "Heartbeat" or "Pause" or "Reset" or "Submit" or "Fields","نوع الفعل غير مدعوم لهذه المحاكاة.");
-   if(x.Kind=="Fields")Rules.Require(ValidExternalFieldBatch(x.Fields),"تغييرات الحقول خارج الحدود.");
+   Rules.Require((spec.External!=null||spec.Environment.Engine==CodeSimulationEngine.Key)?x.Kind is "Heartbeat" or "Pause" or "Reset" or "Submit" or "Fields":x.Kind!="Fields","نوع الفعل غير مدعوم لهذه المحاكاة.");
+   if(x.Kind=="Fields")Rules.Require(spec.External!=null?ValidExternalFieldBatch(x.Fields):ValidCodeFieldBatch(x.Fields),"تغييرات الحقول خارج الحدود.");
    // Reserve the final archive slot for submission. A full archive never silently drops steps.
    if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Fields")Rules.Require(await db.SimulationEvents.CountAsync(e=>e.SessionId==s.Id)<999,"بلغت الجلسة حد تسجيل الخطوات؛ يمكنك تسليمها الآن.","SIMULATION_EVENT_LIMIT",409);
    string eventOutput="";
    if(x.Kind=="Pause")SimClock.Pause(s,spec,DateTime.UtcNow);else {
     SimClock.Renew(s,spec,client,DateTime.UtcNow);var state=SimulationService.State(s);
     if(x.Kind=="Fields"){
-     try{var next=ExternalSimulationStateMachine.Save(spec.External!,new ExternalSimulationState(s.Revision,s.LastRequestId,state.ExternalValues),x.Revision,x.RequestId,x.Fields!);state.ExternalGrade=ExternalSimulationGrader.GradeAfterChanges(spec.External!,state.ExternalValues,state.ExternalGrade,next.Values);state.ExternalValues=next.Values;s.Revision=next.Revision;}
-     catch(FormatException){throw new DomainError("SIMULATION_FIELDS_INVALID","بيانات المحاكاة غير صالحة أو تجاوزت حدودها.");}
-     catch(InvalidOperationException){throw new DomainError("SIMULATION_REVISION","تغيرت حالة المحاكاة؛ حدّثها قبل الحفظ.",409);}
+     if(spec.Environment.Engine==CodeSimulationEngine.Key){
+      var code=x.Fields!.TryGetValue("code",out var codeValue)?codeValue:"";
+      Rules.Require(code.Length<=SimulationCodeComparison.MaxCharacters,"الكود طويل جدًا.");
+      state.Code=code;
+      state.Revision=x.Revision;
+      s.Revision++;
+     }
+     else{
+      try{var next=ExternalSimulationStateMachine.Save(spec.External!,new ExternalSimulationState(s.Revision,s.LastRequestId,state.ExternalValues),x.Revision,x.RequestId,x.Fields!);state.ExternalGrade=ExternalSimulationGrader.GradeAfterChanges(spec.External!,state.ExternalValues,state.ExternalGrade,next.Values);state.ExternalValues=next.Values;s.Revision=next.Revision;}
+      catch(FormatException){throw new DomainError("SIMULATION_FIELDS_INVALID","بيانات المحاكاة غير صالحة أو تجاوزت حدودها.");}
+      catch(InvalidOperationException){throw new DomainError("SIMULATION_REVISION","تغيرت حالة المحاكاة؛ حدّثها قبل الحفظ.",409);}
+     }
     }
     if(x.Kind=="Command"){
      var board=spec.Environment.Engine==CustomEngine.Key&&spec.Environment.Board=="esp32";
@@ -162,7 +177,12 @@ public static class SimulationEndpoints {
      var key=CustomEngine.Submit(spec.Environment,state,x.Flag);
      if(key.Length==0)throw new DomainError("SIM_FLAG_INVALID","الفلاغ غير صحيح. لم تُضف نقاط.",400);
     }
-    if(x.Kind=="Submit"){state.SubmittedFlag=x.Flag.Trim();s.State=Json.Write(state);if(s.AttemptId is Guid attemptId){Rules.Require(context.Item5?.SubmittedAt==null,"سُلّمت المحاولة.","SIMULATION_CLOSED",409);await SimulationService.SubmitAttempt(context.Item5!,context.Item1!,context.Item3!,db);}else await SimulationService.SubmitTraining(s,context.Item1,context.Item3,context.Item4,db);s.Revision++;}
+    if(x.Kind=="Submit"){
+     if(spec.Environment.Engine==CodeSimulationEngine.Key){
+      if(x.Fields?.TryGetValue("code",out var submittedCode)==true)state.Code=submittedCode;
+      state.CodeResult=SimulationService.ExecuteCode(spec,state);
+     }
+     state.SubmittedFlag=x.Flag.Trim();s.State=Json.Write(state);if(s.AttemptId is Guid attemptId){Rules.Require(context.Item5?.SubmittedAt==null,"سُلّمت المحاولة.","SIMULATION_CLOSED",409);await SimulationService.SubmitAttempt(context.Item5!,context.Item1!,context.Item3!,db);}else await SimulationService.SubmitTraining(s,context.Item1,context.Item3,context.Item4,db);s.Revision++;}
     s.State=Json.Write(state);
     if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Submit" or "Fields")db.SimulationEvents.Add(new(){SessionId=s.Id,Sequence=s.Revision,Kind=x.Kind,Input=SimulationEventPrivacy.Input(x.Kind,x.Input,x.Flag,x.Fields,state),Output=SimulationEventPrivacy.RedactKnownFlags(eventOutput,state)});
    }
