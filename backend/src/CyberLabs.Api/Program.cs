@@ -119,7 +119,9 @@ app.Use(async(c,next)=>{
  }await next();
 });
 app.UseWhen(c=>!c.Request.Path.StartsWithSegments("/api"),branch=>branch.UseResponseCompression());
-var staticOptions=new StaticFileOptions{OnPrepareResponse=ctx=>{
+var staticTypes=new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+staticTypes.Mappings[".rayatsimpkg"]="application/json";
+var staticOptions=new StaticFileOptions{ContentTypeProvider=staticTypes,OnPrepareResponse=ctx=>{
  var name=ctx.File.Name;var hashed=ctx.Context.Request.Path.StartsWithSegments("/assets")&&System.Text.RegularExpressions.Regex.IsMatch(name,@"-[A-Za-z0-9_-]{8,}\.");
  // فيلم الترحيب وبوستراته ثابتة الاسم: تُخزَّن طويلًا حتى لا يعيد التنزيل كل دخول.
  var stableMedia=ctx.Context.Request.Path.StartsWithSegments("/brand")&&(name.EndsWith(".mp4",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webp",StringComparison.OrdinalIgnoreCase));
