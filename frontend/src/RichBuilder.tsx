@@ -2,7 +2,7 @@ import {TaskTypeSelector} from "./CatalogTasks";
 import {TaskConfiguration,VariantFlagEditor} from "./ManagedTasks";
 import {SimulationActivityEditor,PracticalSectionEditor} from "./SimulationEditor";
 import {SimulationLauncher} from "./SimulationWorkspace";
-import {defaultSimulation} from "./simulation";
+import {defaultSimulation,defaultTrainingSimulation} from "./simulation";
 import {
   FocusBlock,
   FocusEditor,
@@ -198,7 +198,7 @@ export function RichSectionEditor({
                         points: 0,
                         checkpoints: [],
                         ...focusDefaults(kind),
-                        ...(kind==='Simulation'?{simulation:defaultSimulation()}:{}),
+                        ...(kind==='Simulation'?{simulation:defaultTrainingSimulation()}:{}),
                         durationSeconds: 0,
                       }),
                     )

@@ -46,6 +46,10 @@ public class SimGoal {
  public decimal Points {get;set;}
 }
 public class SimActivity {
+ public ExternalSimulationPackage? External {get;set;}
+ public bool FlagFreeTraining {get;set;}
+ // Existing simulations and older snapshots retain the historical 100% training threshold.
+ public decimal ExternalTrainingPassPercentage {get;set;}=100;
  public string ButtonLabel {get;set;}="افتح اللاب";public SimEnvironment Environment {get;set;}=new();public SimApp App {get;set;}=new();
  public int Minutes {get;set;}=20;public string ClockPolicy {get;set;}="Wall";public bool AllowReset {get;set;}=true;public int MaxAttempts {get;set;}=1;
 }
@@ -55,8 +59,13 @@ public class SimulationSession:Entity {
  public bool Preview {get;set;}public string Specification {get;set;}="{}";public string State {get;set;}="{}";public string Status {get;set;}="Paused";public DateTime? Deadline {get;set;}
  public DateTime? ActiveSince {get;set;}public DateTime? LeaseUntil {get;set;}public string ClientKey {get;set;}="";public double UsedSeconds {get;set;}public int Revision {get;set;}public Guid? LastRequestId {get;set;}public DateTime? NextCheckAt {get;set;}public DateTime? SubmittedAt {get;set;}public decimal Percentage {get;set;}public bool Passed {get;set;}
 }
+/// <summary>Bounded, timestamped activity record. Legacy sessions have no reconstructed history.</summary>
+public class SimulationEvent:Entity {public Guid SessionId {get;set;}public int Sequence {get;set;}public string Kind {get;set;}="";public string Input {get;set;}="";public string Output {get;set;}="";}
 public class SimTranscript {public string Input {get;set;}="";public string Output {get;set;}="";public string Prompt {get;set;}="";}
 public class SimState {
+ public Dictionary<string,string> ExternalValues {get;set;}=new(StringComparer.Ordinal);
+ public ExternalSimulationGrade? ExternalGrade {get;set;}
+ public string RewardFlag {get;set;}="";
  public List<SimFile> Files {get;set;}=[];public string Cwd {get;set;}="/";public string Flag {get;set;}="";public string SubmittedFlag {get;set;}="";
  /// <summary>Custom engine: per-flag injected values (key → value).</summary>
  public Dictionary<string,string> Flags {get;set;}=new(StringComparer.OrdinalIgnoreCase);
@@ -145,8 +154,20 @@ public static class SimRules {
  }
  public static List<string> Validate(SimActivity? a){
   if(a==null)return["اضبط نشاط المحاكاة."];
+  if(a.External!=null){
+   var externalErrors=new List<string>();
+   try{ExternalSimulationPackageReader.Validate(a.External);}catch(FormatException){externalErrors.Add("حزمة المحاكاة الخارجية غير صالحة.");}
+   if(!Text(a.ButtonLabel,80,1)||a.Minutes is <1 or >1440||a.MaxAttempts is <1 or >10||a.ClockPolicy is not("Wall" or "Active"))externalErrors.Add("مدة المحاكاة أو محاولاتها أو سياسة الوقت غير صحيحة.");
+   if(a.ExternalTrainingPassPercentage is <1 or >100||decimal.Round(a.ExternalTrainingPassPercentage,2)!=a.ExternalTrainingPassPercentage)externalErrors.Add("نسبة نجاح التدريب الخارجي يجب أن تكون من 1 إلى 100 بمنزلتين عشريتين كحد أقصى.");
+   if(Json.Write(a).Length>DocumentLimit)externalErrors.Add("تعريف النشاط أكبر من512KiB.");
+   return externalErrors;
+  }
   var es=Validate(a.Environment).Concat(Validate(a.App)).ToList();
   if(!Text(a.ButtonLabel,80,1)||a.Minutes is <1 or >1440||a.MaxAttempts is <1 or >10||a.ClockPolicy is not("Wall" or "Active"))es.Add("مدة المحاكاة أو محاولاتها أو سياسة الوقت غير صحيحة.");
+  if(a.FlagFreeTraining){
+   if(a.App?.Goals?.Any(g=>g.Kind=="Flag")==true||a.Environment?.Flags?.Count>0||Json.Write(a.Environment).Contains("{{FLAG",StringComparison.OrdinalIgnoreCase))
+    es.Add("التدريب بلا فلاغات: أزل أهداف الفلاغ ومواضع حقنه من محتوى المحاكي قبل الحفظ.");
+  }
   if(a.Environment?.Engine!=a.App?.Engine)es.Add("التطبيق والبيئة يحتاجان المحرك نفسه.");
   if(es.Count==0&&a.App!.Goals.Any(g=>(g.Kind is "RouterAddress" or "RouterUp" or "RouteExists")&&!a.Environment!.Devices.Any(d=>d.Name==g.Device&&(g.Kind=="RouteExists"||d.Interfaces.Any(p=>p.Name==g.Port)))))es.Add("هدف يشير إلى جهاز أو منفذ غير موجود.");
   if(es.Count==0&&a.Environment?.Engine==CustomEngine.Key&&a.App!.Goals.Any(g=>g.Kind=="Flag"&&!a.Environment!.Flags.Any(f=>f.Key.Equals(g.Flag,StringComparison.OrdinalIgnoreCase))))es.Add("هدف فلاغ يشير إلى مفتاح غير معرّف في البيئة.");

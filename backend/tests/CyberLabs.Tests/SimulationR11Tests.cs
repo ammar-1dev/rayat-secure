@@ -150,4 +150,51 @@ public class SimulationR11Tests {
   Assert.Equal("ok119",SimulationEngine.Execute(a.Environment,s,"cmd119").Trim());
  }
  [Fact]public void Public_registry_cannot_be_extended_by_a_document_key(){var a=SimulationTemplates.Create("Linux");a.Environment.Engine="PluginFromUpload";Assert.NotEmpty(SimRules.Validate(a));Assert.Throws<DomainError>(()=>SimulationAdapters.Require("PluginFromUpload"));}
+ [Theory][InlineData("Linux")][InlineData("Windows")][InlineData("Custom")]
+ public void Server_generated_session_flags_are_distinct_and_foreign_flag_is_rejected(string engine){
+  var spec=SimulationTemplates.Create(engine);
+  var create=typeof(SimulationEndpoints).GetMethod("New",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!;
+  SimulationSession Make()=> (SimulationSession)create.Invoke(null,[Guid.NewGuid(),spec,false,"rayat"])!;
+  var first=Json.Read<SimState>(Make().State);var second=Json.Read<SimState>(Make().State);
+  Assert.NotEqual(first.Flag,second.Flag);Assert.Matches("^rayat\\{[0-9a-f]{32}\\}$",first.Flag);
+  if(engine=="Custom"){Assert.Equal("",CustomEngine.Submit(spec.Environment,second,first.Flag));}
+  else {second.SubmittedFlag=first.Flag;Assert.False(SimulationEngine.Goal(spec.App.Goals.Single(g=>g.Kind=="Flag"),spec.Environment,second));}
+ }
+ [Fact]public void Reward_flag_is_only_visible_after_real_successful_practical_submission(){
+  var flag="team_prefix{0123456789abcdef0123456789abcdef}";var state=new SimState{RewardFlag=flag};
+  var session=new SimulationSession{AttemptId=Guid.NewGuid(),Status="Open",Preview=false,Passed=false};
+  Assert.Null(SimulationService.Reward(session,state));session.SubmittedAt=DateTime.UtcNow;session.Status="Submitted";
+  Assert.Null(SimulationService.Reward(session,state));session.Passed=true;
+  Assert.Equal(flag,SimulationService.Reward(session,state));session.Preview=true;Assert.Null(SimulationService.Reward(session,state));
+  session.Preview=false;session.AttemptId=null;Assert.Null(SimulationService.Reward(session,state));
+  session.AttemptId=Guid.NewGuid();session.Status="Expired";Assert.Null(SimulationService.Reward(session,state));
+ }
+ [Fact]public void Session_generation_respects_platform_prefix_and_reset_reuses_session_flags(){
+  var a=SimulationTemplates.Create("Custom");var create=typeof(SimulationEndpoints).GetMethod("New",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!;
+  var session=(SimulationSession)create.Invoke(null,[Guid.NewGuid(),a,false,"team_25"])!;
+  var original=Json.Read<SimState>(session.State);Assert.StartsWith("team_25{",original.Flag);
+  Assert.All(original.Flags.Values,f=>Assert.StartsWith("team_25{",f));
+  var reset=SimulationEngine.Create(a,original.Flag);Assert.Equal(original.Flag,reset.Flag);
+  Assert.Equal(original.Flags.OrderBy(x=>x.Key),reset.Flags.OrderBy(x=>x.Key));
+ }
+ [Fact]public void Explicit_flag_free_training_has_no_generated_flag_and_rejects_flag_goals_or_placeholders(){
+  var spec=SimulationTemplates.Create("Linux");spec.FlagFreeTraining=true;
+  Assert.NotEmpty(SimRules.Validate(spec));
+  spec.App.Goals.RemoveAll(g=>g.Kind=="Flag");spec.Environment.Files.RemoveAll(f=>f.Content.Contains("{{FLAG"));
+  Assert.Empty(SimRules.Validate(spec));
+  var create=typeof(SimulationEndpoints).GetMethod("New",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!;
+  var session=(SimulationSession)create.Invoke(null,[Guid.NewGuid(),spec,false,"configured"])!;
+  var state=Json.Read<SimState>(session.State);Assert.Equal("",state.Flag);Assert.Equal("",state.RewardFlag);
+  spec.Environment.Files.Add(new SimFile{Path="/home/student/f",Content="{{FLAG}}"});Assert.NotEmpty(SimRules.Validate(spec));
+ }
+ [Fact]public void Old_training_documents_remain_legacy_by_default(){var old=Json.Read<SimActivity>("{}");Assert.False(old.FlagFreeTraining);}
+ [Fact]public void Flag_free_training_grades_terminal_work_without_a_flag(){
+  var spec=SimulationTemplates.Create("Linux");spec.FlagFreeTraining=true;
+  spec.App.Goals.RemoveAll(g=>g.Kind=="Flag");spec.Environment.Files.RemoveAll(f=>f.Content.Contains("{{FLAG"));
+  var state=SimulationEngine.Create(spec,"");
+  Assert.Equal(0,SimulationEngine.Percentage(spec,state));
+  SimulationEngine.Execute(spec.Environment,state,"echo ready > report.txt");
+  Assert.Equal(100,SimulationEngine.Percentage(spec,state));
+  Assert.Equal("",state.Flag);Assert.Equal("",state.RewardFlag);
+ }
 }

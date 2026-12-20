@@ -2224,6 +2224,20 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.ToTable("Sessions");
                 });
 
+            modelBuilder.Entity("CyberLabs.Domain.SimulationEvent", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<Guid>("SessionId").HasColumnType("uuid");
+                    b.Property<int>("Sequence").HasColumnType("integer");
+                    b.Property<string>("Kind").IsRequired().HasColumnType("text");
+                    b.Property<string>("Input").IsRequired().HasColumnType("text");
+                    b.Property<string>("Output").IsRequired().HasColumnType("text");
+                    b.HasKey("Id");
+                    b.HasIndex("SessionId", "Sequence").IsUnique();
+                    b.ToTable("SimulationEvents");
+                });
+
             modelBuilder.Entity("CyberLabs.Domain.SimulationPackage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3256,6 +3270,11 @@ namespace CyberLabs.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CyberLabs.Domain.SimulationEvent", b =>
+                {
+                    b.HasOne("CyberLabs.Domain.SimulationSession", null).WithMany().HasForeignKey("SessionId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                 });
 
             modelBuilder.Entity("CyberLabs.Domain.SimulationPackage", b =>

@@ -1,0 +1,54 @@
+{
+  "format": 2,
+  "type": "RayatSecure-ExternalSimulation",
+  "key": "router-demo",
+  "version": "1.0.0",
+  "name": "مثال لوحة راوتر تجريبية",
+  "html": "<html lang=\"ar\" dir=\"rtl\"><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>\n*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#e8f4ff;font:16px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:clamp(16px,4vw,32px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #283a55;padding-bottom:18px}header span{color:#71dcca;font-size:13px;letter-spacing:2px}.panel{background:#14233a;border:1px solid #30455f;border-radius:16px;padding:22px;margin-top:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}label{display:grid;gap:7px;font-size:14px;color:#bdd0e6}input,select{width:100%;padding:12px;border:1px solid #536b83;border-radius:8px;background:#0b1728;color:#fff;font:inherit;direction:ltr}h1{font-size:clamp(22px,4vw,30px);margin:4px 0}h2{font-size:18px;margin:0 0 15px}.hint{color:#bdd0e6;line-height:1.6}.status{color:#71dcca}.preview{direction:ltr;text-align:left;font-family:monospace;white-space:pre-wrap;background:#08111f;padding:14px;border-radius:8px;overflow:auto}\n</style></head><body><div class=\"wrap\"><header><div><span>NETWORK LAB · DEMO</span><h1>لوحة راوتر تجريبية</h1></div><div aria-hidden=\"true\">◉ ━ ◉</div></header><p class=\"hint\">اضبط اسم الجهاز والعنوان، ثم فعّل المنفذ. كل ما هنا بيانات تجريبية؛ ليس راوترًا أو شبكة حقيقية.</p><section class=\"panel\"><h2>إعداد الواجهة</h2><div class=\"grid\"><label>اسم الجهاز<input id=\"hostname\" maxlength=\"64\" autocomplete=\"off\"></label><label>عنوان المنفذ<input id=\"address\" maxlength=\"64\" placeholder=\"10.10.10.1/24\" autocomplete=\"off\"></label><label>حالة المنفذ<select id=\"enabled\"><option value=\"off\">متوقف</option><option value=\"on\">مفعّل</option></select></label></div></section><section class=\"panel\"><h2>ملخص الإعداد الحالي</h2><div id=\"summary\" class=\"preview\" aria-live=\"polite\"></div><p class=\"status\" id=\"grade\">بانتظار الحفظ…</p></section></div><script>\n(function(){const ids=['hostname','address','enabled'];const nodes=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));let ready=false;function draw(){document.getElementById('summary').textContent='hostname '+(nodes.hostname.value||'(unset)')+'\\ninterface GigabitEthernet0/0\\n ip address '+(nodes.address.value||'(unset)')+'\\n '+(nodes.enabled.value==='on'?'no shutdown':'shutdown')}function score(g){document.getElementById('grade').textContent=g?'نتيجة آخر حالة محفوظة: '+g.percentage+'%':'بانتظار الحفظ…'}document.addEventListener('rayat-ready',e=>{for(const id of ids)nodes[id].value=e.detail.values[id]|| (id==='enabled'?'off':'');ready=true;draw();score(e.detail.grade)});document.addEventListener('rayat-result',e=>score(e.detail.grade));for(const id of ids)nodes[id].addEventListener('input',()=>{draw();if(ready)rayatSimulation.setField(id,nodes[id].value)});draw()})();\n</script></body></html>",
+  "fields": [
+    {
+      "id": "hostname",
+      "kind": "text",
+      "initial": "",
+      "maxLength": 64
+    },
+    {
+      "id": "address",
+      "kind": "text",
+      "initial": "",
+      "maxLength": 64
+    },
+    {
+      "id": "enabled",
+      "kind": "text",
+      "initial": "off",
+      "maxLength": 8
+    }
+  ],
+  "rules": [
+    {
+      "id": "hostname-goal",
+      "title": "اسم الجهاز core-r1",
+      "field": "hostname",
+      "kind": "equals",
+      "expected": "core-r1",
+      "minimumPercent": 100
+    },
+    {
+      "id": "address-goal",
+      "title": "عنوان المنفذ 10.10.10.1/24",
+      "field": "address",
+      "kind": "equals",
+      "expected": "10.10.10.1/24",
+      "minimumPercent": 100
+    },
+    {
+      "id": "enabled-goal",
+      "title": "تفعيل المنفذ",
+      "field": "enabled",
+      "kind": "equals",
+      "expected": "on",
+      "minimumPercent": 100
+    }
+  ]
+}

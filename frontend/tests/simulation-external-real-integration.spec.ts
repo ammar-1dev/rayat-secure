@@ -1,0 +1,14 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+test.use({actionTimeout:45000});
+test('real backend and PostgreSQL: author imports, saves and resumes external design',async({page,context})=>{
+ test.skip(process.env.SIMULATION_REAL_E2E!=='1','Requires isolated local test database and backend');test.setTimeout(240000);page.setDefaultTimeout(45000);
+ const setup=JSON.parse(readFileSync('/home/user/audit/simulation-browser-test-private.json','utf8'));
+ await context.addCookies([{name:'cyberlabs_refresh',value:setup.cookie,domain:'127.0.0.1',path:'/api/auth'}]);
+ await page.addInitScript(()=>localStorage.setItem('rayat_tours_seen_v1',JSON.stringify({simulation:'seen',builder:'seen'})));
+ await page.goto('/studio/simulations');await page.getByRole('button',{name:'نقل الحزم'}).click();await page.locator('input[type=file]').setInputFiles('public/examples/router-demo.rayatsimpkg');await page.getByRole('button',{name:'تحقق وأدرج الملف'}).click();
+ await expect(page.getByText('حُفظت الحزمة في تبويب المحاكيات الخارجية. يمكن إرفاقها بمسودة؛ النشر وتشغيل الطلاب غير متاحين بعد.')).toBeVisible({timeout:45000});await page.getByRole('button',{name:'المحاكيات الخارجية'}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'معاينة التصميم التجريبية'}).click();
+ const win=page.getByRole('dialog',{name:'معاينة تصميم مثال لوحة راوتر تجريبية'});const frame=page.frameLocator('iframe[title="تصميم مثال لوحة راوتر تجريبية"]');await frame.locator('#hostname').fill('core-r1');await frame.locator('#address').fill('10.10.10.1/24');await frame.locator('#enabled').selectOption('on');await expect(frame.locator('#grade')).toContainText('100%');await expect(win.getByRole('status')).toHaveText('البيانات التجريبية محفوظة');await win.getByRole('button',{name:'إغلاق معاينة التصميم'}).click();
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'معاينة التصميم التجريبية'}).click();await expect(frame.locator('#hostname')).toHaveValue('core-r1');await expect(frame.locator('#address')).toHaveValue('10.10.10.1/24');await expect(frame.locator('#enabled')).toHaveValue('on');await win.getByRole('button',{name:'إغلاق معاينة التصميم'}).click();
+ await page.goto(`/builder/${setup.labId}?section=${setup.sectionId}`);const selector=page.getByLabel('محاكاة خارجية من مكتبتي');await expect(selector.locator('option').filter({hasText:'مثال لوحة راوتر تجريبية'})).toHaveCount(1,{timeout:45000});page.once('dialog',d=>d.accept());await selector.selectOption({label:'مثال لوحة راوتر تجريبية · 1.0.0'});await expect(page.getByText('مسودة محاكاة خارجية: مثال لوحة راوتر تجريبية')).toBeVisible();await page.getByRole('button',{name:'حفظ',exact:true}).click();await expect(page.getByText('✓ محفوظ',{exact:true})).toBeVisible();await page.reload();await expect(page.getByText('مسودة محاكاة خارجية: مثال لوحة راوتر تجريبية')).toBeVisible();
+});

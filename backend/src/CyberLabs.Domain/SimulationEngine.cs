@@ -30,7 +30,7 @@ public static class SimulationEngine {
    foreach(var k in state.Flags.Keys)content=content.Replace("{{"+k+"}}",state.Flags[k]);
    state.Files.Add(new(){Path=p,Content=content,Directory=f.Directory,Permissions=f.Permissions});}
   Parents(state,state.Cwd+"/placeholder");Rules.Require(FileAt(state,state.Cwd)?.Directory==true,"مجلد البداية غير صالح.");
-  state.Transcript.Add(new(){Output=e.Welcome+"\nمحاكاة تعليمية محدودة · help يعرض الأوامر المتاحة.\nالنسخ متاح، واللصق والسحب النصي إلى الطرفية غير متاحين."});return state;
+  state.Transcript.Add(new(){Output=e.Welcome+"\nمحاكاة تعليمية محدودة · help يعرض الأوامر المتاحة.\nتخضع إعدادات النسخ واللصق لسياسة النشاط."});return state;
  }
  public static string Prompt(SimEnvironment e,SimState s)=>e.Engine==CustomEngine.Key?e.Hostname+"> ":
   e.Engine=="Router"?s.Device+(s.Mode=="interface"?"(config-if)":s.Mode=="config"?"(config)":"")+(s.Mode=="user"?">":"#"):e.Engine=="Windows"?"PS "+DisplayPath(s.Cwd,e.Engine)+">":$"{e.Username}@{e.Hostname}:{s.Cwd}$";

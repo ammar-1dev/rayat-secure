@@ -7,6 +7,7 @@ public class AppDb(DbContextOptions<AppDb> options):DbContext(options) {
  public DbSet<ManagedLabSession> ManagedSessions=>Set<ManagedLabSession>();
  public DbSet<SimulationPackage> SimulationPackages=>Set<SimulationPackage>();
  public DbSet<SimulationSession> SimulationSessions=>Set<SimulationSession>();
+ public DbSet<SimulationEvent> SimulationEvents=>Set<SimulationEvent>();
  public DbSet<AuthAssistance> AuthAssistances=>Set<AuthAssistance>();
  public DbSet<GroupCreationPermission> GroupCreationPermissions=>Set<GroupCreationPermission>();
  public DbSet<TargetAudience> TargetAudiences=>Set<TargetAudience>(); public DbSet<TargetAudienceMember> TargetAudienceMembers=>Set<TargetAudienceMember>(); public DbSet<TargetAudienceGroup> TargetAudienceGroups=>Set<TargetAudienceGroup>();
@@ -44,6 +45,7 @@ public class AppDb(DbContextOptions<AppDb> options):DbContext(options) {
  b.Entity<SimulationSession>().HasOne<Run>().WithMany().HasForeignKey(x=>x.RunId).OnDelete(DeleteBehavior.Restrict);b.Entity<SimulationSession>().HasOne<Attempt>().WithMany().HasForeignKey(x=>x.AttemptId).OnDelete(DeleteBehavior.Restrict);
  b.Entity<SimulationSession>().Property(x=>x.Specification).HasColumnType("jsonb");b.Entity<SimulationSession>().Property(x=>x.State).HasColumnType("jsonb");b.Entity<SimulationSession>().Property(x=>x.Revision).IsConcurrencyToken();
  b.Entity<SimulationSession>().HasIndex(x=>new{x.RunId,x.ActivityId,x.Number}).IsUnique().HasFilter("\"RunId\" IS NOT NULL");b.Entity<SimulationSession>().HasIndex(x=>x.AttemptId).IsUnique().HasFilter("\"AttemptId\" IS NOT NULL");b.Entity<SimulationSession>().HasIndex(x=>x.NextCheckAt);b.Entity<SimulationSession>().HasIndex(x=>x.OwnerId);
+ b.Entity<SimulationEvent>().HasOne<SimulationSession>().WithMany().HasForeignKey(x=>x.SessionId).OnDelete(DeleteBehavior.Cascade);b.Entity<SimulationEvent>().HasIndex(x=>new{x.SessionId,x.Sequence}).IsUnique();
 
  b.Entity<GroupCreationPermission>().HasKey(x=>x.UserId); b.Entity<GroupCreationPermission>().Property(x=>x.Revision).IsConcurrencyToken(); b.Entity<GroupCreationPermission>().HasOne<User>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Restrict); b.Entity<GroupCreationPermission>().HasOne<User>().WithMany().HasForeignKey(x=>x.ChangedById).OnDelete(DeleteBehavior.Restrict);
  b.Entity<TargetAudience>().HasOne<User>().WithMany().HasForeignKey(x=>x.OwnerId).OnDelete(DeleteBehavior.Restrict); b.Entity<TargetAudience>().Property(x=>x.Context).HasMaxLength(64);

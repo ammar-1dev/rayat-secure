@@ -22,3 +22,9 @@
 
 /* The mobile prompt uses a native 16px caret/input without browser auto-zoom. */
 @media(max-width:700px){.sim-terminal-shell{margin:7px;border-radius:7px}.sim-terminal-titlebar{height:31px;padding-left:10px;font-size:10px}.sim-overlay .sim-terminal{padding:13px 10px;font-size:16px;line-height:1.7}.sim-overlay .sim-command-line{gap:6px}.sim-overlay .sim-command-line textarea{min-height:1.7em}.sim-overlay .sim-command-line button{width:25px;min-height:28px;padding:3px}}
+/* A reward is displayed only after the server confirms a passed test. */
+.sim-reward{display:grid;gap:7px;margin:14px 0;padding:14px;border:1px solid var(--vg-success,#16a085);border-radius:12px;background:color-mix(in srgb,var(--vg-success,#16a085) 10%,transparent);text-align:start}
+.sim-reward code{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;font-size:15px;font-weight:700;color:var(--vg-text);user-select:text}
+.sim-external-inspector{max-width:720px}.sim-external-field{display:flex;flex-direction:column;gap:6px;margin:16px 0}.sim-external-field textarea{width:100%;resize:vertical;min-height:78px;font:inherit;line-height:1.6}.sim-external-actions{display:flex;gap:8px;flex-wrap:wrap}.sim-external-inspector section{margin-top:18px}
+.sim-external-design-window .sim-window-bar{direction:rtl;cursor:default}.sim-external-preview-warning{direction:rtl;margin:0;padding:8px 14px;background:#fff5dc;color:#5f3c00;font-size:12px;line-height:1.6}.sim-external-design-window iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:white}
+.sim-student-review{max-width:900px}.sim-student-review pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:10px;border:1px solid var(--vg-border,#d5e2e5);border-radius:6px}.sim-student-review li{margin:7px 0}.sim-student-review details{margin:8px 0}

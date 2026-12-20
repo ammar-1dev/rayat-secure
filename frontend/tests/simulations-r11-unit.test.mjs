@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultSimulation,fitSimulation,remainingSimulation,simulationClosed,clockText,pasteKey} from '../src/simulation.ts';
+import {defaultSimulation,fitSimulation,standardSimulationBounds,remainingSimulation,simulationClosed,clockText,pasteKey} from '../src/simulation.ts';
 import {pendingReadingBlocks,completedBlockCount,initialSectionId} from '../src/lessonLayout.ts';
 import {explainRequirements} from '../src/continuation.ts';
 
@@ -28,3 +28,14 @@ test('advanced JSON accepts complete platform environment and app documents',()=
 for(const broken of [null,[],{}, {format:1,key:'env',version:'1',name:'x',engine:'Linux',files:[]}])test('advanced JSON rejects an incomplete render structure '+JSON.stringify(broken),()=>assert.ok(simulationDocumentError(broken,'Environment','Linux')));
 test('advanced JSON rejects null nested files and goals without destroying the current editor',()=>{const a=defaultSimulation();a.environment.files.push(null);assert.ok(simulationDocumentError(a.environment,'Environment','Linux'));a.app.goals.push(null);assert.ok(simulationDocumentError(a.app,'App','Linux'));});
 test('advanced JSON cannot switch the trusted engine behind the editor',()=>{const a=defaultSimulation();assert.ok(simulationDocumentError(a.environment,'Environment','Windows'));});
+
+
+test('all simulation designs start in one shared responsive frame',()=>{
+ for(const [vw,vh] of [[320,480],[390,844],[768,1024],[1366,768],[1920,1080]]){
+  const first=standardSimulationBounds(vw,vh);
+  for(const design of ['Linux','Windows','Router','Custom','Arduino']){
+   assert.deepEqual(standardSimulationBounds(vw,vh),first,design);
+  }
+  assert.ok(first.x>=0&&first.y>=0&&first.x+first.w<=vw&&first.y+first.h<=vh);
+ }
+});

@@ -2,6 +2,7 @@ import "./room-options.css";
 import {TargetPicker} from './TargetPicker';
 import {fromAudience,targetPayload,type TargetSelection} from './targeting';
 import {useStudentGuide} from './StudentGuide';
+import {SimulationStudentReview} from './SimulationStudentReview';
 import {lazy,Suspense} from "react";
 const Monitoring=lazy(()=>import("./Monitoring").then(m=>({default:m.Monitoring})));
 import { useState, useEffect } from "react";
@@ -246,6 +247,7 @@ export function RoomDetail() {
     myRuns = useData(user?.role === "Student" ? "/play/my-progress" : null),
     results = useData(manager ? "/rooms/" + id + "/results" : null),
     [edit, setEdit] = useState(false),
+    [simulationStudent, setSimulationStudent] = useState<any>(null),
     [code, setCode] = useState(""),
     { busy, run } = useAction(),
     nav = useNavigate(),
@@ -437,6 +439,7 @@ export function RoomDetail() {
                   <th>المستخدم</th>
                   <th>الرقم الجامعي</th>
                   <th>الانضمام</th>
+                  <th>المحاكيات</th>
                 </tr>
               </thead>
               <tbody>
@@ -446,6 +449,7 @@ export function RoomDetail() {
                     <td>{u.username}</td>
                     <td>{u.universityId}</td>
                     <td>{u.joinedAt ? date(u.joinedAt) : "لم ينضم بعد"}</td>
+                    <td><button type="button" onClick={()=>setSimulationStudent(u)}>عرض عمل المحاكيات</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -511,6 +515,7 @@ export function RoomDetail() {
           )}
         </>
       )}
+      {simulationStudent && id && <SimulationStudentReview roomId={id} student={simulationStudent} onClose={()=>setSimulationStudent(null)}/>}
       {edit && (
         <RoomForm
           existing={q.data}

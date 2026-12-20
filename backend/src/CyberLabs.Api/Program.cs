@@ -13,6 +13,7 @@ using Npgsql;
 if(args.Length==3&&args[0]=="--reference-extract"){await ReferencePdfExtraction.Run(args[1],args[2]);return;}
 var b=WebApplication.CreateBuilder(args);
 b.Configuration.AddJsonFile("appsettings.Local.json",optional:true).AddEnvironmentVariables();
+SimulationRuntimeAvailability.EnforceProductionLock(b.Configuration,b.Environment.IsProduction());
 CloudDeployment.Configure(b);
 var key=b.Configuration["Jwt:Key"]??"";
 if(key.Length<48)throw new InvalidOperationException("Jwt:Key must contain at least 48 characters. Run scripts/setup.ps1.");

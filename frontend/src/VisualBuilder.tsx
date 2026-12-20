@@ -1,6 +1,6 @@
 import {SimulationActivityEditor,PracticalSectionEditor} from "./SimulationEditor";
 import {SimulationLauncher} from "./SimulationWorkspace";
-import {defaultSimulation} from "./simulation";
+import {defaultSimulation,defaultTrainingSimulation} from "./simulation";
 import {
   FocusBlock,
   FocusEditor,
@@ -119,7 +119,7 @@ export function VisualSectionEditor({
         checkpoints: [],
         durationSeconds: 0,
         ...focusDefaults(kind),
-        ...(kind==='Simulation'?{simulation:defaultSimulation()}:{}),
+        ...(kind==='Simulation'?{simulation:defaultTrainingSimulation()}:{}),
       }),
     );
     setActive(id);
