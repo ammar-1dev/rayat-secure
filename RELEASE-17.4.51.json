@@ -1,0 +1,27 @@
+{
+  "release": "17.4.51-RayatSecure-CodeSim",
+  "date": "2026-12-20",
+  "type": "feature+fix",
+  "summary": "إضافة محاكاة برمجية (برمجة) مع تنفيذ فعلي للكود، وإصلاح PendingModelChangesWarning الذي يوقف التشغيل على Railway.",
+  "basedOn": "17.4.50-RayatSecure-Rebrand (Drive FULL-READY) + محاكاة البرمجة من GitHub main",
+  "new": [
+    "محاكاة برمجية جديدة: محرك Code (برمجة · محرّد وتنفيذ) — محرّد واحد، زر تسلّم، تجميع وتنفيذ الكود فعليًا (C++/Python) ضد حالات اختبار. يضمن الصحة الوظيفية بدل مقارنة النص فقط.",
+    "محاكيات سطر الأوامر (Linux/Windows/Router/Custom) تبقى دون تغيير.",
+    "نمط Training/Test مع فلاغ شخصي عند النجاح.",
+    "مرجع PDF: نظام موجود؛ والمرجع للكود هو حل نموذجي مخفي.",
+    "إصلاح PendingModelChangesWarning: إضافة migration 20261221195057_AddCodeSimulationModel (عمود Mode في SimulationPackages) — يحل الخطأ الذي يوقف CloudDeployment.Initialize على Railway.",
+    "فحص شامل لنظام النسخ الاحتياطي: 75 اختباراً جديداً (BackupFullInspectionTests) تغطّي التصدير/الاستيراد والتشفير والحماية والتحقق."
+  ],
+  "runtime": {
+    "target": "Linux x64 (framework-dependent .NET 10)",
+    "startup": "START-LINUX.sh (مباشر) أو SETUP.cmd/START-LOCAL.cmd/START-LAN.cmd (PowerShell على Windows)",
+    "port": "5080 (local) / 8443 (lan) / PORT (cloud)",
+    "note": "الحزمة مُنشَأة على Linux؛ السكريبتات PowerShell تعمل على Windows، و START-LINUX.sh تعمل مباشرة على Linux."
+  },
+  "verified": [
+    "الواجهة: npm run build — نجاح",
+    "الخادم: dotnet publish — نجاح",
+    "الاختبارات: 1250/1250 تمر",
+    "الـ build: 0 أخطاء 0 تحذيرات"
+  ]
+}
