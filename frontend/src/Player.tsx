@@ -227,7 +227,11 @@ export function Player() {
     if (selected) document.querySelector<HTMLElement>('.learner-document')?.scrollIntoView({ block: 'start' });
   }, [selected]);
   useEffect(()=>{const media=matchMedia('(max-width:1179px)');const fit=()=>{if(media.matches&&mapOpen&&helpOpen)setHelpOpen(false)};fit();media.addEventListener('change',fit);return()=>media.removeEventListener('change',fit)},[mapOpen,helpOpen]);
-  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){const inside=document.activeElement?.closest('#lab-map-panel,#lab-help-panel');setMapOpen(false);setHelpOpen(false);if(inside)document.getElementById(inside.id==='lab-map-panel'?'lab-map-launcher':'lab-help-launcher')?.focus()}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close)},[]);
+  useEffect(()=>{
+    const close=(e:KeyboardEvent)=>{if(e.key!=='Escape'||document.activeElement?.closest('[role=dialog],.modal-bg,.sim-overlay'))return;const inside=document.activeElement?.closest('#lab-map-panel,#lab-help-panel,#lab-practice-panel');setMapOpen(false);setHelpOpen(false);setPracticeOpen(false);if(inside)document.getElementById(inside.id==='lab-map-panel'?'lab-map-launcher':inside.id==='lab-help-panel'?'lab-help-launcher':'lab-practice-launcher')?.focus()};
+    const outside=(e:MouseEvent)=>{const target=e.target;if(!(target instanceof Element)||target.closest('#lab-map-panel,#lab-help-panel,#lab-practice-panel,.lx-fabs,[role=dialog],.modal-bg,.sim-overlay'))return;setMapOpen(false);setHelpOpen(false);setPracticeOpen(false)};
+    document.addEventListener('keydown',close);document.addEventListener('click',outside);return()=>{document.removeEventListener('keydown',close);document.removeEventListener('click',outside)};
+  },[]);
   useEffect(()=>{if(innerWidth>780)return;const panel=helpOpen?'lab-help-panel':mapOpen?'lab-map-panel':null;if(panel){const frame=requestAnimationFrame(()=>document.getElementById(panel)?.scrollIntoView({block:'start',behavior:'instant'}));return()=>cancelAnimationFrame(frame)}},[mapOpen,helpOpen]);
   if(result)return <AttemptResult {...result} onContinue={()=>{const finished=result.attempt.labFinished;setResult(null);if(finished)navigate("/");else activityChanged();}}/>;
   if (q.data?.run?.finishedAt)
@@ -333,7 +337,7 @@ export function Player() {
           className={'lx-fab lx-fab-map'+(mapOpen?' is-open':'')}
           aria-label={mapOpen?'إخفاء خريطة المختبر':'إظهار خريطة المختبر'}
           title="خريطة المختبر" aria-expanded={mapOpen} aria-controls="lab-map-panel"
-          onClick={()=>{setMapOpen(v=>!v);if(innerWidth<1180)setHelpOpen(false);if(innerWidth<1180)setPracticeOpen(false)}}>
+          onClick={()=>{setMapOpen(v=>!v);setHelpOpen(false);setPracticeOpen(false)}}>
           <Map size={21}/><span>الخريطة</span>
         </button>
         <button id="lab-help-launcher" type="button"
@@ -342,14 +346,14 @@ export function Player() {
           title={!s||['SectionTest','Practical'].includes(s.type)?'المساعد غير متاح أثناء الاختبار':'مساعد الشرح'}
           aria-expanded={helpOpen} aria-controls="lab-help-panel"
           disabled={!s||['SectionTest','Practical'].includes(s.type)}
-          onClick={()=>{setHelpOpen(v=>!v);if(innerWidth<1180)setMapOpen(false);if(innerWidth<1180)setPracticeOpen(false)}}>
+          onClick={()=>{setHelpOpen(v=>!v);setMapOpen(false);setPracticeOpen(false)}}>
           <Bot size={22}/><span>المساعد</span>
         </button>
         <button id="lab-practice-launcher" type="button"
           className={'lx-fab lx-fab-practice'+(practiceOpen?' is-open':'')}
           aria-label={practiceOpen?'إخفاء التمارين':'إظهار التمارين'}
           title="تمارين وأسئلة" aria-expanded={practiceOpen} aria-controls="lab-practice-panel"
-          onClick={()=>{setPracticeOpen(v=>!v);if(innerWidth<1180){setMapOpen(false);setHelpOpen(false)}}}>
+          onClick={()=>{setPracticeOpen(v=>!v);setMapOpen(false);setHelpOpen(false)}}>
           <ListChecks size={21}/><span>التمارين</span>
         </button>
         {sectionHasTranslation(s)&&(

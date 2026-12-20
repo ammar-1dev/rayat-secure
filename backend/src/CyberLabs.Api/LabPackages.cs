@@ -15,10 +15,10 @@ public record LabLabel(string Kind,string Name,string Description);
 public record PortableLab(int Format,string Release,string Name,string Description,string Kind,decimal TotalPoints,int Minutes,Definition Definition,string VerificationKey,List<LabAssetPackage> Assets,List<LabLabel> Labels);
 public static class LabPackages {
  public const long Limit=64L*1024*1024*1024;
- public static (int Format,string Release) FormatFor(Definition d)=>d.Sections().Any(CatalogRules.Shared)?(5,"0.16.0-shared1"):d.Sections().Any(ManagedRules.Flexible)?(4,"0.14.0-managed1"):d.Assistant!=null||d.Sections().Any(s=>s.Practice.Any(p=>p.Type=="Rubric"))?(3,"0.12.0-local1"):d.Sections().Any(s=>s.Type=="Practical"||s.Blocks.Any(b=>b.Kind=="Simulation"))?(2,"0.11.0-sim1"):(1,"0.7.0");
+ public static (int Format,string Release) FormatFor(Definition d)=>ReferenceRules.SimulationReferences(d).Any()?(6,"0.17.0-simref1"):d.Sections().Any(CatalogRules.Shared)?(5,"0.16.0-shared1"):d.Sections().Any(ManagedRules.Flexible)?(4,"0.14.0-managed1"):d.Assistant!=null||d.Sections().Any(s=>s.Practice.Any(p=>p.Type=="Rubric"))?(3,"0.12.0-local1"):d.Sections().Any(s=>s.Type=="Practical"||s.Blocks.Any(b=>b.Kind=="Simulation"))?(2,"0.11.0-sim1"):(1,"0.7.0");
  public static bool Supports(int format,string release,Definition d)=>
-  ((format==1&&release=="0.7.0")||(format==2&&release=="0.11.0-sim1")||(format==3&&release=="0.12.0-local1")||(format==4&&release=="0.14.0-managed1")||(format==5&&release=="0.16.0-shared1"))&&
-  (!d.Sections().Any(CatalogRules.Shared)||format==5)&&(!d.Sections().Any(ManagedRules.Flexible)||format>=4)&&(d.Assistant==null&&!d.Sections().Any(s=>s.Practice.Any(p=>p.Type=="Rubric"))||format>=3);
+  ((format==1&&release=="0.7.0")||(format==2&&release=="0.11.0-sim1")||(format==3&&release=="0.12.0-local1")||(format==4&&release=="0.14.0-managed1")||(format==5&&release=="0.16.0-shared1")||(format==6&&release=="0.17.0-simref1"))&&
+  (!d.Sections().Any(CatalogRules.Shared)||format>=5)&&(!ReferenceRules.SimulationReferences(d).Any()||format>=6)&&(!d.Sections().Any(ManagedRules.Flexible)||format>=4)&&(d.Assistant==null&&!d.Sections().Any(s=>s.Practice.Any(p=>p.Type=="Rubric"))||format>=3);
 
  internal static string BuiltInHash(string file){using var h=SHA256.Create();using var f=File.OpenRead(file);return Convert.ToHexString(h.ComputeHash(f)).ToLowerInvariant();}
  public static List<Guid> Referenced(Definition d)=>d.Sections().SelectMany(s=>s.Blocks.Where(b=>b.AssetId.HasValue).Select(b=>b.AssetId!.Value).Concat(s.TaskVariants.Where(v=>v.AssetId!=Guid.Empty).Select(v=>v.AssetId)).Concat(s.TemplateAssetId.HasValue?[s.TemplateAssetId.Value]:[])).Concat(d.ImageAssets()).Concat(ReferenceRules.Assets(d)).Distinct().ToList();

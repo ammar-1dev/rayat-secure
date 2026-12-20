@@ -329,7 +329,7 @@ export function VisualSectionEditor({
                         {isFocus(b.kind) ? "دون نقاط" : b.points + " نقطة"}
                       </span>
                     </div>
-                    {b.kind === "Simulation" ? <SimulationActivityEditor value={b.simulation} disabled={disabled} onChange={(v:any)=>blockEdit(b.id,x=>x.simulation=v)}/> : isFocus(b.kind) ? (
+                    {b.kind === "Simulation" ? <SimulationActivityEditor value={b.simulation} labId={labId} disabled={disabled} onChange={(v:any)=>blockEdit(b.id,x=>x.simulation=v)}/> : isFocus(b.kind) ? (
                       <>
                         <FocusBlock
                           key={b.id + JSON.stringify(b.focusItems)}
@@ -543,7 +543,7 @@ export function VisualSectionEditor({
               )}
             </section>
           )}
-          {s.type === "Practical" && <PracticalSectionEditor section={s} edit={change} disabled={disabled}/>}
+          {s.type === "Practical" && <PracticalSectionEditor section={s} edit={change} labId={labId} disabled={disabled}/>}
           {s.type === "SectionTest" && (
             <>
               <p className="notice">

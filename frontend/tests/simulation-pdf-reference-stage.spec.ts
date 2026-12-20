@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+test('assessment pdf reference requires extraction and review and is persisted separately',async({page})=>{
+ const user={id:'admin',username:'admin',fullName:'مؤلف',role:'SuperAdmin',approval:'Approved',active:true};
+ const pkg={format:2,type:'RayatSecure-ExternalSimulation',key:'demo',version:'1',name:'تصميم خارجي',html:'<main>تصميم</main>',fields:[{id:'answer',kind:'text',initial:'',maxLength:100}],rules:[{id:'goal',title:'تحقق',field:'answer',kind:'equals',expected:'PRIVATE_SOLUTION',minimumPercent:100}]};
+ const activity={buttonLabel:'افتح اللاب',minutes:20,clockPolicy:'Wall',allowReset:true,maxAttempts:1,environment:{engine:'Linux',name:'لينكس',accent:'teal',commands:[]},app:{engine:'Linux',name:'تطبيق',goals:[],instructions:''}};
+ const section={id:'section1',title:'عملي',type:'Practical',points:100,content:'',blocks:[],practice:[],clarifications:[],questions:[],simulation:activity,test:{minutes:15,count:1,attempts:3,cooldownMinutes:0,passPercentage:70,allowAnswerReview:true,penalties:[0,10,20]}};
+ let model:any={lab:{id:'lab1',name:'مختبر',description:'',kind:'Exam',totalPoints:100,minutes:30,revision:0,firstPublishedAt:null,published:false},definition:{modules:[],finalTest:section,skills:[],prerequisites:[],difficulty:'Beginner'}};let lastSave:any;
+ await page.addInitScript(()=>localStorage.setItem('rayat_tours_seen_v1',JSON.stringify({builder:'seen'})));
+ await page.route('**/api/**',async r=>{const req=r.request(),p=new URL(req.url()).pathname;if(p==='/api/auth/refresh')return r.fulfill({json:{accessToken:'test',user}});if(p.startsWith('/api/auth/page/'))return r.fulfill({json:{}});if(p==='/api/policy/status')return r.fulfill({json:{accepted:true}});if(p==='/api/manage/labs')return r.fulfill({json:[]});if(p==='/api/manage/labs/lab1'&&req.method()==='GET')return r.fulfill({json:model});if(p==='/api/manage/labs/lab1'&&req.method()==='PUT'){lastSave=req.postDataJSON();model={lab:{...model.lab,revision:model.lab.revision+1},definition:lastSave.definition};return r.fulfill({json:{...model.lab,definition:model.definition}})}if(p==='/api/manage/labs/lab1/local-learning/pdfs')return r.fulfill({json:{items:[{id:'pdf1',name:'guide.pdf'}]}});if(p==='/api/manage/labs/lab1/local-learning/extract'&&req.method()==='POST')return r.fulfill({json:{id:'job1',status:'Queued'}});if(p==='/api/manage/labs/lab1/local-learning/extract/job1')return r.fulfill({json:{job:{id:'job1',status:'Ready'},pages:[{number:1,text:'نص تعليمي تمت مراجعته'}]}});if(p==='/api/manage/labs/lab1/local-learning/documents'&&req.method()==='POST')return r.fulfill({json:{assetId:'ref1',sourcePdfAssetId:'pdf1',title:'دليل الشبكة',purpose:'LearningReference'}});if(p==='/api/simulations/templates')return r.fulfill({json:{engines:[]}});if(p==='/api/simulations/library')return r.fulfill({json:{items:[{id:'ext1',kind:'External',active:true,name:pkg.name,version:pkg.version,document:pkg}]}});return r.fulfill({json:{items:[]}})});
+ await page.goto('/builder/lab1?section=section1');const select=page.getByLabel('محاكاة خارجية من مكتبتي');await expect(select).toBeVisible();page.once('dialog',d=>d.accept());await select.selectOption('ext1');
+ await expect(page.getByText('مسودة محاكاة خارجية: تصميم خارجي')).toBeVisible();
+ await page.getByRole('button',{name:'إرفاق PDF ومراجعة النص'}).click();
+ const confirm=page.getByRole('button',{name:'اعتماد المرجع وإضافته للمسودة'});await expect(confirm).toBeDisabled();
+ await page.getByLabel('عنوان المرجع').fill('دليل الشبكة');
+ await page.getByLabel('أو اختر PDF مرفوعًا لهذا المختبر').selectOption('pdf1');
+ await page.getByRole('button',{name:'استخراج النص مجددًا'}).click();
+ await expect(page.getByLabel('نص صفحة المرجع')).toHaveValue('نص تعليمي تمت مراجعته');
+ await page.getByLabel('راجعت النص وترتيبه وأرقام صفحاته وأعتمده مرجعًا.').check();
+ await page.getByLabel('لا يحتوي هذا المرجع التعليمي حلول اختبارات أو فلاغات أو إجابات توضيحات خاصة/مدفوعة.').check();
+ await expect(confirm).toBeEnabled();await confirm.click();
+ await expect(page.getByText('المرجع المعتمد: دليل الشبكة')).toBeVisible();
+ await page.getByLabel('السماح بمساعد المرجع أثناء هذا التقييم فقط').check();
+ await page.getByRole('button',{name:'حفظ',exact:true}).click();
+ await expect.poll(()=>lastSave?.definition?.finalTest?.simulation?.externalAssistantReference?.assetId).toBe('ref1');
+ expect(lastSave.definition.finalTest.simulation.externalAssistantReference.sourcePdfAssetId).toBe('pdf1');expect(lastSave.definition.finalTest.simulation.externalAssistantEnabled).toBe(true);
+ await page.reload();await expect(page.getByText('المرجع المعتمد: دليل الشبكة')).toBeVisible();
+ await expect(page.getByLabel('السماح بمساعد المرجع أثناء هذا التقييم فقط')).toBeChecked();await page.getByRole('button',{name:'إزالة الارتباط'}).click();await expect(page.getByText('المرجع المعتمد: دليل الشبكة')).toHaveCount(0);await page.getByRole('button',{name:'حفظ',exact:true}).click();await expect.poll(()=>lastSave?.definition?.finalTest?.simulation?.externalAssistantEnabled).toBe(false);
+});

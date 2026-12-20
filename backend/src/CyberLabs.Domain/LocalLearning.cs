@@ -45,7 +45,8 @@ public static class ReferenceRules {
  public const int MaxPages = 100, MaxCharacters = 200000, MaxReferences = 4;
  public const long PdfBytes = 10L * 1024 * 1024, PayloadBytes = 2L * 1024 * 1024;
  public static bool IsPrivate(string purpose) => purpose is Pdf or Learning or Grading;
- public static IEnumerable<Guid> Assets(Definition d) => (d.Assistant?.References ?? []).SelectMany(r => r.SourcePdfAssetId is Guid pdf ? new[] { r.AssetId, pdf } : new[] { r.AssetId }).Concat(d.Sections().SelectMany(s=>s.Practice).Where(p=>p.Rubric?.ReferenceAssetId!=null).Select(p=>p.Rubric!.ReferenceAssetId!.Value)).Distinct();
+ public static IEnumerable<LocalReferenceLink> SimulationReferences(Definition d) => d.Sections().SelectMany(s => s.Blocks.Select(b => b.Simulation).Append(s.Simulation)).Where(a => a?.ExternalAssistantReference != null).Select(a => a!.ExternalAssistantReference!);
+ public static IEnumerable<Guid> Assets(Definition d) => (d.Assistant?.References ?? []).Concat(SimulationReferences(d)).SelectMany(r => r.SourcePdfAssetId is Guid pdf ? new[] { r.AssetId, pdf } : new[] { r.AssetId }).Concat(d.Sections().SelectMany(s=>s.Practice).Where(p=>p.Rubric?.ReferenceAssetId!=null).Select(p=>p.Rubric!.ReferenceAssetId!.Value)).Distinct();
  public static void ValidatePayload(ReferencePayload p) {
   Rules.Require(p.Format == 1 && p.Purpose is Learning or Grading, "صيغة مرجع غير مدعومة.");
   Rules.Require(p.SourceName.Length <= 160 && (p.SourceSha256.Length == 0 || Regex.IsMatch(p.SourceSha256, "^[a-fA-F0-9]{64}$")), "بيانات مصدر المرجع غير صالحة.");

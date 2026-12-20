@@ -47,6 +47,8 @@ public class SimGoal {
 }
 public class SimActivity {
  public ExternalSimulationPackage? External {get;set;}
+ public LocalReferenceLink? ExternalAssistantReference {get;set;}
+ public bool ExternalAssistantEnabled {get;set;}
  public bool FlagFreeTraining {get;set;}
  // Existing simulations and older snapshots retain the historical 100% training threshold.
  public decimal ExternalTrainingPassPercentage {get;set;}=100;

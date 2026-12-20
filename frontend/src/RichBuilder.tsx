@@ -248,7 +248,7 @@ export function RichSectionEditor({
                   />
                 </Field>
               </div>
-              {b.kind === "Simulation" ? <SimulationActivityEditor value={b.simulation} disabled={disabled} onChange={(v:any)=>edit((x:any)=>x.blocks.find((a:any)=>a.id===b.id).simulation=v)}/> : isFocus(b.kind) ? (
+              {b.kind === "Simulation" ? <SimulationActivityEditor value={b.simulation} labId={labId} disabled={disabled} onChange={(v:any)=>edit((x:any)=>x.blocks.find((a:any)=>a.id===b.id).simulation=v)}/> : isFocus(b.kind) ? (
                 <>
                   <FocusBlock
                     key={b.id + JSON.stringify(b.focusItems)}
