@@ -1787,6 +1787,9 @@ namespace CyberLabs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("SimulationPackageId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("StorageKey")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1797,6 +1800,8 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("SimulationPackageId");
 
                     b.HasIndex("LabId", "Purpose");
 
@@ -2257,6 +2262,9 @@ namespace CyberLabs.Infrastructure.Migrations
                     b.Property<string>("Engine")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("LibraryProfile")
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -3132,6 +3140,11 @@ namespace CyberLabs.Infrastructure.Migrations
 
             modelBuilder.Entity("CyberLabs.Domain.MediaAsset", b =>
                 {
+                    b.HasOne("CyberLabs.Domain.SimulationPackage", null)
+                        .WithMany()
+                        .HasForeignKey("SimulationPackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CyberLabs.Domain.Lab", null)
                         .WithMany()
                         .HasForeignKey("LabId")

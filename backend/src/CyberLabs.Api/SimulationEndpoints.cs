@@ -12,6 +12,7 @@ public record SimOpenDto(bool NewAttempt=false);
 public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="",Dictionary<string,string>? Fields=null);
 public record SimExportDto(SimEnvironment? Environment,SimApp? App);
 public record SimImportDto(string Payload);
+public record SimulationProfileUpdateDto(SimulationLibraryProfile Profile,int Revision,bool Publish=false);
 public record SimPortable(int Format,string Type,SimEnvironment? Environment,SimApp? App);
 public static class SimulationEndpoints {
  // Limit an action independently of the package-specific validation. Allow a full
@@ -26,13 +27,16 @@ public static class SimulationEndpoints {
   try{if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}else{var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}}
   catch(JsonException){throw new DomainError("SIMULATION_FORMAT","بنية الإضافة غير صالحة أو تحتوي حقولًا غير معتمدة. استخدم القالب الخاص بالمنصة.");}
  }
- static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Revision,p.Active,p.Shared,document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
+ public static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Revision,p.Active,p.Shared,profile=p.LibraryProfile==null?null:Json.Read<SimulationLibraryProfile>(p.LibraryProfile),document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
  public static void Map(WebApplication app){
   // Library definitions may contain reference answers, while sessions and reviews
   // contain learner work. Do not let browsers or intermediaries retain API responses.
   var g=app.MapGroup("/api/simulations").RequireAuthorization().RequireRateLimiting("play").AddEndpointFilter<PolicyFilter>();
   g.AddEndpointFilter(async(context,next)=>{context.HttpContext.Response.Headers.CacheControl="no-store, private";return await next(context);});
   ExternalSimulationPreviewEndpoints.Map(g);
+  SimulationLibraryReferenceEndpoints.Map(g);
+  SimulationLibraryAttachEndpoints.Map(g);
+  SimulationLibraryPortableEndpoints.Map(g);
   SimulationReviewEndpoints.Map(g);
   g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=1,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
   g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
@@ -42,7 +46,28 @@ public static class SimulationEndpoints {
   g.MapPut("/library/{id:guid}",async(Guid id,SimLibraryDto x,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(x.Revision==p.Revision,"تغيرت الإضافة؛ أعد تحميلها.","CONCURRENT_UPDATE",409);Rules.Require(p.Kind==x.Kind&&p.Engine==engine,"نوع الإضافة ومحركها ثابتان؛ أنشئ إضافة أخرى.");Rules.Require(p.Document==doc||p.Version!=version,"غيّر رقم الإصدار عند تعديل محتوى إضافة محفوظة. الأنشطة السابقة تحتفظ بنسختها.");p.Document=doc;p.Name=name;p.Version=version;p.Revision++;db.Log(u.Id,"SimulationPackageRevised",id,version);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
   });
-  g.MapPost("/library/{id:guid}/active",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);p.Active=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageAvailability",id,p.Active.ToString());await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
+  // The profile does not itself grant access to assets. Both files must belong to
+  // this package, and the reviewed text must identify the same PDF by hash.
+  g.MapPut("/library/{id:guid}/profile",async(Guid id,SimulationProfileUpdateDto x,HttpContext c,AppDb db,LocalReferenceService refs)=>{
+   var u=await c.Actor(db);Rules.Require(x.Profile!=null,"بيانات المحاكي مطلوبة.");
+   var errors=SimulationLibraryProfileRules.Validate(x.Profile!);Rules.Require(errors.Count==0,string.Join("\n",errors));
+   await using var tx=await db.Database.BeginTransactionAsync(c.RequestAborted);await db.Lock(id);
+   var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id,c.RequestAborted)??throw new DomainError("NOT_FOUND","المحاكي غير موجود.",404);
+   SimulationService.Manage(u,p);Rules.Require(p.Kind=="External","البيانات خاصة بالمحاكيات الخارجية.");
+   Rules.Require(x.Revision==p.Revision,"تغير المحاكي؛ أعد تحميله.","CONCURRENT_UPDATE",409);
+   var profile=x.Profile!;
+   if(profile.Reference is {} link){
+    var pdf=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==link.SourcePdfAssetId&&a.SimulationPackageId==id&&a.LabId==null&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted,c.RequestAborted);
+    var reviewed=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==link.AssetId&&a.SimulationPackageId==id&&a.LabId==null&&a.Purpose==ReferenceRules.Learning&&!a.Deleted,c.RequestAborted);
+    Rules.Require(pdf!=null&&reviewed!=null,"المرجع أو ملف PDF لا يتبع هذا المحاكي.","REFERENCE_SCOPE",409);
+    var payload=await refs.Payload(reviewed!,c.RequestAborted);
+    Rules.Require(payload.SourceSha256.Equals(pdf!.Sha256,StringComparison.OrdinalIgnoreCase),"المرجع لا يطابق ملف PDF المحدد.","REFERENCE_SCOPE",409);
+   }
+   profile.Name=profile.Name.Trim();profile.Description=profile.Description.Trim();p.LibraryProfile=Json.Write(profile);p.Name=profile.Name;if(x.Publish)p.Active=true;p.Revision++;
+   db.Log(u.Id,"ExternalSimulationProfileUpdated",id,"Library metadata and optional reviewed reference; contents omitted");
+   await db.SaveChangesAsync(c.RequestAborted);await tx.CommitAsync(c.RequestAborted);return LibraryView(p,u);
+  });
+  g.MapPost("/library/{id:guid}/active",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(!x.Published||p.Kind!="External"||p.LibraryProfile!=null,"أكمل بيانات المحاكي واعتمدها أولًا.","SIMULATION_PROFILE_REQUIRED",409);p.Active=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageAvailability",id,p.Active.ToString());await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
   g.MapPost("/library/{id:guid}/sharing",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);p.Shared=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageSharing",id,p.Shared?"Explicit author-library sharing (includes private grader definitions); never student access":"Private author library");await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
   g.MapPost("/preview",async(SimActivity spec,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);SimulationService.Author(u);SimulationService.Check(spec);var client=SimulationService.Client(c);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);
@@ -167,7 +192,7 @@ public static class SimulationEndpoints {
    if(root.RootElement.ValueKind!=JsonValueKind.Object)throw new JsonException();
    if(root.RootElement.TryGetProperty("format",out var format)&&format.ValueKind==JsonValueKind.Number&&format.TryGetInt32(out var n)&&n==2){
     var p=ExternalSimulationPackageReader.Read(text);
-    return [new(){OwnerId=owner,Kind="External",Name=p.Name,Engine="External",Version=p.Version,Document=Json.Write(p)}];
+    return [new(){OwnerId=owner,Kind="External",Name=p.Name,Engine="External",Version=p.Version,Document=Json.Write(p),Active=false}];
    }
    var package=JsonSerializer.Deserialize<SimPortable>(text,Strict)??throw new JsonException();
    Rules.Require(package.Format==1&&package.Type=="RayatSecure-Simulation","إصدار حزمة غير مدعوم.");

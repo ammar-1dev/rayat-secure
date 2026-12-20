@@ -84,6 +84,7 @@ CloudDeployment.Use(app);
 // Outermost middleware: it observes the final status even when inner layers write error responses.
 app.UseCyberLabsAudit();
 app.Use(async(c,next)=>{
+ if(c.Request.Method=="POST"&&c.Request.Path=="/api/simulations/external/portable"){var feature=c.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();if(feature is {IsReadOnly:false})feature.MaxRequestBodySize=ExternalSimulationPortableBundle.MaxArchiveBytes;}
  if(c.Request.Method=="POST"&&c.Request.Path=="/api/assets/upload"){var feature=c.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();if(feature is {IsReadOnly:false})feature.MaxRequestBodySize=256L*1024*1024;}
  if(c.Request.Method=="PUT"&&(c.Request.Path.StartsWithSegments("/api/library/uploads")||c.Request.Path.StartsWithSegments("/api/lab-transfer/uploads"))&&c.Request.Path.Value!.EndsWith("/chunk")){var feature=c.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();if(feature is {IsReadOnly:false})feature.MaxRequestBodySize=LibraryEndpoints.ChunkBytes;}
  if(c.Request.Method=="PUT"&&c.Request.Path.StartsWithSegments("/api/assignments/uploads")&&c.Request.Path.Value!.EndsWith("/chunk")){var feature=c.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();if(feature is {IsReadOnly:false})feature.MaxRequestBodySize=CourseworkRules.ChunkBytes;}

@@ -9,13 +9,16 @@ test('external package import and download use library data and disclose runtime
   if(p==='/api/simulations/templates')return r.fulfill({json:{engines:[]}});
   if(p==='/api/simulations/library')return r.fulfill({json:{items}});
   if(p==='/api/simulations/packages/import'){uploaded=JSON.parse(Buffer.from(req.postDataJSON().payload,'base64').toString('utf8'));items=[row];return r.fulfill({json:{items}})}
+  if(p==='/api/simulations/library/external1/profile'){items=[{...row,profile:req.postDataJSON().profile}];return r.fulfill({json:items[0]})}
+  if(p==='/api/simulations/external/external1/portable')return r.fulfill({status:200,contentType:'application/zip',body:'mock-bundle'});
   return r.fulfill({json:{}});
  });
  await page.goto('/studio/simulations');await expect(page.locator('.route-ready-overlay')).toHaveCount(0);await page.getByRole('button',{name:'نقل الحزم'}).click();
  await page.locator('input[type=file]').setInputFiles({name:'demo.rayatsimpkg',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pkg))});await page.getByRole('button',{name:'تحقق وأدرج الملف'}).click();
- await expect(page.getByText('حُفظت الحزمة في مكتبة المحاكيات ضمن التصاميم الخارجية. يمكن إرفاقها بمسودة؛ النشر وتشغيل الطلاب غير متاحين بعد.')).toBeVisible();expect(uploaded).toEqual(pkg);
+ await expect(page.getByText('البيانات الأساسية للمحاكي',{exact:true})).toBeVisible();expect(uploaded).toEqual(pkg);
+ await page.getByRole('button',{name:'حفظ واعتماد المحاكي'}).click();await expect(page.getByText('البيانات الأساسية للمحاكي',{exact:true})).toBeHidden();
  await page.getByRole('button',{name:'مكتبة المحاكيات'}).click();await expect(page.getByText('مثال خارجي')).toBeVisible();await expect(page.getByText(/نشرها وتشغيلها للطلاب غير متاحين/)).toBeVisible();
- const wait=page.waitForEvent('download');await page.getByRole('button',{name:'تنزيل الحزمة'}).click();const download=await wait;expect(download.suggestedFilename()).toBe('external-simulation.rayatsimpkg');let data='';for await(const chunk of await download.createReadStream())data+=chunk.toString();expect(JSON.parse(data)).toEqual(pkg);
+ page.once('dialog',d=>d.accept());const wait=page.waitForEvent('download');await page.getByRole('button',{name:'تنزيل المحاكي ومرجعه'}).click();const download=await wait;expect(download.suggestedFilename()).toBe('external-simulation.rayatsimbundle');let data='';for await(const chunk of await download.createReadStream())data+=chunk.toString();expect(data).toBe('mock-bundle');
 });
 test('author field inspector saves, retries safely and never executes imported HTML',async({page})=>{
  const user={id:'author',username:'author',fullName:'مؤلف',role:'Doctor',approval:'Approved',active:true};

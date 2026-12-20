@@ -40,6 +40,8 @@ public class AppDb(DbContextOptions<AppDb> options):DbContext(options) {
  b.Entity<ManagedLabSession>().HasOne<User>().WithMany().HasForeignKey(t=>t.StudentId).OnDelete(DeleteBehavior.Restrict);
  b.Entity<ManagedLabSession>().HasOne<ManagedTargetTemplate>().WithMany().HasForeignKey(t=>t.TemplateId).OnDelete(DeleteBehavior.Restrict);
  b.Entity<SimulationPackage>().HasOne<User>().WithMany().HasForeignKey(x=>x.OwnerId).OnDelete(DeleteBehavior.Restrict);
+ b.Entity<SimulationPackage>().Property(x=>x.LibraryProfile).HasColumnType("jsonb");
+ b.Entity<MediaAsset>().HasOne<SimulationPackage>().WithMany().HasForeignKey(x=>x.SimulationPackageId).OnDelete(DeleteBehavior.Restrict);
  b.Entity<SimulationPackage>().Property(x=>x.Document).HasColumnType("jsonb");b.Entity<SimulationPackage>().Property(x=>x.Revision).IsConcurrencyToken();b.Entity<SimulationPackage>().HasIndex(x=>x.OwnerId);
  b.Entity<SimulationSession>().HasOne<User>().WithMany().HasForeignKey(x=>x.OwnerId).OnDelete(DeleteBehavior.Restrict);
  b.Entity<SimulationSession>().HasOne<Run>().WithMany().HasForeignKey(x=>x.RunId).OnDelete(DeleteBehavior.Restrict);b.Entity<SimulationSession>().HasOne<Attempt>().WithMany().HasForeignKey(x=>x.AttemptId).OnDelete(DeleteBehavior.Restrict);

@@ -87,9 +87,9 @@ export function api<T = any>(path: string, method = 'GET', body?: unknown, optio
   }).finally(() => inFlight.delete(key));
   inFlight.set(key, pending); return pending;
 }
-export type UploadOptions = { onProgress?: (percent: number) => void; signal?: AbortSignal; localProgress?: boolean };
+export type UploadOptions = { onProgress?: (percent: number) => void; signal?: AbortSignal; localProgress?: boolean; simulationPackageId?: string };
 export async function uploadAsset(file: File, purpose: string, labId?: string, options: UploadOptions = {}) {
-  const query = new URLSearchParams({ purpose, name: file.name }); if (labId) query.set('labId', labId);
+  const query = new URLSearchParams({ purpose, name: file.name }); if (labId) query.set('labId', labId); if (options.simulationPackageId) query.set('simulationPackageId', options.simulationPackageId);
   const upload = () => new Promise<any>((resolve, reject) => {
     const xhr = new XMLHttpRequest(); xhr.open('POST', '/api/assets/upload?' + query); xhr.withCredentials = true; xhr.timeout = 600000;
     xhr.setRequestHeader('Content-Type', 'application/octet-stream'); xhr.setRequestHeader('X-CyberLabs', '1'); xhr.setRequestHeader('X-RayatSecure-Tab', tabToken); if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);

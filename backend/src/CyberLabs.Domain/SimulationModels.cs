@@ -55,7 +55,7 @@ public class SimActivity {
  public string ButtonLabel {get;set;}="افتح اللاب";public SimEnvironment Environment {get;set;}=new();public SimApp App {get;set;}=new();
  public int Minutes {get;set;}=20;public string ClockPolicy {get;set;}="Wall";public bool AllowReset {get;set;}=true;public int MaxAttempts {get;set;}=1;
 }
-public class SimulationPackage:Entity {public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;}
+public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;}
 public class SimulationSession:Entity {
  public Guid OwnerId {get;set;}public Guid? RunId {get;set;}public Guid SectionId {get;set;}public Guid ActivityId {get;set;}public Guid? AttemptId {get;set;}public int Number {get;set;}=1;
  public bool Preview {get;set;}public string Specification {get;set;}="{}";public string State {get;set;}="{}";public string Status {get;set;}="Paused";public DateTime? Deadline {get;set;}
