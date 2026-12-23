@@ -93,7 +93,7 @@ public sealed class LocalReferenceService(FileVault vault):IDisposable {
    if(r.SourcePdfAssetId is Guid pdf)Rules.Require(await db.Assets.AnyAsync(a=>a.Id==pdf&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted),"PDF الأصلي لا يتبع هذا اللاب.","REFERENCE_SCOPE",409);
   }
   foreach(var section in d.Sections())foreach(var activity in section.Blocks.Select(b=>b.Simulation).Append(section.Simulation).Where(a=>a!=null)){
-   Rules.Require(!activity!.ExternalAssistantEnabled||activity.ExternalAssistantReference!=null,"لا يمكن تفعيل مساعد الذكاء الاصطناعي للمحاكاة دون ربط ملف مرجع تعليمي معتمد.","REFERENCE_SCOPE",409);
+   Rules.Require(!activity!.ExternalAssistantEnabled||activity.AssistantReference!=null||activity.ExternalAssistantReference!=null,"لا يمكن تفعيل مساعد الذكاء الاصطناعي للمحاكاة دون ملف مرجع مرفق في الحزمة (أرفقه عند الاستيراد أو التصدير من مركز المحاكيات).","REFERENCE_SCOPE",409);
    if(activity.ExternalAssistantReference==null)continue;
    var r=activity!.ExternalAssistantReference!;
    Rules.Require(r.Purpose==ReferenceRules.Learning&&r.Title is {Length:>0 and <=150}&&!string.IsNullOrWhiteSpace(r.Title),"مرجع المحاكاة يجب أن يكون مرجعًا تعليميًا معتمدًا (PDF أو نصًا).","REFERENCE_SCOPE",409);

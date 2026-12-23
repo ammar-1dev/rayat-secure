@@ -396,4 +396,33 @@ public class UnifiedSimulationTests {
   Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="foo",Kind="bogus"}]));
   Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="dup",Kind="options",Options=["a"]},new SimDynamicRule{Target="dup",Kind="options",Options=["b"]}]));
  }
+
+ [Fact]
+ public void Embedded_assistant_reference_round_trips_in_rayatcode_and_rayatterm_and_validates(){
+  var refDoc=new SimEmbeddedReference{
+   Title="ملخص الشبكات",
+   SourceName="net.txt",
+   Pages=[new(){Number=1,Text="الأمر ip addr يعرض عناوين الواجهات."},new(){Number=2,Text="الأمر ping يفحص الاتصال."}]
+  };
+  var code=CodeSimulationEngine.Template("cpp");
+  code.AssistantReference=refDoc;
+  var(_,_,codeJson)=UnifiedSimulationPackageRules.Export(code);
+  var codeImp=UnifiedSimulationPackageRules.ParseAndValidate(codeJson,"code");
+  Assert.NotNull(codeImp.Activity.AssistantReference);
+  Assert.Equal(2,codeImp.Activity.AssistantReference!.Pages.Count);
+  Assert.Equal("ملخص الشبكات",codeImp.Activity.AssistantReference.Title);
+
+  var term=SimulationTemplates.Create("Linux");
+  term.AssistantReference=refDoc;
+  var(_,_,termJson)=UnifiedSimulationPackageRules.Export(term);
+  var termImp=UnifiedSimulationPackageRules.ParseAndValidate(termJson,"terminal");
+  Assert.NotNull(termImp.Activity.AssistantReference);
+  Assert.Equal("net.txt",termImp.Activity.AssistantReference!.SourceName);
+
+  // Validation rejects empty, duplicate pages, bad sha256, and oversized content
+  Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="",Pages=[new(){Number=1,Text="x"}]}));
+  Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="t",Pages=[new(){Number=1,Text="   "}]}));
+  Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="t",Pages=[new(){Number=1,Text="a"},new(){Number=1,Text="b"}]}));
+  Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="t",SourceSha256="bad",Pages=[new(){Number=1,Text="a"}]}));
+ }
 }

@@ -28,5 +28,15 @@ public class SimulationReferenceStageTests {
   var enabledJson=System.Text.Json.JsonSerializer.Serialize(SimulationService.Public(a));
   Assert.Contains("\"assistantEnabled\":true",enabledJson);
   Assert.DoesNotContain(id.ToString(),enabledJson);Assert.DoesNotContain("private document",enabledJson);
+
+  // Embedded package reference also sets assistantEnabled without exposing title or text
+  var emb=new SimActivity{
+   ExternalAssistantEnabled=true,
+   AssistantReference=new(){Title="secret guide",SourceName="guide.pdf",Pages=[new(){Number=1,Text="classified explanation"}]}
+  };
+  var embJson=System.Text.Json.JsonSerializer.Serialize(SimulationService.Public(emb));
+  Assert.Contains("\"assistantEnabled\":true",embJson);
+  Assert.DoesNotContain("secret guide",embJson);
+  Assert.DoesNotContain("classified explanation",embJson);
  }
 }

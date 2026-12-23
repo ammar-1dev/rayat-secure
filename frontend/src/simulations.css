@@ -915,3 +915,39 @@
     display: none;
   }
 }
+
+/* === Import/Export embedded AI reference attachment box === */
+.sim-ref-attach-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.06);
+}
+.sim-ref-attach-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sim-ref-attach-head small {
+  opacity: 0.78;
+  font-size: 0.78rem;
+}
+.sim-ref-manual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sim-assistant-status {
+  display: block;
+  font-size: 0.8rem;
+}
+.sim-assistant-status.is-ok {
+  color: #34d399;
+}
+.sim-assistant-status.is-missing {
+  opacity: 0.78;
+}

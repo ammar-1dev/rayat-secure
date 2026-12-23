@@ -59,6 +59,7 @@ public sealed class UnifiedTerminalSimPackage {
  public List<SimVariable> Variables {get;set;}=[];
  public List<SimVariant> Variants {get;set;}=[];
  public List<SimDynamicRule> DynamicReplacements {get;set;}=[];
+ public SimEmbeddedReference? AssistantReference {get;set;}
  public decimal PassPercentage {get;set;}=100;
  public SimEnvironment? Environment {get;set;}
  public SimApp? App {get;set;}
@@ -79,6 +80,7 @@ public sealed class UnifiedCodeSimPackage {
  /// <summary>Identifiers in starterCode/referenceCode/instructions auto-renamed per student to readable English identifiers of the exact same length.</summary>
  public List<string> RenameIdentifiers {get;set;}=[];
  public List<SimDynamicRule> DynamicReplacements {get;set;}=[];
+ public SimEmbeddedReference? AssistantReference {get;set;}
  public string Language {get;set;}="python";
  public string Hostname {get;set;}="lab";
  public string Welcome {get;set;}="اكتب البرنامج الكامل في المحرّر ثم اختبر نسبة التطابق أو سلّمه.";
@@ -321,7 +323,8 @@ public static class UnifiedSimulationPackageRules {
    App=app,
    Variables=pkg.Variables??[],
    Variants=pkg.Variants??[],
-   DynamicReplacements=pkg.DynamicReplacements??[]
+   DynamicReplacements=pkg.DynamicReplacements??[],
+   AssistantReference=pkg.AssistantReference
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
@@ -426,7 +429,8 @@ public static class UnifiedSimulationPackageRules {
    Variables=pkg.Variables??[],
    Variants=pkg.Variants??[],
    RenameIdentifiers=pkg.RenameIdentifiers??[],
-   DynamicReplacements=pkg.DynamicReplacements??[]
+   DynamicReplacements=pkg.DynamicReplacements??[],
+   AssistantReference=pkg.AssistantReference
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
@@ -473,6 +477,7 @@ public static class UnifiedSimulationPackageRules {
     Variants=activity.Variants??[],
     RenameIdentifiers=activity.RenameIdentifiers??[],
     DynamicReplacements=activity.DynamicReplacements??[],
+    AssistantReference=activity.AssistantReference,
     Language=activity.Environment.Language,
     Hostname=activity.Environment.Hostname,
     Welcome=activity.Environment.Welcome,
@@ -498,6 +503,7 @@ public static class UnifiedSimulationPackageRules {
    Variables=activity.Variables??[],
    Variants=activity.Variants??[],
    DynamicReplacements=activity.DynamicReplacements??[],
+   AssistantReference=activity.AssistantReference,
    PassPercentage=activity.PassPercentage is >=1 and <=100?activity.PassPercentage:100,
    Environment=envClone,
    App=activity.App
@@ -595,6 +601,30 @@ public static class UnifiedSimulationPackageRules {
             "target": { "type": "string", "minLength": 1, "maxLength": 64 },
             "kind": { "enum": ["identifier", "filename", "ip", "options"] },
             "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
+          }
+        }
+      },
+      "assistantReference": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["title", "pages"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+          "sourceName": { "type": "string", "maxLength": 160 },
+          "sourceSha256": { "type": "string", "pattern": "^($|[a-fA-F0-9]{64})$" },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["number", "text"],
+              "properties": {
+                "number": { "type": "integer", "minimum": 1, "maximum": 100 },
+                "text": { "type": "string", "maxLength": 120000 }
+              }
+            }
           }
         }
       },
@@ -697,6 +727,30 @@ public static class UnifiedSimulationPackageRules {
             "target": { "type": "string", "minLength": 1, "maxLength": 64 },
             "kind": { "enum": ["identifier", "filename", "ip", "options"] },
             "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
+          }
+        }
+      },
+      "assistantReference": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["title", "pages"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+          "sourceName": { "type": "string", "maxLength": 160 },
+          "sourceSha256": { "type": "string", "pattern": "^($|[a-fA-F0-9]{64})$" },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["number", "text"],
+              "properties": {
+                "number": { "type": "integer", "minimum": 1, "maximum": 100 },
+                "text": { "type": "string", "maxLength": 120000 }
+              }
+            }
           }
         }
       },

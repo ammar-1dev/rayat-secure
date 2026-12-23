@@ -12,6 +12,9 @@ import {
   ArrowRight,
   Monitor,
   Layers,
+  Bot,
+  FileText,
+  Trash2,
 } from 'lucide-react';
 import { api, request } from './api';
 import { ErrorBox, useAction } from './ui';
@@ -37,6 +40,172 @@ function encodeFileBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+interface SimEmbeddedReference {
+  title: string;
+  sourceName: string;
+  sourceSha256: string;
+  pages: Array<{ number: number; text: string }>;
+}
+
+function SimReferenceAttachmentBox({
+  value,
+  onChange,
+  heading,
+  disabled = false,
+}: {
+  value: SimEmbeddedReference | null;
+  onChange: (next: SimEmbeddedReference | null) => void;
+  heading: string;
+  disabled?: boolean;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualTitle, setManualTitle] = useState('');
+  const [manualText, setManualText] = useState('');
+
+  async function onPick(file: File | null) {
+    if (!file) return;
+    setErr('');
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.pdf')) {
+      if (file.size > 10 * 1024 * 1024) {
+        setErr('الحد الأقصى لحجم ملف PDF هو 10MB.');
+        return;
+      }
+      setBusy(true);
+      try {
+        const b64 = encodeFileBase64(await file.arrayBuffer());
+        const extracted = await api('/simulations/unified/extract-reference', 'POST', {
+          fileName: file.name,
+          payload: b64,
+        });
+        onChange(extracted);
+      } catch (e) {
+        setErr((e as Error).message || 'تعذر استخراج نص PDF.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (lower.endsWith('.txt') || lower.endsWith('.md')) {
+      if (file.size > 400_000) {
+        setErr('الملف النصي كبير جدًا للدمج داخل الحزمة (الحد 120,000 محرف).');
+        return;
+      }
+      const text = (await file.text()).trim();
+      if (!text) {
+        setErr('الملف النصي فارغ.');
+        return;
+      }
+      if (text.length > 120_000) {
+        setErr('عدد المحارف يتجاوز 120,000 محرف.');
+        return;
+      }
+      const cleanTitle = file.name.replace(/\.(txt|md)$/i, '').slice(0, 150) || 'مرجع المحاكي';
+      onChange({
+        title: cleanTitle,
+        sourceName: file.name.slice(0, 160),
+        sourceSha256: '',
+        pages: [{ number: 1, text }],
+      });
+      return;
+    }
+    setErr('اختر ملف PDF نصي (.pdf) أو ملف نصي (.txt / .md).');
+  }
+
+  function saveManual() {
+    setErr('');
+    const t = manualTitle.trim();
+    const body = manualText.trim();
+    if (!t || !body) {
+      setErr('أدخل عنوان المرجع ونصه قبل الحفظ.');
+      return;
+    }
+    if (body.length > 120_000) {
+      setErr('النص يتجاوز الحد الأقصى المدمج (120,000 محرف).');
+      return;
+    }
+    onChange({
+      title: t.slice(0, 150),
+      sourceName: 'نص مُدخل يدويًا',
+      sourceSha256: '',
+      pages: [{ number: 1, text: body }],
+    });
+    setManualOpen(false);
+    setManualTitle('');
+    setManualText('');
+  }
+
+  const totalChars = value?.pages?.reduce((n, p) => n + (p.text?.length || 0), 0) ?? 0;
+
+  return (
+    <div className="sim-ref-attach-box" data-sim-ref-attach>
+      <div className="sim-ref-attach-head">
+        <strong><Bot size={15} className="sim-inline-icon" /> {heading}</strong>
+        <small>يُدمج هذا الملف داخل حزمة المحاكي نفسها؛ داخل اللاب يبقى خيار التفعيل/التعطيل فقط.</small>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        hidden
+        accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+        onChange={e => {
+          const f = e.currentTarget.files?.[0] || null;
+          e.currentTarget.value = '';
+          void onPick(f);
+        }}
+      />
+      {value ? (
+        <div className="sim-assistant-linked">
+          <FileText size={16} />
+          <div>
+            <strong>{value.title}</strong>
+            <small>{value.sourceName || 'مرجع مدمج'} · {value.pages.length} صفحة · {totalChars.toLocaleString()} محرف</small>
+          </div>
+          <button type="button" disabled={disabled || busy} onClick={() => inputRef.current?.click()}>استبدال ملف</button>
+          <button type="button" className="sim-danger-btn" disabled={disabled || busy} onClick={() => onChange(null)}>
+            <Trash2 size={14} /> إزالة
+          </button>
+        </div>
+      ) : (
+        <div className="sim-template-buttons">
+          <button type="button" disabled={disabled || busy} onClick={() => inputRef.current?.click()}>
+            <Upload size={14} /> {busy ? 'جارٍ استخراج النص…' : 'إرفاق ملف مرجع (PDF / TXT / MD)'}
+          </button>
+          <button type="button" disabled={disabled || busy} onClick={() => setManualOpen(v => !v)}>
+            <FileText size={14} /> {manualOpen ? 'إخفاء اللصق اليدوي' : 'لصق نص المرجع يدويًا'}
+          </button>
+        </div>
+      )}
+      {manualOpen && (
+        <div className="sim-ref-manual-form">
+          <input
+            type="text"
+            maxLength={150}
+            placeholder="عنوان المرجع (مثال: ملخص أوامر لينكس)"
+            value={manualTitle}
+            onChange={e => setManualTitle(e.target.value)}
+          />
+          <textarea
+            rows={4}
+            dir="auto"
+            maxLength={120000}
+            placeholder="الصق نص المرجع هنا…"
+            value={manualText}
+            onChange={e => setManualText(e.target.value)}
+          />
+          <button type="button" className="primary" disabled={disabled || busy} onClick={saveManual}>
+            إرفاق النص بالحزمة
+          </button>
+        </div>
+      )}
+      {err && <p className="sim-inline-error" role="alert">{err}</p>}
+    </div>
+  );
+}
+
 export function UnifiedTransferPanel({ spec, onImported }: Props) {
   const { busy, run } = useAction();
   const [wizardKind, setWizardKind] = useState<'terminal' | 'code' | null>(null);
@@ -45,6 +214,9 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
   const [fileName, setFileName] = useState('');
   const [preview, setPreview] = useState<any>(null);
   const [appearance, setAppearance] = useState<SimAppearance | null>(null);
+  const [importRef, setImportRef] = useState<SimEmbeddedReference | null>(null);
+  const [importRefChanged, setImportRefChanged] = useState(false);
+  const [exportRef, setExportRef] = useState<SimEmbeddedReference | null>(() => spec?.assistantReference || null);
   const [importError, setImportError] = useState('');
 
   const termInput = useRef<HTMLInputElement>(null);
@@ -59,6 +231,8 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
     setFileName('');
     setPreview(null);
     setAppearance(null);
+    setImportRef(null);
+    setImportRefChanged(false);
     setImportError('');
   }
 
@@ -86,6 +260,8 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
         setPayloadB64(b64);
         setPreview(res);
         setAppearance(normalizeAppearance(res.appearance, kind));
+        setImportRef(res.assistantReference || null);
+        setImportRefChanged(false);
         setStep(2);
       } catch (e) {
         setImportError((e as Error).message);
@@ -103,6 +279,8 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           expectedKind: wizardKind,
           appearance,
           mode: 'Training',
+          assistantReference: importRefChanged && importRef ? importRef : null,
+          removeAssistantReference: importRefChanged && !importRef,
         });
         const savedKind = wizardKind;
         resetWizard();
@@ -126,6 +304,7 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           variants: spec.variants || [],
           renameIdentifiers: spec.renameIdentifiers || [],
           dynamicReplacements: spec.dynamicReplacements || [],
+          assistantReference: exportRef || null,
           passPercentage: spec.passPercentage ?? 100,
         }),
       });
@@ -338,9 +517,19 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
 
               <div className="notice">
                 <strong>نسبة النجاح المطلوبة: {preview.passPercentage ?? 100}%</strong>
-                {' — '}يُضبط خيار <b>«إجباري الإكمال / اختياري»</b> عند وضع المحاكي داخل اللاب.
+                {' — '}يُضبط خيار <b>«إجباري الإكمال / اختياري»</b> وخيار <b>«السماح بالذكاء الاصطناعي»</b> عند وضع المحاكي داخل اللاب.
                 {preview.renameIdentifiers?.length > 0 && <> · أسماء المتغيرات المتغيرة بنفس الطول: <code dir="ltr">{preview.renameIdentifiers.join(', ')}</code></>}
               </div>
+
+              <SimReferenceAttachmentBox
+                heading="ملف مرجع الذكاء الاصطناعي المرفق بهذه الحزمة (اختياري)"
+                value={importRef}
+                disabled={busy}
+                onChange={next => {
+                  setImportRef(next);
+                  setImportRefChanged(true);
+                }}
+              />
 
               <div className="sim-wizard-nav">
                 <button type="button" onClick={() => setStep(2)}>
@@ -371,6 +560,12 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           <div><Monitor /><span>المساحة</span><strong>{spec.environment?.name}</strong></div>
           <div><Layers /><span>المهام</span><strong>{spec.app?.name}</strong></div>
         </div>
+        <SimReferenceAttachmentBox
+          heading="ملف مرجع الذكاء الاصطناعي المُدمج عند التصدير (اختياري)"
+          value={exportRef}
+          disabled={busy}
+          onChange={setExportRef}
+        />
         <button type="button" className="primary" disabled={busy} onClick={exportCurrentUnified}>
           <Download size={16} /> تصدير كملف {specIsCode ? `برمجة (${CODE_EXT})` : `ترمينال (${TERMINAL_EXT})`}
         </button>

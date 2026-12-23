@@ -178,14 +178,21 @@ test('dynamic replacement rules editor, live preview, and library delete button 
   assert.match(apiSrc, /SimulationService\.Manage\(u,p\)/);
 });
 
-test('per-simulation AI assistant toggle, reference linking, and grounded student drawer are wired for native simulations', () => {
+test('per-simulation AI reference file lives in import/export packages while Lab editor keeps only the ON/OFF toggle', () => {
   const ed = read('src/SimulationEditor.tsx');
   assert.match(ed, /SimAssistantConfig/);
   assert.match(ed, /data-sim-assistant-config/);
-  assert.match(ed, /ReferenceComposer/);
   assert.match(ed, /externalAssistantEnabled/);
-  assert.match(ed, /externalAssistantReference/);
-  assert.match(ed, /\/local-learning\/documents/);
+  assert.match(ed, /assistantReference/);
+  assert.doesNotMatch(ed, /ReferenceComposer/);
+  assert.doesNotMatch(ed, /\/local-learning\/documents/);
+
+  const transfer = read('src/UnifiedTransferPanel.tsx');
+  assert.match(transfer, /SimReferenceAttachmentBox/);
+  assert.match(transfer, /data-sim-ref-attach/);
+  assert.match(transfer, /\/simulations\/unified\/extract-reference/);
+  assert.match(transfer, /assistantReference/);
+  assert.match(transfer, /removeAssistantReference/);
 
   const ws = read('src/SimulationWorkspace.tsx');
   assert.match(ws, /data-sim-ai-toggle/);
@@ -194,11 +201,15 @@ test('per-simulation AI assistant toggle, reference linking, and grounded studen
   assert.match(ws, /\/simulations\/sessions\/\$\{current\.current\.id\}\/assistant/);
 
   const refs = readRepo('backend/src/CyberLabs.Api/LocalReferences.cs');
-  assert.doesNotMatch(refs, /!activity!\.ExternalAssistantEnabled\|\|\(activity\.External!=null/);
-
-  const eps = readRepo('backend/src/CyberLabs.Api/LocalLearningEndpoints.cs');
-  assert.match(eps, /g\.MapGet\("\/documents"/);
+  assert.match(refs, /activity\.AssistantReference!=null\|\|activity\.ExternalAssistantReference!=null/);
 
   const simEps = readRepo('backend/src/CyberLabs.Api/SimulationEndpoints.cs');
-  assert.match(simEps, /spec\.ExternalAssistantEnabled&&spec\.ExternalAssistantReference!=null/);
+  assert.match(simEps, /spec\.AssistantReference!=null/);
+  const uEps = readRepo('backend/src/CyberLabs.Api/UnifiedSimulationEndpoints.cs');
+  assert.match(uEps, /MapPost\("\/unified\/extract-reference"/);
+
+  const ts = JSON.parse(read('public/examples/terminal-sim.schema.json'));
+  const cs = JSON.parse(read('public/examples/code-sim.schema.json'));
+  assert.ok(ts.properties.assistantReference);
+  assert.ok(cs.properties.assistantReference);
 });

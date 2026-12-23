@@ -82,9 +82,34 @@ public class SimDynamicRule {
  /// <summary>Optional author-supplied replacement values. Empty = smart auto-generation per student.</summary>
  public List<string> Options {get;set;}=[];
 }
+/// <summary>Self-contained AI reference document embedded directly inside unified .rayatterm / .rayatcode packages.</summary>
+public class SimEmbeddedReference {
+ public const int MaxCharacters=120000;
+ public string Title {get;set;}="";
+ public string SourceName {get;set;}="";
+ public string SourceSha256 {get;set;}="";
+ public List<ReferencePage> Pages {get;set;}=[];
+ public static List<string> Validate(SimEmbeddedReference? r){
+  if(r==null)return[];
+  var errors=new List<string>();
+  if(string.IsNullOrWhiteSpace(r.Title)||r.Title.Trim().Length>150)errors.Add("عنوان ملف مرجع الذكاء الاصطناعي يجب أن يكون بين 1 و150 محرفًا.");
+  if((r.SourceName?.Length??0)>160)errors.Add("اسم ملف مصدر المرجع طويل جدًا.");
+  if(!string.IsNullOrEmpty(r.SourceSha256)&&!Regex.IsMatch(r.SourceSha256,"^[a-fA-F0-9]{64}$"))errors.Add("بصمة مصدر المرجع غير صالحة.");
+  if(r.Pages==null||r.Pages.Count is <1 or >ReferenceRules.MaxPages)errors.Add("صفحات ملف المرجع يجب أن تكون بين 1 و100 صفحة.");
+  else{
+   if(r.Pages.Any(p=>p==null||p.Number is <1 or >ReferenceRules.MaxPages||p.Text==null||p.Text.Length>MaxCharacters))errors.Add("إحدى صفحات ملف المرجع غير صالحة أو تتجاوز الحد.");
+   else if(r.Pages.Select(p=>p.Number).Distinct().Count()!=r.Pages.Count)errors.Add("أرقام صفحات ملف المرجع مكررة.");
+   else if(r.Pages.Sum(p=>(long)p.Text.Length)>MaxCharacters)errors.Add($"إجمالي نص ملف المرجع المدمج يتجاوز {MaxCharacters:N0} محرف.");
+   else if(!r.Pages.Any(p=>!string.IsNullOrWhiteSpace(p.Text)))errors.Add("ملف مرجع الذكاء الاصطناعي فارغ.");
+  }
+  return errors;
+ }
+}
 public class SimActivity {
  public ExternalSimulationPackage? External {get;set;}
  public LocalReferenceLink? ExternalAssistantReference {get;set;}
+ /// <summary>Embedded AI reference file carried directly inside the .rayatterm / .rayatcode package.</summary>
+ public SimEmbeddedReference? AssistantReference {get;set;}
  public bool ExternalAssistantEnabled {get;set;}
  public bool FlagFreeTraining {get;set;}
  // Existing simulations and older snapshots retain the historical 100% training threshold.
@@ -259,6 +284,7 @@ public static class SimRules {
   es.AddRange(UnifiedSimulationPackageRules.ValidateVariants(a.Variants));
   es.AddRange(SimSameLengthRenamer.Validate(a.RenameIdentifiers));
   es.AddRange(SimDynamicPersonalizer.Validate(a.DynamicReplacements));
+  es.AddRange(SimEmbeddedReference.Validate(a.AssistantReference));
   if(a.PassPercentage is <1 or >100)es.Add("نسبة النجاح يجب أن تكون بين 1 و100.");
   if(a.CooldownMinutes is <0 or >1440)es.Add("انتظار المحاولة التالية يجب أن يكون بين 0 و1440 دقيقة.");
   if(a.Penalties!=null&&a.Penalties.Any(p=>p is <0 or >90))es.Add("خصومات المحاولات يجب أن تكون بين 0 و90%.");
