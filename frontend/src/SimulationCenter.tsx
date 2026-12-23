@@ -13,7 +13,7 @@ import { SimulationDocumentEditor, SimulationActivityEditor } from './Simulation
 import { UnifiedTransferPanel } from './UnifiedTransferPanel';
 import { SimAppearanceEditor } from './SimAppearanceEditor';
 import { defaultSimulation, engineNames } from './simulation';
-import { SIM_THEMES, TERMINAL_EXT, CODE_EXT, normalizeFlagConfig } from './simThemes';
+import { SIM_THEMES, TERMINAL_EXT, CODE_EXT } from './simThemes';
 import './simulations.css';
 
 type FamilyFilter = 'all' | 'terminal' | 'code';
@@ -50,7 +50,8 @@ export default function SimulationCenter() {
     const suffix = crypto.randomUUID().slice(0, 6);
     act.environment.key += '-' + suffix;
     act.app.key += '-' + suffix;
-    act.flagConfig = { revealOnTasksComplete: false, label: 'فلاغ التحقق', hint: '' };
+    act.requireCompletion = false;
+    act.passPercentage = family === 'code' ? 80 : 100;
     act.variables = [];
     setEditing({ kind: family === 'code' ? 'Code' : 'Terminal', id: null, engine, canEdit: true });
     setEditSubTab(family === 'code' ? 'app' : 'env');
@@ -404,18 +405,17 @@ export default function SimulationCenter() {
                   family={editing.kind === 'Code' ? 'code' : 'terminal'}
                   onChange={ap => setDoc((prev: any) => ({ ...prev, environment: { ...prev.environment, appearance: ap } }))}
                 />
-                <label className="check sim-flag-toggle">
-                  <input
-                    type="checkbox"
-                    disabled={!editing.canEdit}
-                    checked={!!normalizeFlagConfig(doc.flagConfig).revealOnTasksComplete}
-                    onChange={e => setDoc((prev: any) => ({
-                      ...prev,
-                      flagConfig: { ...normalizeFlagConfig(prev.flagConfig), revealOnTasksComplete: e.target.checked },
-                    }))}
-                  />
-                  <span>إظهار Flag تحقق مخصص للطالب فور إكمال جميع المهام المطلوبة</span>
-                </label>
+                <div className="form-row">
+                  <label className="check sim-flag-toggle">
+                    <input
+                      type="checkbox"
+                      disabled={!editing.canEdit}
+                      checked={!!doc.requireCompletion}
+                      onChange={e => setDoc((prev: any) => ({ ...prev, requireCompletion: e.target.checked }))}
+                    />
+                    <span>إجباري الإكمال (لا يمكن التسليم قبل بلوغ نسبة النجاح)</span>
+                  </label>
+                </div>
               </div>
             )}
             <div className="sim-editor-preview-action">

@@ -14,7 +14,32 @@ public static class SimulationService {
  public static void CheckEnvironment(SimEnvironment e){var errors=SimRules.Validate(e);Rules.Require(errors.Count==0,string.Join("\n",errors));var g=e.Engine==CodeSimulationEngine.Key?new SimGoal{Title="فحص",Kind="CodeExecutes",TestCases=[new(){Input="",Expected=""}]}:e.Engine=="Router"?new SimGoal{Title="فحص",Kind="RouterUp",Device=e.Devices[0].Name,Port=e.Devices[0].Interfaces[0].Name}:e.Engine==CustomEngine.Key?e.Flags.Count>0?new SimGoal{Title="فحص",Kind="Flag",Flag=e.Flags[0].Key}:new SimGoal{Title="فحص",Kind="CommandCount",Expected="1"}:new SimGoal{Title="فحص",Kind="FileExists",Path=e.StartPath};_ = SimulationEngine.Create(new(){Environment=e,App=new(){Engine=e.Engine,Goals=[g]}},"RAYAT{validation}");}
  public static void Check(SimActivity a){var errors=SimRules.Validate(a);Rules.Require(errors.Count==0,string.Join("\n",errors));if(a.External==null)_ = SimulationEngine.Create(a,"RAYAT{preview-check}");}
  public static SimState CreateState(SimActivity spec,string flag){if(spec.External==null)return SimulationEngine.Create(spec,flag);var values=ExternalSimulationStateMachine.Create(spec.External).Values;return new SimState{ExternalValues=values,ExternalGrade=ExternalSimulationGrader.Grade(spec.External,values)};}
- public static decimal Percentage(SimActivity spec,SimState state)=>spec.External==null?SimulationEngine.Percentage(spec,state):(state.ExternalGrade??ExternalSimulationGrader.Grade(spec.External,state.ExternalValues)).Percentage;
+ public static decimal Percentage(SimActivity spec,SimState state){
+  if(spec.External!=null)return (state.ExternalGrade??ExternalSimulationGrader.Grade(spec.External,state.ExternalValues)).Percentage;
+  if(IsCompareOnlyCode(spec))return CompareCode(spec,state,PassThreshold(spec,null)).SimilarityPercent;
+  return SimulationEngine.Percentage(spec,state);
+ }
+ public static bool IsCompareOnlyCode(SimActivity spec)=>
+  spec.External==null&&spec.Environment.Engine==CodeSimulationEngine.Key&&!spec.App.Goals.Any(g=>g.Kind=="CodeExecutes")&&spec.App.Goals.Any(g=>g.Kind=="CodeMatches");
+ public static SimulationCodeComparison.Result CompareCode(SimActivity spec,SimState state,decimal passThreshold){
+  var threshold=spec.App.Goals.FirstOrDefault(g=>g.Kind=="CodeMatches")?.MinimumPercent is >0 and <=100 and var m?m:passThreshold;
+  return SimulationCodeComparison.Compare(CodeSimulationEngine.ReferenceCode(spec.Environment),state.Code??"",threshold);
+ }
+ public static object? BuildCodeComparison(SimActivity spec,SimState state,decimal passThreshold){
+  if(spec.External!=null||spec.Environment.Engine!=CodeSimulationEngine.Key||string.IsNullOrEmpty(spec.Environment.Reference))return null;
+  var cmp=CompareCode(spec,state,passThreshold);
+  return new{
+   similarityPercent=cmp.SimilarityPercent,
+   passThreshold,
+   accepted=cmp.SimilarityPercent>=passThreshold,
+   deltaPercent=Math.Round(cmp.SimilarityPercent-passThreshold,2),
+   differingLines=cmp.DifferingStudentLines,
+   additionalDifferences=cmp.AdditionalDifferences,
+   referenceLength=cmp.ReferenceLength,
+   studentLength=cmp.StudentLength,
+   differingChars=cmp.DifferingChars
+  };
+ }
  /// <summary>
  /// Execute the student's submitted source for a Code-engine simulation in an isolated,
  /// bounded temp directory and return the functional result. The compiler/interpreter is
@@ -31,10 +56,20 @@ public static class SimulationService {
   }
   finally{try{if(Directory.Exists(workingDir))Directory.Delete(workingDir,true);}catch{/* best effort cleanup */}}
  }
- public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,simFamily="external",name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,simFamily=a.Environment.Engine==CodeSimulationEngine.Key?"code":"terminal",flagConfig=a.FlagConfig,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Appearance,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,code=a.Environment.Engine==CodeSimulationEngine.Key?a.App.Code:null,language=a.Environment.Engine==CodeSimulationEngine.Key?a.Environment.Language:null,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,tests=a.Environment.Engine==CodeSimulationEngine.Key?g.TestCases.Select(t=>new{t.Input,t.Expected}):null})},
+ public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,simFamily="external",name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,passPercentage=a.PassPercentage,requireCompletion=a.RequireCompletion,compareOnly=IsCompareOnlyCode(a),simFamily=a.Environment.Engine==CodeSimulationEngine.Key?"code":"terminal",environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Appearance,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,code=a.Environment.Engine==CodeSimulationEngine.Key?a.App.Code:null,language=a.Environment.Engine==CodeSimulationEngine.Key?a.Environment.Language:null,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,g.MinimumPercent,tests=a.Environment.Engine==CodeSimulationEngine.Key?g.TestCases.Select(t=>new{t.Input,t.Expected}):null})},
    board=a.Environment.Engine==CyberLabs.Domain.CustomEngine.Key&&a.Environment.Board=="esp32"
      ? new{a.Environment.Board,components=a.Environment.Components,unlockPoints=a.Environment.UnlockPoints,serialFlags=a.Environment.Flags.Select(f=>new{f.Key,f.Title,f.Hint,command=f.SerialCommand})}
      : null};
+
+ /// <summary>Weighted percentage of completed non-Flag goals (or exact character similarity % in compare-only Code mode).</summary>
+ public static decimal RequiredGoalsPercentage(SimActivity spec,SimState state){
+  if(IsCompareOnlyCode(spec))return CompareCode(spec,state,PassThreshold(spec,null)).SimilarityPercent;
+  var required=spec.App.Goals.Where(g=>g.Kind!="Flag").ToList();
+  if(required.Count==0)return 0;
+  var total=required.Sum(g=>g.Points<=0?1m:g.Points);
+  var earned=required.Where(g=>SimulationEngine.Goal(g,spec.Environment,state)).Sum(g=>g.Points<=0?1m:g.Points);
+  return total<=0?0:Math.Round(earned*100m/total,2);
+ }
 
  /// <summary>True when every non-Flag goal in the activity evaluates as completed.</summary>
  public static bool AllRequiredGoalsComplete(SimActivity spec,SimState state){
@@ -43,18 +78,13 @@ public static class SimulationService {
   return required.All(g=>SimulationEngine.Goal(g,spec.Environment,state));
  }
 
- /// <summary>
- /// Reveals the per-session verification flag ONLY when RevealOnTasksComplete is enabled
- /// AND all required non-flag tasks are verified complete on the server.
- /// </summary>
- public static string? UnlockedVerificationFlag(SimulationSession s,SimActivity spec,SimState state,bool hideDetail){
-  if(hideDetail||spec.FlagFreeTraining||spec.FlagConfig?.RevealOnTasksComplete!=true)return null;
-  if(!state.Unlocked&&!AllRequiredGoalsComplete(spec,state))return null;
-  if(!AllRequiredGoalsComplete(spec,state))return null;
-  if(!string.IsNullOrEmpty(state.Flag))return state.Flag;
-  if(!string.IsNullOrEmpty(state.RewardFlag))return state.RewardFlag;
-  return null;
- }
+ /// <summary>Effective pass percentage threshold: Lab exam section setting wins, else package passPercentage, else 100%.</summary>
+ public static decimal PassThreshold(SimActivity spec,Section? section)=>
+  section?.Test.PassPercentage ?? (spec.PassPercentage is >=1 and <=100 ? spec.PassPercentage : 100m);
+
+ /// <summary>True when required goals score (or comparison %) meets or exceeds the effective pass percentage threshold.</summary>
+ public static bool FlagThresholdMet(SimActivity spec,SimState state,decimal threshold)=>
+  RequiredGoalsPercentage(spec,state)>=threshold;
  public static void Schedule(SimulationSession s,SimActivity spec,DateTime now){
   if(s.Status is "Expired" or "Submitted"){s.NextCheckAt=null;return;}
   DateTime? next=s.LeaseUntil;
@@ -93,23 +123,33 @@ public static class SimulationService {
   var spec=Spec(s);var state=State(s);var e=spec.Environment;var now=DateTime.UtcNow;Attempt? attempt=s.AttemptId.HasValue?await db.Attempts.SingleAsync(a=>a.Id==s.AttemptId):null;
   var held=attempt!=null&&AssessmentProtection.Held(attempt,now);
   var reviewAllowed=true;
-  if(!s.Preview&&attempt?.SubmittedAt!=null&&s.RunId.HasValue){
+  Section? examSection=null;
+  if(!s.Preview&&s.RunId.HasValue){
    var lab=await db.Runs.AsNoTracking().Where(r=>r.Id==s.RunId.Value).Join(db.Labs.AsNoTracking(),r=>r.LabId,l=>l.Id,(r,l)=>new{l.Id,l.Definition}).SingleAsync();
-   var definition=Json.Read<Definition>(lab.Definition);await AssessmentReviewPolicies.Apply(db,lab.Id,definition);
-   reviewAllowed=ExperienceEndpoints.AnswerReviewAllowed(definition,attempt.SectionId);
+   var definition=Json.Read<Definition>(lab.Definition);
+   if(s.AttemptId.HasValue)examSection=definition.Sections().SingleOrDefault(x=>x.Id==s.SectionId);
+   if(attempt?.SubmittedAt!=null){
+    await AssessmentReviewPolicies.Apply(db,lab.Id,definition);
+    reviewAllowed=ExperienceEndpoints.AnswerReviewAllowed(definition,attempt.SectionId);
+   }
   }
+  var passThreshold=PassThreshold(spec,examSection);
+  var requiredPercent=RequiredGoalsPercentage(spec,state);
+  var canSubmit=!spec.RequireCompletion||requiredPercent>=passThreshold;
   var hideDetail=held||!reviewAllowed;
   if(spec.External!=null){
    var grade=hideDetail?null:state.ExternalGrade??ExternalSimulationGrader.Grade(spec.External,state.ExternalValues);
    return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),external=true,document=hideDetail?null:ExternalSimulationPackageReader.Public(spec.External),values=hideDetail?null:state.ExternalValues,grade,reviewAllowed,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt,allowAnswerReview:reviewAllowed),copyAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,pasteAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
   }
   var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
-  return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,transcript=hideDetail?[]:state.Transcript,
-   earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,unlockedFlag=UnlockedVerificationFlag(s,spec,state,hideDetail),serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
+  var codeComparison=hideDetail?null:BuildCodeComparison(spec,state,passThreshold);
+  return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),passThreshold,requiredPercent,requireCompletion=spec.RequireCompletion,canSubmit,codeComparison,serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,transcript=hideDetail?[]:state.Transcript,
+   earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
    code=hideDetail?"":state.Code,codeResult=hideDetail?null:state.CodeResult,
    components=hideDetail?[]:state.Components,
-   goals=hideDetail?[]:spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,complete=SimulationEngine.Goal(g,e,state)}).ToArray(),
+   goals=hideDetail?[]:spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,g.MinimumPercent,complete=g.Kind=="CodeMatches"&&IsCompareOnlyCode(spec)?CompareCode(spec,state,passThreshold).SimilarityPercent>=passThreshold:SimulationEngine.Goal(g,e,state)}).ToArray(),
    files=hideDetail?[]:state.Files.Where(f=>f.Path!=state.Cwd&&f.Path.StartsWith(prefix)&&!f.Path[prefix.Length..].Contains('/')).OrderByDescending(f=>f.Directory).ThenBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),name=f.Path[prefix.Length..],f.Directory,bytes=f.Content.Length}).ToArray(),
+   allPaths=hideDetail?[]:state.Files.OrderBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),f.Directory}).Take(256).ToArray(),
    devices=hideDetail?[]:state.Devices.Select(d=>new{d.Name,d.Interfaces}).ToArray(),links=e.Links,device=state.Device,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt,allowAnswerReview:reviewAllowed),copyAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,pasteAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
  }
  public static async Task SubmitAttempt(Attempt a,Run r,Definition d,AppDb db){
@@ -121,7 +161,7 @@ public static class SimulationService {
   db.Log(session.OwnerId,"SimulationAssessmentSubmitted",session.Id,Json.Write(new{session.RunId,session.ActivityId,session.Number,percent,a.Passed,a.AwardedPoints,serverGraded=true}));await db.SaveChangesAsync();
   if(a.Passed&&r.FinishedAt==null)await LearningService.Record(r,d,section,section.Id,"PracticalAssessment",a.AwardedPoints,db);
  }
- public static bool TrainingPassed(SimActivity spec,decimal percentage)=>percentage>=(spec.External!=null?spec.ExternalTrainingPassPercentage:100m);
+ public static bool TrainingPassed(SimActivity spec,decimal percentage)=>percentage>=(spec.External!=null?spec.ExternalTrainingPassPercentage:PassThreshold(spec,null));
  public static async Task SubmitTraining(SimulationSession s,Run? r,Definition? d,Section? section,AppDb db){
   var spec=Spec(s);var state=State(s);s.Percentage=Percentage(spec,state);s.Passed=TrainingPassed(spec,s.Percentage);s.SubmittedAt=DateTime.UtcNow;SimClock.Pause(s,spec,DateTime.UtcNow);s.Status="Submitted";s.NextCheckAt=null;
   if(s.Passed&&!s.Preview&&r!=null&&d!=null&&section!=null){var block=section.Blocks.Single(b=>b.Id==s.ActivityId);await LearningService.Record(r,d,section,block.Id,"Simulation",block.Points,db);}

@@ -5,7 +5,11 @@
   "version": "1.0.0",
   "name": "مثال: مختبر لينكس وتهيئة تقرير",
   "description": "نموذج مرجعي جاهز لمحاكي ترمينال (.rayatterm) بملف واحد مع ثيم مخصص وقائمة مهام وفلاغ تحقق يظهر عند إكمال المهام.",
-  "tags": ["linux", "terminal", "starter"],
+  "tags": [
+    "linux",
+    "terminal",
+    "starter"
+  ],
   "appearance": {
     "theme": "term-kali-cyber",
     "fontFamily": "mono",
@@ -28,11 +32,6 @@
       "description": "النص الواجب كتابته داخل report.txt."
     }
   ],
-  "flagConfig": {
-    "revealOnTasksComplete": true,
-    "label": "فلاغ إتمام المختبر",
-    "hint": "عند إكمال جميع المهام المطلوبة سيظهر لك فلاغ خاص؛ انسخه وأدخله في حقل التحقق لتسجيل النجاح."
-  },
   "environment": {
     "format": 1,
     "key": "linux-terminal-demo",
@@ -46,7 +45,31 @@
     "startPath": "/home/student",
     "welcome": "RayatSecure Terminal Simulator (.rayatterm)\nاكتب help لعرض الأوامر المتاحة، ثم نفّذ مهام القائمة الجانبية.",
     "accent": "teal",
-    "commands": ["help", "pwd", "ls", "cd", "cat", "mkdir", "touch", "echo", "cp", "mv", "rm", "grep", "head", "tail", "wc", "find", "chmod", "whoami", "id", "uname", "hostname", "clear", "history"],
+    "commands": [
+      "help",
+      "pwd",
+      "ls",
+      "cd",
+      "cat",
+      "mkdir",
+      "touch",
+      "echo",
+      "cp",
+      "mv",
+      "rm",
+      "grep",
+      "head",
+      "tail",
+      "wc",
+      "find",
+      "chmod",
+      "whoami",
+      "id",
+      "uname",
+      "hostname",
+      "clear",
+      "history"
+    ],
     "files": [
       {
         "path": "/home/student/README.txt",
@@ -115,5 +138,6 @@
         "testCases": []
       }
     ]
-  }
+  },
+  "passPercentage": 100
 }

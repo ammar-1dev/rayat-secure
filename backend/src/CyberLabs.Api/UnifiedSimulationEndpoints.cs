@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CyberLabs.Api;
 
 public record UnifiedValidateDto(string Payload,string? ExpectedKind=null);
-public record UnifiedImportDto(string Payload,string? ExpectedKind=null,SimAppearance? Appearance=null,string? Mode=null,bool? RevealFlagOnTasksComplete=null);
-public record UnifiedExportDto(SimEnvironment? Environment,SimApp? App,SimAppearance? Appearance=null,List<SimVariable>? Variables=null,SimFlagConfig? FlagConfig=null,string? Description=null,List<string>? Tags=null);
+public record UnifiedImportDto(string Payload,string? ExpectedKind=null,SimAppearance? Appearance=null,string? Mode=null);
+public record UnifiedExportDto(SimEnvironment? Environment,SimApp? App,SimAppearance? Appearance=null,List<SimVariable>? Variables=null,List<SimVariant>? Variants=null,List<string>? RenameIdentifiers=null,decimal? PassPercentage=null,string? Description=null,List<string>? Tags=null);
 
 /// <summary>
 /// Single-file unified import/export endpoints strictly separating
@@ -54,8 +54,9 @@ public static class UnifiedSimulationEndpoints {
     engine=preview.Engine,
     language=preview.Language,
     appearance=preview.Appearance,
-    flagConfig=preview.FlagConfig,
     variables=preview.Variables,
+    renameIdentifiers=preview.RenameIdentifiers,
+    passPercentage=preview.PassPercentage,
     tags=preview.Tags,
     tasksCount=preview.TasksCount,
     totalPoints=preview.TotalPoints,
@@ -74,10 +75,6 @@ public static class UnifiedSimulationEndpoints {
     var appErrors=SimThemes.Validate(x.Appearance,preview.Kind);
     Rules.Require(appErrors.Count==0,string.Join("\n",appErrors),"SIMULATION_THEME_INVALID");
     activity.Environment.Appearance=SimThemes.Normalize(x.Appearance);
-   }
-   if(x.RevealFlagOnTasksComplete.HasValue){
-    activity.FlagConfig??=new SimFlagConfig();
-    activity.FlagConfig.RevealOnTasksComplete=x.RevealFlagOnTasksComplete.Value;
    }
 
    SimulationService.Check(activity);
@@ -122,7 +119,9 @@ public static class UnifiedSimulationEndpoints {
     Environment=env,
     App=x.App!,
     Variables=x.Variables??[],
-    FlagConfig=x.FlagConfig??new SimFlagConfig()
+    Variants=x.Variants??[],
+    RenameIdentifiers=x.RenameIdentifiers??[],
+    PassPercentage=x.PassPercentage is >=1 and <=100?x.PassPercentage.Value:100
    };
    var (fileName,contentType,json)=UnifiedSimulationPackageRules.Export(activity,x.Description,x.Tags);
    Rules.Require(json.Length<=SimRules.DocumentLimit,"حجم الحزمة خارج الحد.");

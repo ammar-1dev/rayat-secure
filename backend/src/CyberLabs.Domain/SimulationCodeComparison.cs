@@ -7,7 +7,7 @@ namespace CyberLabs.Domain;
 public static class SimulationCodeComparison {
  public const int MaxCharacters = 4000;
  public const int MaxReportedLines = 100;
- public record Result(decimal SimilarityPercent, bool Accepted, IReadOnlyList<int> DifferingStudentLines, bool AdditionalDifferences);
+ public record Result(decimal SimilarityPercent, bool Accepted, IReadOnlyList<int> DifferingStudentLines, bool AdditionalDifferences, int DifferingChars=0, int ReferenceLength=0, int StudentLength=0);
 
  // Only line endings are normalized: whitespace, capitalization and punctuation remain significant.
  static string Normalize(string s) => s.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
@@ -24,7 +24,7 @@ public static class SimulationCodeComparison {
   var distance=Distance(reference,submission);
   var exact=max==0?100m:100m*(max-distance)/max;
   var (lines,more)=DifferingLines(reference,submission);
-  return new(Math.Round(exact,2,MidpointRounding.AwayFromZero),exact>=minimumPercent,lines,more);
+  return new(Math.Round(exact,2,MidpointRounding.AwayFromZero),exact>=minimumPercent,lines,more,distance,reference.Length,submission.Length);
  }
  static int Distance(string a,string b) {
   if(a.Length>b.Length)(a,b)=(b,a);

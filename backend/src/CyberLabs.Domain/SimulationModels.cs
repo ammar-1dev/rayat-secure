@@ -84,7 +84,12 @@ public class SimActivity {
  public string ButtonLabel {get;set;}="افتح اللاب";public SimEnvironment Environment {get;set;}=new();public SimApp App {get;set;}=new();
  public int Minutes {get;set;}=20;public string ClockPolicy {get;set;}="Wall";public bool AllowReset {get;set;}=true;public int MaxAttempts {get;set;}=1;
  public List<SimVariable> Variables {get;set;}=[];
- public SimFlagConfig? FlagConfig {get;set;}
+ public List<SimVariant> Variants {get;set;}=[];
+ /// <summary>Optional identifiers/words in code &amp; instructions auto-renamed per student to readable same-length identifiers.</summary>
+ public List<string> RenameIdentifiers {get;set;}=[];
+ public decimal PassPercentage {get;set;}=100;
+ /// <summary>When true, manual Submit is blocked until the student reaches PassPercentage (timed exam auto-submit still fires on timeout).</summary>
+ public bool RequireCompletion {get;set;}
 }
 public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;public string Mode {get;set;}="Training";}
 public class SimulationSession:Entity {
@@ -117,6 +122,8 @@ public class SimState {
  public string SerialOut {get;set;}="";
  public List<SimDevice> Devices {get;set;}=[];public string Device {get;set;}="";public string Mode {get;set;}="user";public string Interface {get;set;}="";
  public List<SimTranscript> Transcript {get;set;}=[];
+ public string PreviousCwd {get;set;}="";
+ public Dictionary<string,string> Env {get;set;}=new(StringComparer.Ordinal);
  /// <summary>Code engine: the student's submitted source (max 4000 chars).</summary>
  public string Code {get;set;}="";
  /// <summary>Code engine: revision of the last saved code (optimistic concurrency).</summary>
@@ -124,9 +131,9 @@ public class SimState {
 }
 public static class SimRules {
  public const int DocumentLimit=512*1024;
- public static readonly string[] LinuxCommands=["help","pwd","ls","cd","cat","mkdir","touch","echo","cp","mv","rm","grep","head","tail","wc","find","chmod","whoami","id","uname","hostname","clear","history"];
- public static readonly string[] WindowsCommands=["help","dir","cd","type","mkdir","echo","copy","move","del","rmdir","whoami","hostname","ver","findstr","cls","history","Get-ChildItem","Get-Content","Set-Content","New-Item","Set-Location","Get-Location","Copy-Item","Move-Item","Remove-Item","Test-Path","Write-Output","Get-Help"];
- public static readonly string[] RouterCommands=["help","enable","disable","configure","interface","ip","no","shutdown","show","ping","exit","end","clear","history"];
+ public static readonly string[] LinuxCommands=["help","pwd","ls","ll","cd","cat","tac","nl","head","tail","less","more","mkdir","touch","echo","printf","cp","mv","rm","rmdir","grep","wc","find","chmod","stat","file","tree","sort","uniq","cut","tee","date","whoami","id","groups","uname","hostname","env","printenv","export","which","man","base64","md5sum","sha256sum","strings","ps","ss","netstat","ifconfig","ip","ping","nmap","traceroute","dig","nslookup","arp","route","df","free","uptime","curl","wget","sudo","nano","vi","vim","clear","history","exit"];
+ public static readonly string[] WindowsCommands=["help","dir","ls","cd","pwd","type","cat","mkdir","md","touch","echo","copy","cp","move","mv","del","rm","rmdir","rd","chmod","tree","more","head","tail","findstr","wc","sort","whoami","hostname","ver","systeminfo","ipconfig","netstat","tasklist","ping","cls","clear","history","notepad","edit","Get-ChildItem","Get-Content","Set-Content","Add-Content","New-Item","Set-Location","Get-Location","Copy-Item","Move-Item","Remove-Item","Test-Path","Write-Output","Select-String","Get-Process","Get-NetIPAddress","Get-History","Get-Help","Clear-Host","exit"];
+ public static readonly string[] RouterCommands=["help","enable","disable","configure","interface","ip","no","shutdown","show","ping","traceroute","do","write","copy","exit","end","clear","history"];
  public static string[] Commands(string engine)=>SimulationAdapters.Find(engine)?.Commands.ToArray()??[];
  /// <summary>Custom engine: the author's catalog plus the builtins.</summary>
  public static string[] Commands(SimEnvironment e)=>e.Engine==CustomEngine.Key
@@ -144,10 +151,10 @@ public static class SimRules {
   if(e.Files==null||e.Commands==null||e.Devices==null||e.Links==null)return errors.Concat(["قوائم البيئة مطلوبة."]).ToList();
   if(e.Files.Any(f=>f==null||f.Path==null||f.Content==null||f.Permissions==null)||e.Commands.Any(c=>c==null)||e.Devices.Any(d=>d==null||d.Name==null||d.Interfaces==null||d.Routes==null||d.Interfaces.Any(p=>p==null||p.Name==null||p.Address==null)||d.Routes.Any(r=>r==null||r.Destination==null||r.NextHop==null))||e.Links.Any(l=>l==null||l.From==null||l.To==null||l.FromPort==null||l.ToPort==null))return errors.Concat(["حقول ملفات/أجهزة البيئة غير مكتملة."]).ToList();
   C(e.Engine==CodeSimulationEngine.Key
-    ? e.Commands.Count<=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
+    ? e.Commands.Count<=120&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
     : e.Engine==CustomEngine.Key
-      ? e.Commands.Count<=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
-      : e.Commands.Count is >0 and <=80&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count&&e.Commands.All(c=>Commands(e.Engine).Contains(c,StringComparer.OrdinalIgnoreCase))
+      ? e.Commands.Count<=120&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count
+      : e.Commands.Count is >0 and <=120&&e.Commands.Distinct(StringComparer.OrdinalIgnoreCase).Count()==e.Commands.Count&&e.Commands.All(c=>Commands(e.Engine).Contains(c,StringComparer.OrdinalIgnoreCase))
    ,"اختر أوامر من القدرات المدعومة للمحرك فقط.");
   C(e.Files.Count<=200&&e.Files.All(f=>f!=null&&Text(f.Path,240,1)&&Text(f.Content,32768)&&Regex.IsMatch(f.Permissions??"","^[0-7]{3}$"))&&e.Files.Sum(f=>f?.Content?.Length??0)<=180000,"حدود الملفات:200 ملف/مجلد،32KiB للنص،180 ألف محرف إجمالًا، وصلاحيات من ثلاث خانات.");
   try{var paths=e.Files.Select(f=>SimulationEngine.PathOf(f.Path,"/",e.Engine)).ToList();C(paths.All(p=>p!="/")&&paths.Distinct().Count()==paths.Count,"مسارات الملفات مكررة بعد توحيدها أو تشير إلى الجذر.");var start=SimulationEngine.PathOf(e.StartPath,"/",e.Engine);foreach(var f in e.Files.Where(f=>!f.Directory)){var path=SimulationEngine.PathOf(f.Path,"/",e.Engine);C(!paths.Any(p=>p.StartsWith(path+"/"))&&start!=path&&!start.StartsWith(path+"/"),"ملف مستخدم كأنه مجلد أو مجلد بداية.");}}catch(DomainError ex){errors.Add(ex.Message);}
@@ -218,18 +225,20 @@ public static class SimRules {
    if(!CodeSimulationEngine.IsAllowedLanguage(a.Environment.Language))es.Add("لغة البرمجة غير مسموحة (مسموحة: cpp، python).");
    if((a.App?.Code?.Length??0)>SimulationCodeComparison.MaxCharacters)es.Add("كود البداية كبير جدًا.");
    if(a.App!.Goals.Any(g=>g.Kind!="CodeExecutes"&&g.Kind!="CodeMatches"))es.Add("نوع هدف غير مدعوم في محاكاة البرمجة.");
-   var executeGoals=a.App.Goals.Where(g=>g.Kind=="CodeExecutes");
-   if(executeGoals.Count()==0)es.Add("يجب تضمين هدف تنفيذ (CodeExecutes) واحد على الأقل.");
+   var executeGoals=a.App.Goals.Where(g=>g.Kind=="CodeExecutes").ToList();
    foreach(var g in executeGoals)
    {
     if(g.TestCases.Count==0)es.Add("يجب إضافة حالة اختبار واحدة على الأقل لهدف التنفيذ.");
     foreach(var t in g.TestCases)if(t.Expected.Length>4000)es.Add("المخرجات المتوقعة طويلة جدًا.");
    }
+   if(executeGoals.Count==0&&!a.App.Goals.Any(g=>g.Kind=="CodeMatches"))es.Add("أضف هدف مقارنة نصية (CodeMatches) أو تنفيذ واحدًا على الأقل.");
    foreach(var g in a.App.Goals.Where(g=>g.Kind=="CodeMatches"))if(g.MinimumPercent<0||g.MinimumPercent>100)es.Add("نسبة التطابق يجب أن تكون بين 0 و100.");
   }
   if(es.Count==0&&Json.Write(a).Length>DocumentLimit)es.Add("تعريف النشاط أكبر من512KiB.");
   es.AddRange(UnifiedSimulationPackageRules.ValidateVariables(a.Variables));
-  es.AddRange(UnifiedSimulationPackageRules.ValidateFlagConfig(a.FlagConfig));
+  es.AddRange(UnifiedSimulationPackageRules.ValidateVariants(a.Variants));
+  es.AddRange(SimSameLengthRenamer.Validate(a.RenameIdentifiers));
+  if(a.PassPercentage is <1 or >100)es.Add("نسبة النجاح يجب أن تكون بين 1 و100.");
   return es;
  }
  public static bool Ipv4(string? s)=>IPAddress.TryParse(s,out var ip)&&ip.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork;

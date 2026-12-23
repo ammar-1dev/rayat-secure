@@ -1,0 +1,119 @@
+{
+  "format": 2,
+  "type": "RayatSecure-CodeSim",
+  "kind": "code",
+  "version": "2.0.0",
+  "name": "اختبار أساسيات C++: المتغيرات والحلقات (مقارنة محارف + أسماء بنفس الطول)",
+  "description": "تمرين واختبار عملي في لغة C++ يعتمد على المقارنة النصية المباشرة بالمحارف مع الحل النموذجي (مثال: 80% ⇒ حتى 20% أخطاء مسموح بها)، ويستبدل أسماء المتغيرات تلقائيًا لكل طالب بأسماء إنجليزية مفهومة بنفس عدد الأحرف تمامًا مع تغيير القيم وصياغة الشرح (4 نماذج).",
+  "tags": ["cpp", "variables", "loops", "compare-only", "same-length-vars"],
+  "language": "cpp",
+  "hostname": "cpp-lab",
+  "welcome": "اكتب برنامج C++ المطلوب في المحرّر ثم اضغط «فحص نسبة التطابق» لمعرفة نسبتك وكم تجاوزت أو تبقّى للنجاح.",
+  "accent": "blue",
+  "passPercentage": 80,
+  "appearance": {
+    "theme": "code-vscode-dark",
+    "fontFamily": "code",
+    "fontSize": 14,
+    "accentColor": "",
+    "consoleBackground": "",
+    "consoleText": ""
+  },
+  "renameIdentifiers": ["nodesCount", "latencyMs", "grade", "isSecure"],
+  "variables": [
+    {
+      "key": "valInt",
+      "label": "قيمة العدد الصحيح",
+      "value": "4",
+      "description": "تتغير لكل طالب حسب النموذج المختار."
+    },
+    {
+      "key": "valDouble",
+      "label": "قيمة العدد العشري",
+      "value": "12.5",
+      "description": "تتغير لكل طالب حسب النموذج المختار."
+    },
+    {
+      "key": "valChar",
+      "label": "قيمة الحرف",
+      "value": "A",
+      "description": "تتغير لكل طالب حسب النموذج المختار."
+    },
+    {
+      "key": "valBool",
+      "label": "القيمة المنطقية",
+      "value": "true",
+      "description": "تتغير لكل طالب حسب النموذج المختار."
+    },
+    {
+      "key": "scenarioTitle",
+      "label": "عنوان السيناريو",
+      "value": "تقرير مراقبة مركز البيانات",
+      "description": "يتغير وصف السيناريو لكل طالب."
+    },
+    {
+      "key": "scenarioIntro",
+      "label": "مقدمة الشرح المخصص",
+      "value": "كلّفك مهندس مركز البيانات بإنشاء برنامج C++ يوثق حالة 4 عقد نشطة ويكرر خطوات الفحص الأربع.",
+      "description": "تتغير صياغة الشرح حسب النموذج المختار."
+    }
+  ],
+  "variants": [
+    {
+      "label": "النموذج A — 4 عقد آمنة",
+      "values": {
+        "valInt": "4",
+        "valDouble": "12.5",
+        "valChar": "A",
+        "valBool": "true",
+        "scenarioTitle": "تقرير مراقبة مركز البيانات",
+        "scenarioIntro": "كلّفك مهندس مركز البيانات بإنشاء برنامج C++ يوثق حالة 4 عقد نشطة ويكرر خطوات الفحص الأربع."
+      }
+    },
+    {
+      "label": "النموذج B — 5 عقد نشطة",
+      "values": {
+        "valInt": "5",
+        "valDouble": "18.2",
+        "valChar": "B",
+        "valBool": "true",
+        "scenarioTitle": "سجل فحص بوابة الحماية",
+        "scenarioIntro": "يطلب منك مسؤول الجدار الناري برنامجًا يعرض بيانات 5 خوادم محمية ثم يطبع مراحل التحقق الخمس."
+      }
+    },
+    {
+      "label": "النموذج C — 3 عقد قيد المراجعة",
+      "values": {
+        "valInt": "3",
+        "valDouble": "9.7",
+        "valChar": "A",
+        "valBool": "false",
+        "scenarioTitle": "تقييم مختبر الاختبار المعزول",
+        "scenarioIntro": "في مختبر محاكاة معزول لديك 3 أجهزة غير محققة بعد؛ اطبع قيمها ثم مرّ على خطوات التدقيق الثلاث."
+      }
+    },
+    {
+      "label": "النموذج D — 6 عقد للتشخيص",
+      "values": {
+        "valInt": "6",
+        "valDouble": "24.8",
+        "valChar": "C",
+        "valBool": "false",
+        "scenarioTitle": "تشخيص التأخير في الشبكة الفرعية",
+        "scenarioIntro": "ظهرت تنبيهات تأخير على 6 أجهزة طرفية؛ اكتب البرنامج لطباعة المؤشرات الحالية ثم عدّ ست خطوات فحص."
+      }
+    }
+  ],
+  "instructions": "【{{scenarioTitle}}】\n{{scenarioIntro}}\n\nالمطلوب كتابة برنامج C++ يلتزم بأسماء المتغيرات المخصصة لك (تتغير تلقائيًا لكل طالب بأسماء إنجليزية مفهومة بنفس عدد الأحرف تمامًا):\n1. عرّف المتغيرات الأربعة:\n   - int nodesCount = {{valInt}};\n   - double latencyMs = {{valDouble}};\n   - char grade = '{{valChar}}';\n   - bool isSecure = {{valBool}};\n2. اطبع كل قيمة على سطر مستقل باستخدام std::cout:\n   Nodes: <nodesCount>\n   Latency: <latencyMs>\n   Grade: <grade>\n   Secure: <isSecure>\n3. اكتب حلقة for من i = 1 حتى i <= nodesCount تطبع في كل دورة:\n   Step <i>\n\nطريقة التصحيح: مقارنة نصية بالمحارف مع الحل النموذجي (نسبة النجاح المطلوبة: 80% — يظهر لك في الأعلى كم تجاوزت أو تبقّى للنجاح وعدد المحارف المختلفة).",
+  "starterCode": "#include <iostream>\n\nint main() {\n    // عرّف المتغيرات الأربعة المخصصة لك هنا:\n    // int nodesCount = {{valInt}};\n    // double latencyMs = {{valDouble}};\n    // char grade = '{{valChar}}';\n    // bool isSecure = {{valBool}};\n\n    // اطبع القيم الأربع ثم حلقة for من 1 إلى nodesCount\n\n    return 0;\n}\n",
+  "referenceCode": "#include <iostream>\n\nint main() {\n    int nodesCount = {{valInt}};\n    double latencyMs = {{valDouble}};\n    char grade = '{{valChar}}';\n    bool isSecure = {{valBool}};\n\n    std::cout << \"Nodes: \" << nodesCount << \"\\n\";\n    std::cout << \"Latency: \" << latencyMs << \"\\n\";\n    std::cout << \"Grade: \" << grade << \"\\n\";\n    std::cout << \"Secure: \" << isSecure << \"\\n\";\n\n    for (int i = 1; i <= nodesCount; ++i) {\n        std::cout << \"Step \" << i << \"\\n\";\n    }\n    return 0;\n}\n",
+  "goals": [
+    {
+      "title": "تطابق كود C++ مع الحل النموذجي (مقارنة محارف ≥ 80%)",
+      "kind": "CodeMatches",
+      "points": 100,
+      "minimumPercent": 80,
+      "testCases": []
+    }
+  ]
+}

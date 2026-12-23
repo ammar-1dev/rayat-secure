@@ -36,16 +36,14 @@ public sealed class SimVariable {
  public string Label {get;set;}="";
  public string Value {get;set;}="";
  public string Description {get;set;}="";
+ /// <summary>Optional per-student randomized pool. One value is picked per session when non-empty.</summary>
+ public List<string> Options {get;set;}=[];
 }
 
-/// <summary>
-/// Controls whether completing all required tasks reveals a per-session Flag
-/// that the learner copies into the verification box inside the simulator to submit.
-/// </summary>
-public sealed class SimFlagConfig {
- public bool RevealOnTasksComplete {get;set;}
- public string Label {get;set;}="فلاغ التحقق";
- public string Hint {get;set;}="";
+/// <summary>Correlated per-student variant set (e.g. matching values + expected output).</summary>
+public sealed class SimVariant {
+ public string Label {get;set;}="";
+ public Dictionary<string,string> Values {get;set;}=new(StringComparer.Ordinal);
 }
 
 /// <summary>Single-file unified package for Terminal &amp; Network simulators (.rayatterm).</summary>
@@ -59,7 +57,8 @@ public sealed class UnifiedTerminalSimPackage {
  public List<string> Tags {get;set;}=[];
  public SimAppearance? Appearance {get;set;}
  public List<SimVariable> Variables {get;set;}=[];
- public SimFlagConfig? FlagConfig {get;set;}
+ public List<SimVariant> Variants {get;set;}=[];
+ public decimal PassPercentage {get;set;}=100;
  public SimEnvironment? Environment {get;set;}
  public SimApp? App {get;set;}
 }
@@ -75,10 +74,12 @@ public sealed class UnifiedCodeSimPackage {
  public List<string> Tags {get;set;}=[];
  public SimAppearance? Appearance {get;set;}
  public List<SimVariable> Variables {get;set;}=[];
- public SimFlagConfig? FlagConfig {get;set;}
+ public List<SimVariant> Variants {get;set;}=[];
+ /// <summary>Identifiers in starterCode/referenceCode/instructions auto-renamed per student to readable English identifiers of the exact same length.</summary>
+ public List<string> RenameIdentifiers {get;set;}=[];
  public string Language {get;set;}="python";
  public string Hostname {get;set;}="lab";
- public string Welcome {get;set;}="اكتب البرنامج الكامل في المحرّر ثم اختبر حلك أو سلّمه.";
+ public string Welcome {get;set;}="اكتب البرنامج الكامل في المحرّر ثم اختبر نسبة التطابق أو سلّمه.";
  public string Accent {get;set;}="green";
  public string StarterCode {get;set;}="";
  public string ReferenceCode {get;set;}="";
@@ -97,8 +98,9 @@ public sealed record UnifiedImportPreview(
  string Engine,
  string? Language,
  SimAppearance Appearance,
- SimFlagConfig FlagConfig,
  List<SimVariable> Variables,
+ List<string> RenameIdentifiers,
+ decimal PassPercentage,
  List<string> Tags,
  SimActivity Activity,
  int TasksCount,
@@ -200,15 +202,24 @@ public static class UnifiedSimulationPackageRules {
   foreach(var v in vars){
    if(v==null||!VarKey.IsMatch(v.Key??"")||!seen.Add(v.Key!))errors.Add("مفتاح متغير غير صالح أو مكرر.");
    else if((v.Label?.Length??0)>120||(v.Value?.Length??0)>500||(v.Description?.Length??0)>300||(v.Value?.Contains('\0')??false))errors.Add($"قيم المتغير {v.Key} تتجاوز الحد المسموح.");
+   else if(v.Options!=null&&(v.Options.Count>20||v.Options.Any(o=>o==null||o.Length>500||o.Contains('\0'))))errors.Add($"خيارات المتغير {v.Key} تتجاوز الحد المسموح (حتى 20 خيارًا).");
   }
   return errors;
  }
 
- public static List<string> ValidateFlagConfig(SimFlagConfig? cfg){
-  if(cfg==null)return[];
+ public static List<string> ValidateVariants(List<SimVariant>? variants){
+  if(variants==null)return[];
   var errors=new List<string>();
-  if((cfg.Label?.Length??0)>80||(cfg.Label?.Contains('\0')??false))errors.Add("عنوان فلاغ التحقق يتجاوز 80 محرفًا.");
-  if((cfg.Hint?.Length??0)>400||(cfg.Hint?.Contains('\0')??false))errors.Add("تلميح فلاغ التحقق يتجاوز 400 محرف.");
+  if(variants.Count>20)errors.Add("الحد الأقصى للنماذج المتنوعة (variants) هو 20 نموذجًا.");
+  foreach(var vr in variants){
+   if(vr==null)continue;
+   if((vr.Label?.Length??0)>80||(vr.Label?.Contains('\0')??false))errors.Add("عنوان أحد النماذج المتنوعة غير صالح.");
+   if(vr.Values==null||vr.Values.Count>24)errors.Add("كل نموذج متنوع يقبل حتى 24 قيمة.");
+   else foreach(var kv in vr.Values){
+    if(!VarKey.IsMatch(kv.Key??"")||string.Equals(kv.Key,"FLAG",StringComparison.OrdinalIgnoreCase))errors.Add($"مفتاح غير صالح في نموذج متنوع: {kv.Key}");
+    if(kv.Value==null||kv.Value.Length>4000||kv.Value.Contains('\0'))errors.Add($"قيمة غير صالحة للمفتاح {kv.Key} في نموذج متنوع.");
+   }
+  }
   return errors;
  }
 
@@ -286,14 +297,10 @@ public static class UnifiedSimulationPackageRules {
 
   errors.AddRange(SimThemes.Validate(pkg.Appearance,TerminalKind));
   errors.AddRange(ValidateVariables(pkg.Variables));
-  errors.AddRange(ValidateFlagConfig(pkg.FlagConfig));
+  errors.AddRange(ValidateVariants(pkg.Variants));
+  if(pkg.PassPercentage is <1 or >100)errors.Add("نسبة النجاح يجب أن تكون بين 1 و100.");
 
   var appearance=SimThemes.Normalize(pkg.Appearance);
-  var flagConfig=new SimFlagConfig{
-   RevealOnTasksComplete=pkg.FlagConfig?.RevealOnTasksComplete??false,
-   Label=string.IsNullOrWhiteSpace(pkg.FlagConfig?.Label)?"فلاغ التحقق":pkg.FlagConfig!.Label.Trim(),
-   Hint=pkg.FlagConfig?.Hint?.Trim()??""
-  };
   var tags=CleanTags(pkg.Tags);
 
   if(errors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",errors));
@@ -307,17 +314,17 @@ public static class UnifiedSimulationPackageRules {
    ClockPolicy="Wall",
    AllowReset=true,
    MaxAttempts=1,
+   PassPercentage=pkg.PassPercentage is >=1 and <=100?pkg.PassPercentage:100,
    Environment=env,
    App=app,
    Variables=pkg.Variables??[],
-   FlagConfig=flagConfig
+   Variants=pkg.Variants??[]
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
 
   var warnings=new List<string>();
   if(string.IsNullOrEmpty(appearance.Theme))warnings.Add("لا يحدد الملف ثيمًا افتراضيًا؛ يمكنك اختيار ثيم في الخطوة التالية.");
-  if(app.Goals.Any(g=>g.Kind=="Flag")&&!flagConfig.RevealOnTasksComplete)warnings.Add("يتضمن الملف هدف فلاغ تقليديًا يُستخرج من داخل البيئة/الطرفية.");
 
   return new UnifiedImportPreview(
    TerminalKind,
@@ -329,8 +336,9 @@ public static class UnifiedSimulationPackageRules {
    env.Engine,
    null,
    appearance,
-   flagConfig,
    activity.Variables,
+   [],
+   activity.PassPercentage,
    tags,
    activity,
    app.Goals.Count,
@@ -356,16 +364,12 @@ public static class UnifiedSimulationPackageRules {
 
   errors.AddRange(SimThemes.Validate(pkg.Appearance,CodeKind));
   errors.AddRange(ValidateVariables(pkg.Variables));
-  errors.AddRange(ValidateFlagConfig(pkg.FlagConfig));
+  errors.AddRange(ValidateVariants(pkg.Variants));
+  errors.AddRange(SimSameLengthRenamer.Validate(pkg.RenameIdentifiers));
 
   if(errors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",errors));
 
   var appearance=SimThemes.Normalize(pkg.Appearance);
-  var flagConfig=new SimFlagConfig{
-   RevealOnTasksComplete=pkg.FlagConfig?.RevealOnTasksComplete??false,
-   Label=string.IsNullOrWhiteSpace(pkg.FlagConfig?.Label)?"فلاغ التحقق":pkg.FlagConfig!.Label.Trim(),
-   Hint=pkg.FlagConfig?.Hint?.Trim()??""
-  };
   var keySlug=Regex.Replace(pkg.Name.ToLowerInvariant(),"[^a-z0-9]+","-").Trim('-');
   if(keySlug.Length<2)keySlug="code-sim-"+Guid.NewGuid().ToString("N")[..6];
   if(keySlug.Length>60)keySlug=keySlug[..60];
@@ -413,10 +417,12 @@ public static class UnifiedSimulationPackageRules {
    ClockPolicy="Wall",
    AllowReset=true,
    MaxAttempts=1,
+   PassPercentage=pkg.PassPercentage is >=1 and <=100?pkg.PassPercentage:100,
    Environment=env,
    App=app,
    Variables=pkg.Variables??[],
-   FlagConfig=flagConfig
+   Variants=pkg.Variants??[],
+   RenameIdentifiers=pkg.RenameIdentifiers??[]
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
@@ -435,8 +441,9 @@ public static class UnifiedSimulationPackageRules {
    CodeSimulationEngine.Key,
    lang,
    appearance,
-   flagConfig,
    activity.Variables,
+   activity.RenameIdentifiers,
+   activity.PassPercentage,
    CleanTags(pkg.Tags),
    activity,
    app.Goals.Count,
@@ -450,7 +457,6 @@ public static class UnifiedSimulationPackageRules {
   Rules.Require(errors.Count==0,string.Join("\n",errors));
   var cleanTags=CleanTags(tags);
   var appearance=SimThemes.Normalize(activity.Environment.Appearance);
-  var flagConfig=activity.FlagConfig??new SimFlagConfig();
 
   if(activity.Environment.Engine==CodeSimulationEngine.Key){
    var pkg=new UnifiedCodeSimPackage{
@@ -460,7 +466,8 @@ public static class UnifiedSimulationPackageRules {
     Tags=cleanTags,
     Appearance=appearance,
     Variables=activity.Variables??[],
-    FlagConfig=flagConfig,
+    Variants=activity.Variants??[],
+    RenameIdentifiers=activity.RenameIdentifiers??[],
     Language=activity.Environment.Language,
     Hostname=activity.Environment.Hostname,
     Welcome=activity.Environment.Welcome,
@@ -468,7 +475,7 @@ public static class UnifiedSimulationPackageRules {
     StarterCode=activity.App.Code,
     ReferenceCode=activity.Environment.Reference,
     Instructions=activity.App.Instructions,
-    PassPercentage=100,
+    PassPercentage=activity.PassPercentage is >=1 and <=100?activity.PassPercentage:100,
     Goals=activity.App.Goals
    };
    var slug=SafeFileName(pkg.Name,"code-simulation");
@@ -484,7 +491,8 @@ public static class UnifiedSimulationPackageRules {
    Tags=cleanTags,
    Appearance=appearance,
    Variables=activity.Variables??[],
-   FlagConfig=flagConfig,
+   Variants=activity.Variants??[],
+   PassPercentage=activity.PassPercentage is >=1 and <=100?activity.PassPercentage:100,
    Environment=envClone,
    App=activity.App
   };
@@ -548,18 +556,27 @@ public static class UnifiedSimulationPackageRules {
              "key": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,47}$" },
              "label": { "type": "string", "maxLength": 120 },
              "value": { "type": "string", "maxLength": 500 },
-             "description": { "type": "string", "maxLength": 300 }
+             "description": { "type": "string", "maxLength": 300 },
+             "options": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } }
            }
          }
        },
-       "flagConfig": {
-         "type": "object",
-         "additionalProperties": false,
-         "properties": {
-           "revealOnTasksComplete": { "type": "boolean" },
-           "label": { "type": "string", "maxLength": 80 },
-           "hint": { "type": "string", "maxLength": 400 }
+       "variants": {
+         "type": "array",
+         "maxItems": 20,
+         "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "properties": {
+             "label": { "type": "string", "maxLength": 80 },
+             "values": { "type": "object", "additionalProperties": { "type": "string", "maxLength": 4000 } }
+           }
          }
+       },
+       "renameIdentifiers": {
+         "type": "array",
+         "maxItems": 32,
+         "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,47}$" }
        },
        "goals": {
          "type": "array",
@@ -631,23 +648,223 @@ public static class UnifiedSimulationPackageRules {
             "key": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,47}$" },
             "label": { "type": "string", "maxLength": 120 },
             "value": { "type": "string", "maxLength": 500 },
-            "description": { "type": "string", "maxLength": 300 }
+            "description": { "type": "string", "maxLength": 300 },
+            "options": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } }
           }
         }
       },
-      "flagConfig": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "revealOnTasksComplete": { "type": "boolean" },
-          "label": { "type": "string", "maxLength": 80 },
-          "hint": { "type": "string", "maxLength": 400 }
+      "variants": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "maxLength": 80 },
+            "values": { "type": "object", "additionalProperties": { "type": "string", "maxLength": 4000 } }
+          }
         }
       },
+      "passPercentage": { "type": "number", "minimum": 1, "maximum": 100 },
       "environment": { "type": "object", "description": "SimEnvironment (engine MUST be Linux, Windows, Router, or Custom — never Code)." },
       "app": { "type": "object", "description": "SimApp (matching engine, instructions, and goals checklist)." }
     }
   }
   """;
+ }
+}
+
+/// <summary>
+/// Resolves per-student randomized variables (Options pools) and correlated Variant datasets
+/// into a fresh cloned SimActivity snapshot when a new session opens.
+/// Never touches {{FLAG}} and never mutates the saved library/lab template.
+/// </summary>
+public static class SimVariantPersonalizer {
+ public static SimActivity Personalize(SimActivity template,int? seed=null){
+  var hasOptions=template.Variables.Any(v=>v.Options.Count>0);
+  var hasVariants=template.Variants.Count>0;
+  var hasRename=template.RenameIdentifiers.Count>0;
+  if(!hasOptions&&!hasVariants&&!hasRename)return template;
+
+  var clone=Json.Read<SimActivity>(Json.Write(template));
+  var rng=seed.HasValue?new Random(seed.Value):null;
+  int NextInt(int count)=>rng!=null?rng.Next(count):System.Security.Cryptography.RandomNumberGenerator.GetInt32(count);
+
+  if(hasOptions||hasVariants){
+   var map=new Dictionary<string,string>(StringComparer.Ordinal);
+   foreach(var v in clone.Variables){
+    if(string.Equals(v.Key,"FLAG",StringComparison.OrdinalIgnoreCase))continue;
+    if(v.Options.Count>0){
+     var chosen=v.Options[NextInt(v.Options.Count)];
+     v.Value=chosen;
+     map[v.Key]=chosen;
+    }else if(!string.IsNullOrEmpty(v.Value)){
+     map[v.Key]=v.Value;
+    }
+   }
+
+   if(clone.Variants.Count>0){
+    var chosen=clone.Variants[NextInt(clone.Variants.Count)];
+    foreach(var kv in chosen.Values){
+     if(string.Equals(kv.Key,"FLAG",StringComparison.OrdinalIgnoreCase))continue;
+     map[kv.Key]=kv.Value;
+     var existing=clone.Variables.FirstOrDefault(v=>string.Equals(v.Key,kv.Key,StringComparison.Ordinal));
+     if(existing!=null)existing.Value=kv.Value;
+    }
+    clone.Variants=[chosen];
+   }
+
+   static string Apply(string? text,Dictionary<string,string> vars){
+    if(string.IsNullOrEmpty(text))return text??"";
+    var output=text;
+    foreach(var kv in vars){
+     output=output.Replace("{{"+kv.Key+"}}",kv.Value,StringComparison.Ordinal);
+    }
+    return output;
+   }
+
+   clone.App.Instructions=Apply(clone.App.Instructions,map);
+   clone.App.Code=Apply(clone.App.Code,map);
+   clone.Environment.Reference=Apply(clone.Environment.Reference,map);
+   clone.Environment.Welcome=Apply(clone.Environment.Welcome,map);
+   foreach(var g in clone.App.Goals){
+    g.Title=Apply(g.Title,map);
+    g.Expected=Apply(g.Expected,map);
+    foreach(var tc in g.TestCases){
+     tc.Input=Apply(tc.Input,map);
+     tc.Expected=Apply(tc.Expected,map);
+    }
+   }
+   foreach(var f in clone.Environment.Files){
+    if(!f.Directory)f.Content=Apply(f.Content,map);
+   }
+  }
+
+  if(hasRename){
+   SimSameLengthRenamer.ApplyInPlace(clone,rng);
+  }
+  return clone;
+ }
+}
+
+/// <summary>
+/// Replaces author-designated identifier words in code &amp; instructions with readable
+/// English identifiers of the EXACT same character length per student session, so
+/// character-based CodeMatches grading stays mathematically fair across all students.
+/// </summary>
+public static class SimSameLengthRenamer {
+ static readonly Regex IdentPattern=new("^[A-Za-z_][A-Za-z0-9_]{0,47}$",RegexOptions.Compiled);
+ static readonly HashSet<string> Reserved=new(StringComparer.OrdinalIgnoreCase){
+  // C++ keywords & common standard tokens
+  "auto","bool","break","case","char","class","const","continue","default","do","double","else","enum","extern","false","float","for","goto","if","inline","int","long","main","namespace","new","nullptr","private","protected","public","return","short","signed","sizeof","static","string","struct","switch","template","this","true","typedef","typename","union","unsigned","using","void","volatile","while","std","cout","cin","cerr","endl","include","vector","map","set",
+  // Python keywords & builtins
+  "and","as","assert","async","await","def","del","elif","except","finally","from","global","import","in","is","lambda","nonlocal","none","not","or","pass","raise","try","with","yield","print","input","range","len","str","list","dict","tuple","self"
+ };
+ static readonly Dictionary<int,string[]> WordsByLength=new(){
+  [1]=["a","b","c","d","k","m","n","p","q","r","s","t","v","w","x","y","z"],
+  [2]=["id","ok","hi","lo","sz","pt","ix","no","nr","ct","vl","mx","mn"],
+  [3]=["num","val","cnt","sum","avg","max","min","idx","key","tag","pos","row","col","len","res","tmp","ptr","msg","buf","out","raw","cur","top","end","age","day"],
+  [4]=["item","node","host","port","link","data","info","mark","rank","rate","size","step","time","wait","flag","mode","code","text","line","word","user","name","role","zone","unit","load","ping","byte","char","core","gate","path","view","task","work","goal","cost","base","head","tail","list","pool","slot"],
+  [5]=["nodes","hosts","links","ports","items","users","tasks","steps","count","total","score","grade","level","stage","phase","badge","value","index","limit","delay","timer","speed","width","depth","range","limit","state","check","valid","ready","alive","clean","bound","frame","queue","stack","chunk","block","bytes","chars","lines","words","field","entry","label","token","alert","probe","route","relay","layer","cache"],
+  [6]=["active","status","secure","locked","loaded","online","verify","packet","socket","server","client","device","sensor","metric","result","output","buffer","stream","cursor","offset","length","height","weight","margin","radius","factor","signal","window","record","header","footer","folder","target","source","branch","switch","router","bridge","prefix","suffix","bucket","matrix","vector","module","handle","worker","reader","writer"],
+  [7]=["latency","timeout","counter","average","maximum","minimum","summary","payload","message","channel","gateway","network","address","profile","session","attempt","browser","account","student","teacher","manager","monitor","service","process","request","handler","builder","scanner","checker","tracker","matcher","planner","adapter","wrapper","context","pattern","keyword","element","segment","section","cluster","backend","display","control","balance","quality","version","timeout"],
+  [8]=["isSecure","isActive","isLocked","isLoaded","isOnline","isStable","isSynced","isMarked","isPassed","isClosed","isPublic","isRemote","nodeList","hostInfo","portName","linkRate","pingTime","taskItem","userRole","coreLoad","dataSize","byteRate","stepMode","codeText","flagNote","zoneName","ruleList","filePath","lineText","wordList","itemName","hostName","userCode","rankCode","tierCode"],
+  [9]=["latencyMs","pingDelay","delayTime","waitTicks","timerSpan","rttMillis","hopMillis","lagMillis","gapMillis","nodeCount","hostTotal","linkTotal","userCount","itemCount","taskCount","stepCount","byteCount","lineCount","wordCount","portCount","loadLimit","coreTotal","frameRate","blockSize","chunkSize","queueSize","stackSize","cacheSize","isEnabled","isChecked","isTrusted","isAllowed","isHealthy","isRunning","isReadyOk","isVisible"],
+  [10]=["nodesCount","hostsTotal","linksCount","portsCount","itemsCount","usersCount","tasksCount","stepsCount","usersTotal","itemsTotal","portsTotal","tasksTotal","frameCount","queueIndex","cacheIndex","chunkIndex","blockCount","bytesTotal","linesTotal","wordsTotal","devicesNum","serversNum","clientsNum","packetsNum","routersNum","socketsNum","latencyVal","timeoutSec","counterVal","summaryVal","sessionKey","gatewayRef","isVerified","firewallOn","tlsEnabled","isApproved"],
+  [11]=["serversList","clientsList","devicesList","packetsList","socketsList","metricsList","recordsList","streamsList","averageLoad","maximumRate","minimumRate","latencyRate","responseSec","requestSize","payloadSize","messageText","channelName","gatewayName","networkZone","addressInfo","sessionCode","serviceName","processName","scannerMode","monitorMode","trackerCode","versionText","totalAmount"],
+  [12]=["responseTime","transferTime","deliveryTime","intervalTime","durationTime","connectDelay","receiveDelay","serviceDelay","gatewayDelay","networkDelay","serversCount","clientsCount","devicesCount","packetsCount","socketsCount","recordsCount","streamsCount","metricsCount","averageValue","maximumValue","minimumValue","currentLevel","initialState","displayLabel","routingTable","storageLimit","sessionLimit","attemptLimit"]
+ };
+ static readonly string[] Stems=["node","host","port","link","item","user","task","step","data","info","time","rate","size","load","ping","zone","core","code","path","name","rank","tier","mark","role","mode","file","line","word","gate","pool","slot","unit","byte"];
+ static readonly string[] Suffixes=["Val","Num","Ref","Idx","Len","Cap","Max","Min","Avg","Sum","Cnt","Key","Tag","Map","Set","Buf","Out","Row","Col","Ptr","Cfg","Opt","Msg","Err","Log"];
+
+ public static List<string> Validate(List<string>? ids){
+  if(ids==null)return[];
+  var errors=new List<string>();
+  if(ids.Count>32)errors.Add("الحد الأقصى لأسماء المتغيرات القابلة للتغيير هو 32 اسمًا.");
+  var seen=new HashSet<string>(StringComparer.Ordinal);
+  foreach(var id in ids){
+   if(string.IsNullOrWhiteSpace(id)||!IdentPattern.IsMatch(id))errors.Add($"معرّف غير صالح لإعادة التسمية: {id}");
+   else if(Reserved.Contains(id))errors.Add($"لا يمكن إعادة تسمية الكلمة المحجوزة: {id}");
+   else if(!seen.Add(id))errors.Add($"المعرّف مكرر في قائمة إعادة التسمية: {id}");
+  }
+  return errors;
+ }
+
+ public static Dictionary<string,string> BuildMapping(IReadOnlyList<string> identifiers,Random? rng=null){
+  int NextInt(int count)=>rng!=null?rng.Next(count):System.Security.Cryptography.RandomNumberGenerator.GetInt32(count);
+  var used=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  foreach(var id in identifiers)used.Add(id);
+  var mapping=new Dictionary<string,string>(StringComparer.Ordinal);
+  foreach(var orig in identifiers){
+   var len=orig.Length;
+   var upperStart=char.IsUpper(orig[0]);
+   var candidates=new List<string>();
+   if(WordsByLength.TryGetValue(len,out var exact)){
+    foreach(var w in exact){
+     var norm=MatchCase(w,upperStart);
+     if(norm.Length==len&&!Reserved.Contains(norm)&&!used.Contains(norm))candidates.Add(norm);
+    }
+   }
+   string chosen;
+   if(candidates.Count>0){
+    chosen=candidates[NextInt(candidates.Count)];
+   }else{
+    // Readable compound CamelCase builder matching exact target length.
+    var stem=Stems[NextInt(Stems.Length)];
+    var suf=Suffixes[NextInt(Suffixes.Length)];
+    var raw=stem+suf;
+    var guard=0;
+    while(raw.Length<len&&guard++<12){
+     raw+=Suffixes[NextInt(Suffixes.Length)];
+    }
+    var trimmed=raw[..len];
+    if(char.IsDigit(trimmed[0]))trimmed='v'+trimmed[1..];
+    trimmed=MatchCase(trimmed,upperStart);
+    if(Reserved.Contains(trimmed)||used.Contains(trimmed)){
+     var chars=trimmed.ToCharArray();
+     for(int attempt=0;attempt<26;attempt++){
+      chars[^1]=(char)('a'+((chars[^1]-'a'+attempt+1)%26));
+      var cand=new string(chars);
+      if(!Reserved.Contains(cand)&&!used.Contains(cand)){trimmed=cand;break;}
+     }
+    }
+    chosen=trimmed;
+   }
+   used.Add(chosen);
+   mapping[orig]=chosen;
+  }
+  return mapping;
+ }
+
+ static string MatchCase(string word,bool upperFirst){
+  if(word.Length==0)return word;
+  return (upperFirst?char.ToUpperInvariant(word[0]):char.ToLowerInvariant(word[0]))+word[1..];
+ }
+
+ public static string Apply(string? text,Dictionary<string,string> mapping){
+  if(string.IsNullOrEmpty(text)||mapping.Count==0)return text??"";
+  var result=text;
+  foreach(var kv in mapping){
+   var pattern=$"(?<![A-Za-z0-9_]){Regex.Escape(kv.Key)}(?![A-Za-z0-9_])";
+   result=Regex.Replace(result,pattern,kv.Value,RegexOptions.CultureInvariant);
+  }
+  return result;
+ }
+
+ public static void ApplyInPlace(SimActivity clone,Random? rng=null){
+  if(clone.RenameIdentifiers.Count==0)return;
+  var mapping=BuildMapping(clone.RenameIdentifiers,rng);
+  clone.App.Code=Apply(clone.App.Code,mapping);
+  clone.Environment.Reference=Apply(clone.Environment.Reference,mapping);
+  clone.App.Instructions=Apply(clone.App.Instructions,mapping);
+  clone.Environment.Welcome=Apply(clone.Environment.Welcome,mapping);
+  foreach(var g in clone.App.Goals){
+   g.Title=Apply(g.Title,mapping);
+   g.Expected=Apply(g.Expected,mapping);
+   foreach(var tc in g.TestCases){
+    tc.Input=Apply(tc.Input,mapping);
+    tc.Expected=Apply(tc.Expected,mapping);
+   }
+  }
  }
 }

@@ -15,14 +15,18 @@ public class CodeSimulationTests {
  const string GoodPython="import sys\na,b=map(int,sys.stdin.read().split())\nprint(a+b)";
 
  static SimActivity Template(string language="cpp")=>CodeSimulationEngine.Template(language);
+ static SimActivity ExecTemplate(string language="cpp"){
+  var a=CodeSimulationEngine.Template(language);
+  a.App.Goals.Add(new SimGoal{Title="Execute",Kind="CodeExecutes",Points=70,TestCases=[new SimTestCase{Input="3 5",Expected="8"}]});
+  return a;
+ }
 
  [Fact]
  public void Code_template_validates(){
   var activity=Template();
   Assert.Empty(SimRules.Validate(activity));
   Assert.Equal(CodeSimulationEngine.Key,activity.Environment.Engine);
-  Assert.Contains(activity.App.Goals,g=>g.Kind=="CodeExecutes");
-  Assert.Contains(activity.App.Goals,g=>g.Kind=="CodeMatches");
+  Assert.Contains(activity.App.Goals,g=>g.Kind=="CodeMatches"&&g.MinimumPercent==80m);
  }
 
  [Fact]
@@ -41,7 +45,7 @@ public class CodeSimulationTests {
 
  [Fact]
  public void Code_executes_correct_cpp_and_passes(){
-  var activity=Template("cpp");
+  var activity=ExecTemplate("cpp");
   var state=new SimState{Code=GoodCpp};
   var dir=Temp();
   try{
@@ -49,7 +53,7 @@ public class CodeSimulationTests {
    Assert.True(result.Compiled);
    Assert.True(result.Executed);
    Assert.Equal(1,result.CasesTotal);
-   Assert.Equal(1,result.CasesPassed);
+   Assert.True(result.CasesPassed==1,$"Cases[0]: code={result.ExitCode} expected={result.Cases[0].Expected} actual={result.Cases[0].Actual} reason={result.Cases[0].Reason} err={result.Stderr}");
    Assert.Equal(100,result.Percentage);
    var executeGoal=activity.App.Goals.First(g=>g.Kind=="CodeExecutes");
    Assert.True(CodeSimulationEngine.EvaluateGoal(executeGoal,activity.Environment,state,result));
@@ -58,7 +62,7 @@ public class CodeSimulationTests {
 
  [Fact]
  public void Code_executes_wrong_cpp_output_and_fails(){
-  var activity=Template("cpp");
+  var activity=ExecTemplate("cpp");
   // Compiles, runs, but prints the wrong answer → functional failure.
   var state=new SimState{Code=BadCpp};
   var dir=Temp();
@@ -88,7 +92,7 @@ public class CodeSimulationTests {
 
  [Fact]
  public void Code_executes_correct_python_and_passes(){
-  var activity=Template("python");
+  var activity=ExecTemplate("python");
   var state=new SimState{Code=GoodPython};
   var dir=Temp();
   try{
@@ -136,7 +140,7 @@ public class CodeSimulationTests {
 
  [Fact]
  public void Code_export_import_roundtrip_preserves_all_fields(){
-  var activity=Template("cpp");
+  var activity=ExecTemplate("cpp");
   var (fileName,contentType,json)=UnifiedSimulationPackageRules.Export(activity);
   Assert.EndsWith(UnifiedSimulationPackageRules.CodeExtension,fileName);
   Assert.Equal("application/json",contentType);
@@ -151,7 +155,7 @@ public class CodeSimulationTests {
   Assert.NotEmpty(executeGoal.TestCases);
   Assert.Equal("3 5",executeGoal.TestCases[0].Input);
   Assert.Equal("8",executeGoal.TestCases[0].Expected);
-  Assert.Contains(app.Goals,g=>g.Kind=="CodeMatches"&&g.MinimumPercent==60);
+  Assert.Contains(app.Goals,g=>g.Kind=="CodeMatches"&&g.MinimumPercent==80m);
  }
 
  static string Temp()=>Path.Combine(Path.GetTempPath(),"rayat-code-test-"+Guid.NewGuid().ToString("N"));

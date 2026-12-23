@@ -97,18 +97,17 @@ public static class SimulationTemplates {
   var e=new SimEnvironment{
    Engine=CodeSimulationEngine.Key,Key="code-starter",Name="برمجة · "+(isPython?"Python":"C++"),Accent="green",
    Hostname="lab",Username="student",StartPath="/",
-   Welcome="اكتب البرنامج الكامل في المحرّر ثم اضغط «تسلّم». يتم تجميع الكود وتشغيله ضد حالات الاختبار.",
+   Welcome="اكتب البرنامج الكامل في المحرّر ثم اضغط «تحقق» أو «تسليم». يُقارَن كودك بالمحارف مع الحل النموذجي حسب نسبة النجاح المطلوبة.",
    Language=language,Reference=reference,
    Commands=[]};
   var a=new SimApp{Engine=CodeSimulationEngine.Key,Key="code-first-app",Name="أول حل برمجي",
    Code=starter,
    Instructions=isPython
-     ? "اكتب برنامج Python الكامل في المحرّر، ثم اضغط «تسلّم». يُشغَّل الكود ضد حالات الاختبار ويتم تصحيح المخرجات تلقائيًا."
-     : "اكتب برنامج C++ الكامل في المحرّر، ثم اضغط «تسلّم». يُتجمَّع الكود ويُشغَّل ضد حالات الاختبار ويتم تصحيح المخرجات تلقائيًا.",
+     ? "اكتب برنامج Python المطلوب في المحرّر ثم اضغط «فحص التطابق» لعرض النسبة المئوية للتطابق، أو «تسليم» عند بلوغ نسبة النجاح."
+     : "اكتب برنامج C++ المطلوب في المحرّر ثم اضغط «فحص التطابق» لعرض النسبة المئوية للتطابق، أو «تسليم» عند بلوغ نسبة النجاح.",
    Goals=[
-    new(){Title="تنفيذ ناجح للبرنامج",Kind="CodeExecutes",TestCases=[new(){Input="3 5",Expected="8"}]},
-    new(){Title="تطابق المخرجات",Kind="CodeMatches",MinimumPercent=60}]};
-  return new(){Environment=e,App=a};
+    new(){Title="تطابق الكود مع الحل النموذجي (مقارنة بالمحارف)",Kind="CodeMatches",Points=100,MinimumPercent=80}]};
+  return new(){Environment=e,App=a,PassPercentage=80};
  }
  /// <summary>Public entry for the Code engine template with an explicit language.</summary>
  public static SimActivity CreateCode(string language="cpp")=>Code(language);

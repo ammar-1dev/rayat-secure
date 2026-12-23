@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   FileJson,
-  Flag,
   Palette,
   ArrowLeft,
   ArrowRight,
@@ -46,7 +45,6 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
   const [fileName, setFileName] = useState('');
   const [preview, setPreview] = useState<any>(null);
   const [appearance, setAppearance] = useState<SimAppearance | null>(null);
-  const [revealFlag, setRevealFlag] = useState(false);
   const [importError, setImportError] = useState('');
 
   const termInput = useRef<HTMLInputElement>(null);
@@ -61,7 +59,6 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
     setFileName('');
     setPreview(null);
     setAppearance(null);
-    setRevealFlag(false);
     setImportError('');
   }
 
@@ -89,7 +86,6 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
         setPayloadB64(b64);
         setPreview(res);
         setAppearance(normalizeAppearance(res.appearance, kind));
-        setRevealFlag(!!res.flagConfig?.revealOnTasksComplete);
         setStep(2);
       } catch (e) {
         setImportError((e as Error).message);
@@ -107,7 +103,6 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           expectedKind: wizardKind,
           appearance,
           mode: 'Training',
-          revealFlagOnTasksComplete: revealFlag,
         });
         const savedKind = wizardKind;
         resetWizard();
@@ -128,7 +123,9 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           app: spec.app,
           appearance: spec.environment?.appearance || null,
           variables: spec.variables || [],
-          flagConfig: spec.flagConfig || { revealOnTasksComplete: false, label: 'فلاغ التحقق', hint: '' },
+          variants: spec.variants || [],
+          renameIdentifiers: spec.renameIdentifiers || [],
+          passPercentage: spec.passPercentage ?? 100,
         }),
       });
       const cd = response.headers.get('content-disposition') || '';
@@ -244,6 +241,9 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
             <a href="/examples/cpp-sum-demo.rayatcode" download>
               <Download size={13} /> مثال C++: cpp-sum-demo.rayatcode
             </a>
+            <a href="/examples/cpp-variables-loop-exam.rayatcode" download>
+              <Download size={13} /> اختبار C++ (نسخ مخصصة + فلاغ موحد): cpp-variables-loop-exam.rayatcode
+            </a>
           </div>
         </section>
       </div>
@@ -270,7 +270,7 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
               <Palette size={15} /> 1. التحقق والثيم والمظهر
             </button>
             <button type="button" className={step === 3 ? 'active' : ''} onClick={() => setStep(3)}>
-              <Flag size={15} /> 2. مراجعة المهام والفلاغ والاعتماد
+              <CheckCircle2 size={15} /> 2. مراجعة المهام ومعيار النجاح والاعتماد
             </button>
           </div>
 
@@ -335,17 +335,11 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
                 </div>
               )}
 
-              <label className="check sim-flag-toggle">
-                <input
-                  type="checkbox"
-                  checked={revealFlag}
-                  onChange={e => setRevealFlag(e.target.checked)}
-                />
-                <span>
-                  إظهار Flag تحقق مخصص للطالب فور إكمال جميع المهام المطلوبة
-                  (يُدخله الطالب في حقل التحقق داخل المحاكي قبل التسليم)
-                </span>
-              </label>
+              <div className="notice">
+                <strong>نسبة النجاح المطلوبة: {preview.passPercentage ?? 100}%</strong>
+                {' — '}يُضبط خيار <b>«إجباري الإكمال / اختياري»</b> عند وضع المحاكي داخل اللاب.
+                {preview.renameIdentifiers?.length > 0 && <> · أسماء المتغيرات المتغيرة بنفس الطول: <code dir="ltr">{preview.renameIdentifiers.join(', ')}</code></>}
+              </div>
 
               <div className="sim-wizard-nav">
                 <button type="button" onClick={() => setStep(2)}>

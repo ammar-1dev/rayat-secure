@@ -21,12 +21,6 @@ export interface SimVariable {
   description: string;
 }
 
-export interface SimFlagConfig {
-  revealOnTasksComplete: boolean;
-  label: string;
-  hint: string;
-}
-
 export interface SimThemeOption {
   id: string;
   family: 'code' | 'terminal';
@@ -291,12 +285,4 @@ export function validateAppearanceClient(raw?: Partial<SimAppearance> | null, fa
   const hex = (v?: string) => !v || /^#[0-9a-fA-F]{6}$/.test(v);
   if (!hex(raw.accentColor) || !hex(raw.consoleBackground) || !hex(raw.consoleText)) return 'الألوان يجب أن تكون بصيغة #RRGGBB.';
   return '';
-}
-
-export function normalizeFlagConfig(raw?: Partial<SimFlagConfig> | null): SimFlagConfig {
-  return {
-    revealOnTasksComplete: !!raw?.revealOnTasksComplete,
-    label: typeof raw?.label === 'string' && raw.label.trim() ? raw.label.trim().slice(0, 80) : 'فلاغ التحقق',
-    hint: typeof raw?.hint === 'string' ? raw.hint.slice(0, 400) : '',
-  };
 }

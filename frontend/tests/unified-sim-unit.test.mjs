@@ -12,6 +12,7 @@ test('unified simulation extensions and 5 dedicated Code + 5 dedicated Terminal 
   const src = read('src/simThemes.ts');
   assert.match(src, /TERMINAL_EXT\s*=\s*'\.rayatterm'/);
   assert.match(src, /CODE_EXT\s*=\s*'\.rayatcode'/);
+  assert.doesNotMatch(src, /SimFlagConfig|normalizeFlagConfig/);
   for (const id of ['code-vscode-dark', 'code-monokai', 'code-dracula', 'code-github-light', 'code-nord']) {
     assert.ok(src.includes(`id: '${id}'`), `missing code theme ${id}`);
   }
@@ -20,7 +21,7 @@ test('unified simulation extensions and 5 dedicated Code + 5 dedicated Terminal 
   }
 });
 
-test('simulations.css defines all 10 data-sim-theme palettes (5 code + 5 terminal) and wires fonts', () => {
+test('simulations.css defines all 10 data-sim-theme palettes, compare banner, and nano/vim editor styles', () => {
   const css = read('src/simulations.css');
   for (const id of [
     'code-vscode-dark', 'code-monokai', 'code-dracula', 'code-github-light', 'code-nord',
@@ -30,20 +31,27 @@ test('simulations.css defines all 10 data-sim-theme palettes (5 code + 5 termina
   }
   assert.match(css, /\.sim-overlay\s+\.sim-terminal\{[^}]*--sim-font-family[^}]*--sim-font-size/);
   assert.match(css, /\.sim-overlay\s+\.sim-code-editor\{[^}]*--sim-font-family[^}]*--sim-font-size/);
+  assert.match(css, /\.sim-compare-banner/);
+  assert.match(css, /\.sim-nano/);
 });
 
-test('SimulationWorkspace fixes camelCase CodeResultView, inputGate, Verify button, and unlockedFlag gate', () => {
+test('SimulationWorkspace wires top % comparison banner, nano/vim editor, paste, path Tab completion, and RequireCompletion gate', () => {
   const ws = read('src/SimulationWorkspace.tsx');
   assert.match(ws, /result\.compiled\?\?result\.Compiled/);
   assert.match(ws, /disabled=\{!inputGate\.enabled\}/);
   assert.match(ws, /perform\('Verify'/);
-  assert.match(ws, /value\.unlockedFlag/);
-  assert.match(ws, /sim-tasks-progress/);
+  assert.match(ws, /data-code-comparison/);
+  assert.match(ws, /تجاوزت المطلوب بـ/);
+  assert.match(ws, /TerminalFileEditor/);
+  assert.match(ws, /completeTerminalPath/);
+  assert.match(ws, /pasteIntoInput/);
+  assert.match(ws, /requireCompletion/);
+  assert.match(ws, /SIM_COMPLETION_REQUIRED/);
   assert.match(ws, /data-sim-theme=\{resolvedTheme\.themeId\}/);
-  assert.match(ws, /perform\('Submit',\{fields:\{code\},flag\}\)/);
+  assert.doesNotMatch(ws, /unlockedFlag|revealOnTasksComplete|flagConfig/);
 });
 
-test('UnifiedTransferPanel accepts strictly .rayatterm and .rayatcode only', () => {
+test('UnifiedTransferPanel accepts strictly .rayatterm and .rayatcode only without flagConfig', () => {
   const panel = read('src/UnifiedTransferPanel.tsx');
   assert.match(panel, /data-transfer-family="terminal"/);
   assert.match(panel, /data-transfer-family="code"/);
@@ -52,27 +60,26 @@ test('UnifiedTransferPanel accepts strictly .rayatterm and .rayatcode only', () 
   assert.match(panel, /linux-network-demo\.rayatterm/);
   assert.match(panel, /python-sum-demo\.rayatcode/);
   assert.match(panel, /cpp-sum-demo\.rayatcode/);
-  assert.match(panel, /data-import-wizard/);
-  assert.match(panel, /خطوة بخطوة/);
-  assert.match(panel, /مقارنة/);
+  assert.match(panel, /cpp-variables-loop-exam\.rayatcode/);
+  assert.match(panel, /renameIdentifiers/);
+  assert.doesNotMatch(panel, /flagConfig|revealFlag|revealOnTasksComplete/);
 });
 
-test('SimulationCenter shows strictly Terminal and Code sections with no legacy UI', () => {
+test('SimulationCenter and SimulationEditor expose requireCompletion, passPercentage, renameIdentifiers, standard commands, and 1:1 Export', () => {
   const center = read('src/SimulationCenter.tsx');
   assert.match(center, /data-library-section="terminal"/);
   assert.match(center, /data-library-section="code"/);
-  assert.match(center, /UnifiedTransferPanel/);
+  assert.match(center, /requireCompletion/);
   assert.match(center, /\/simulations\/library\/\$\{row\.id\}\/export/);
-  assert.doesNotMatch(center, /legacy|createLegacy|ExternalSimulation/i);
-});
+  assert.doesNotMatch(center, /flagConfig|normalizeFlagConfig|legacy|createLegacy|ExternalSimulation/i);
 
-test('SimulationEditor includes only unified Terminal/Code pickers, appearance editor, and flagConfig toggle', () => {
   const ed = read('src/SimulationEditor.tsx');
   assert.match(ed, /SimAppearanceEditor/);
-  assert.match(ed, /محاكي ترمينال/);
-  assert.match(ed, /محاكي برمجة/);
-  assert.match(ed, /revealOnTasksComplete/);
-  assert.doesNotMatch(ed, /المكتبة القديمة/);
+  assert.match(ed, /تفعيل كل الأوامر القياسية/);
+  assert.match(ed, /requireCompletion/);
+  assert.match(ed, /renameIdentifiers/);
+  assert.match(ed, /تصدير نسخة مطابقة/);
+  assert.doesNotMatch(ed, /revealOnTasksComplete|flagConfig|المكتبة القديمة/);
 });
 
 test('all legacy formats are completely removed from active code, API, and public examples', () => {
@@ -88,13 +95,14 @@ test('all legacy formats are completely removed from active code, API, and publi
   assert.deepEqual(examples, [
     'code-sim.schema.json',
     'cpp-sum-demo.rayatcode',
+    'cpp-variables-loop-exam.rayatcode',
     'linux-network-demo.rayatterm',
     'python-sum-demo.rayatcode',
     'terminal-sim.schema.json',
   ]);
 });
 
-test('public example files and schemas are valid JSON matching unified Format 2', () => {
+test('public example files and schemas match pivot Format 2 (compare-only Code, same-length renameIdentifiers, no flagConfig)', () => {
   const check = (rel, expectedType, expectedKind) => {
     const obj = JSON.parse(read(`public/examples/${rel}`));
     assert.equal(obj.format, 2);
@@ -102,14 +110,27 @@ test('public example files and schemas are valid JSON matching unified Format 2'
     assert.equal(obj.kind, expectedKind);
     assert.ok(obj.appearance?.theme, `${rel} missing theme`);
     assert.ok(Array.isArray(obj.variables) && obj.variables.length > 0, `${rel} missing variables`);
-    assert.equal(obj.flagConfig?.revealOnTasksComplete, true);
+    assert.equal(obj.flagConfig, undefined, `${rel} should not carry flagConfig`);
   };
   check('linux-network-demo.rayatterm', 'RayatSecure-TerminalSim', 'terminal');
   check('python-sum-demo.rayatcode', 'RayatSecure-CodeSim', 'code');
   check('cpp-sum-demo.rayatcode', 'RayatSecure-CodeSim', 'code');
+  check('cpp-variables-loop-exam.rayatcode', 'RayatSecure-CodeSim', 'code');
+
+  const cppExam = JSON.parse(read('public/examples/cpp-variables-loop-exam.rayatcode'));
+  assert.equal(cppExam.passPercentage, 80);
+  assert.equal(cppExam.variants.length, 4);
+  assert.deepEqual(cppExam.renameIdentifiers, ['nodesCount', 'latencyMs', 'grade', 'isSecure']);
+  assert.equal(cppExam.goals.length, 1);
+  assert.equal(cppExam.goals[0].kind, 'CodeMatches');
+  assert.equal(cppExam.goals[0].minimumPercent, 80);
 
   const ts = JSON.parse(read('public/examples/terminal-sim.schema.json'));
   const cs = JSON.parse(read('public/examples/code-sim.schema.json'));
   assert.equal(ts.properties.type.const, 'RayatSecure-TerminalSim');
   assert.equal(cs.properties.type.const, 'RayatSecure-CodeSim');
+  assert.equal(ts.properties.flagConfig, undefined);
+  assert.equal(cs.properties.flagConfig, undefined);
+  assert.ok(cs.properties.renameIdentifiers);
+  assert.ok(ts.properties.passPercentage);
 });

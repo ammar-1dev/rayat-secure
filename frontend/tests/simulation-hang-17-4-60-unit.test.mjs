@@ -76,7 +76,7 @@ test('6) سجل الطرفية: آخر 100 سطر + إشعار اقتصاص + ا
   assert.match(ws, /rawTranscript\.slice\(-TERMINAL_LIMIT\)/);
   assert.match(ws, /\{transcript\.map\(\(t:any,i:number\)/);
   assert.match(ws, /sim-terminal-trim/);
-  assert.match(ws, /const text=transcript\.map\(/);
+  assert.match(ws, /const text=(sel\|\|)?transcript\.map\(/);
 });
 
 test('7) المؤقّت: setSeconds لا يغيّر الحالة إذا لم تتغيّر الثانية', () => {
