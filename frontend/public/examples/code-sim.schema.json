@@ -24,7 +24,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "theme": { "enum": ["", "dark-slate", "clean-light", "midnight-cyber", "matrix-terminal", "solarized-dark", "warm-paper"] },
+        "theme": { "enum": ["", "code-vscode-dark", "code-monokai", "code-dracula", "code-github-light", "code-nord"] },
         "fontFamily": { "enum": ["mono", "code", "system", "arabic", "serif"] },
         "fontSize": { "type": "integer", "minimum": 12, "maximum": 20 },
         "accentColor": { "type": "string", "pattern": "^($|#[0-9a-fA-F]{6})$" },

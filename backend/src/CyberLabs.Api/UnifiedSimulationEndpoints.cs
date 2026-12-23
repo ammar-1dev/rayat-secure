@@ -19,6 +19,8 @@ public static class UnifiedSimulationEndpoints {
   g.MapGet("/themes",async(HttpContext c,AppDb db)=>{
    SimulationService.Author(await c.Actor(db));
    return new{
+    codeThemes=SimThemes.CodeThemes,
+    terminalThemes=SimThemes.TerminalThemes,
     themes=SimThemes.All,
     fonts=SimThemes.FontFamilies,
     fontSizeMin=12,
@@ -69,7 +71,7 @@ public static class UnifiedSimulationEndpoints {
    var activity=preview.Activity;
 
    if(x.Appearance!=null){
-    var appErrors=SimThemes.Validate(x.Appearance);
+    var appErrors=SimThemes.Validate(x.Appearance,preview.Kind);
     Rules.Require(appErrors.Count==0,string.Join("\n",appErrors),"SIMULATION_THEME_INVALID");
     activity.Environment.Appearance=SimThemes.Normalize(x.Appearance);
    }
@@ -111,7 +113,8 @@ public static class UnifiedSimulationEndpoints {
    Rules.Require(x.Environment!=null&&x.App!=null,"التصدير الموحّد يتطلب البيئة والتطبيق معًا لتوليد ملف واحد متكامل.");
    var env=Json.Read<SimEnvironment>(Json.Write(x.Environment!));
    if(x.Appearance!=null){
-    var appErrors=SimThemes.Validate(x.Appearance);
+    var exportKind=env.Engine==CodeSimulationEngine.Key?UnifiedSimulationPackageRules.CodeKind:UnifiedSimulationPackageRules.TerminalKind;
+    var appErrors=SimThemes.Validate(x.Appearance,exportKind);
     Rules.Require(appErrors.Count==0,string.Join("\n",appErrors),"SIMULATION_THEME_INVALID");
     env.Appearance=SimThemes.Normalize(x.Appearance);
    }

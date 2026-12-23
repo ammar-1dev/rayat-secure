@@ -13,20 +13,27 @@ public class UnifiedSimulationTests {
  }
 
  [Fact]
- public void Builtin_themes_has_more_than_two_and_distinct_ids(){
-  Assert.True(SimThemes.All.Count>=6);
-  Assert.Equal(SimThemes.All.Count,SimThemes.All.Select(t=>t.Id).Distinct(StringComparer.Ordinal).Count());
+ public void Builtin_themes_has_5_code_and_5_terminal_distinct_themes(){
+  Assert.Equal(5,SimThemes.CodeThemes.Count);
+  Assert.Equal(5,SimThemes.TerminalThemes.Count);
+  Assert.Equal(10,SimThemes.All.Count);
+  Assert.Equal(10,SimThemes.All.Select(t=>t.Id).Distinct(StringComparer.Ordinal).Count());
   foreach(var t in SimThemes.All){
    Assert.False(string.IsNullOrWhiteSpace(t.NameAr));
    Assert.Matches("^#[0-9a-fA-F]{6}$",t.Accent);
    Assert.Matches("^#[0-9a-fA-F]{6}$",t.Console);
   }
+  // Cross-family rejection
+  Assert.NotEmpty(SimThemes.Validate(new SimAppearance{Theme="term-ubuntu-purple"},"code"));
+  Assert.NotEmpty(SimThemes.Validate(new SimAppearance{Theme="code-vscode-dark"},"terminal"));
+  Assert.Empty(SimThemes.Validate(new SimAppearance{Theme="code-dracula"},"code"));
+  Assert.Empty(SimThemes.Validate(new SimAppearance{Theme="term-powershell-blue"},"terminal"));
  }
 
  [Fact]
  public void Terminal_unified_roundtrip_preserves_appearance_variables_and_flag_config(){
   var act=SimulationTemplates.Create("Linux");
-  act.Environment.Appearance=new SimAppearance{Theme="midnight-cyber",FontFamily="mono",FontSize=15,AccentColor="#22d3ee"};
+  act.Environment.Appearance=new SimAppearance{Theme="term-kali-cyber",FontFamily="mono",FontSize=15,AccentColor="#22d3ee"};
   act.Variables=[new SimVariable{Key="targetDir",Label="Dir",Value="/home/student",Description="Main path"}];
   act.FlagConfig=new SimFlagConfig{RevealOnTasksComplete=true,Label="Lab Flag",Hint="Finish tasks"};
 
@@ -37,7 +44,7 @@ public class UnifiedSimulationTests {
   var preview=UnifiedSimulationPackageRules.ParseAndValidate(json,"terminal");
   Assert.Equal("terminal",preview.Kind);
   Assert.Equal("Linux",preview.Engine);
-  Assert.Equal("midnight-cyber",preview.Appearance.Theme);
+  Assert.Equal("term-kali-cyber",preview.Appearance.Theme);
   Assert.Equal(15,preview.Appearance.FontSize);
   Assert.Equal("#22d3ee",preview.Appearance.AccentColor);
   Assert.Single(preview.Variables);
@@ -48,7 +55,7 @@ public class UnifiedSimulationTests {
  [Fact]
  public void Code_unified_roundtrip_preserves_language_tests_and_appearance(){
   var act=CodeSimulationEngine.Template("python");
-  act.Environment.Appearance=new SimAppearance{Theme="solarized-dark",FontFamily="code",FontSize=14,AccentColor="#2aa198"};
+  act.Environment.Appearance=new SimAppearance{Theme="code-vscode-dark",FontFamily="code",FontSize=14,AccentColor="#569cd6"};
   act.FlagConfig=new SimFlagConfig{RevealOnTasksComplete=true,Label="Code Flag",Hint="Pass all tests"};
 
   var (fileName,_,json)=UnifiedSimulationPackageRules.Export(act);
@@ -58,7 +65,7 @@ public class UnifiedSimulationTests {
   Assert.Equal("code",preview.Kind);
   Assert.Equal("Code",preview.Engine);
   Assert.Equal("python",preview.Language);
-  Assert.Equal("solarized-dark",preview.Appearance.Theme);
+  Assert.Equal("code-vscode-dark",preview.Appearance.Theme);
   Assert.True(preview.FlagConfig.RevealOnTasksComplete);
   Assert.Contains(preview.Activity.App.Goals,g=>g.Kind=="CodeExecutes"&&g.TestCases.Count>0);
  }

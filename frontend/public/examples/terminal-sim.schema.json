@@ -16,7 +16,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "theme": { "enum": ["", "dark-slate", "clean-light", "midnight-cyber", "matrix-terminal", "solarized-dark", "warm-paper"] },
+        "theme": { "enum": ["", "term-ubuntu-purple", "term-kali-cyber", "term-matrix-green", "term-solarized-dark", "term-powershell-blue"] },
         "fontFamily": { "enum": ["mono", "code", "system", "arabic", "serif"] },
         "fontSize": { "type": "integer", "minimum": 12, "maximum": 20 },
         "accentColor": { "type": "string", "pattern": "^($|#[0-9a-fA-F]{6})$" },

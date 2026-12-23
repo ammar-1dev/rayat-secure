@@ -12,10 +12,10 @@
   "accent": "green",
   "passPercentage": 100,
   "appearance": {
-    "theme": "solarized-dark",
+    "theme": "code-vscode-dark",
     "fontFamily": "code",
     "fontSize": 14,
-    "accentColor": "#2aa198",
+    "accentColor": "#569cd6",
     "consoleBackground": "",
     "consoleText": ""
   },

@@ -158,7 +158,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  async function verifyWork(){if(busy||!inputGate.enabled)return;if(isCode){setCodeDirty(false);await perform('Verify',{fields:{code}});}else await perform('Verify');}
  async function submitCode(){if(isCode){setCodeDirty(false);await perform('Submit',{fields:{code},flag});}else setConfirming(true);}
  const simFamily=simFamilyOf(e.engine);
- const resolvedTheme=resolveSimAppearance(e.appearance,theme);
+ const resolvedTheme=resolveSimAppearance(e.appearance,theme,simFamily==='code'?'code':'terminal');
  const goalsDone=value.goals.filter((g:any)=>g.complete).length;
  const goalsTotal=value.goals.length;
  const goalsPercent=goalsTotal>0?Math.round((goalsDone/goalsTotal)*100):0;

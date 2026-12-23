@@ -107,19 +107,38 @@ public sealed record UnifiedImportPreview(
 );
 
 public static class SimThemes {
- public static readonly IReadOnlyList<SimThemeDescriptor> All=[
-  new("dark-slate","داكن تقني","Rayat Dark","dark","#101b26","#142330","#deebf1","#8fa7b5","#263b4a","#09121b","#d2e4ea","#10bb9b"),
-  new("clean-light","فاتح ناصع","Clean Light","light","#f6f9fb","#ffffff","#162b36","#526d7a","#d6e2e7","#101c26","#e2eef3","#08917d"),
-  new("midnight-cyber","منتصف الليل السيبراني","Midnight Cyber","dark","#0a1020","#111a30","#e4edff","#8ea2c8","#243459","#060b16","#b9f6e6","#22d3ee"),
-  new("matrix-terminal","طرفية كلاسيكية","Matrix Terminal","dark","#070e09","#0c170f","#d7f8df","#76aa84","#1b3d25","#040905","#65f593","#22c55e"),
-  new("solarized-dark","سولارايزد داكن","Solarized Dark","dark","#002b36","#073642","#eee8d5","#93a1a1","#194b57","#00212b","#cfe0e2","#2aa198"),
-  new("warm-paper","ورقي دافئ","Warm Paper","light","#f6f1e7","#fffdf8","#2d261e","#6e6253","#dfd4c0","#24201b","#f0e8da","#b45309")
+ /// <summary>5 dedicated themes exclusively for Programming / Code simulators (.rayatcode).</summary>
+ public static readonly IReadOnlyList<SimThemeDescriptor> CodeThemes=[
+  new("code-vscode-dark","VS Code داكن","VS Code Dark+","dark","#181818","#1f1f1f","#d4d4d4","#858585","#333333","#1e1e1e","#d4d4d4","#569cd6"),
+  new("code-monokai","مونوكاي برو","Monokai Pro","dark","#221f22","#2d2a2e","#fcfcfa","#939293","#403e41","#19181a","#f8f8f2","#a9dc76"),
+  new("code-dracula","دراكولا بنفسجي","Dracula","dark","#21222c","#282a36","#f8f8f2","#98a3c7","#44475a","#191a21","#f8f8f2","#bd93f9"),
+  new("code-github-light","GitHub فاتح","GitHub Light","light","#f6f8fa","#ffffff","#1f2328","#59636e","#d1d9e0","#ffffff","#1f2328","#0969da"),
+  new("code-nord","نورد أزرق هادئ","Nord Frost","dark","#242933","#2e3440","#eceff4","#a5b1c2","#434c5e","#1e222a","#d8dee9","#88c0d0")
  ];
+
+ /// <summary>5 dedicated themes exclusively for Terminal &amp; Network simulators (.rayatterm).</summary>
+ public static readonly IReadOnlyList<SimThemeDescriptor> TerminalThemes=[
+  new("term-ubuntu-purple","أوبونتو الكلاسيكي","Ubuntu Terminal","dark","#22061a","#300a24","#f6edf3","#c09eb4","#542344","#1b0414","#eeeeec","#e95420"),
+  new("term-kali-cyber","كالي سيبراني","Kali Cyber","dark","#0a1220","#101b2e","#e2eeff","#8ca3c4","#223656","#060b14","#b8f2ff","#22d3ee"),
+  new("term-matrix-green","ماتريكس أخضر","Matrix Hacker","dark","#060f08","#0b190f","#d7f9e0","#6eab80","#1c4227","#030804","#5ef28f","#22c55e"),
+  new("term-solarized-dark","سولارايزد داكن","Solarized Shell","dark","#002b36","#073642","#eee8d5","#93a1a1","#1c4d59","#001f27","#d3e2e4","#2aa198"),
+  new("term-powershell-blue","باور شيل أزرق","PowerShell Blue","dark","#011b40","#012456","#eef4ff","#9bb7e0","#1c457d","#011635","#f0f4ff","#facc15")
+ ];
+
+ public static readonly IReadOnlyList<SimThemeDescriptor> All=[..CodeThemes,..TerminalThemes];
 
  public static readonly IReadOnlyList<string> FontFamilies=["mono","code","system","arabic","serif"];
  static readonly Regex HexColor=new("^#[0-9a-fA-F]{6}$",RegexOptions.CultureInvariant);
 
- public static bool IsValidTheme(string? id)=>string.IsNullOrEmpty(id)||All.Any(t=>t.Id.Equals(id,StringComparison.Ordinal));
+ public static bool IsValidTheme(string? id,string? kind=null){
+  if(string.IsNullOrEmpty(id))return true;
+  var pool=kind?.ToLowerInvariant() switch{
+   "code" or "programming" or ".rayatcode"=>CodeThemes,
+   "terminal" or "term" or ".rayatterm"=>TerminalThemes,
+   _=>All
+  };
+  return pool.Any(t=>t.Id.Equals(id,StringComparison.Ordinal));
+ }
  public static bool IsValidFont(string? font)=>FontFamilies.Contains(font??"",StringComparer.Ordinal);
  public static bool IsValidHex(string? hex)=>string.IsNullOrEmpty(hex)||HexColor.IsMatch(hex);
 
@@ -132,10 +151,16 @@ public static class SimThemes {
   ConsoleText=string.IsNullOrWhiteSpace(raw?.ConsoleText)?"":raw!.ConsoleText.Trim()
  };
 
- public static List<string> Validate(SimAppearance? raw){
+ public static List<string> Validate(SimAppearance? raw,string? kind=null){
   if(raw==null)return[];
   var errors=new List<string>();
-  if(!IsValidTheme(raw.Theme))errors.Add("معرّف الثيم غير معتمد في المنصة.");
+  if(!IsValidTheme(raw.Theme,kind)){
+   errors.Add(kind=="code"
+    ?"هذا الثيم غير مخصص لمحاكي البرمجة. اختر أحد ثيمات البرمجة الخمسة المعتمدة."
+    :kind=="terminal"
+     ?"هذا الثيم غير مخصص لمحاكي الترمينال. اختر أحد ثيمات الترمينال الخمسة المعتمدة."
+     :"معرّف الثيم غير معتمد في المنصة.");
+  }
   if(!string.IsNullOrEmpty(raw.FontFamily)&&!IsValidFont(raw.FontFamily))errors.Add("نوع الخط غير معتمد. المتاح: mono, code, system, arabic, serif.");
   if(raw.FontSize!=0&&raw.FontSize is <12 or >20)errors.Add("حجم الخط يجب أن يكون بين 12 و20 بكسل.");
   if(!IsValidHex(raw.AccentColor))errors.Add("اللون الأساسي يجب أن يكون بصيغة Hex مثل #10bb9b.");
@@ -259,7 +284,7 @@ public static class UnifiedSimulationPackageRules {
   else if(pkg.Environment.Engine==CodeSimulationEngine.Key||pkg.App.Engine==CodeSimulationEngine.Key)
    errors.Add("لا يمكن وضع محرك البرمجة (Code) داخل ملف ترمينال (.rayatterm). استخدم .rayatcode.");
 
-  errors.AddRange(SimThemes.Validate(pkg.Appearance));
+  errors.AddRange(SimThemes.Validate(pkg.Appearance,TerminalKind));
   errors.AddRange(ValidateVariables(pkg.Variables));
   errors.AddRange(ValidateFlagConfig(pkg.FlagConfig));
 
@@ -329,7 +354,7 @@ public static class UnifiedSimulationPackageRules {
   else if(pkg.Goals.Any(g=>g==null||g.Kind is not("CodeExecutes" or "CodeMatches")))
    errors.Add("أهداف محاكي البرمجة (.rayatcode) يجب أن تكون من نوع CodeExecutes أو CodeMatches فقط.");
 
-  errors.AddRange(SimThemes.Validate(pkg.Appearance));
+  errors.AddRange(SimThemes.Validate(pkg.Appearance,CodeKind));
   errors.AddRange(ValidateVariables(pkg.Variables));
   errors.AddRange(ValidateFlagConfig(pkg.FlagConfig));
 
@@ -504,7 +529,7 @@ public static class UnifiedSimulationPackageRules {
          "type": "object",
          "additionalProperties": false,
          "properties": {
-           "theme": { "enum": ["", "dark-slate", "clean-light", "midnight-cyber", "matrix-terminal", "solarized-dark", "warm-paper"] },
+           "theme": { "enum": ["", "code-vscode-dark", "code-monokai", "code-dracula", "code-github-light", "code-nord"] },
            "fontFamily": { "enum": ["mono", "code", "system", "arabic", "serif"] },
            "fontSize": { "type": "integer", "minimum": 12, "maximum": 20 },
            "accentColor": { "type": "string", "pattern": "^($|#[0-9a-fA-F]{6})$" },
@@ -587,7 +612,7 @@ public static class UnifiedSimulationPackageRules {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "theme": { "enum": ["", "dark-slate", "clean-light", "midnight-cyber", "matrix-terminal", "solarized-dark", "warm-paper"] },
+          "theme": { "enum": ["", "term-ubuntu-purple", "term-kali-cyber", "term-matrix-green", "term-solarized-dark", "term-powershell-blue"] },
           "fontFamily": { "enum": ["mono", "code", "system", "arabic", "serif"] },
           "fontSize": { "type": "integer", "minimum": 12, "maximum": 20 },
           "accentColor": { "type": "string", "pattern": "^($|#[0-9a-fA-F]{6})$" },

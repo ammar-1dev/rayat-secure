@@ -7,7 +7,7 @@
   "description": "نموذج مرجعي جاهز لمحاكي ترمينال (.rayatterm) بملف واحد مع ثيم مخصص وقائمة مهام وفلاغ تحقق يظهر عند إكمال المهام.",
   "tags": ["linux", "terminal", "starter"],
   "appearance": {
-    "theme": "midnight-cyber",
+    "theme": "term-kali-cyber",
     "fontFamily": "mono",
     "fontSize": 13,
     "accentColor": "#22d3ee",
@@ -71,7 +71,7 @@
     "language": "cpp",
     "reference": "",
     "appearance": {
-      "theme": "midnight-cyber",
+      "theme": "term-kali-cyber",
       "fontFamily": "mono",
       "fontSize": 13,
       "accentColor": "#22d3ee",

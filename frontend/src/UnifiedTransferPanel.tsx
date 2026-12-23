@@ -88,7 +88,7 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
         setFileName(file.name);
         setPayloadB64(b64);
         setPreview(res);
-        setAppearance(normalizeAppearance(res.appearance));
+        setAppearance(normalizeAppearance(res.appearance, kind));
         setRevealFlag(!!res.flagConfig?.revealOnTasksComplete);
         setStep(2);
       } catch (e) {

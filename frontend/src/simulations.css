@@ -85,13 +85,19 @@
 .sim-test-case-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
 .sim-test-case-row input{padding:6px 8px;border-radius:8px;border:1px solid rgba(125,155,160,.3);font-size:12.5px;font-family:ui-monospace,monospace}
 
-/* === Unified Simulation Themes (6 offline-safe built-in palettes) === */
-.sim-overlay[data-sim-theme="dark-slate"]{--sim-bg:#101b26;--sim-surface:#142330;--sim-text:#deebf1;--sim-muted:#8fa7b5;--sim-border:#263b4a;--sim-console:#09121b;--sim-console-text:#d2e4ea;--sim-accent:#10bb9b;--sim-accent-soft:rgba(16,187,155,.12)}
-.sim-overlay[data-sim-theme="clean-light"]{--sim-bg:#f6f9fb;--sim-surface:#ffffff;--sim-text:#162b36;--sim-muted:#526d7a;--sim-border:#d6e2e7;--sim-console:#101c26;--sim-console-text:#e2eef3;--sim-accent:#08917d;--sim-accent-soft:rgba(8,145,125,.10)}
-.sim-overlay[data-sim-theme="midnight-cyber"]{--sim-bg:#0a1020;--sim-surface:#111a30;--sim-text:#e4edff;--sim-muted:#8ea2c8;--sim-border:#243459;--sim-console:#060b16;--sim-console-text:#b9f6e6;--sim-accent:#22d3ee;--sim-accent-soft:rgba(34,211,238,.12)}
-.sim-overlay[data-sim-theme="matrix-terminal"]{--sim-bg:#070e09;--sim-surface:#0c170f;--sim-text:#d7f8df;--sim-muted:#76aa84;--sim-border:#1b3d25;--sim-console:#040905;--sim-console-text:#65f593;--sim-accent:#22c55e;--sim-accent-soft:rgba(34,197,94,.12)}
-.sim-overlay[data-sim-theme="solarized-dark"]{--sim-bg:#002b36;--sim-surface:#073642;--sim-text:#eee8d5;--sim-muted:#93a1a1;--sim-border:#194b57;--sim-console:#00212b;--sim-console-text:#cfe0e2;--sim-accent:#2aa198;--sim-accent-soft:rgba(42,161,152,.14)}
-.sim-overlay[data-sim-theme="warm-paper"]{--sim-bg:#f6f1e7;--sim-surface:#fffdf8;--sim-text:#2d261e;--sim-muted:#6e6253;--sim-border:#dfd4c0;--sim-console:#24201b;--sim-console-text:#f0e8da;--sim-accent:#b45309;--sim-accent-soft:rgba(180,83,9,.11)}
+/* === 5 Dedicated Programming / Code Themes (.rayatcode) === */
+.sim-overlay[data-sim-theme="code-vscode-dark"]{--sim-bg:#181818;--sim-surface:#1f1f1f;--sim-text:#d4d4d4;--sim-muted:#858585;--sim-border:#333333;--sim-console:#1e1e1e;--sim-console-text:#d4d4d4;--sim-accent:#569cd6;--sim-accent-soft:rgba(86,156,214,.14)}
+.sim-overlay[data-sim-theme="code-monokai"]{--sim-bg:#221f22;--sim-surface:#2d2a2e;--sim-text:#fcfcfa;--sim-muted:#939293;--sim-border:#403e41;--sim-console:#19181a;--sim-console-text:#f8f8f2;--sim-accent:#a9dc76;--sim-accent-soft:rgba(169,220,118,.14)}
+.sim-overlay[data-sim-theme="code-dracula"]{--sim-bg:#21222c;--sim-surface:#282a36;--sim-text:#f8f8f2;--sim-muted:#98a3c7;--sim-border:#44475a;--sim-console:#191a21;--sim-console-text:#f8f8f2;--sim-accent:#bd93f9;--sim-accent-soft:rgba(189,147,249,.15)}
+.sim-overlay[data-sim-theme="code-github-light"]{--sim-bg:#f6f8fa;--sim-surface:#ffffff;--sim-text:#1f2328;--sim-muted:#59636e;--sim-border:#d1d9e0;--sim-console:#ffffff;--sim-console-text:#1f2328;--sim-accent:#0969da;--sim-accent-soft:rgba(9,105,218,.10)}
+.sim-overlay[data-sim-theme="code-nord"]{--sim-bg:#242933;--sim-surface:#2e3440;--sim-text:#eceff4;--sim-muted:#a5b1c2;--sim-border:#434c5e;--sim-console:#1e222a;--sim-console-text:#d8dee9;--sim-accent:#88c0d0;--sim-accent-soft:rgba(136,192,208,.14)}
+
+/* === 5 Dedicated Terminal / Network Themes (.rayatterm) === */
+.sim-overlay[data-sim-theme="term-ubuntu-purple"]{--sim-bg:#22061a;--sim-surface:#300a24;--sim-text:#f6edf3;--sim-muted:#c09eb4;--sim-border:#542344;--sim-console:#1b0414;--sim-console-text:#eeeeec;--sim-accent:#e95420;--sim-accent-soft:rgba(233,84,32,.15)}
+.sim-overlay[data-sim-theme="term-kali-cyber"]{--sim-bg:#0a1220;--sim-surface:#101b2e;--sim-text:#e2eeff;--sim-muted:#8ca3c4;--sim-border:#223656;--sim-console:#060b14;--sim-console-text:#b8f2ff;--sim-accent:#22d3ee;--sim-accent-soft:rgba(34,211,238,.13)}
+.sim-overlay[data-sim-theme="term-matrix-green"]{--sim-bg:#060f08;--sim-surface:#0b190f;--sim-text:#d7f9e0;--sim-muted:#6eab80;--sim-border:#1c4227;--sim-console:#030804;--sim-console-text:#5ef28f;--sim-accent:#22c55e;--sim-accent-soft:rgba(34,197,94,.14)}
+.sim-overlay[data-sim-theme="term-solarized-dark"]{--sim-bg:#002b36;--sim-surface:#073642;--sim-text:#eee8d5;--sim-muted:#93a1a1;--sim-border:#1c4d59;--sim-console:#001f27;--sim-console-text:#d3e2e4;--sim-accent:#2aa198;--sim-accent-soft:rgba(42,161,152,.14)}
+.sim-overlay[data-sim-theme="term-powershell-blue"]{--sim-bg:#011b40;--sim-surface:#012456;--sim-text:#eef4ff;--sim-muted:#9bb7e0;--sim-border:#1c457d;--sim-console:#011635;--sim-console-text:#f0f4ff;--sim-accent:#facc15;--sim-accent-soft:rgba(250,204,21,.13)}
 
 /* Per-simulation font & size customization wired into both Terminal and Code editor */
 .sim-overlay .sim-terminal{font-family:var(--sim-font-family,var(--vg-font-en-mono));font-size:var(--sim-font-size,13px)}

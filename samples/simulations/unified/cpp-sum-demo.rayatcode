@@ -12,10 +12,10 @@
   "accent": "green",
   "passPercentage": 100,
   "appearance": {
-    "theme": "matrix-terminal",
+    "theme": "code-monokai",
     "fontFamily": "code",
     "fontSize": 14,
-    "accentColor": "#22c55e",
+    "accentColor": "#a9dc76",
     "consoleBackground": "",
     "consoleText": ""
   },

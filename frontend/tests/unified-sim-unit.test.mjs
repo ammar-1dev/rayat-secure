@@ -8,19 +8,24 @@ const repoRoot = path.resolve(root, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const readRepo = rel => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 
-test('unified simulation extensions and 6+ built-in themes exist', () => {
+test('unified simulation extensions and 5 dedicated Code + 5 dedicated Terminal themes exist', () => {
   const src = read('src/simThemes.ts');
   assert.match(src, /TERMINAL_EXT\s*=\s*'\.rayatterm'/);
   assert.match(src, /CODE_EXT\s*=\s*'\.rayatcode'/);
-  const themeIds = ['dark-slate', 'clean-light', 'midnight-cyber', 'matrix-terminal', 'solarized-dark', 'warm-paper'];
-  for (const id of themeIds) {
-    assert.ok(src.includes(`id: '${id}'`), `missing theme ${id} in simThemes.ts`);
+  for (const id of ['code-vscode-dark', 'code-monokai', 'code-dracula', 'code-github-light', 'code-nord']) {
+    assert.ok(src.includes(`id: '${id}'`), `missing code theme ${id}`);
+  }
+  for (const id of ['term-ubuntu-purple', 'term-kali-cyber', 'term-matrix-green', 'term-solarized-dark', 'term-powershell-blue']) {
+    assert.ok(src.includes(`id: '${id}'`), `missing terminal theme ${id}`);
   }
 });
 
-test('simulations.css defines all 6 data-sim-theme palettes and wires fonts to terminal and code editors', () => {
+test('simulations.css defines all 10 data-sim-theme palettes (5 code + 5 terminal) and wires fonts', () => {
   const css = read('src/simulations.css');
-  for (const id of ['dark-slate', 'clean-light', 'midnight-cyber', 'matrix-terminal', 'solarized-dark', 'warm-paper']) {
+  for (const id of [
+    'code-vscode-dark', 'code-monokai', 'code-dracula', 'code-github-light', 'code-nord',
+    'term-ubuntu-purple', 'term-kali-cyber', 'term-matrix-green', 'term-solarized-dark', 'term-powershell-blue',
+  ]) {
     assert.ok(css.includes(`[data-sim-theme="${id}"]`), `missing CSS theme ${id}`);
   }
   assert.match(css, /\.sim-overlay\s+\.sim-terminal\{[^}]*--sim-font-family[^}]*--sim-font-size/);

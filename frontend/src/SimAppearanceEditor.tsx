@@ -1,9 +1,9 @@
 import { Palette, RotateCcw } from 'lucide-react';
 import {
   SIM_FONT_OPTIONS,
-  SIM_THEMES,
   defaultAppearance,
   normalizeAppearance,
+  themesForFamily,
   type SimAppearance,
 } from './simThemes';
 
@@ -22,14 +22,15 @@ export function SimAppearanceEditor({
   family = 'terminal',
   compact = false,
 }: Props) {
-  const ap = normalizeAppearance(value);
-  const selectedTheme = SIM_THEMES.find(t => t.id === ap.theme);
+  const familyThemes = themesForFamily(family);
+  const ap = normalizeAppearance(value, family);
+  const selectedTheme = familyThemes.find(t => t.id === ap.theme) || familyThemes[0];
   const fontCss = SIM_FONT_OPTIONS.find(f => f.id === ap.fontFamily)?.css || SIM_FONT_OPTIONS[0].css;
-  const previewBg = ap.consoleBackground || selectedTheme?.console || '#09121b';
-  const previewText = ap.consoleText || selectedTheme?.consoleText || '#d2e4ea';
-  const previewAccent = ap.accentColor || selectedTheme?.accent || '#10bb9b';
-  const previewSurface = selectedTheme?.surface || '#142330';
-  const previewUiText = selectedTheme?.text || '#deebf1';
+  const previewBg = ap.consoleBackground || selectedTheme.console;
+  const previewText = ap.consoleText || selectedTheme.consoleText;
+  const previewAccent = ap.accentColor || selectedTheme.accent;
+  const previewSurface = selectedTheme.surface;
+  const previewUiText = selectedTheme.text;
 
   function update(patch: Partial<SimAppearance>) {
     if (disabled) return;
@@ -37,44 +38,33 @@ export function SimAppearanceEditor({
   }
 
   return (
-    <div className={`sim-appearance-editor${compact ? ' is-compact' : ''}`}>
+    <div className={`sim-appearance-editor${compact ? ' is-compact' : ''}`} data-theme-family={family}>
       <div className="sim-appearance-head">
-        <span><Palette size={15} /> تخصيص المظهر والثيم</span>
+        <span>
+          <Palette size={15} />
+          {family === 'code'
+            ? 'اختر ثيم البرمجة (5 ثيمات لمحرّر الكود)'
+            : 'اختر ثيم الترمينال (5 ثيمات للطرفية)'}
+        </span>
         <button
           type="button"
           className="sim-appearance-reset"
           disabled={disabled}
           onClick={() => onChange(defaultAppearance())}
         >
-          <RotateCcw size={13} /> افتراضي المنصة
+          <RotateCcw size={13} /> افتراضي النوع
         </button>
       </div>
 
-      <div className="sim-theme-grid" role="radiogroup" aria-label="ثيم المحاكي">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={ap.theme === ''}
-          disabled={disabled}
-          className={`sim-theme-card${ap.theme === '' ? ' active' : ''}`}
-          onClick={() => update({ theme: '' })}
-        >
-          <span className="sim-theme-swatch is-auto" aria-hidden="true">
-            <i />
-            <b />
-          </span>
-          <strong>تلقائي (حسب المنصة)</strong>
-          <small>فاتح / داكن ديناميكي</small>
-        </button>
-
-        {SIM_THEMES.map(t => (
+      <div className="sim-theme-grid" role="radiogroup" aria-label={family === 'code' ? 'ثيمات محرر الكود' : 'ثيمات الترمينال'}>
+        {familyThemes.map(t => (
           <button
             type="button"
             role="radio"
             key={t.id}
-            aria-checked={ap.theme === t.id}
+            aria-checked={ap.theme === t.id || (!ap.theme && t.id === selectedTheme.id)}
             disabled={disabled}
-            className={`sim-theme-card${ap.theme === t.id ? ' active' : ''}`}
+            className={`sim-theme-card${(ap.theme === t.id || (!ap.theme && t.id === selectedTheme.id)) ? ' active' : ''}`}
             onClick={() => update({ theme: t.id })}
           >
             <span
