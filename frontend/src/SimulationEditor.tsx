@@ -90,24 +90,31 @@ function SimAssistantConfig({activity,assessment,edit,disabled}:any){
   {enabled&&!hasFile&&<p className="sim-assistant-warn" role="alert">عطّل الخيار أو أرفق ملف مرجع في الحزمة من مركز المحاكيات (الاستيراد والتصدير) حتى يُقبل حفظ اللاب.</p>}
  </div>;
 }
+function detectRuleBadge(target:string,options:string[]):string{
+ const t=(target||'').trim();
+ if((options||[]).length>0)return 'بدائل';
+ if(!t)return 'تلقائي';
+ if(/^(\d{1,3}\.){3}\d{1,3}$/.test(t))return 'IP';
+ if(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(t)&&t.includes('.'))return 'ملف';
+ if(/^[A-Za-z_][A-Za-z0-9_]{0,47}$/.test(t))return 'متغير';
+ return 'نص';
+}
 function SimDynamicRulesEditor({activity,edit,disabled}:any){
  const isCode=activity.environment?.engine==='Code';
- const isRouter=activity.environment?.engine==='Router';
  const rules:Array<{target:string;kind:string;options:string[]}>=activity.dynamicReplacements||[];
  const [samples,setSamples]=useState<Array<Record<string,string>>|null>(null);
  const [previewError,setPreviewError]=useState('');
  const [previewBusy,setPreviewBusy]=useState(false);
 
- function addRule(kind:string){
-  const placeholder=kind==='ip'?'10.10.10.1':kind==='filename'?'report.txt':kind==='identifier'?'nodesCount':'token';
-  edit((d:any)=>{d.dynamicReplacements=[...(d.dynamicReplacements||[]),{target:'',kind,options:[]}];});
-  void placeholder;
+ function addRule(){
+  edit((d:any)=>{d.dynamicReplacements=[...(d.dynamicReplacements||[]),{target:'',kind:'auto',options:[]}];});
   setSamples(null);
  }
  async function preview(){
   setPreviewBusy(true);setPreviewError('');
   try{
-   const res=await api('/simulations/dynamic-preview','POST',{rules,renameIdentifiers:isCode?(activity.renameIdentifiers||[]):[]});
+   const normalized=rules.map(r=>({target:(r.target||'').trim(),kind:'auto',options:r.options||[]})).filter(r=>r.target);
+   const res=await api('/simulations/dynamic-preview','POST',{rules:normalized,renameIdentifiers:isCode?(activity.renameIdentifiers||[]):[]});
    setSamples(res?.samples||[]);
   }catch(e){setPreviewError((e as Error).message);setSamples(null);}
   finally{setPreviewBusy(false);}
@@ -115,29 +122,23 @@ function SimDynamicRulesEditor({activity,edit,disabled}:any){
  return <div className="sim-dynamic-rules" data-sim-dynamic-rules>
   <div className="sim-editor-section-title">
    <div>
-    <h4>تبديل تلقائي مختلف لكل طالب (متغيرات · ملفات · IP · بدائل)</h4>
-    <p className="sim-editor-hint">{isCode?'أضف أسماء المتغيرات في الكود والشرح؛ يُستبدل كل اسم تلقائيًا عند كل طالب بمعرّف إنجليزي مفهوم بنفس عدد الأحرف تمامًا (أو من بدائلك المحددة).':isRouter?'أضف عناوين IP لتتغير تلقائيًا لكل طالب مع الحفاظ على نفس الشبكة الفرعية (/24) حتى يبقى ping والمسارات سليمة 100%.':'أضف أسماء ملفات/مجلدات أو عناوين IP أو كلمات؛ تُستبدل تلقائيًا لكل طالب داخل الملفات والمجلدات والأهداف والتعليمات معًا.'}</p>
+    <h4>تبديل تلقائي مختلف لكل طالب</h4>
+    <p className="sim-editor-hint">أضف أي كلمة أو متغير أو اسم ملف أو عنوان IP؛ يتعرّف النظام على نوعها تلقائيًا ويبحث عنها في الكود والشرح والملفات والشبكة والأهداف ويستبدلها لكل طالب.</p>
    </div>
-   <button type="button" disabled={disabled||previewBusy||(rules.length===0&&(!isCode||!(activity.renameIdentifiers||[]).length))} onClick={preview}>{previewBusy?'جارٍ التوليد…':'معاينة مثال لطالبين'}</button>
+   <div className="sim-dynamic-head-actions">
+    <button type="button" disabled={disabled} onClick={addRule}><Plus size={14}/> إضافة عنصر</button>
+    <button type="button" disabled={disabled||previewBusy||(rules.length===0&&(!isCode||!(activity.renameIdentifiers||[]).length))} onClick={preview}>{previewBusy?'جارٍ التوليد…':'معاينة مثال لطالبين'}</button>
+   </div>
   </div>
-  <div className="sim-template-buttons sim-dynamic-add-bar">
-   {isCode&&<button type="button" disabled={disabled} onClick={()=>addRule('identifier')}><Plus size={14}/> متغير برمجي (بنفس الطول)</button>}
-   {!isCode&&!isRouter&&<button type="button" disabled={disabled} onClick={()=>addRule('filename')}><Plus size={14}/> اسم ملف / مجلد</button>}
-   {!isCode&&<button type="button" disabled={disabled} onClick={()=>addRule('ip')}><Plus size={14}/> عنوان IPv4</button>}
-   <button type="button" disabled={disabled} onClick={()=>addRule('options')}><Plus size={14}/> كلمة / بدائل مخصصة</button>
-  </div>
-  {isCode&&<Field label="قائمة سريعة لأسماء متغيرات (بنفس عدد الأحرف)" hint="توافق مباشر مع ملفات .rayatcode: افصلها بفاصلة أو سطر جديد (مثال: nodesCount, latencyMs, grade, isSecure)."><textarea dir="ltr" rows={2} value={(activity.renameIdentifiers||[]).join(', ')} placeholder="nodesCount, latencyMs, grade, isSecure" onChange={e=>{setSamples(null);edit((d:any)=>{d.renameIdentifiers=e.target.value.split(/[,\n\s]+/).map((s:string)=>s.trim()).filter(Boolean);});}}/></Field>}
-  {rules.map((r,i)=><div className="sim-dynamic-row" key={i}>
-   <input dir="ltr" aria-label={'النص الأصلي '+(i+1)} value={r.target||''} maxLength={64} placeholder={r.kind==='ip'?'10.10.10.1':r.kind==='filename'?'report.txt':r.kind==='identifier'?'nodesCount':'كلمة أصلية'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].target=e.target.value;});}}/>
-   <select aria-label={'نوع التبديل '+(i+1)} value={r.kind||'identifier'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].kind=e.target.value;});}}>
-    <option value="identifier">متغير (بنفس الطول)</option>
-    <option value="filename">اسم ملف (يحفظ الامتداد)</option>
-    <option value="ip">عنوان IPv4</option>
-    <option value="options">نص / بدائل محددة</option>
-   </select>
-   <input dir="ltr" aria-label={'بدائل اختيارية '+(i+1)} value={(r.options||[]).join(', ')} placeholder={r.kind==='options'?'مطلوب: بديل1, بديل2, بديل3':'اختياري (اتركه فارغًا للتوليد التلقائي)'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].options=e.target.value.split(',').map((s:string)=>s.trim()).filter(Boolean);});}}/>
+  {isCode&&(activity.renameIdentifiers||[]).length>0&&<Field label="متغيرات مدمجة من الحزمة (.rayatcode)" hint="تُستبدل تلقائيًا بنفس عدد الأحرف لكل طالب."><textarea dir="ltr" rows={1} value={(activity.renameIdentifiers||[]).join(', ')} onChange={e=>{setSamples(null);edit((d:any)=>{d.renameIdentifiers=e.target.value.split(/[,\n\s]+/).map((s:string)=>s.trim()).filter(Boolean);});}}/></Field>}
+  {rules.map((r,i)=>{const badge=detectRuleBadge(r.target,r.options);return <div className="sim-dynamic-row" key={i}>
+   <div className="sim-dynamic-target-wrap">
+    <input dir="ltr" aria-label={'النص الأصلي '+(i+1)} value={r.target||''} maxLength={64} placeholder="مثال: nodesCount أو report.txt أو 10.10.10.1" onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].target=e.target.value;d.dynamicReplacements[i].kind='auto';});}}/>
+    <span className="sim-kind-pill">{badge}</span>
+   </div>
+   <input dir="auto" aria-label={'بدائل اختيارية '+(i+1)} value={(r.options||[]).join(', ')} placeholder="بدائل اختيارية مفصولة بفاصلة — اتركها فارغة للتوليد التلقائي" onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].options=e.target.value.split(',').map((s:string)=>s.trim()).filter(Boolean);d.dynamicReplacements[i].kind='auto';});}}/>
    <button type="button" aria-label={'حذف القاعدة '+(i+1)} disabled={disabled} onClick={()=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements.splice(i,1);});}}><Trash2 size={15}/></button>
-  </div>)}
+  </div>;})}
   {previewError&&<ErrorBox text={previewError}/>}
   {samples&&samples.length>0&&<div className="sim-dynamic-preview" role="status">
    {samples.map((m,idx)=><div key={idx}><strong>طالب {idx+1}:</strong><ul>{Object.entries(m).map(([k,v])=><li key={k}><code dir="ltr">{k}</code> ← <code dir="ltr">{v}</code></li>)}</ul></div>)}

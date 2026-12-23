@@ -152,16 +152,16 @@ test('public example files and schemas match pivot Format 2 (compare-only Code, 
   assert.ok(ts.properties.passPercentage);
 });
 
-test('dynamic replacement rules editor, live preview, and library delete button are wired', () => {
+test('dynamic replacement rules editor uses one unified auto-detect input list, live preview, and library delete button', () => {
   const ed = read('src/SimulationEditor.tsx');
   assert.match(ed, /SimDynamicRulesEditor/);
   assert.match(ed, /data-sim-dynamic-rules/);
   assert.match(ed, /\/simulations\/dynamic-preview/);
   assert.match(ed, /dynamicReplacements/);
-  assert.match(ed, /addRule\('identifier'\)/);
-  assert.match(ed, /addRule\('filename'\)/);
-  assert.match(ed, /addRule\('ip'\)/);
-  assert.match(ed, /addRule\('options'\)/);
+  assert.match(ed, /detectRuleBadge/);
+  assert.match(ed, /إضافة عنصر/);
+  assert.match(ed, /kind:'auto'/);
+  assert.doesNotMatch(ed, /aria-label=\{'نوع التبديل /);
 
   const panel = read('src/UnifiedTransferPanel.tsx');
   assert.match(panel, /dynamicReplacements/);

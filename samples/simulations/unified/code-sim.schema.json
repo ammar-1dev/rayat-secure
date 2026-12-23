@@ -273,6 +273,7 @@
           },
           "kind": {
             "enum": [
+              "auto",
               "identifier",
               "filename",
               "ip",

@@ -77,8 +77,8 @@ public class SimTestCaseOutcome {public string Input {get;set;}="";public string
 /// <summary>Per-student dynamic replacement rule for Code (same-length variables) and Terminal (filenames, IPs, custom words).</summary>
 public class SimDynamicRule {
  public string Target {get;set;}="";
- /// <summary>identifier | filename | ip | options</summary>
- public string Kind {get;set;}="identifier";
+ /// <summary>auto | identifier | filename | ip | options</summary>
+ public string Kind {get;set;}="auto";
  /// <summary>Optional author-supplied replacement values. Empty = smart auto-generation per student.</summary>
  public List<string> Options {get;set;}=[];
 }

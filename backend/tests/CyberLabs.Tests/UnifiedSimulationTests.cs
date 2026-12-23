@@ -395,6 +395,23 @@ public class UnifiedSimulationTests {
   Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="int",Kind="identifier"}]));
   Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="foo",Kind="bogus"}]));
   Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="dup",Kind="options",Options=["a"]},new SimDynamicRule{Target="dup",Kind="options",Options=["b"]}]));
+
+  // 5) Unified "auto" mode auto-detects identifier, filename, ip, options, and arbitrary token without requiring a manual kind
+  var autoRules=new List<SimDynamicRule>{
+   new(){Target="nodesCount",Kind="auto"},
+   new(){Target="report.txt",Kind="auto"},
+   new(){Target="10.20.30.5",Kind="auto"},
+   new(){Target="10.20.30.9",Kind="auto"},
+   new(){Target="labTag",Kind="auto",Options=["alphaTag","betaTag"]},
+   new(){Target="secret-box",Kind="auto"}
+  };
+  Assert.Empty(SimDynamicPersonalizer.Validate(autoRules));
+  var autoMap=SimDynamicPersonalizer.BuildMapping(autoRules,new Random(9));
+  Assert.Equal("nodesCount".Length,autoMap["nodesCount"].Length);
+  Assert.EndsWith(".txt",autoMap["report.txt"]);
+  Assert.Equal(autoMap["10.20.30.5"].Split('.')[2],autoMap["10.20.30.9"].Split('.')[2]);
+  Assert.True(autoMap["labTag"] is "alphaTag" or "betaTag");
+  Assert.StartsWith("secret-box-",autoMap["secret-box"]);
  }
 
  [Fact]

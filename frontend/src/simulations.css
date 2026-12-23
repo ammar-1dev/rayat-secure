@@ -621,9 +621,34 @@
 }
 .sim-dynamic-row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(150px, 180px) minmax(180px, 1.8fr) auto;
+  grid-template-columns: minmax(190px, 1.2fr) minmax(200px, 1.8fr) auto;
   gap: 8px;
   align-items: center;
+}
+.sim-dynamic-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sim-dynamic-target-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sim-dynamic-target-wrap input {
+  width: 100%;
+  padding-inline-end: 58px !important;
+}
+.sim-kind-pill {
+  position: absolute;
+  inset-inline-end: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  pointer-events: none;
 }
 @media (max-width: 780px) {
   .sim-dynamic-row {

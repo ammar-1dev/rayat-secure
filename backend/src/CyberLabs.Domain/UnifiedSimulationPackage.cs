@@ -599,7 +599,7 @@ public static class UnifiedSimulationPackageRules {
           "required": ["target", "kind"],
           "properties": {
             "target": { "type": "string", "minLength": 1, "maxLength": 64 },
-            "kind": { "enum": ["identifier", "filename", "ip", "options"] },
+            "kind": { "enum": ["auto", "identifier", "filename", "ip", "options"] },
             "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
           }
         }
@@ -725,7 +725,7 @@ public static class UnifiedSimulationPackageRules {
           "required": ["target", "kind"],
           "properties": {
             "target": { "type": "string", "minLength": 1, "maxLength": 64 },
-            "kind": { "enum": ["identifier", "filename", "ip", "options"] },
+            "kind": { "enum": ["auto", "identifier", "filename", "ip", "options"] },
             "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
           }
         }
@@ -977,6 +977,16 @@ public static class SimDynamicPersonalizer {
   "and","as","assert","async","await","def","del","elif","except","finally","from","global","import","in","is","lambda","nonlocal","none","not","or","pass","raise","try","with","yield","print","input","range","len","str","list","dict","tuple","self"
  };
 
+ public static string ResolveKind(string target,string? explicitKind,IReadOnlyList<string> opts){
+  var k=(explicitKind??"").Trim().ToLowerInvariant();
+  if(k is "identifier" or "filename" or "ip" or "options")return k;
+  if(opts.Count>0)return "options";
+  if(SimRules.Ipv4(target))return "ip";
+  if(target.Contains('.')&&FileNameRx.IsMatch(target)&&!target.Contains(".."))return "filename";
+  if(IdentRx.IsMatch(target)&&!Reserved.Contains(target))return "identifier";
+  return "token";
+ }
+
  public static List<string> Validate(List<SimDynamicRule>? rules){
   if(rules==null)return[];
   var errors=new List<string>();
@@ -985,24 +995,24 @@ public static class SimDynamicPersonalizer {
   foreach(var r in rules){
    if(r==null){errors.Add("قاعدة تبديل فارغة غير صالحة.");continue;}
    var t=(r.Target??"").Trim();
-   var kind=(r.Kind??"").Trim().ToLowerInvariant();
+   var rawKind=(r.Kind??"").Trim().ToLowerInvariant();
    if(string.IsNullOrEmpty(t)||t.Length>64||t.Contains('\0')){errors.Add($"النص الأصلي غير صالح: {r.Target}");continue;}
    if(t.Contains("{{FLAG",StringComparison.OrdinalIgnoreCase)){errors.Add("لا يمكن استخدام {{FLAG}} كهدف تبديل.");continue;}
    if(!seen.Add(t)){errors.Add($"النص الأصلي مكرر في قواعد التبديل: {t}");continue;}
-   if(kind is not("identifier" or "filename" or "ip" or "options")){errors.Add($"نوع قاعدة التبديل غير مدعوم ({kind}) للعنصر: {t}");continue;}
+   if(rawKind is not("" or "auto" or "identifier" or "filename" or "ip" or "options")){errors.Add($"نوع قاعدة التبديل غير مدعوم ({rawKind}) للعنصر: {t}");continue;}
    var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).ToList();
    if(opts.Count>32){errors.Add($"الحد الأقصى لعدد البدائل هو 32 للعنصر: {t}");continue;}
    if(opts.Any(o=>o.Length>64||o.Contains('\0')||o.Contains("{{FLAG",StringComparison.OrdinalIgnoreCase))){errors.Add($"أحد البدائل غير صالح للعنصر: {t}");continue;}
-   if(kind=="identifier"){
+   if(rawKind=="identifier"){
     if(!IdentRx.IsMatch(t)||Reserved.Contains(t))errors.Add($"اسم المتغير غير صالح أو كلمة محجوزة: {t}");
     if(opts.Any(o=>!IdentRx.IsMatch(o)||Reserved.Contains(o)))errors.Add($"أحد بدائل المتغير غير صالح أو كلمة محجوزة للعنصر: {t}");
-   }else if(kind=="filename"){
+   }else if(rawKind=="filename"){
     if(!FileNameRx.IsMatch(t)||t.Contains(".."))errors.Add($"اسم الملف غير صالح (بدون مسارات أو ..): {t}");
     if(opts.Any(o=>!FileNameRx.IsMatch(o)||o.Contains("..")))errors.Add($"أحد بدائل اسم الملف غير صالح للعنصر: {t}");
-   }else if(kind=="ip"){
+   }else if(rawKind=="ip"){
     if(!SimRules.Ipv4(t))errors.Add($"عنوان IPv4 الأصلي غير صالح: {t}");
     if(opts.Any(o=>!SimRules.Ipv4(o)))errors.Add($"أحد بدائل IPv4 غير صالح للعنصر: {t}");
-   }else if(kind=="options"){
+   }else if(rawKind=="options"){
     if(opts.Count==0)errors.Add($"أضف بديلًا واحدًا على الأقل لقاعدة «نص/بدائل»: {t}");
    }
   }
@@ -1022,11 +1032,11 @@ public static class SimDynamicPersonalizer {
    usedValues.Add(t);
   }
 
-  // Group identifier auto-generation via SimSameLengthRenamer for guaranteed exact length & readability.
+  // Group identifier auto-generation (explicit or auto-detected) via SimSameLengthRenamer.
   var autoIdents=rules
-   .Where(r=>string.Equals(r.Kind,"identifier",StringComparison.OrdinalIgnoreCase)&&(r.Options==null||r.Options.All(string.IsNullOrWhiteSpace)))
-   .Select(r=>r.Target.Trim())
-   .Where(t=>IdentRx.IsMatch(t))
+   .Select(r=>{var t=(r.Target??"").Trim();var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).ToList();return(t,kind:ResolveKind(t,r.Kind,opts),opts);})
+   .Where(x=>x.t.Length>0&&x.kind=="identifier"&&x.opts.Count==0)
+   .Select(x=>x.t)
    .Distinct(StringComparer.Ordinal)
    .ToList();
   if(autoIdents.Count>0){
@@ -1040,8 +1050,8 @@ public static class SimDynamicPersonalizer {
   foreach(var r in rules){
    var t=(r.Target??"").Trim();
    if(t.Length==0||mapping.ContainsKey(t))continue;
-   var kind=(r.Kind??"options").Trim().ToLowerInvariant();
    var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).Distinct(StringComparer.Ordinal).ToList();
+   var kind=ResolveKind(t,r.Kind,opts);
 
    string chosen;
    if(opts.Count>0){
@@ -1074,6 +1084,14 @@ public static class SimDynamicPersonalizer {
      usedSubnets.Add($"{parts[0]}.{parts[1]}.{newThird}");
     }
     chosen=$"{parts[0]}.{parts[1]}.{newThird}.{parts[3]}";
+   }else if(kind=="token"){
+    var cand=t;
+    var guard=0;
+    do{
+     cand=$"{t}-{10+NextInt(89)}";
+     guard++;
+    }while(usedValues.Contains(cand)&&guard<40);
+    chosen=cand;
    }else{
     chosen=t;
    }
@@ -1111,7 +1129,12 @@ public static class SimDynamicPersonalizer {
     routeMapping.TryAdd(srcNet,dstNet);
    }
   }
-  var hasPathChange=clone.DynamicReplacements.Any(r=>r.Kind.Equals("filename",StringComparison.OrdinalIgnoreCase)||r.Kind.Equals("options",StringComparison.OrdinalIgnoreCase));
+  var hasPathChange=clone.DynamicReplacements.Any(r=>{
+   var t=(r.Target??"").Trim();
+   var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).ToList();
+   var k=ResolveKind(t,r.Kind,opts);
+   return k is "filename" or "options" or "token"||string.Equals(r.Kind,"auto",StringComparison.OrdinalIgnoreCase);
+  });
 
   clone.App.Code=Apply(clone.App.Code,mapping);
   clone.Environment.Reference=Apply(clone.Environment.Reference,mapping);
