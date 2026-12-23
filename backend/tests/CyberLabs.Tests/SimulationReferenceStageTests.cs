@@ -23,5 +23,10 @@ public class SimulationReferenceStageTests {
   var id=Guid.NewGuid();var a=new SimActivity{ExternalAssistantReference=new(){AssetId=id,Title="private document"}};
   var publicJson=System.Text.Json.JsonSerializer.Serialize(SimulationService.Public(a));
   Assert.DoesNotContain(id.ToString(),publicJson);Assert.DoesNotContain("private document",publicJson);
+  Assert.Contains("\"assistantEnabled\":false",publicJson);
+  a.ExternalAssistantEnabled=true;
+  var enabledJson=System.Text.Json.JsonSerializer.Serialize(SimulationService.Public(a));
+  Assert.Contains("\"assistantEnabled\":true",enabledJson);
+  Assert.DoesNotContain(id.ToString(),enabledJson);Assert.DoesNotContain("private document",enabledJson);
  }
 }

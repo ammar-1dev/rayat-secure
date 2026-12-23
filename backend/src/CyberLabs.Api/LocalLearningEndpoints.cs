@@ -15,6 +15,13 @@ public static class LocalLearningEndpoints {
  public static void Map(WebApplication app){
   var g=app.MapGroup("/api/manage/labs/{id:guid}/local-learning").RequireAuthorization().RequireRateLimiting("play");
   g.MapGet("/pdfs",async(Guid id,HttpContext c,AppDb db)=>{await Author(id,c,db,false);var rows=await db.Assets.AsNoTracking().Where(a=>a.LabId==id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted).OrderByDescending(a=>a.CreatedAt).Take(50).ToListAsync();return new{items=rows.Select(FileVault.View)};});
+  g.MapGet("/documents",async(Guid id,HttpContext c,AppDb db)=>{
+   await Author(id,c,db,false);
+   var rows=await db.Assets.AsNoTracking()
+    .Where(a=>a.LabId==id&&a.Purpose==ReferenceRules.Learning&&!a.Deleted)
+    .OrderByDescending(a=>a.CreatedAt).Take(50).ToListAsync(c.RequestAborted);
+   return new{items=rows.Select(a=>new{assetId=a.Id,title=a.Name.EndsWith(".json",StringComparison.OrdinalIgnoreCase)?a.Name[..^5]:a.Name,name=a.Name,bytes=a.Bytes,createdAt=a.CreatedAt})};
+  });
   g.MapPost("/extract",async(Guid id,ReferenceExtractDto x,HttpContext c,AppDb db,ReferenceWorker worker)=>{
    var(u,_)=await Author(id,c,db,true);var a=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==x.AssetId&&a.LabId==id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted)??throw new DomainError("NOT_FOUND","PDF لا يتبع هذا اللاب.",404);return worker.Enqueue(id,u.Id,a).View();
   });

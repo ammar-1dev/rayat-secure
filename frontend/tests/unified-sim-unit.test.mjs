@@ -177,3 +177,28 @@ test('dynamic replacement rules editor, live preview, and library delete button 
   assert.match(apiSrc, /MapPost\("\/dynamic-preview"/);
   assert.match(apiSrc, /SimulationService\.Manage\(u,p\)/);
 });
+
+test('per-simulation AI assistant toggle, reference linking, and grounded student drawer are wired for native simulations', () => {
+  const ed = read('src/SimulationEditor.tsx');
+  assert.match(ed, /SimAssistantConfig/);
+  assert.match(ed, /data-sim-assistant-config/);
+  assert.match(ed, /ReferenceComposer/);
+  assert.match(ed, /externalAssistantEnabled/);
+  assert.match(ed, /externalAssistantReference/);
+  assert.match(ed, /\/local-learning\/documents/);
+
+  const ws = read('src/SimulationWorkspace.tsx');
+  assert.match(ws, /data-sim-ai-toggle/);
+  assert.match(ws, /data-sim-ai-panel/);
+  assert.match(ws, /value\.activity\?\.assistantEnabled/);
+  assert.match(ws, /\/simulations\/sessions\/\$\{current\.current\.id\}\/assistant/);
+
+  const refs = readRepo('backend/src/CyberLabs.Api/LocalReferences.cs');
+  assert.doesNotMatch(refs, /!activity!\.ExternalAssistantEnabled\|\|\(activity\.External!=null/);
+
+  const eps = readRepo('backend/src/CyberLabs.Api/LocalLearningEndpoints.cs');
+  assert.match(eps, /g\.MapGet\("\/documents"/);
+
+  const simEps = readRepo('backend/src/CyberLabs.Api/SimulationEndpoints.cs');
+  assert.match(simEps, /spec\.ExternalAssistantEnabled&&spec\.ExternalAssistantReference!=null/);
+});

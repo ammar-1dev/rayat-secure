@@ -93,13 +93,18 @@ public sealed class LocalReferenceService(FileVault vault):IDisposable {
    if(r.SourcePdfAssetId is Guid pdf)Rules.Require(await db.Assets.AnyAsync(a=>a.Id==pdf&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted),"PDF الأصلي لا يتبع هذا اللاب.","REFERENCE_SCOPE",409);
   }
   foreach(var section in d.Sections())foreach(var activity in section.Blocks.Select(b=>b.Simulation).Append(section.Simulation).Where(a=>a!=null)){
-   Rules.Require(!activity!.ExternalAssistantEnabled||(activity.External!=null&&activity.ExternalAssistantReference!=null),"لا يمكن تفعيل مساعد المحاكاة دون مرجع PDF معتمد.","REFERENCE_SCOPE",409);
+   Rules.Require(!activity!.ExternalAssistantEnabled||activity.ExternalAssistantReference!=null,"لا يمكن تفعيل مساعد الذكاء الاصطناعي للمحاكاة دون ربط ملف مرجع تعليمي معتمد.","REFERENCE_SCOPE",409);
    if(activity.ExternalAssistantReference==null)continue;
    var r=activity!.ExternalAssistantReference!;
-   Rules.Require(activity.External!=null&&r.Purpose==ReferenceRules.Learning&&r.Title is {Length:>0 and <=150}&&!string.IsNullOrWhiteSpace(r.Title)&&r.SourcePdfAssetId.HasValue,"مرجع المحاكاة يجب أن يكون PDF تعليميًا معتمدًا لمحاكاة خارجية.","REFERENCE_SCOPE",409);
+   Rules.Require(r.Purpose==ReferenceRules.Learning&&r.Title is {Length:>0 and <=150}&&!string.IsNullOrWhiteSpace(r.Title),"مرجع المحاكاة يجب أن يكون مرجعًا تعليميًا معتمدًا (PDF أو نصًا).","REFERENCE_SCOPE",409);
    var asset=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==r.AssetId&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Learning&&!a.Deleted);
-   var pdf=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==r.SourcePdfAssetId&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted);
-   Rules.Require(asset!=null&&pdf!=null,"مرجع المحاكاة أو PDF لا يتبع هذا اللاب.","REFERENCE_SCOPE",409);
+   Rules.Require(asset!=null,"مرجع المحاكاة غير موجود أو لا يتبع هذا اللاب.","REFERENCE_SCOPE",409);
+   if(r.SourcePdfAssetId is Guid pdfId){
+    var pdf=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==pdfId&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted);
+    Rules.Require(pdf!=null,"ملف PDF الأصلي للمرجع لا يتبع هذا اللاب.","REFERENCE_SCOPE",409);
+   }else if(activity.External!=null){
+    throw new DomainError("REFERENCE_SCOPE","مرجع المحاكاة الخارجية يجب أن يرتبط بملف PDF أصلي معتمد.",409);
+   }
   }
   foreach(var s in d.Sections())foreach(var p in s.Practice.Where(p=>p.Type=="Rubric"&&p.Rubric?.ReferenceAssetId!=null))Rules.Require(refs.Any(r=>r.AssetId==p.Rubric!.ReferenceAssetId&&r.Purpose==ReferenceRules.Grading&&(r.SectionIds.Count==0||r.SectionIds.Contains(s.Id))),"نموذج السؤال يجب أن يرتبط بمرجع تصحيح خاص داخل اللاب نفسه.","RUBRIC_REFERENCE_SCOPE",409);
  }

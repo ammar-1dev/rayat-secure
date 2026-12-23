@@ -1,7 +1,7 @@
 import {lockInert, lockBodyScroll} from './interactionLocks';
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {Terminal,Play,Clock3,Maximize2,Minimize2,Minus,X,Copy,ClipboardPaste,RotateCcw,Check,ShieldCheck,Grip,Folder,FileText,Network,Monitor,ArrowUp,Move,ChevronLeft,LoaderCircle} from 'lucide-react';
+import {Terminal,Play,Clock3,Maximize2,Minimize2,Minus,X,Copy,ClipboardPaste,RotateCcw,Check,ShieldCheck,Grip,Folder,FileText,Network,Monitor,ArrowUp,Move,ChevronLeft,LoaderCircle,Bot,Send,BookOpen} from 'lucide-react';
 import {api,request,SIM_DEADLINE_MS} from './api';
 import {simulationInputState,SIM_TIMEOUT_MESSAGE} from './simulationTimeout';
 import {useCyber} from './cyber';
@@ -98,6 +98,10 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const [comparing,setComparing]=useState(false);
  const compareAbort=useRef<AbortController|null>(null);
  const [editorFile,setEditorFile]=useState<TerminalEditorState|null>(null);
+ const [showAi,setShowAi]=useState(false),[aiQuestion,setAiQuestion]=useState(''),[aiHistory,setAiHistory]=useState<any[]>([]),[aiBusy,setAiBusy]=useState(false),[aiError,setAiError]=useState('');
+ const aiAbort=useRef<AbortController|null>(null),aiEnd=useRef<HTMLDivElement>(null);
+ useEffect(()=>()=>aiAbort.current?.abort(),[]);
+ useEffect(()=>{if(showAi&&aiHistory.length)aiEnd.current?.scrollIntoView({block:'nearest',behavior:'smooth'});},[showAi,aiHistory.length,aiBusy]);
  const [closingUi,setClosingUi]=useState(false);
  /* 17.4.60 — مصدر واحد لحالة الإدخال. قديمًا: readOnly={busy} دائم + disabled={locked}
     حيث locked يتضمن !!error => خطأ واحد (حتى مهلة) يقفل الطرفية نهائيًا حتى الإغلاق. */
@@ -200,7 +204,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  function blockPaste(event:any){if(!blockClipboard)return;event.preventDefault();setNotice('النسخ واللصق والإفلات غير متاحين في هذا الاختبار.');}
  async function copyOutput(){if(blockClipboard){setNotice('النسخ غير متاح في هذا الاختبار.');return;}const sel=getSelection()?.toString();const text=sel||transcript.map((t:any)=>(t.input?t.prompt+' '+t.input+'\n':'')+t.output).join('\n');try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(text);setNotice(sel?'نُسخ النص المحدد.':'نُسخت مخرجات الطرفية.');}catch{setNotice('تعذر النسخ التلقائي في هذا المتصفح. حدّد النص الظاهر ثم استخدم نسخ.');}}
  async function pasteIntoInput(){if(blockClipboard){setNotice('اللصق غير متاح في هذا الاختبار.');return;}try{if(!navigator.clipboard)throw new Error();const text=terminalDraft(await navigator.clipboard.readText());setInput(prev=>terminalDraft(prev+text));command.current?.focus();}catch{setNotice('تعذر اللصق التلقائي؛ استخدم Ctrl+V داخل سطر الأوامر.');}}
- function focusTrap(event:React.KeyboardEvent){if(minimized)return;if(blockClipboard&&pasteKey(event)){blockPaste(event);return;}if(event.key==='Escape'){event.stopPropagation();if(confirming)setConfirming(false);else closeRef.current();return;}if(event.key==='Tab'&&event.target!==command.current){const nodes=root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex="0"]');if(!nodes?.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}
+ function focusTrap(event:React.KeyboardEvent){if(minimized)return;if(blockClipboard&&pasteKey(event)){blockPaste(event);return;}if(event.key==='Escape'){event.stopPropagation();if(showAi)setShowAi(false);else if(confirming)setConfirming(false);else closeRef.current();return;}if(event.key==='Tab'&&event.target!==command.current){const nodes=root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex="0"]');if(!nodes?.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}
  /* 17.4.60 — سجل الطرفية: آخر 100 سطر فقط في الـDOM.
     الخادم يحتفظ بالسجل كاملًا (للأرشيف والتسليم)؛ نحن نحدّ العرض لمنع تضخّم العقد.
     القص من الأقدم، وعدد الاقتصاص معلوم للمستخدم في التذييل (ليس إخفاءً صامتًا). */
@@ -241,6 +245,21 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const requiredPercent=isCompareOnly&&cmp?Number(cmp.similarityPercent):Number(value.requiredPercent??goalsPercent);
  const requireCompletion=!!value.requireCompletion;
  const canSubmit=value.canSubmit!==false||(isCompareOnly&&!!cmp?.accepted);
+ const canAskAi=!closed&&!value.preview&&!!value.activity?.assistantEnabled;
+ async function askAi(ev:React.FormEvent){
+  ev.preventDefault();
+  const q=aiQuestion.trim();
+  if(aiBusy||!canAskAi||locked||q.length<2)return;
+  aiAbort.current?.abort();
+  const controller=new AbortController();
+  aiAbort.current=controller;
+  setAiBusy(true);setAiError('');
+  try{
+   const answer=await api(`/simulations/sessions/${current.current.id}/assistant`,'POST',{question:q},{signal:controller.signal,timeoutMs:9500});
+   if(!controller.signal.aborted){setAiHistory(old=>[...old.slice(-11),{question:q,...answer}]);setAiQuestion('');}
+  }catch(err){if(!controller.signal.aborted)setAiError((err as Error).message||'تعذر البحث في ملف المرجع.');}
+  finally{if(!controller.signal.aborted)setAiBusy(false);}
+ }
  const layout=max?{left:8,top:8,width:'calc(100vw - 16px)',height:'calc(100dvh - 16px)'}:{left:bounds.x,top:bounds.y,width:bounds.w,height:bounds.h};
  return createPortal(<div className={'sim-overlay '+resolvedTheme.tone+(minimized?' is-minimized':'')} data-sim-theme={resolvedTheme.themeId} style={resolvedTheme.style}>
   <div ref={root} className={'sim-window accent-'+e.accent+' is-family-'+simFamily+(max?' is-max':'')+(minimized?' is-minimized':'')} data-simulation-workspace data-sim-family={simFamily} role={minimized?'region':'dialog'} aria-modal={!minimized} aria-label={app.name+' — المحاكي'} style={layout} onKeyDown={focusTrap} onPaste={blockPaste} onCopy={blockPaste} onCut={blockPaste} onDrop={blockPaste} onDragOver={event=>{if(blockClipboard)event.preventDefault()}} onBeforeInput={event=>{if(['insertFromPaste','insertFromDrop'].includes((event.nativeEvent as InputEvent).inputType))blockPaste(event);}}>
@@ -252,7 +271,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
      <span className="sim-closing-timer" dir="ltr">{waitLeft??Math.ceil(SIM_DEADLINE_MS/1000)}s</span>
     </div>
    </div>}
-   <header className="sim-window-bar" onPointerDown={event=>drag(event,'move')}><div className="sim-window-brand"><span className="sim-brand-icon"><Terminal size={18}/></span><div><b>{e.name}</b><small>{minimized?'مصغّر · المؤقت مستمر':value.preview?'AUTHOR PREVIEW · لا درجات':simFamily==='code'?`CODE SIMULATOR (${CODE_EXT})`:`TERMINAL LAB (${TERMINAL_EXT})`} · {e.version}</small></div></div><div className={'sim-time '+(seconds<=60?'is-urgent':'')} role="timer" aria-label={'الوقت المتبقي '+clockText(seconds)}><Clock3 size={16}/><bdi>{clockText(seconds)}</bdi></div><div className="sim-window-actions"><button type="button" data-restore-simulation={minimized||undefined} title={minimized?'استعادة المحاكي':'تصغير المحاكي'} aria-label={minimized?'استعادة المحاكي':'تصغير المحاكي'} onClick={()=>setMinimized(!minimized)}>{minimized?<Maximize2 size={17}/>:<Minus size={17}/>}</button><button type="button" title={max?'استعادة الحجم':'تكبير مساحة العمل'} aria-label={max?'استعادة الحجم':'تكبير مساحة العمل'} onClick={()=>{setMinimized(false);setMax(!max);}}>{max?<Minimize2 size={17}/>:<Maximize2 size={17}/>}</button><button type="button" aria-label={closingUi?'جارٍ الإغلاق…':'إغلاق المحاكي'} title={closingUi?'جارٍ حفظ الجلسة وإغلاق المحاكي…':'إغلاق المحاكي'} disabled={busy||closingUi} onClick={close}>{closingUi?<LoaderCircle size={18} className="sim-spin"/>:<X size={20}/>}</button></div></header>
+   <header className="sim-window-bar" onPointerDown={event=>drag(event,'move')}><div className="sim-window-brand"><span className="sim-brand-icon"><Terminal size={18}/></span><div><b>{e.name}</b><small>{minimized?'مصغّر · المؤقت مستمر':value.preview?'AUTHOR PREVIEW · لا درجات':simFamily==='code'?`CODE SIMULATOR (${CODE_EXT})`:`TERMINAL LAB (${TERMINAL_EXT})`} · {e.version}</small></div></div><div className={'sim-time '+(seconds<=60?'is-urgent':'')} role="timer" aria-label={'الوقت المتبقي '+clockText(seconds)}><Clock3 size={16}/><bdi>{clockText(seconds)}</bdi></div><div className="sim-window-actions">{canAskAi&&<button type="button" className={'sim-ai-toggle-btn'+(showAi?' is-open':'')} data-sim-ai-toggle aria-expanded={showAi} aria-label="اسأل الذكاء الاصطناعي من ملف المرجع" title="اسأل الذكاء الاصطناعي من ملف المرجع المرفق" onClick={()=>setShowAi(v=>!v)}><Bot size={16}/><span>الذكاء الاصطناعي</span></button>}<button type="button" data-restore-simulation={minimized||undefined} title={minimized?'استعادة المحاكي':'تصغير المحاكي'} aria-label={minimized?'استعادة المحاكي':'تصغير المحاكي'} onClick={()=>setMinimized(!minimized)}>{minimized?<Maximize2 size={17}/>:<Minus size={17}/>}</button><button type="button" title={max?'استعادة الحجم':'تكبير مساحة العمل'} aria-label={max?'استعادة الحجم':'تكبير مساحة العمل'} onClick={()=>{setMinimized(false);setMax(!max);}}>{max?<Minimize2 size={17}/>:<Maximize2 size={17}/>}</button><button type="button" aria-label={closingUi?'جارٍ الإغلاق…':'إغلاق المحاكي'} title={closingUi?'جارٍ حفظ الجلسة وإغلاق المحاكي…':'إغلاق المحاكي'} disabled={busy||closingUi} onClick={close}>{closingUi?<LoaderCircle size={18} className="sim-spin"/>:<X size={20}/>}</button></div></header>
    <div className="sim-session-strip"><span><i className={error?'offline':closed?'closed':''}/>{error?'تعذر مزامنة الحالة':closed?'الجلسة مغلقة':'حالة محفوظة على الخادم'}</span><span>{clockNames[value.activity.clockPolicy]} · محاولة {value.number}</span><span><Copy size={12}/> {blockClipboard?'النسخ واللصق ممنوعان':'النسخ واللصق متاحان'}</span></div>
    <nav className="sim-mobile-tabs"><button className={mobileTab==='workspace'?'active':''} onClick={()=>setMobileTab('workspace')}>التطبيق</button><button className={mobileTab==='instructions'?'active':''} onClick={()=>setMobileTab('instructions')}>الشرح والأهداف</button></nav>
    <div className={'sim-split mobile-'+mobileTab} style={{gridTemplateColumns:`minmax(0,${split}fr) 8px minmax(0,${100-split}fr)`}}>
@@ -340,6 +359,40 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
      </div><footer className="sim-instructions-footer"><ShieldCheck size={14}/> محاكاة معزولة · لا نظام تشغيل حقيقي</footer></aside>
    </div>
    <footer className="sim-window-footer"><span><Move size={12}/> اسحب الشريط العلوي للتحريك <b>·</b> الفاصل لتوزيع المساحة</span><span>{e.engine} / {e.engineVersion} <b>·</b> {value.preview?'PREVIEW':'SERVER VERIFIED'}</span></footer>
+   {canAskAi&&showAi&&<aside className="sim-ai-drawer" dir="rtl" data-sim-ai-panel aria-label="مساعد الذكاء الاصطناعي المربوط بملف المحاكي">
+    <header className="sim-ai-drawer-head">
+     <div><Bot size={18}/><strong>مساعد الذكاء الاصطناعي</strong><span className="sim-ai-badge">من الملف المرفق فقط</span></div>
+     <button type="button" aria-label="إغلاق مساعد الذكاء الاصطناعي" onClick={()=>setShowAi(false)}><X size={16}/></button>
+    </header>
+    <div className="sim-ai-drawer-body" role="log" aria-live="polite">
+     {!aiHistory.length&&<div className="sim-ai-welcome">
+      <BookOpen size={24}/>
+      <strong>اسألني عن محتوى هذا المحاكي</strong>
+      <p>أبحث في الملف المرجعي الذي أرفقه الأستاذ وأعرض لك مقتطفات موثقة بأرقام الصفحات.</p>
+      <div className="sim-ai-chips">
+       {['اشرح الخطوة المطلوبة','أين ورد هذا الأمر؟','ما الفكرة الأساسية؟'].map(chip=><button key={chip} type="button" onClick={()=>setAiQuestion(chip)}>{chip}</button>)}
+      </div>
+     </div>}
+     {aiHistory.map((h,i)=><article className="sim-ai-exchange" key={i}>
+      <div className="sim-ai-q" dir="auto">{h.question}</div>
+      <div className={'sim-ai-a'+(h.found===false?' is-empty':'')}>
+       <p dir="auto">{h.answer}</p>
+       {Array.isArray(h.sources)&&h.sources.map((s:any,j:number)=><details key={j} open={j===0}>
+        <summary><FileText size={13}/>{s.document} <span>ص {s.page}</span></summary>
+        <blockquote dir="auto">{s.text}</blockquote>
+       </details>)}
+      </div>
+     </article>)}
+     {aiBusy&&<div className="sim-ai-working" role="status"><LoaderCircle size={15} className="sim-spin"/> جارٍ البحث في ملف المرجع…</div>}
+     {aiError&&<p className="sim-inline-error" role="alert">{aiError}</p>}
+     <div ref={aiEnd}/>
+    </div>
+    <form className="sim-ai-compose" onSubmit={askAi}>
+     <textarea rows={2} maxLength={500} dir="auto" aria-label="سؤالك لمساعد المحاكي" placeholder="اكتب سؤالك هنا… (Enter للإرسال)" disabled={aiBusy||locked} value={aiQuestion} onChange={ev=>setAiQuestion(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.nativeEvent.isComposing){ev.preventDefault();ev.currentTarget.form?.requestSubmit();}}}/>
+     <button type="submit" className="primary" disabled={aiBusy||locked||aiQuestion.trim().length<2}>{aiBusy?<LoaderCircle size={15} className="sim-spin"/>:<Send size={15}/>} إرسال</button>
+    </form>
+    <footer className="sim-ai-drawer-foot"><ShieldCheck size={12}/> يستند فقط إلى الملف المرفق · لا تتغير الدرجات ولا تُنفّذ أوامر</footer>
+   </aside>}
    {!max&&<button type="button" className="sim-resize-grip" aria-label="تغيير حجم نافذة المحاكاة" title="اسحب لتغيير الحجم، أو استخدم الأسهم" onPointerDown={event=>drag(event,'resize')} onKeyDown={event=>{if(event.key.startsWith('Arrow')){event.preventDefault();setBounds(b=>fitSimulation({...b,w:b.w+(event.key==='ArrowRight'?24:event.key==='ArrowLeft'?-24:0),h:b.h+(event.key==='ArrowDown'?24:event.key==='ArrowUp'?-24:0)}));}}}><Grip size={15}/></button>}
   </div>
  </div>,document.body);

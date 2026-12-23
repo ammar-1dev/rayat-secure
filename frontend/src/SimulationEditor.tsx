@@ -1,11 +1,12 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Plus,Trash2,Code2,Save,Layers,Terminal,Network,Monitor,Download} from 'lucide-react';
+import {Plus,Trash2,Code2,Save,Layers,Terminal,Network,Monitor,Download,Bot,FileText} from 'lucide-react';
 import {api,request} from './api';
 import {useData,Field,ErrorBox,useAction} from './ui';
 import {useUnsaved} from './InterfaceSafety';
 import {SimulationLauncher} from './SimulationWorkspace';
 import {SimAppearanceEditor} from './SimAppearanceEditor';
+import {ReferenceComposer,LEARNING_REFERENCE} from './LocalLearning';
 import {engineNames,goalNames,defaultSimulation,simulationDocumentError} from './simulation';
 import {TERMINAL_EXT,CODE_EXT} from './simThemes';
 import './simulations.css';
@@ -73,6 +74,50 @@ export function SimulationDocumentEditor({kind,document:doc,onChange,disabled=fa
   <button type="button" className="sim-json-toggle" onClick={()=>{if(rawDirty&&!confirm('تجاهل تغييرات JSON غير المطبقة؟'))return;setAdvanced(!advanced);setJson(JSON.stringify(doc,null,2));setJsonBaseline(JSON.stringify(doc,null,2));setJsonError('');}}><Code2 size={15}/> {advanced?'إغلاق التحرير المتقدم':'الهيكل المتقدم JSON'}</button>
   {advanced&&<div className="sim-json-editor"><p>تعديل بيانات فقط؛ لا سكربتات أو برامج تنفيذية. طبّق JSON أولًا ثم احفظ الإضافة.</p><textarea dir="ltr" aria-label="JSON الإضافة" maxLength={524288} spellCheck={false} rows={16} value={json} onChange={e=>setJson(e.target.value)}/><button type="button" onClick={()=>{try{const d=JSON.parse(json);const issue=simulationDocumentError(d,kind,doc.engine);if(issue)throw new Error(issue);onChange(d);setJson(JSON.stringify(d,null,2));setJsonBaseline(JSON.stringify(d,null,2));setJsonError('');}catch(e){setJsonError((e as Error).message);}}}>تطبيق JSON على المحرر</button>{jsonError&&<ErrorBox text={jsonError}/>}</div>}
  </fieldset>;
+}
+function SimAssistantConfig({labId,activity,assessment,edit,disabled}:any){
+ const [composer,setComposer]=useState<any>(null);
+ const [err,setErr]=useState('');
+ const docs=useData(labId?`/manage/labs/${labId}/local-learning/documents`:null);
+ const ref=activity.externalAssistantReference;
+ const enabled=!!activity.externalAssistantEnabled;
+ async function openVersion(){
+  if(!labId||!ref)return;
+  setErr('');
+  try{
+   const p=await api(`/manage/labs/${labId}/local-learning/documents/${ref.assetId}`);
+   setComposer({link:ref,pages:p.pages||[{number:1,text:''}],pdf:ref.sourcePdfAssetId?{id:ref.sourcePdfAssetId,name:p.sourceName}:null});
+  }catch(e){setErr((e as Error).message||'تعذر فتح المرجع.');}
+ }
+ return <div className="sim-assistant-config" data-sim-assistant-config>
+  <div className="sim-assistant-config-head">
+   <label className="check sim-flag-toggle">
+    <input type="checkbox" disabled={disabled} checked={enabled} onChange={e=>edit((d:any)=>{d.externalAssistantEnabled=e.target.checked;})}/>
+    <span><Bot size={15} className="sim-inline-icon"/> <strong>السماح بالذكاء الاصطناعي (مساعد المرجع داخل المحاكي)</strong> — عند تفعيله يظهر للطالب زر للسؤال والاستفسار بالاستناد فقط إلى الملف المرفق{assessment?' أثناء هذا التقييم':''}</span>
+   </label>
+  </div>
+  {enabled&&!ref&&<p className="sim-assistant-warn" role="alert">اربط ملف مرجع تعليمي (PDF أو نصًا) أدناه حتى يعمل مساعد المحاكي ويُقبل حفظ اللاب.</p>}
+  {labId?<div className="sim-assistant-ref-row">
+   {ref?<div className="sim-assistant-linked">
+    <FileText size={16}/>
+    <div>
+     <strong>{ref.title}</strong>
+     <small>{ref.sourcePdfAssetId?'ملف PDF معتمد':'مرجع نصي معتمد'} · إصدار {String(ref.assetId||'').slice(0,8)}</small>
+    </div>
+    <button type="button" disabled={disabled} onClick={openVersion}>معاينة / تحديث</button>
+    <button type="button" className="sim-danger-btn" disabled={disabled} onClick={()=>{if(confirm('إزالة ربط ملف المرجع من هذا المحاكي؟ (يبقى الملف محفوظًا في اللاب)'))edit((d:any)=>{d.externalAssistantReference=null;d.externalAssistantEnabled=false;});}}><Trash2 size={14}/> إزالة</button>
+   </div>:<span className="sim-editor-hint">لم يُربط ملف مرجع لهذا المحاكي بعد.</span>}
+   <div className="sim-template-buttons">
+    <button type="button" disabled={disabled} onClick={()=>setComposer({})}><Plus size={14}/> رفع ملف مرجع (PDF أو نص)</button>
+    {(docs.data?.items||[]).length>0&&<select aria-label="اختر مرجعًا من اللاب" disabled={disabled} value="" onChange={e=>{const chosen=docs.data?.items?.find((x:any)=>x.assetId===e.target.value);if(!chosen)return;edit((d:any)=>{d.externalAssistantReference={assetId:chosen.assetId,sourcePdfAssetId:null,title:chosen.title,purpose:LEARNING_REFERENCE};d.externalAssistantEnabled=true;});}}>
+     <option value="">أو اختر مرجعًا معتمدًا من اللاب…</option>
+     {(docs.data?.items||[]).map((x:any)=><option key={x.assetId} value={x.assetId}>{x.title}</option>)}
+    </select>}
+   </div>
+  </div>:<p className="sim-editor-hint">لحماية المراجع وربطها بمخزن اللاب، اربط ملف PDF أو النص عند إدراج المحاكي داخل اللاب.</p>}
+  {err&&<ErrorBox text={err}/>}
+  {composer&&labId&&<ReferenceComposer labId={labId} initial={composer} disabled={disabled} requirePdf={false} onClose={()=>setComposer(null)} onSave={(link:any)=>{edit((d:any)=>{d.externalAssistantReference=link;d.externalAssistantEnabled=true;});docs.reload();setComposer(null);}}/>}
+ </div>;
 }
 function SimDynamicRulesEditor({activity,edit,disabled}:any){
  const isCode=activity.environment?.engine==='Code';
@@ -156,12 +201,13 @@ export function SimulationActivityEditor({value,onChange,disabled=false,assessme
    </div>
    {a.environment.engine!==a.app.engine&&<ErrorBox text="المحرك مختلف بين البيئة والتطبيق؛ اختر محاكيًا متوافقًا أو قالبًا كاملًا."/>}</>}
    {!a.external&&<SimAppearanceEditor value={a.environment?.appearance} compact disabled={disabled||busy} family={a.environment?.engine==='Code'?'code':'terminal'} onChange={ap=>edit(d=>{d.environment.appearance=ap;})}/>}
-   {libraryPreview?<p className="notice sim-preview-only-note">إعدادات التشغيل والاختبار (إجباري الإكمال، نسبة النجاح، تغيير أسماء المتغيرات، المدة، المحاولات، منع النسخ/اللصق، ربط المتصفح، والمراقبة) تظهر وتُضبط <strong>عند إدراج المحاكي داخل اللاب</strong>.</p>:<div className="sim-lab-controls" data-sim-lab-controls>
+   {libraryPreview?<p className="notice sim-preview-only-note">إعدادات التشغيل والاختبار (إجباري الإكمال، الذكاء الاصطناعي وملف المرجع، نسبة النجاح، تغيير أسماء المتغيرات، المدة، المحاولات، منع النسخ/اللصق، ربط المتصفح، والمراقبة) تظهر وتُضبط <strong>عند إدراج المحاكي داخل اللاب</strong>.</p>:<div className="sim-lab-controls" data-sim-lab-controls>
     <h3>إعدادات التشغيل والتقييم داخل اللاب</h3>
     {!a.external&&<div className="form-row">
      <label className="check sim-flag-toggle"><input type="checkbox" checked={!!a.requireCompletion} onChange={e=>edit(d=>{d.requireCompletion=e.target.checked;})}/><span><strong>إجباري الإكمال</strong> — يُمنع التسليم قبل بلوغ نسبة النجاح (وعند تعطيله يمكن التسليم فورًا)</span></label>
      <Field label="نسبة النجاح المطلوبة (%)" hint="مثال: 80 ⇒ خطأ 20 حرفًا من 100 يعتبر ناجحًا."><input type="number" min={1} max={100} step={0.5} value={a.passPercentage??(a.environment?.engine==='Code'?80:100)} onChange={e=>edit(d=>{d.passPercentage=Number(e.target.value);})}/></Field>
     </div>}
+    {!a.external&&<SimAssistantConfig labId={labId} activity={a} assessment={assessment} edit={edit} disabled={disabled||busy}/>}
     {!a.external&&<SimDynamicRulesEditor activity={a} edit={edit} disabled={disabled||busy}/>}
     {a.external&&labId&&<div className="notice" data-sim-pdf-reference><strong>مرجع مساعد المحاكي</strong>{a.externalAssistantReference?<><p>المرجع المعتمد: {a.externalAssistantReference.title}. هذه نسخة خاصة بالنشاط من مرجع المكتبة.</p><label className="check"><input type="checkbox" checked={!!a.externalAssistantEnabled} onChange={e=>edit(d=>d.externalAssistantEnabled=e.target.checked)}/> السماح بمساعد المرجع {assessment?'أثناء هذا التقييم':'في هذا التدريب'} فقط</label></>:<p>لا يوجد مرجع معتمد مع نسخة المحاكي هذه. لإضافته، عد إلى مكتبة المحاكيات وأعد استدعاء المحاكي.</p>}</div>}
     <div className="form-row"><Field label="نص زر الفتح"><input value={a.buttonLabel} maxLength={80} onChange={e=>edit(d=>d.buttonLabel=e.target.value)}/></Field><Field label="المدة بالدقائق"><input type="number" min={1} max={1440} value={a.minutes} onChange={e=>edit(d=>d.minutes=Number(e.target.value))}/></Field></div>
