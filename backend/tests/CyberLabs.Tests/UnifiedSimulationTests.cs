@@ -295,4 +295,105 @@ public class UnifiedSimulationTests {
   codeTpl.BlockClipboard=true;codeTpl.BindBrowser=true;codeTpl.Restricted=true;codeTpl.AllowAnswerReview=false;codeTpl.AwardFlagOnSuccess=true;
   Assert.Empty(SimRules.Validate(codeTpl));
  }
+
+ [Fact]
+ public void Dynamic_replacements_personalize_code_and_terminal_consistently_without_collisions(){
+  // 1) Single-pass collision-free renamer
+  var map=new Dictionary<string,string>(StringComparer.Ordinal){["alpha"]="betaA",["betaA"]="gamma"};
+  var outOnce=SimSameLengthRenamer.Apply("alpha + betaA",map);
+  Assert.Equal("betaA + gamma",outOnce);
+
+  // 2) Code dynamic rules: same-length identifier + custom options across code/reference/instructions/goals while preserving {{FLAG}}
+  var code=CodeSimulationEngine.Template("cpp");
+  code.App.Code="int totalSum = 0; // {{FLAG}}\n";
+  code.Environment.Reference="int totalSum = 1; // reportLabel\n";
+  code.App.Instructions="احسب totalSum وأخرج reportLabel مع {{FLAG}}";
+  code.DynamicReplacements=[
+   new SimDynamicRule{Target="totalSum",Kind="identifier"},
+   new SimDynamicRule{Target="reportLabel",Kind="options",Options=["summaryTag","metricsTag"]}
+  ];
+  Assert.Empty(SimRules.Validate(code));
+  var codeP=SimVariantPersonalizer.Personalize(code,17);
+  Assert.Contains("{{FLAG}}",codeP.App.Code);
+  Assert.Contains("{{FLAG}}",codeP.App.Instructions);
+  Assert.DoesNotContain("totalSum",codeP.App.Code);
+  Assert.DoesNotContain("totalSum",codeP.Environment.Reference);
+  Assert.DoesNotContain("reportLabel",codeP.App.Instructions);
+  Assert.True(codeP.App.Instructions.Contains("summaryTag")||codeP.App.Instructions.Contains("metricsTag"));
+
+  // Round-trip .rayatcode export/import preserves DynamicReplacements
+  var(_,_,codeJson)=UnifiedSimulationPackageRules.Export(code);
+  var reimportedCode=UnifiedSimulationPackageRules.ParseAndValidate(codeJson,"code");
+  Assert.Equal(2,reimportedCode.Activity.DynamicReplacements.Count);
+
+  // 3) Terminal Linux dynamic rules: filename extension preservation + IPv4 shifting across files/instructions/goals
+  var term=SimulationTemplates.Create("Linux");
+  term.Environment.StartPath="/home/student";
+  term.Environment.Files=[
+   new SimFile{Path="/home/student/audit.log",Content="ping 10.10.10.2 to check gateway 10.10.10.1 {{FLAG}}",Permissions="644"},
+   new SimFile{Path="/etc/network.conf",Content="host=10.10.10.2\ngw=10.10.10.1",Permissions="644"}
+  ];
+  term.App.Instructions="اقرأ audit.log وافحص 10.10.10.2 عبر 10.10.10.1";
+  term.App.Goals=[new SimGoal{Title="افحص audit.log",Kind="FileContains",Path="/home/student/audit.log",Expected="10.10.10.2",Points=10}];
+  term.DynamicReplacements=[
+   new SimDynamicRule{Target="audit.log",Kind="filename"},
+   new SimDynamicRule{Target="10.10.10.1",Kind="ip"},
+   new SimDynamicRule{Target="10.10.10.2",Kind="ip"}
+  ];
+  Assert.Empty(SimRules.Validate(term));
+  var termMap=SimDynamicPersonalizer.BuildMapping(term.DynamicReplacements,new Random(42));
+  Assert.EndsWith(".log",termMap["audit.log"]);
+  Assert.NotEqual("audit.log",termMap["audit.log"]);
+  var gwOcts=termMap["10.10.10.1"].Split('.');
+  var srvOcts=termMap["10.10.10.2"].Split('.');
+  Assert.Equal(gwOcts[2],srvOcts[2]); // Same /24 subnet preserved
+  Assert.Equal("1",gwOcts[3]);
+  Assert.Equal("2",srvOcts[3]);
+
+  var termP=SimVariantPersonalizer.Personalize(term,42);
+  Assert.Contains(termP.Environment.Files,f=>f.Path=="/home/student/"+termMap["audit.log"]);
+  Assert.Equal("/home/student/"+termMap["audit.log"],termP.App.Goals[0].Path);
+  Assert.Equal(termMap["10.10.10.2"],termP.App.Goals[0].Expected);
+  Assert.Contains("{{FLAG}}",termP.Environment.Files.Single(f=>f.Path=="/home/student/"+termMap["audit.log"]).Content);
+
+  // 4) Router dynamic rules: sibling /24 IPs + CIDR interface addresses + Route.Destination /24 network ID stay consistent
+  var rtr=SimulationTemplates.Create("Router");
+  rtr.Environment.Links=[];
+  rtr.Environment.Devices=[
+   new SimDevice{Name="gw",Interfaces=[new SimPort{Name="eth0",Address="10.10.10.1/24",Up=true}],Routes=[new SimRoute{Destination="10.10.10.0/24",NextHop="10.10.10.1"}]},
+   new SimDevice{Name="srv",Interfaces=[new SimPort{Name="eth0",Address="10.10.10.2/24",Up=true}],Routes=[]}
+  ];
+  rtr.App.Goals=[
+   new SimGoal{Title="Interface",Kind="RouterAddress",Device="gw",Port="eth0",Expected="10.10.10.1/24"},
+   new SimGoal{Title="Route",Kind="RouteExists",Device="gw",Path="10.10.10.0/24",Expected="10.10.10.1"}
+  ];
+  rtr.DynamicReplacements=[
+   new SimDynamicRule{Target="10.10.10.1",Kind="ip"},
+   new SimDynamicRule{Target="10.10.10.2",Kind="ip"}
+  ];
+  Assert.Empty(SimRules.Validate(rtr));
+  var rtrMap=SimDynamicPersonalizer.BuildMapping(rtr.DynamicReplacements,new Random(42));
+  var rtrP=SimVariantPersonalizer.Personalize(rtr,42);
+  var newThird=rtrMap["10.10.10.1"].Split('.')[2];
+  Assert.Equal(rtrMap["10.10.10.1"]+"/24",rtrP.Environment.Devices[0].Interfaces[0].Address);
+  Assert.Equal(rtrMap["10.10.10.2"]+"/24",rtrP.Environment.Devices[1].Interfaces[0].Address);
+  Assert.Equal($"10.10.{newThird}.0/24",rtrP.Environment.Devices[0].Routes[0].Destination);
+  Assert.Equal(rtrMap["10.10.10.1"],rtrP.Environment.Devices[0].Routes[0].NextHop);
+  Assert.Equal(rtrMap["10.10.10.1"]+"/24",rtrP.App.Goals[0].Expected);
+  Assert.Equal($"10.10.{newThird}.0/24",rtrP.App.Goals[1].Path);
+  Assert.Equal(rtrMap["10.10.10.1"],rtrP.App.Goals[1].Expected);
+
+  // Round-trip .rayatterm export/import preserves DynamicReplacements
+  var(_,_,termJson)=UnifiedSimulationPackageRules.Export(term);
+  var reimportedTerm=UnifiedSimulationPackageRules.ParseAndValidate(termJson,"terminal");
+  Assert.Equal(3,reimportedTerm.Activity.DynamicReplacements.Count);
+
+  // 4) Validation rejects invalid rules
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="{{FLAG}}",Kind="options",Options=["a"]}]));
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="word",Kind="options",Options=[]}]));
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="not-an-ip",Kind="ip"}]));
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="int",Kind="identifier"}]));
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="foo",Kind="bogus"}]));
+  Assert.NotEmpty(SimDynamicPersonalizer.Validate([new SimDynamicRule{Target="dup",Kind="options",Options=["a"]},new SimDynamicRule{Target="dup",Kind="options",Options=["b"]}]));
+ }
 }

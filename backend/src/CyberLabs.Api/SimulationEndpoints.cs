@@ -11,6 +11,7 @@ public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0,stri
 public record SimOpenDto(bool NewAttempt=false);
 public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="",Dictionary<string,string>? Fields=null);
 public record SimCompareDto(string Code="");
+public record SimDynamicPreviewDto(List<SimDynamicRule>? Rules=null,List<string>? RenameIdentifiers=null);
 public record SimulationProfileUpdateDto(SimulationLibraryProfile Profile,int Revision,bool Publish=false);
 public static class SimulationEndpoints {
  static string NormalizeMode(string? mode)=>mode?.Trim().ToLowerInvariant() switch{ "test" or "assessment"=>"Test","training"=>"Training",_=>"Training"};
@@ -80,6 +81,29 @@ public static class SimulationEndpoints {
   });
   g.MapPost("/library/{id:guid}/active",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);Rules.Require(!x.Published||p.Kind!="External"||p.LibraryProfile!=null,"أكمل بيانات المحاكي واعتمدها أولًا.","SIMULATION_PROFILE_REQUIRED",409);p.Active=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageAvailability",id,p.Active.ToString());await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
   g.MapPost("/library/{id:guid}/sharing",async(Guid id,PublishDto x,HttpContext c,AppDb db)=>{var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(id);var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);SimulationService.Manage(u,p);p.Shared=x.Published;p.Revision++;db.Log(u.Id,"SimulationPackageSharing",id,p.Shared?"Explicit author-library sharing (includes private grader definitions); never student access":"Private author library");await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);});
+  g.MapDelete("/library/{id:guid}",async(Guid id,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);
+   await using var tx=await db.Database.BeginTransactionAsync(c.RequestAborted);
+   await db.Lock(id);
+   var p=await db.SimulationPackages.SingleOrDefaultAsync(p=>p.Id==id,c.RequestAborted)??throw new DomainError("NOT_FOUND","إضافة غير موجودة.",404);
+   SimulationService.Manage(u,p);
+   db.SimulationPackages.Remove(p);
+   db.Log(u.Id,"SimulationPackageDeleted",id,p.Kind+"/"+p.Engine);
+   await db.SaveChangesAsync(c.RequestAborted);
+   await tx.CommitAsync(c.RequestAborted);
+   return new{deleted=true,id};
+  });
+  g.MapPost("/dynamic-preview",async(SimDynamicPreviewDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);SimulationService.Author(u);
+   var rules=(x.Rules??[]).ToList();
+   foreach(var id in (x.RenameIdentifiers??[]).Where(s=>!string.IsNullOrWhiteSpace(s))){
+    var t=id.Trim();
+    if(!rules.Any(r=>r.Target==t))rules.Add(new SimDynamicRule{Target=t,Kind="identifier"});
+   }
+   var errs=SimDynamicPersonalizer.Validate(rules);
+   Rules.Require(errs.Count==0,string.Join("\n",errs));
+   return new{samples=Enumerable.Range(0,2).Select(_=>SimDynamicPersonalizer.BuildMapping(rules)).ToArray()};
+  });
   g.MapPost("/preview",async(SimActivity spec,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);SimulationService.Author(u);SimulationService.Check(spec);var client=SimulationService.Client(c);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);
    Rules.Require(await db.SimulationSessions.CountAsync(s=>s.OwnerId==u.Id&&s.Preview&&s.CreatedAt>DateTime.UtcNow.AddHours(-1))<60,"حد المعاينات60 جلسة جديدة في الساعة؛ استأنف جلسة موجودة.");

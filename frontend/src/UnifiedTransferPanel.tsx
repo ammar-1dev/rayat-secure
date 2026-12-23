@@ -125,6 +125,7 @@ export function UnifiedTransferPanel({ spec, onImported }: Props) {
           variables: spec.variables || [],
           variants: spec.variants || [],
           renameIdentifiers: spec.renameIdentifiers || [],
+          dynamicReplacements: spec.dynamicReplacements || [],
           passPercentage: spec.passPercentage ?? 100,
         }),
       });

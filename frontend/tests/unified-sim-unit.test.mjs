@@ -147,5 +147,33 @@ test('public example files and schemas match pivot Format 2 (compare-only Code, 
   assert.equal(ts.properties.flagConfig, undefined);
   assert.equal(cs.properties.flagConfig, undefined);
   assert.ok(cs.properties.renameIdentifiers);
+  assert.ok(cs.properties.dynamicReplacements);
+  assert.ok(ts.properties.dynamicReplacements);
   assert.ok(ts.properties.passPercentage);
+});
+
+test('dynamic replacement rules editor, live preview, and library delete button are wired', () => {
+  const ed = read('src/SimulationEditor.tsx');
+  assert.match(ed, /SimDynamicRulesEditor/);
+  assert.match(ed, /data-sim-dynamic-rules/);
+  assert.match(ed, /\/simulations\/dynamic-preview/);
+  assert.match(ed, /dynamicReplacements/);
+  assert.match(ed, /addRule\('identifier'\)/);
+  assert.match(ed, /addRule\('filename'\)/);
+  assert.match(ed, /addRule\('ip'\)/);
+  assert.match(ed, /addRule\('options'\)/);
+
+  const panel = read('src/UnifiedTransferPanel.tsx');
+  assert.match(panel, /dynamicReplacements/);
+
+  const center = read('src/SimulationCenter.tsx');
+  assert.match(center, /DELETE/);
+  assert.match(center, /\/simulations\/library\/\$\{row\.id\}/);
+  assert.match(center, /<Trash2/);
+  assert.match(center, /حذف من المكتبة/);
+
+  const apiSrc = readRepo('backend/src/CyberLabs.Api/SimulationEndpoints.cs');
+  assert.match(apiSrc, /MapDelete\("\/library\/\{id:guid\}"/);
+  assert.match(apiSrc, /MapPost\("\/dynamic-preview"/);
+  assert.match(apiSrc, /SimulationService\.Manage\(u,p\)/);
 });

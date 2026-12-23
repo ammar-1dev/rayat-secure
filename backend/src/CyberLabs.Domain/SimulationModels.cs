@@ -74,6 +74,14 @@ public class CodeExecutionResult {
 }
 /// <summary>Code engine: one test case outcome.</summary>
 public class SimTestCaseOutcome {public string Input {get;set;}="";public string Expected {get;set;}="";public string Actual {get;set;}="";public bool Passed {get;set;}public string Reason {get;set;}="";}
+/// <summary>Per-student dynamic replacement rule for Code (same-length variables) and Terminal (filenames, IPs, custom words).</summary>
+public class SimDynamicRule {
+ public string Target {get;set;}="";
+ /// <summary>identifier | filename | ip | options</summary>
+ public string Kind {get;set;}="identifier";
+ /// <summary>Optional author-supplied replacement values. Empty = smart auto-generation per student.</summary>
+ public List<string> Options {get;set;}=[];
+}
 public class SimActivity {
  public ExternalSimulationPackage? External {get;set;}
  public LocalReferenceLink? ExternalAssistantReference {get;set;}
@@ -87,6 +95,8 @@ public class SimActivity {
  public List<SimVariant> Variants {get;set;}=[];
  /// <summary>Optional identifiers/words in code &amp; instructions auto-renamed per student to readable same-length identifiers.</summary>
  public List<string> RenameIdentifiers {get;set;}=[];
+ /// <summary>Flexible per-student replacement rules (same-length identifiers, filenames preserving extension, subnet-safe IPv4, custom options).</summary>
+ public List<SimDynamicRule> DynamicReplacements {get;set;}=[];
  public decimal PassPercentage {get;set;}=100;
  /// <summary>When true, manual Submit is blocked until the student reaches PassPercentage (timed exam auto-submit still fires on timeout).</summary>
  public bool RequireCompletion {get;set;}
@@ -248,6 +258,7 @@ public static class SimRules {
   es.AddRange(UnifiedSimulationPackageRules.ValidateVariables(a.Variables));
   es.AddRange(UnifiedSimulationPackageRules.ValidateVariants(a.Variants));
   es.AddRange(SimSameLengthRenamer.Validate(a.RenameIdentifiers));
+  es.AddRange(SimDynamicPersonalizer.Validate(a.DynamicReplacements));
   if(a.PassPercentage is <1 or >100)es.Add("نسبة النجاح يجب أن تكون بين 1 و100.");
   if(a.CooldownMinutes is <0 or >1440)es.Add("انتظار المحاولة التالية يجب أن يكون بين 0 و1440 دقيقة.");
   if(a.Penalties!=null&&a.Penalties.Any(p=>p is <0 or >90))es.Add("خصومات المحاولات يجب أن تكون بين 0 و90%.");

@@ -74,6 +74,60 @@ export function SimulationDocumentEditor({kind,document:doc,onChange,disabled=fa
   {advanced&&<div className="sim-json-editor"><p>تعديل بيانات فقط؛ لا سكربتات أو برامج تنفيذية. طبّق JSON أولًا ثم احفظ الإضافة.</p><textarea dir="ltr" aria-label="JSON الإضافة" maxLength={524288} spellCheck={false} rows={16} value={json} onChange={e=>setJson(e.target.value)}/><button type="button" onClick={()=>{try{const d=JSON.parse(json);const issue=simulationDocumentError(d,kind,doc.engine);if(issue)throw new Error(issue);onChange(d);setJson(JSON.stringify(d,null,2));setJsonBaseline(JSON.stringify(d,null,2));setJsonError('');}catch(e){setJsonError((e as Error).message);}}}>تطبيق JSON على المحرر</button>{jsonError&&<ErrorBox text={jsonError}/>}</div>}
  </fieldset>;
 }
+function SimDynamicRulesEditor({activity,edit,disabled}:any){
+ const isCode=activity.environment?.engine==='Code';
+ const isRouter=activity.environment?.engine==='Router';
+ const rules:Array<{target:string;kind:string;options:string[]}>=activity.dynamicReplacements||[];
+ const [samples,setSamples]=useState<Array<Record<string,string>>|null>(null);
+ const [previewError,setPreviewError]=useState('');
+ const [previewBusy,setPreviewBusy]=useState(false);
+
+ function addRule(kind:string){
+  const placeholder=kind==='ip'?'10.10.10.1':kind==='filename'?'report.txt':kind==='identifier'?'nodesCount':'token';
+  edit((d:any)=>{d.dynamicReplacements=[...(d.dynamicReplacements||[]),{target:'',kind,options:[]}];});
+  void placeholder;
+  setSamples(null);
+ }
+ async function preview(){
+  setPreviewBusy(true);setPreviewError('');
+  try{
+   const res=await api('/simulations/dynamic-preview','POST',{rules,renameIdentifiers:isCode?(activity.renameIdentifiers||[]):[]});
+   setSamples(res?.samples||[]);
+  }catch(e){setPreviewError((e as Error).message);setSamples(null);}
+  finally{setPreviewBusy(false);}
+ }
+ return <div className="sim-dynamic-rules" data-sim-dynamic-rules>
+  <div className="sim-editor-section-title">
+   <div>
+    <h4>تبديل تلقائي مختلف لكل طالب (متغيرات · ملفات · IP · بدائل)</h4>
+    <p className="sim-editor-hint">{isCode?'أضف أسماء المتغيرات في الكود والشرح؛ يُستبدل كل اسم تلقائيًا عند كل طالب بمعرّف إنجليزي مفهوم بنفس عدد الأحرف تمامًا (أو من بدائلك المحددة).':isRouter?'أضف عناوين IP لتتغير تلقائيًا لكل طالب مع الحفاظ على نفس الشبكة الفرعية (/24) حتى يبقى ping والمسارات سليمة 100%.':'أضف أسماء ملفات/مجلدات أو عناوين IP أو كلمات؛ تُستبدل تلقائيًا لكل طالب داخل الملفات والمجلدات والأهداف والتعليمات معًا.'}</p>
+   </div>
+   <button type="button" disabled={disabled||previewBusy||(rules.length===0&&(!isCode||!(activity.renameIdentifiers||[]).length))} onClick={preview}>{previewBusy?'جارٍ التوليد…':'معاينة مثال لطالبين'}</button>
+  </div>
+  <div className="sim-template-buttons sim-dynamic-add-bar">
+   {isCode&&<button type="button" disabled={disabled} onClick={()=>addRule('identifier')}><Plus size={14}/> متغير برمجي (بنفس الطول)</button>}
+   {!isCode&&!isRouter&&<button type="button" disabled={disabled} onClick={()=>addRule('filename')}><Plus size={14}/> اسم ملف / مجلد</button>}
+   {!isCode&&<button type="button" disabled={disabled} onClick={()=>addRule('ip')}><Plus size={14}/> عنوان IPv4</button>}
+   <button type="button" disabled={disabled} onClick={()=>addRule('options')}><Plus size={14}/> كلمة / بدائل مخصصة</button>
+  </div>
+  {isCode&&<Field label="قائمة سريعة لأسماء متغيرات (بنفس عدد الأحرف)" hint="توافق مباشر مع ملفات .rayatcode: افصلها بفاصلة أو سطر جديد (مثال: nodesCount, latencyMs, grade, isSecure)."><textarea dir="ltr" rows={2} value={(activity.renameIdentifiers||[]).join(', ')} placeholder="nodesCount, latencyMs, grade, isSecure" onChange={e=>{setSamples(null);edit((d:any)=>{d.renameIdentifiers=e.target.value.split(/[,\n\s]+/).map((s:string)=>s.trim()).filter(Boolean);});}}/></Field>}
+  {rules.map((r,i)=><div className="sim-dynamic-row" key={i}>
+   <input dir="ltr" aria-label={'النص الأصلي '+(i+1)} value={r.target||''} maxLength={64} placeholder={r.kind==='ip'?'10.10.10.1':r.kind==='filename'?'report.txt':r.kind==='identifier'?'nodesCount':'كلمة أصلية'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].target=e.target.value;});}}/>
+   <select aria-label={'نوع التبديل '+(i+1)} value={r.kind||'identifier'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].kind=e.target.value;});}}>
+    <option value="identifier">متغير (بنفس الطول)</option>
+    <option value="filename">اسم ملف (يحفظ الامتداد)</option>
+    <option value="ip">عنوان IPv4</option>
+    <option value="options">نص / بدائل محددة</option>
+   </select>
+   <input dir="ltr" aria-label={'بدائل اختيارية '+(i+1)} value={(r.options||[]).join(', ')} placeholder={r.kind==='options'?'مطلوب: بديل1, بديل2, بديل3':'اختياري (اتركه فارغًا للتوليد التلقائي)'} onChange={e=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements[i].options=e.target.value.split(',').map((s:string)=>s.trim()).filter(Boolean);});}}/>
+   <button type="button" aria-label={'حذف القاعدة '+(i+1)} disabled={disabled} onClick={()=>{setSamples(null);edit((d:any)=>{d.dynamicReplacements.splice(i,1);});}}><Trash2 size={15}/></button>
+  </div>)}
+  {previewError&&<ErrorBox text={previewError}/>}
+  {samples&&samples.length>0&&<div className="sim-dynamic-preview" role="status">
+   {samples.map((m,idx)=><div key={idx}><strong>طالب {idx+1}:</strong><ul>{Object.entries(m).map(([k,v])=><li key={k}><code dir="ltr">{k}</code> ← <code dir="ltr">{v}</code></li>)}</ul></div>)}
+  </div>}
+ </div>;
+}
 export function SimulationActivityEditor({value,onChange,disabled=false,assessment=false,labId,libraryPreview=false}:any){
  const templates=useData('/simulations/templates'),library=useData('/simulations/library'),{busy,run}=useAction(),[editing,setEditing]=useState(''),[saved,setSaved]=useState(''),[documentDirty,setDocumentDirty]=useState(false);
  const a=value||defaultSimulation();const commands=templates.data?.engines.find((e:any)=>e.key===a.environment?.engine)?.commands||a.environment?.commands||[];
@@ -88,13 +142,13 @@ export function SimulationActivityEditor({value,onChange,disabled=false,assessme
    <div className="sim-template-buttons">{(templates.data?.engines||[]).map((e:any)=><button type="button" key={e.key} onClick={()=>{if(value&&!confirm('استبدال البيئة والتطبيق بقالب البداية؟ تبقى إعدادات الوقت.'))return;edit(d=>{d.external=null;d.environment=structuredClone(e.template.environment);d.app=structuredClone(e.template.app);});}}>{e.key==='Router'?<Network size={17}/>:e.key==='Windows'?<Monitor size={17}/>:<Terminal size={17}/>} قالب {engineNames[e.key]}</button>)}</div>
    <div className="form-row sim-unified-pickers">
     <Field label={`محاكي ترمينال (${TERMINAL_EXT})`} hint="نسخة كاملة: ملفات + أوامر + مهام + ثيم.">
-     <select aria-label="اختر محاكي ترمينال" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Terminal'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة الترمينال المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.passPercentage=doc.passPercentage??100;});}}>
+     <select aria-label="اختر محاكي ترمينال" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Terminal'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة الترمينال المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.passPercentage=doc.passPercentage??100;});}}>
       <option value="">{a.environment?.engine!=='Code'?`${a.app?.name||a.environment?.name||'ترمينال'} · ${a.app?.version||'1.0.0'}`:'اختر محاكي ترمينال…'}</option>
       {(library.data?.items||[]).filter((p:any)=>p.kind==='Terminal'&&p.active).map((p:any)=><option key={p.id} value={p.id}>{p.name} · {engineNames[p.engine]||p.engine} · v{p.version}</option>)}
      </select>
     </Field>
     <Field label={`محاكي برمجة (${CODE_EXT})`} hint="مقارنة نصية بالمحارف + تغيير أسماء المتغيرات بنفس الطول لكل طالب.">
-     <select aria-label="اختر محاكي برمجة" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Code'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة البرمجة المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.renameIdentifiers=doc.renameIdentifiers||[];d.passPercentage=doc.passPercentage??80;});}}>
+     <select aria-label="اختر محاكي برمجة" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Code'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة البرمجة المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.renameIdentifiers=doc.renameIdentifiers||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.passPercentage=doc.passPercentage??80;});}}>
       <option value="">{a.environment?.engine==='Code'?`${a.app?.name||'برمجة'} · ${a.app?.version||'1.0.0'}`:'اختر محاكي برمجة…'}</option>
       {(library.data?.items||[]).filter((p:any)=>p.kind==='Code'&&p.active).map((p:any)=><option key={p.id} value={p.id}>{p.name} · {p.document?.environment?.language||'Code'} · v{p.version}</option>)}
      </select>
@@ -108,7 +162,7 @@ export function SimulationActivityEditor({value,onChange,disabled=false,assessme
      <label className="check sim-flag-toggle"><input type="checkbox" checked={!!a.requireCompletion} onChange={e=>edit(d=>{d.requireCompletion=e.target.checked;})}/><span><strong>إجباري الإكمال</strong> — يُمنع التسليم قبل بلوغ نسبة النجاح (وعند تعطيله يمكن التسليم فورًا)</span></label>
      <Field label="نسبة النجاح المطلوبة (%)" hint="مثال: 80 ⇒ خطأ 20 حرفًا من 100 يعتبر ناجحًا."><input type="number" min={1} max={100} step={0.5} value={a.passPercentage??(a.environment?.engine==='Code'?80:100)} onChange={e=>edit(d=>{d.passPercentage=Number(e.target.value);})}/></Field>
     </div>}
-    {!a.external&&a.environment?.engine==='Code'&&<Field label="أسماء المتغيرات المتغيرة لكل طالب (بنفس عدد الأحرف)" hint="افصلها بفاصلة أو سطر جديد (مثال: nodesCount, latencyMs, grade, isSecure). يستبدلها النظام تلقائيًا عند كل طالب بأسماء إنجليزية مفهومة بنفس عدد الأحرف تمامًا."><textarea dir="ltr" rows={2} value={(a.renameIdentifiers||[]).join(', ')} placeholder="nodesCount, latencyMs, grade, isSecure" onChange={e=>edit(d=>{d.renameIdentifiers=e.target.value.split(/[,\n\s]+/).map((s:string)=>s.trim()).filter(Boolean);})}/></Field>}
+    {!a.external&&<SimDynamicRulesEditor activity={a} edit={edit} disabled={disabled||busy}/>}
     {a.external&&labId&&<div className="notice" data-sim-pdf-reference><strong>مرجع مساعد المحاكي</strong>{a.externalAssistantReference?<><p>المرجع المعتمد: {a.externalAssistantReference.title}. هذه نسخة خاصة بالنشاط من مرجع المكتبة.</p><label className="check"><input type="checkbox" checked={!!a.externalAssistantEnabled} onChange={e=>edit(d=>d.externalAssistantEnabled=e.target.checked)}/> السماح بمساعد المرجع {assessment?'أثناء هذا التقييم':'في هذا التدريب'} فقط</label></>:<p>لا يوجد مرجع معتمد مع نسخة المحاكي هذه. لإضافته، عد إلى مكتبة المحاكيات وأعد استدعاء المحاكي.</p>}</div>}
     <div className="form-row"><Field label="نص زر الفتح"><input value={a.buttonLabel} maxLength={80} onChange={e=>edit(d=>d.buttonLabel=e.target.value)}/></Field><Field label="المدة بالدقائق"><input type="number" min={1} max={1440} value={a.minutes} onChange={e=>edit(d=>d.minutes=Number(e.target.value))}/></Field></div>
     {a.external&&!assessment&&<Field label="نسبة نجاح التدريب (%)" hint="تُحتسب نسبة الأهداف المكتملة على الخادم. تتحقق نقاط التدريب عند بلوغ النسبة المطلوبة."><input type="number" min={1} max={100} step={0.01} value={a.externalTrainingPassPercentage??100} onChange={e=>edit(d=>d.externalTrainingPassPercentage=Number(e.target.value))}/></Field>}
@@ -128,7 +182,7 @@ export function SimulationActivityEditor({value,onChange,disabled=false,assessme
      <label className="check"><input type="checkbox" checked={!!a.awardFlagOnSuccess} onChange={e=>edit(d=>d.awardFlagOnSuccess=e.target.checked)}/> منح فلاغ خاص للطالب بعد نجاحه (بادئة المنصة)</label>
     </div>}
    </div>}
-   {!a.external&&<div className="sim-template-buttons">{[['Environment','تصميم مساحة التطبيق والأوامر'],['App','تصميم المهمة والتحقق']].map(([key,label])=><button type="button" key={key} onClick={()=>{if(documentDirty&&!confirm('تجاهل تغييرات JSON غير المطبقة؟'))return;setDocumentDirty(false);setEditing(editing===key?'':key);}}>{label}</button>)}<button type="button" disabled={busy} onClick={()=>run(async()=>{const response=await request('/simulations/unified/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({environment:a.environment,app:a.app,appearance:a.environment?.appearance||null,variables:a.variables||[],variants:a.variants||[],renameIdentifiers:a.renameIdentifiers||[],passPercentage:a.passPercentage??100})});const cd=response.headers.get('content-disposition')||'';const match=/filename="?([^";]+)"?/i.exec(cd);const fallback=a.environment?.engine==='Code'?`simulation${CODE_EXT}`:`simulation${TERMINAL_EXT}`;const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download=match?.[1]||fallback;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);})}><Download size={15}/> تصدير نسخة مطابقة ({a.environment?.engine==='Code'?CODE_EXT:TERMINAL_EXT})</button></div>}
+   {!a.external&&<div className="sim-template-buttons">{[['Environment','تصميم مساحة التطبيق والأوامر'],['App','تصميم المهمة والتحقق']].map(([key,label])=><button type="button" key={key} onClick={()=>{if(documentDirty&&!confirm('تجاهل تغييرات JSON غير المطبقة؟'))return;setDocumentDirty(false);setEditing(editing===key?'':key);}}>{label}</button>)}<button type="button" disabled={busy} onClick={()=>run(async()=>{const response=await request('/simulations/unified/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({environment:a.environment,app:a.app,appearance:a.environment?.appearance||null,variables:a.variables||[],variants:a.variants||[],renameIdentifiers:a.renameIdentifiers||[],dynamicReplacements:a.dynamicReplacements||[],passPercentage:a.passPercentage??100})});const cd=response.headers.get('content-disposition')||'';const match=/filename="?([^";]+)"?/i.exec(cd);const fallback=a.environment?.engine==='Code'?`simulation${CODE_EXT}`:`simulation${TERMINAL_EXT}`;const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download=match?.[1]||fallback;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);})}><Download size={15}/> تصدير نسخة مطابقة ({a.environment?.engine==='Code'?CODE_EXT:TERMINAL_EXT})</button></div>}
   </fieldset>
 
   {editing&&!a.external&&<div className="sim-embedded-editor"><SimulationDocumentEditor kind={editing} document={editing==='Environment'?a.environment:a.app} commands={commands} disabled={disabled} onPendingChange={setDocumentDirty} onChange={(document:any)=>edit(d=>d[editing==='Environment'?'environment':'app']=document)}/><button type="button" disabled={busy||disabled||documentDirty} onClick={()=>run(async()=>{await api('/simulations/library','POST',{kind:editing,document:editing==='Environment'?a.environment:a.app});setSaved('حُفظت نسخة مستقلة في المكتبة. النشاط يحتفظ بنسخته المرفقة.');library.reload();})}><Save size={15}/> حفظ نسخة في المكتبة</button>{saved&&<p className="notice success">{saved}</p>}</div>}

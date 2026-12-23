@@ -58,6 +58,7 @@ public sealed class UnifiedTerminalSimPackage {
  public SimAppearance? Appearance {get;set;}
  public List<SimVariable> Variables {get;set;}=[];
  public List<SimVariant> Variants {get;set;}=[];
+ public List<SimDynamicRule> DynamicReplacements {get;set;}=[];
  public decimal PassPercentage {get;set;}=100;
  public SimEnvironment? Environment {get;set;}
  public SimApp? App {get;set;}
@@ -77,6 +78,7 @@ public sealed class UnifiedCodeSimPackage {
  public List<SimVariant> Variants {get;set;}=[];
  /// <summary>Identifiers in starterCode/referenceCode/instructions auto-renamed per student to readable English identifiers of the exact same length.</summary>
  public List<string> RenameIdentifiers {get;set;}=[];
+ public List<SimDynamicRule> DynamicReplacements {get;set;}=[];
  public string Language {get;set;}="python";
  public string Hostname {get;set;}="lab";
  public string Welcome {get;set;}="اكتب البرنامج الكامل في المحرّر ثم اختبر نسبة التطابق أو سلّمه.";
@@ -318,7 +320,8 @@ public static class UnifiedSimulationPackageRules {
    Environment=env,
    App=app,
    Variables=pkg.Variables??[],
-   Variants=pkg.Variants??[]
+   Variants=pkg.Variants??[],
+   DynamicReplacements=pkg.DynamicReplacements??[]
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
@@ -422,7 +425,8 @@ public static class UnifiedSimulationPackageRules {
    App=app,
    Variables=pkg.Variables??[],
    Variants=pkg.Variants??[],
-   RenameIdentifiers=pkg.RenameIdentifiers??[]
+   RenameIdentifiers=pkg.RenameIdentifiers??[],
+   DynamicReplacements=pkg.DynamicReplacements??[]
   };
   var actErrors=SimRules.Validate(activity);
   if(actErrors.Count>0)throw new DomainError("SIMULATION_PACKAGE_INVALID",string.Join("\n",actErrors));
@@ -468,6 +472,7 @@ public static class UnifiedSimulationPackageRules {
     Variables=activity.Variables??[],
     Variants=activity.Variants??[],
     RenameIdentifiers=activity.RenameIdentifiers??[],
+    DynamicReplacements=activity.DynamicReplacements??[],
     Language=activity.Environment.Language,
     Hostname=activity.Environment.Hostname,
     Welcome=activity.Environment.Welcome,
@@ -492,6 +497,7 @@ public static class UnifiedSimulationPackageRules {
    Appearance=appearance,
    Variables=activity.Variables??[],
    Variants=activity.Variants??[],
+   DynamicReplacements=activity.DynamicReplacements??[],
    PassPercentage=activity.PassPercentage is >=1 and <=100?activity.PassPercentage:100,
    Environment=envClone,
    App=activity.App
@@ -573,11 +579,25 @@ public static class UnifiedSimulationPackageRules {
            }
          }
        },
-       "renameIdentifiers": {
-         "type": "array",
-         "maxItems": 32,
-         "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,47}$" }
-       },
+      "renameIdentifiers": {
+        "type": "array",
+        "maxItems": 32,
+        "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,47}$" }
+      },
+      "dynamicReplacements": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "kind"],
+          "properties": {
+            "target": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "kind": { "enum": ["identifier", "filename", "ip", "options"] },
+            "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
+          }
+        }
+      },
        "goals": {
          "type": "array",
          "minItems": 1,
@@ -666,6 +686,20 @@ public static class UnifiedSimulationPackageRules {
         }
       },
       "passPercentage": { "type": "number", "minimum": 1, "maximum": 100 },
+      "dynamicReplacements": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "kind"],
+          "properties": {
+            "target": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "kind": { "enum": ["identifier", "filename", "ip", "options"] },
+            "options": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } }
+          }
+        }
+      },
       "environment": { "type": "object", "description": "SimEnvironment (engine MUST be Linux, Windows, Router, or Custom — never Code)." },
       "app": { "type": "object", "description": "SimApp (matching engine, instructions, and goals checklist)." }
     }
@@ -684,7 +718,8 @@ public static class SimVariantPersonalizer {
   var hasOptions=template.Variables.Any(v=>v.Options.Count>0);
   var hasVariants=template.Variants.Count>0;
   var hasRename=template.RenameIdentifiers.Count>0;
-  if(!hasOptions&&!hasVariants&&!hasRename)return template;
+  var hasDynamic=template.DynamicReplacements.Count>0;
+  if(!hasOptions&&!hasVariants&&!hasRename&&!hasDynamic)return template;
 
   var clone=Json.Read<SimActivity>(Json.Write(template));
   var rng=seed.HasValue?new Random(seed.Value):null;
@@ -742,6 +777,9 @@ public static class SimVariantPersonalizer {
 
   if(hasRename){
    SimSameLengthRenamer.ApplyInPlace(clone,rng);
+  }
+  if(clone.DynamicReplacements.Count>0){
+   SimDynamicPersonalizer.ApplyInPlace(clone,rng);
   }
   return clone;
  }
@@ -843,12 +881,10 @@ public static class SimSameLengthRenamer {
 
  public static string Apply(string? text,Dictionary<string,string> mapping){
   if(string.IsNullOrEmpty(text)||mapping.Count==0)return text??"";
-  var result=text;
-  foreach(var kv in mapping){
-   var pattern=$"(?<![A-Za-z0-9_]){Regex.Escape(kv.Key)}(?![A-Za-z0-9_])";
-   result=Regex.Replace(result,pattern,kv.Value,RegexOptions.CultureInvariant);
-  }
-  return result;
+  // Single-pass longest-first regex avoids any chaining / double-replacement bug.
+  var keys=mapping.Keys.OrderByDescending(k=>k.Length).Select(Regex.Escape);
+  var pattern=$"(?<![A-Za-z0-9_])(?:{string.Join('|',keys)})(?![A-Za-z0-9_])";
+  return Regex.Replace(text,pattern,m=>mapping.TryGetValue(m.Value,out var rep)?rep:m.Value,RegexOptions.CultureInvariant);
  }
 
  public static void ApplyInPlace(SimActivity clone,Random? rng=null){
@@ -860,6 +896,192 @@ public static class SimSameLengthRenamer {
   clone.Environment.Welcome=Apply(clone.Environment.Welcome,mapping);
   foreach(var g in clone.App.Goals){
    g.Title=Apply(g.Title,mapping);
+   g.Expected=Apply(g.Expected,mapping);
+   foreach(var tc in g.TestCases){
+    tc.Input=Apply(tc.Input,mapping);
+    tc.Expected=Apply(tc.Expected,mapping);
+   }
+  }
+ }
+}
+
+/// <summary>
+/// Flexible per-student dynamic replacement engine supporting BOTH Code (.rayatcode) and Terminal (.rayatterm):
+/// - identifier: readable same-length English identifier (avoids C++/Python keywords &amp; collisions)
+/// - filename: safe virtual filename/folder replacement preserving file extension (.txt, .conf, .log, ...)
+/// - ip: valid IPv4 replacement that shifts the 3rd octet identically across sibling IPs in the same /24 subnet
+///   so Router interfaces, routes, and ping checks stay 100% consistent per student
+/// - options: explicit author-supplied replacement pool
+/// Uses single-pass longest-first regex so rules never chain or corrupt each other.
+/// </summary>
+public static class SimDynamicPersonalizer {
+ static readonly Regex IdentRx=new("^[A-Za-z_][A-Za-z0-9_]{0,47}$",RegexOptions.Compiled);
+ static readonly Regex FileNameRx=new(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",RegexOptions.Compiled);
+ static readonly string[] FileStems=["report","audit","notes","trace","packet","record","output","backup","draft","ledger","summary","check","status","config","sample","alpha","bravo","delta","sigma","vault"];
+ static readonly HashSet<string> Reserved=new(StringComparer.OrdinalIgnoreCase){
+  "auto","bool","break","case","char","class","const","continue","default","do","double","else","enum","extern","false","float","for","goto","if","inline","int","long","main","namespace","new","nullptr","private","protected","public","return","short","signed","sizeof","static","string","struct","switch","template","this","true","typedef","typename","union","unsigned","using","void","volatile","while","std","cout","cin","cerr","endl","include","vector","map","set",
+  "and","as","assert","async","await","def","del","elif","except","finally","from","global","import","in","is","lambda","nonlocal","none","not","or","pass","raise","try","with","yield","print","input","range","len","str","list","dict","tuple","self"
+ };
+
+ public static List<string> Validate(List<SimDynamicRule>? rules){
+  if(rules==null)return[];
+  var errors=new List<string>();
+  if(rules.Count>32)errors.Add("الحد الأقصى لقواعد التبديل التلقائي هو 32 قاعدة.");
+  var seen=new HashSet<string>(StringComparer.Ordinal);
+  foreach(var r in rules){
+   if(r==null){errors.Add("قاعدة تبديل فارغة غير صالحة.");continue;}
+   var t=(r.Target??"").Trim();
+   var kind=(r.Kind??"").Trim().ToLowerInvariant();
+   if(string.IsNullOrEmpty(t)||t.Length>64||t.Contains('\0')){errors.Add($"النص الأصلي غير صالح: {r.Target}");continue;}
+   if(t.Contains("{{FLAG",StringComparison.OrdinalIgnoreCase)){errors.Add("لا يمكن استخدام {{FLAG}} كهدف تبديل.");continue;}
+   if(!seen.Add(t)){errors.Add($"النص الأصلي مكرر في قواعد التبديل: {t}");continue;}
+   if(kind is not("identifier" or "filename" or "ip" or "options")){errors.Add($"نوع قاعدة التبديل غير مدعوم ({kind}) للعنصر: {t}");continue;}
+   var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).ToList();
+   if(opts.Count>32){errors.Add($"الحد الأقصى لعدد البدائل هو 32 للعنصر: {t}");continue;}
+   if(opts.Any(o=>o.Length>64||o.Contains('\0')||o.Contains("{{FLAG",StringComparison.OrdinalIgnoreCase))){errors.Add($"أحد البدائل غير صالح للعنصر: {t}");continue;}
+   if(kind=="identifier"){
+    if(!IdentRx.IsMatch(t)||Reserved.Contains(t))errors.Add($"اسم المتغير غير صالح أو كلمة محجوزة: {t}");
+    if(opts.Any(o=>!IdentRx.IsMatch(o)||Reserved.Contains(o)))errors.Add($"أحد بدائل المتغير غير صالح أو كلمة محجوزة للعنصر: {t}");
+   }else if(kind=="filename"){
+    if(!FileNameRx.IsMatch(t)||t.Contains(".."))errors.Add($"اسم الملف غير صالح (بدون مسارات أو ..): {t}");
+    if(opts.Any(o=>!FileNameRx.IsMatch(o)||o.Contains("..")))errors.Add($"أحد بدائل اسم الملف غير صالح للعنصر: {t}");
+   }else if(kind=="ip"){
+    if(!SimRules.Ipv4(t))errors.Add($"عنوان IPv4 الأصلي غير صالح: {t}");
+    if(opts.Any(o=>!SimRules.Ipv4(o)))errors.Add($"أحد بدائل IPv4 غير صالح للعنصر: {t}");
+   }else if(kind=="options"){
+    if(opts.Count==0)errors.Add($"أضف بديلًا واحدًا على الأقل لقاعدة «نص/بدائل»: {t}");
+   }
+  }
+  return errors;
+ }
+
+ public static Dictionary<string,string> BuildMapping(IReadOnlyList<SimDynamicRule> rules,Random? rng=null){
+  int NextInt(int count)=>rng!=null?rng.Next(count):System.Security.Cryptography.RandomNumberGenerator.GetInt32(count);
+  var mapping=new Dictionary<string,string>(StringComparer.Ordinal);
+  var usedValues=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  var subnetShifts=new Dictionary<string,int>(StringComparer.Ordinal);
+  var usedSubnets=new HashSet<string>(StringComparer.Ordinal);
+
+  foreach(var r in rules){
+   var t=(r.Target??"").Trim();
+   if(t.Length==0)continue;
+   usedValues.Add(t);
+  }
+
+  // Group identifier auto-generation via SimSameLengthRenamer for guaranteed exact length & readability.
+  var autoIdents=rules
+   .Where(r=>string.Equals(r.Kind,"identifier",StringComparison.OrdinalIgnoreCase)&&(r.Options==null||r.Options.All(string.IsNullOrWhiteSpace)))
+   .Select(r=>r.Target.Trim())
+   .Where(t=>IdentRx.IsMatch(t))
+   .Distinct(StringComparer.Ordinal)
+   .ToList();
+  if(autoIdents.Count>0){
+   var autoMap=SimSameLengthRenamer.BuildMapping(autoIdents,rng);
+   foreach(var kv in autoMap){
+    mapping[kv.Key]=kv.Value;
+    usedValues.Add(kv.Value);
+   }
+  }
+
+  foreach(var r in rules){
+   var t=(r.Target??"").Trim();
+   if(t.Length==0||mapping.ContainsKey(t))continue;
+   var kind=(r.Kind??"options").Trim().ToLowerInvariant();
+   var opts=(r.Options??[]).Where(o=>!string.IsNullOrWhiteSpace(o)).Select(o=>o.Trim()).Distinct(StringComparer.Ordinal).ToList();
+
+   string chosen;
+   if(opts.Count>0){
+    var pool=opts.Where(o=>!usedValues.Contains(o)||o.Equals(t,StringComparison.Ordinal)).ToList();
+    if(pool.Count==0)pool=opts;
+    chosen=pool[NextInt(pool.Count)];
+   }else if(kind=="filename"){
+    var dot=t.LastIndexOf('.');
+    var ext=dot>0?t[dot..]:"";
+    var stem=t;
+    var guard=0;
+    do{
+     var baseWord=FileStems[NextInt(FileStems.Length)];
+     var num=10+NextInt(89);
+     stem=$"{baseWord}-{num}{ext}";
+     guard++;
+    }while(usedValues.Contains(stem)&&guard<40);
+    chosen=stem;
+   }else if(kind=="ip"&&SimRules.Ipv4(t)){
+    var parts=t.Split('.');
+    var prefix3=$"{parts[0]}.{parts[1]}.{parts[2]}";
+    if(!subnetShifts.TryGetValue(prefix3,out var newThird)){
+     var origThird=int.TryParse(parts[2],out var o3)?o3:10;
+     var guard=0;
+     do{
+      newThird=10+NextInt(230); // 10..239 safe non-reserved octet range
+      guard++;
+     }while((newThird==origThird||usedSubnets.Contains($"{parts[0]}.{parts[1]}.{newThird}"))&&guard<60);
+     subnetShifts[prefix3]=newThird;
+     usedSubnets.Add($"{parts[0]}.{parts[1]}.{newThird}");
+    }
+    chosen=$"{parts[0]}.{parts[1]}.{newThird}.{parts[3]}";
+   }else{
+    chosen=t;
+   }
+   usedValues.Add(chosen);
+   mapping[t]=chosen;
+  }
+  return mapping;
+ }
+
+ public static string Apply(string? text,Dictionary<string,string> mapping){
+  if(string.IsNullOrEmpty(text)||mapping.Count==0)return text??"";
+  var ordered=mapping.Keys.OrderByDescending(k=>k.Length).ToList();
+  var parts=new List<string>(ordered.Count);
+  foreach(var k in ordered){
+   var esc=Regex.Escape(k);
+   if(SimRules.Ipv4(k))parts.Add($@"(?<![0-9.]){esc}(?![0-9.])");
+   else if(IdentRx.IsMatch(k))parts.Add($@"(?<![A-Za-z0-9_]){esc}(?![A-Za-z0-9_])");
+   else parts.Add($@"(?<![A-Za-z0-9_.-]){esc}(?![A-Za-z0-9_.-])");
+  }
+  var combined=string.Join('|',parts);
+  return Regex.Replace(text,combined,m=>mapping.TryGetValue(m.Value,out var rep)?rep:m.Value,RegexOptions.CultureInvariant);
+ }
+
+ public static void ApplyInPlace(SimActivity clone,Random? rng=null){
+  if(clone.DynamicReplacements.Count==0)return;
+  var mapping=BuildMapping(clone.DynamicReplacements,rng);
+  if(mapping.Count==0)return;
+  // Also rewrite companion /24 network IDs (e.g. 10.10.10.0/24 -> 10.10.84.0/24) in routes & RouteExists goals
+  var routeMapping=new Dictionary<string,string>(mapping,StringComparer.Ordinal);
+  foreach(var kv in mapping){
+   if(SimRules.Ipv4(kv.Key)&&SimRules.Ipv4(kv.Value)){
+    var kp=kv.Key.Split('.');var vp=kv.Value.Split('.');
+    var srcNet=$"{kp[0]}.{kp[1]}.{kp[2]}.0/24";
+    var dstNet=$"{vp[0]}.{vp[1]}.{vp[2]}.0/24";
+    routeMapping.TryAdd(srcNet,dstNet);
+   }
+  }
+  var hasPathChange=clone.DynamicReplacements.Any(r=>r.Kind.Equals("filename",StringComparison.OrdinalIgnoreCase)||r.Kind.Equals("options",StringComparison.OrdinalIgnoreCase));
+
+  clone.App.Code=Apply(clone.App.Code,mapping);
+  clone.Environment.Reference=Apply(clone.Environment.Reference,mapping);
+  clone.App.Instructions=Apply(clone.App.Instructions,mapping);
+  clone.Environment.Welcome=Apply(clone.Environment.Welcome,mapping);
+
+  if(hasPathChange){
+   clone.Environment.StartPath=Apply(clone.Environment.StartPath,mapping);
+  }
+  foreach(var f in clone.Environment.Files){
+   if(hasPathChange)f.Path=Apply(f.Path,mapping);
+   if(!f.Directory)f.Content=Apply(f.Content,mapping);
+  }
+  foreach(var d in clone.Environment.Devices){
+   foreach(var p in d.Interfaces)p.Address=Apply(p.Address,mapping);
+   foreach(var rt in d.Routes){
+    rt.Destination=Apply(rt.Destination,routeMapping);
+    rt.NextHop=Apply(rt.NextHop,mapping);
+   }
+  }
+  foreach(var g in clone.App.Goals){
+   g.Title=Apply(g.Title,mapping);
+   if(g.Kind=="RouteExists")g.Path=Apply(g.Path,routeMapping);
+   else if(hasPathChange)g.Path=Apply(g.Path,mapping);
    g.Expected=Apply(g.Expected,mapping);
    foreach(var tc in g.TestCases){
     tc.Input=Apply(tc.Input,mapping);

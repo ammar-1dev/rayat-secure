@@ -601,3 +601,61 @@
 .sim-preview-only-note {
   margin-top: 8px;
 }
+
+/* === Flexible per-student dynamic replacement rules + library delete buttons === */
+.sim-dynamic-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.05);
+}
+.sim-dynamic-rules h4 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.sim-dynamic-add-bar {
+  margin: 0;
+}
+.sim-dynamic-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(150px, 180px) minmax(180px, 1.8fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 780px) {
+  .sim-dynamic-row {
+    grid-template-columns: 1fr;
+  }
+}
+.sim-dynamic-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  font-size: 0.82rem;
+}
+.sim-dynamic-preview ul {
+  margin: 6px 0 0;
+  padding: 0 18px 0 0;
+}
+.sim-danger-icon {
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+.sim-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+}
+.sim-danger-icon:hover,
+.sim-danger-btn:hover {
+  background: rgba(239, 68, 68, 0.15) !important;
+}

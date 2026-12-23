@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus, Terminal, Monitor, Network, Box, ArrowLeft, Upload, Download,
-  Eye, Copy, ShieldCheck, FlaskConical, Search, CheckCircle2, Power, UsersRound, Code2,
+  Eye, Copy, ShieldCheck, FlaskConical, Search, CheckCircle2, Power, UsersRound, Code2, Trash2,
 } from 'lucide-react';
 import { api, request } from './api';
 import { useData, useAction, Heading, ErrorBox, Loading, Modal, useToast } from './ui';
@@ -100,6 +100,19 @@ export default function SimulationCenter() {
     });
   }
 
+  async function deleteRow(row: any) {
+    if (!confirm(`حذف المحاكي «${row.name}» نهائيًا من المكتبة؟\n(النسخ المُدرجة مسبقًا داخل اللابات تبقى محفوظة ولا تتأثر)`)) return;
+    await run(async () => {
+      await api(`/simulations/library/${row.id}`, 'DELETE');
+      if (editing?.id === row.id) {
+        setEditing(null);
+        setDoc(null);
+      }
+      q.reload();
+      toast('تم حذف المحاكي من المكتبة.');
+    });
+  }
+
   function renderCard(p: any) {
     const isCode = p.kind === 'Code';
     const act = p.document;
@@ -140,6 +153,7 @@ export default function SimulationCenter() {
             run(async () => { await api('/simulations/library/' + p.id + '/sharing', 'POST', { published: !p.shared }); q.reload(); });
           }}><UsersRound size={15} /></button>}
           {p.canEdit && <button type="button" disabled={busy} title={p.active ? 'تعطيل' : 'تفعيل'} aria-label={p.active ? 'تعطيل ' + p.name : 'تفعيل ' + p.name} onClick={() => run(async () => { await api('/simulations/library/' + p.id + '/active', 'POST', { published: !p.active }); q.reload(); })}><Power size={15} /></button>}
+          {p.canEdit && <button type="button" className="sim-danger-icon" disabled={busy} title="حذف من المكتبة" aria-label={'حذف ' + p.name} onClick={() => deleteRow(p)}><Trash2 size={15} /></button>}
         </footer>
       </article>
     );
@@ -341,6 +355,11 @@ export default function SimulationCenter() {
                   <option value="Test">اختبار Test</option>
                 </select>
               </label>
+              {editing.id && editing.canEdit && (
+                <button type="button" className="sim-danger-btn" disabled={busy} onClick={() => deleteRow(editing)}>
+                  <Trash2 size={15} /> حذف
+                </button>
+              )}
               <button
                 className="primary"
                 disabled={busy || !editing.canEdit || jsonDirty}

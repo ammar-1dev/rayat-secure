@@ -8,7 +8,7 @@ namespace CyberLabs.Api;
 
 public record UnifiedValidateDto(string Payload,string? ExpectedKind=null);
 public record UnifiedImportDto(string Payload,string? ExpectedKind=null,SimAppearance? Appearance=null,string? Mode=null);
-public record UnifiedExportDto(SimEnvironment? Environment,SimApp? App,SimAppearance? Appearance=null,List<SimVariable>? Variables=null,List<SimVariant>? Variants=null,List<string>? RenameIdentifiers=null,decimal? PassPercentage=null,string? Description=null,List<string>? Tags=null);
+public record UnifiedExportDto(SimEnvironment? Environment,SimApp? App,SimAppearance? Appearance=null,List<SimVariable>? Variables=null,List<SimVariant>? Variants=null,List<string>? RenameIdentifiers=null,List<SimDynamicRule>? DynamicReplacements=null,decimal? PassPercentage=null,string? Description=null,List<string>? Tags=null);
 
 /// <summary>
 /// Single-file unified import/export endpoints strictly separating
@@ -121,6 +121,7 @@ public static class UnifiedSimulationEndpoints {
     Variables=x.Variables??[],
     Variants=x.Variants??[],
     RenameIdentifiers=x.RenameIdentifiers??[],
+    DynamicReplacements=x.DynamicReplacements??[],
     PassPercentage=x.PassPercentage is >=1 and <=100?x.PassPercentage.Value:100
    };
    var (fileName,contentType,json)=UnifiedSimulationPackageRules.Export(activity,x.Description,x.Tags);
