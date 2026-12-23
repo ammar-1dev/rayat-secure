@@ -27,7 +27,6 @@ import {
 interface Props {
   spec: any;
   onImported: (item: any, kind: 'terminal' | 'code') => void;
-  onLegacyImported: (result: any) => void;
 }
 
 function encodeFileBase64(buffer: ArrayBuffer): string {
@@ -39,7 +38,7 @@ function encodeFileBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Props) {
+export function UnifiedTransferPanel({ spec, onImported }: Props) {
   const { busy, run } = useAction();
   const [wizardKind, setWizardKind] = useState<'terminal' | 'code' | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -49,12 +48,9 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
   const [appearance, setAppearance] = useState<SimAppearance | null>(null);
   const [revealFlag, setRevealFlag] = useState(false);
   const [importError, setImportError] = useState('');
-  const [legacyUpload, setLegacyUpload] = useState<File | null>(null);
-  const [legacyMsg, setLegacyMsg] = useState('');
 
   const termInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
-  const legacyInput = useRef<HTMLInputElement>(null);
 
   const specIsCode = spec?.environment?.engine === 'Code';
 
@@ -72,6 +68,11 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
   async function handleFilePick(kind: 'terminal' | 'code', file: File | null) {
     if (!file) return;
     setImportError('');
+    const requiredExt = kind === 'code' ? CODE_EXT : TERMINAL_EXT;
+    if (!file.name.toLowerCase().endsWith(requiredExt)) {
+      setImportError(`صيغة الملف غير معتمدة في هذا القسم. المطلوب ملف بامتداد ${requiredExt} فقط.`);
+      return;
+    }
     if (file.size > 524288) {
       setImportError('حجم الملف يتجاوز الحد الأقصى المسموح (512 KiB).');
       return;
@@ -157,22 +158,23 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
   return (
     <div className="sim-unified-transfer">
       <div className="sim-split-transfer-cards">
-        {/* Card 1: Terminal / Network Simulators (.rayatterm) */}
+        {/* Card 1: Terminal / Network Simulators (.rayatterm) — Step-by-Step */}
         <section className="panel sim-family-card is-terminal" data-transfer-family="terminal">
           <div className="sim-family-card-head">
-            <span className="sim-family-badge is-terminal"><Terminal size={14} /> TERMINAL / NETWORK</span>
+            <span className="sim-family-badge is-terminal"><Terminal size={14} /> ترمينال · خطوة بخطوة</span>
             <code dir="ltr">{TERMINAL_EXT}</code>
           </div>
           <h2>محاكيات الترمينال والشبكات</h2>
           <p>
-            ملف واحد موحّد يجمع البيئة والأوامر والمهام والثيم والمتغيرات وإعدادات الفلاغ
-            (Linux / Windows / Router / Custom / ESP32). يرفض تلقائيًا ملفات البرمجة.
+            صيغة واحدة فقط لمختبرات الأوامر خطوة بخطوة (Linux / Windows / Router / Custom / ESP32):
+            تجمع البيئة والأوامر وقائمة المهام المتسلسلة والثيم والمتغيرات وإعدادات الفلاغ.
+            يرفض النظام أي ملف غير <code>{TERMINAL_EXT}</code>.
           </p>
           <input
             ref={termInput}
             type="file"
             hidden
-            accept=".rayatterm,.json"
+            accept=".rayatterm"
             onChange={e => {
               const f = e.currentTarget.files?.[0] || null;
               e.currentTarget.value = '';
@@ -199,22 +201,23 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
           </div>
         </section>
 
-        {/* Card 2: Programming / Code Simulators (.rayatcode) */}
+        {/* Card 2: Programming / Code Simulators (.rayatcode) — Code Comparison & Execution */}
         <section className="panel sim-family-card is-code" data-transfer-family="code">
           <div className="sim-family-card-head">
-            <span className="sim-family-badge is-code"><Code2 size={14} /> CODE SIMULATOR</span>
+            <span className="sim-family-badge is-code"><Code2 size={14} /> برمجة · مقارنة وتنفيذ كود</span>
             <code dir="ltr">{CODE_EXT}</code>
           </div>
           <h2>محاكيات البرمجة</h2>
           <p>
-            ملف واحد موحّد يجمع اللغة (Python / C++)، كود البداية، الحل النموذجي المخفي،
-            حالات الاختبار، الثيم، وإعدادات الفلاغ. يرفض تلقائيًا ملفات الترمينال.
+            صيغة واحدة فقط لتحديات البرمجة (Python / C++): تجمع كود البداية، الحل النموذجي المخفي
+            لمقارنة الكود، حالات الاختبار التلقائية، نسبة الاجتياز، الثيم، وإعدادات الفلاغ.
+            يرفض النظام أي ملف غير <code>{CODE_EXT}</code>.
           </p>
           <input
             ref={codeInput}
             type="file"
             hidden
-            accept=".rayatcode,.json"
+            accept=".rayatcode"
             onChange={e => {
               const f = e.currentTarget.files?.[0] || null;
               e.currentTarget.value = '';
@@ -288,7 +291,7 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
             <div className="sim-wizard-body">
               <p className="sim-editor-hint">
                 اختر الثيم الذي سيظهر به هذا المحاكي للطلاب (من ثيمات المنصة أو مع تخصيص الخط والألوان).
-                ملاحظة: إعدادات الاختبار ومكافحة الغش (الوقت، المحاولات، منع النسخ، رصد المغادرة) تُحدّد لاحقًا عند طرح المحاكي داخل اللاب وليس هنا.
+                إعدادات الاختبار ومكافحة الغش تُحدّد عند طرح المحاكي داخل اللاب وليس هنا.
               </p>
               <SimAppearanceEditor
                 value={appearance}
@@ -305,7 +308,10 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
 
           {step === 3 && (
             <div className="sim-wizard-body">
-              <h4>قائمة المهام (Checklist) — {preview.tasksCount} مهام · {preview.totalPoints} نقطة</h4>
+              <h4>
+                {wizardKind === 'code' ? 'مهام مقارنة وتنفيذ الكود' : 'قائمة الخطوات المتسلسلة (Checklist)'}
+                {' '}— {preview.tasksCount} مهام · {preview.totalPoints} نقطة
+              </h4>
               <ul className="sim-wizard-checklist">
                 {(preview.goals || []).map((g: any) => (
                   <li key={g.id}>
@@ -354,12 +360,12 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
         </section>
       )}
 
-      {/* Single-File Export of current Pair & Preview selection */}
+      {/* Single-File Export of current preview selection */}
       <section className="panel sim-export-unified-box">
         <div className="sim-editor-section-title">
           <div>
-            <span className="sim-kicker">SINGLE-FILE EXPORT</span>
-            <h2>تصدير المحاكي الحالي كملف واحد موحّد</h2>
+            <span className="sim-kicker">EXPORT · {specIsCode ? 'CODE' : 'TERMINAL'}</span>
+            <h2>تصدير المحاكي الحالي بصيغته الموحّدة</h2>
           </div>
           <span className={`sim-family-badge is-${specIsCode ? 'code' : 'terminal'}`}>
             {specIsCode ? CODE_EXT : TERMINAL_EXT}
@@ -374,60 +380,6 @@ export function UnifiedTransferPanel({ spec, onImported, onLegacyImported }: Pro
           <Download size={16} /> تصدير كملف {specIsCode ? `برمجة (${CODE_EXT})` : `ترمينال (${TERMINAL_EXT})`}
         </button>
       </section>
-
-      {/* Collapsible legacy importer for old 2-file packages */}
-      <details className="sim-author-details sim-legacy-transfer">
-        <summary>استيراد صيغ الإصدارات السابقة (.rayatsimpkg / .rayatvm / .rayatapp / .rayatsimbundle)</summary>
-        <p className="sim-editor-hint">
-          مخصص للتوافق مع الملفات القديمة فقط. للملفات الجديدة استخدم بطاقات <code>{TERMINAL_EXT}</code> و<code>{CODE_EXT}</code> أعلاه.
-        </p>
-        <p className="sim-editor-hint">
-          <a href="/examples/router-demo.rayatsimpkg" download>تنزيل مثال لوحة راوتر خارجية قديمة</a>
-        </p>
-        <input
-          ref={legacyInput}
-          type="file"
-          disabled={busy}
-          accept=".rayatvm,.rayatapp,.rayatsimpkg,.rayatsimbundle,.json"
-          onChange={e => {
-            const f = e.currentTarget.files?.[0] || null;
-            setLegacyMsg('');
-            if (f && f.size > (f.name.toLowerCase().endsWith('.rayatsimbundle') ? 13 * 1024 * 1024 : 524288)) {
-              e.currentTarget.value = '';
-              setLegacyUpload(null);
-              setLegacyMsg('الملف أكبر من الحد المسموح.');
-              return;
-            }
-            setLegacyUpload(f);
-          }}
-        />
-        <button
-          type="button"
-          disabled={busy || !legacyUpload}
-          onClick={() => run(async () => {
-            const bundle = legacyUpload!.name.toLowerCase().endsWith('.rayatsimbundle');
-            let result: any;
-            if (bundle) {
-              const response = await request('/simulations/external/portable', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/octet-stream' },
-                body: legacyUpload!,
-                timeoutMs: 600000,
-              });
-              result = await response.json();
-            } else {
-              const b64 = encodeFileBase64(await legacyUpload!.arrayBuffer());
-              result = await api('/simulations/packages/import', 'POST', { payload: b64 });
-            }
-            setLegacyUpload(null);
-            if (legacyInput.current) legacyInput.current.value = '';
-            onLegacyImported(result);
-          })}
-        >
-          <Upload size={15} /> استيراد ملف قديم
-        </button>
-        {legacyMsg && <p className="sim-inline-error">{legacyMsg}</p>}
-      </details>
     </div>
   );
 }

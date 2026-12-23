@@ -137,14 +137,13 @@ public class CodeSimulationTests {
  [Fact]
  public void Code_export_import_roundtrip_preserves_all_fields(){
   var activity=Template("cpp");
-  var owner=Guid.NewGuid();
-  // Export: serialize the portable pair exactly as /packages/export does.
-  var portable=Json.Write(new SimPortable(1,"RayatSecure-Simulation",activity.Environment,activity.App));
-  // Import: parse exactly as /packages/import does.
-  var rows=SimulationEndpoints.ParsePortable(portable,owner);
-  Assert.Equal(2,rows.Count);
-  var env=Json.Read<SimEnvironment>(rows.Single(r=>r.Kind=="Environment").Document);
-  var app=Json.Read<SimApp>(rows.Single(r=>r.Kind=="App").Document);
+  var (fileName,contentType,json)=UnifiedSimulationPackageRules.Export(activity);
+  Assert.EndsWith(UnifiedSimulationPackageRules.CodeExtension,fileName);
+  Assert.Equal("application/json",contentType);
+  var preview=UnifiedSimulationPackageRules.ParseAndValidate(json,UnifiedSimulationPackageRules.CodeKind);
+  var env=preview.Activity.Environment;
+  var app=preview.Activity.App;
+  Assert.Equal("code",preview.Kind);
   Assert.Equal("cpp",env.Language);
   Assert.False(string.IsNullOrEmpty(env.Reference));
   Assert.False(string.IsNullOrEmpty(app.Code));

@@ -64,6 +64,17 @@ public class UnifiedSimulationTests {
  }
 
  [Fact]
+ public void Rejects_legacy_format_1_and_external_payloads(){
+  const string legacyFormat1="""{"format":1,"type":"RayatSecure-Simulation","environment":null,"app":null}""";
+  Assert.Throws<DomainError>(()=>UnifiedSimulationPackageRules.ParseAndValidate(legacyFormat1));
+  Assert.Throws<DomainError>(()=>UnifiedSimulationPackageRules.ParseAndValidate(legacyFormat1,"terminal"));
+  Assert.Throws<DomainError>(()=>UnifiedSimulationPackageRules.ParseAndValidate(legacyFormat1,"code"));
+
+  const string legacyExternal="""{"format":2,"type":"RayatSecure-ExternalSimulation","name":"old","version":"1.0.0"}""";
+  Assert.Throws<DomainError>(()=>UnifiedSimulationPackageRules.ParseAndValidate(legacyExternal));
+ }
+
+ [Fact]
  public void Strict_separation_rejects_mismatched_simulation_types(){
   var (_,_,termJson)=UnifiedSimulationPackageRules.Export(SimulationTemplates.Create("Linux"));
   var (_,_,codeJson)=UnifiedSimulationPackageRules.Export(CodeSimulationEngine.Template("cpp"));

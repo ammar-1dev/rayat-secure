@@ -111,9 +111,6 @@
 .sim-filter-chips{display:flex;flex-wrap:wrap;gap:8px}
 .sim-filter-chips>button{font-size:12px!important;min-height:34px!important;padding:5px 13px!important;border-radius:999px!important;border:1px solid rgba(125,155,160,.28)!important;background:transparent!important}
 .sim-filter-chips>button.active{background:#08a58b!important;color:#05221d!important;border-color:#08a58b!important;font-weight:700}
-.sim-legacy-library .sim-legacy-summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px}
-.sim-legacy-library .sim-legacy-summary span{background:rgba(125,155,160,.16);padding:2px 8px;border-radius:6px;font-size:11px}
-.sim-legacy-sub{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(125,155,160,.22)}
 .sim-modal-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px;padding-bottom:10px;border-bottom:1px solid rgba(125,155,160,.2)}
 .sim-modal-tabs>button{font-size:12px!important;min-height:34px!important}
 .sim-modal-tabs>button.active{background:rgba(8,165,139,.14)!important;border-color:#08a58b!important;color:#08a58b!important;font-weight:700}
@@ -179,7 +176,6 @@
 .sim-flag-toggle{display:flex;align-items:flex-start;gap:8px;margin:12px 0;font-size:12.5px;line-height:1.6}
 .sim-wizard-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
 .sim-export-unified-box p{font-size:13px;opacity:.8}
-.sim-legacy-transfer{display:grid;gap:10px}
 .sim-unified-pickers{margin:12px 0}
 
 /* Workspace Tasks Progress Bar & Checkbox style */

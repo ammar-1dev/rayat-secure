@@ -10,10 +10,7 @@ namespace CyberLabs.Api;
 public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0,string Mode="Training");
 public record SimOpenDto(bool NewAttempt=false);
 public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="",Dictionary<string,string>? Fields=null);
-public record SimExportDto(SimEnvironment? Environment,SimApp? App);
-public record SimImportDto(string Payload);
 public record SimulationProfileUpdateDto(SimulationLibraryProfile Profile,int Revision,bool Publish=false);
-public record SimPortable(int Format,string Type,SimEnvironment? Environment,SimApp? App);
 public static class SimulationEndpoints {
  static string NormalizeMode(string? mode)=>mode?.Trim().ToLowerInvariant() switch{ "test" or "assessment"=>"Test","training"=>"Training",_=>"Training"};
  // Limit an action independently of the package-specific validation. Allow a full
@@ -29,18 +26,14 @@ public static class SimulationEndpoints {
   fields.Sum(f=>(long)f.Key.Length+f.Value.Length)<=CodeSimulationEngine.CodeFieldLimit;
  static readonly JsonSerializerOptions Strict=new(JsonSerializerDefaults.Web){RespectNullableAnnotations=true,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
  static string ValidateDocument(SimLibraryDto x,out string name,out string engine,out string version){
-  Rules.Require((x.Kind is "Environment" or "App" or "Terminal" or "Code")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"نوع/حجم إضافة غير صالح.");
+  Rules.Require((x.Kind is "Terminal" or "Code")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"المسموح فقط: محاكي ترمينال (Terminal / .rayatterm) أو محاكي برمجة (Code / .rayatcode).");
   try{
-   if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}
-   else if(x.Kind=="App"){var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}
-   else{
-    var activity=x.Document.Deserialize<SimActivity>(Strict)??throw new JsonException();
-    Rules.Require(activity.External==null,"لا يمكن حفظ محاكاة خارجية كحزمة ترمينال أو برمجة.");
-    SimulationService.Check(activity);
-    if(x.Kind=="Terminal")Rules.Require(activity.Environment.Engine!=CodeSimulationEngine.Key,"لا يمكن حفظ محرك البرمجة داخل نوع Terminal.");
-    if(x.Kind=="Code")Rules.Require(activity.Environment.Engine==CodeSimulationEngine.Key,"نوع Code يقبل محرك البرمجة فقط.");
-    name=activity.App.Name;engine=activity.Environment.Engine;version=activity.App.Version;return Json.Write(activity);
-   }
+   var activity=x.Document.Deserialize<SimActivity>(Strict)??throw new JsonException();
+   Rules.Require(activity.External==null,"لا يمكن حفظ محاكاة خارجية كحزمة ترمينال أو برمجة.");
+   SimulationService.Check(activity);
+   if(x.Kind=="Terminal")Rules.Require(activity.Environment.Engine!=CodeSimulationEngine.Key,"لا يمكن حفظ محرك البرمجة داخل نوع Terminal.");
+   if(x.Kind=="Code")Rules.Require(activity.Environment.Engine==CodeSimulationEngine.Key,"نوع Code يقبل محرك البرمجة فقط.");
+   name=activity.App.Name;engine=activity.Environment.Engine;version=activity.App.Version;return Json.Write(activity);
   }
   catch(JsonException){throw new DomainError("SIMULATION_FORMAT","بنية الإضافة غير صالحة أو تحتوي حقولًا غير معتمدة. استخدم القالب الخاص بالمنصة.");}
  }
@@ -53,11 +46,10 @@ public static class SimulationEndpoints {
   ExternalSimulationPreviewEndpoints.Map(g);
   SimulationLibraryReferenceEndpoints.Map(g);
   SimulationLibraryAttachEndpoints.Map(g);
-  SimulationLibraryPortableEndpoints.Map(g);
   UnifiedSimulationEndpoints.Map(g);
   SimulationReviewEndpoints.Map(g);
-  g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=1,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
-  g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
+  g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=2,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
+  g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>(p.Kind=="Terminal"||p.Kind=="Code")&&(p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog)).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
   g.MapPost("/library",async(SimLibraryDto x,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);SimulationService.Author(u);var doc=ValidateDocument(x,out var name,out var engine,out var version);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)<500,"حد مكتبة المؤلف500 إضافة.");var p=new SimulationPackage{OwnerId=u.Id,Kind=x.Kind,Name=name,Engine=engine,Version=version,Document=doc,Mode=NormalizeMode(x.Mode)};db.SimulationPackages.Add(p);db.Log(u.Id,"SimulationPackageCreated",p.Id,x.Kind+"/"+engine);await db.SaveChangesAsync();await tx.CommitAsync();return LibraryView(p,u);
   });
@@ -226,43 +218,9 @@ public static class SimulationEndpoints {
    }
    if(x.Kind!="Heartbeat")s.LastRequestId=x.RequestId;SimulationService.Schedule(s,spec,DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
   });
-  g.MapPost("/packages/export",async(SimExportDto x,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);SimulationService.Author(u);ValidatePair(x.Environment,x.App);
-   var json=Json.Write(new SimPortable(1,"RayatSecure-Simulation",x.Environment,x.App));
-   Rules.Require(json.Length<=SimRules.DocumentLimit,"حجم الإضافة خارج الحد.");
-   db.Log(u.Id,"SimulationPackageExported",u.Id,"Plain declarative JSON; no encryption; no sessions or platform keys");await db.SaveChangesAsync();
-   return Results.File(Encoding.UTF8.GetBytes(json),"application/json",x.Environment!=null&&x.App!=null?"simulation.rayatsimpkg":x.Environment!=null?"environment.rayatvm":"application.rayatapp");
-  }).RequireRateLimiting("backup-sensitive");
-  g.MapPost("/packages/import",async(SimImportDto x,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);SimulationService.Author(u);Rules.Require(x.Payload is {Length:<=1400000},"الحد1MiB للحزمة.");
-   byte[] input;try{input=Convert.FromBase64String(x.Payload);}catch(FormatException){throw new DomainError("SIMULATION_FORMAT","ترميز ملف الإضافة غير صالح.");}
-   Rules.Require(input.Length is >2 and <=SimRules.DocumentLimit,"حجم الحزمة خارج الحد.");
-   string text;try{text=new UTF8Encoding(false,true).GetString(input);}catch(DecoderFallbackException){throw new DomainError("SIMULATION_PACKAGE_INVALID","الحزمة غير مدعومة أو معدّلة. لم تُثبت أي إضافة.");}
-   var rows=ParsePortable(text,u.Id);
-   await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);Rules.Require(await db.SimulationPackages.CountAsync(p=>p.OwnerId==u.Id)+rows.Count<=500,"حد مكتبة المؤلف500 إضافة.");db.SimulationPackages.AddRange(rows);db.Log(u.Id,"SimulationPackageImported",u.Id,"Validated plain JSON package; count="+rows.Count);await db.SaveChangesAsync();await tx.CommitAsync();return new{items=rows.Select(p=>LibraryView(p,u))};
-  }).RequireRateLimiting("backup-sensitive");
- }
- // Format 2 is stored for authors only. Storage/import does not execute the HTML;
- // it must not be attached to a student session until an isolated runtime exists.
- public static List<SimulationPackage> ParsePortable(string text,Guid owner){
-  try{
-   using var root=JsonDocument.Parse(text,new JsonDocumentOptions{MaxDepth=16});
-   if(root.RootElement.ValueKind!=JsonValueKind.Object)throw new JsonException();
-   if(root.RootElement.TryGetProperty("format",out var format)&&format.ValueKind==JsonValueKind.Number&&format.TryGetInt32(out var n)&&n==2){
-    var p=ExternalSimulationPackageReader.Read(text);
-    return [new(){OwnerId=owner,Kind="External",Name=p.Name,Engine="External",Version=p.Version,Document=Json.Write(p),Active=false}];
-   }
-   var package=JsonSerializer.Deserialize<SimPortable>(text,Strict)??throw new JsonException();
-   Rules.Require(package.Format==1&&package.Type=="RayatSecure-Simulation","إصدار حزمة غير مدعوم.");
-   ValidatePair(package.Environment,package.App);var rows=new List<SimulationPackage>();
-   if(package.Environment!=null){var e=package.Environment;rows.Add(new(){OwnerId=owner,Kind="Environment",Name=e.Name,Engine=e.Engine,Version=e.Version,Document=Json.Write(e)});}
-   if(package.App!=null){var a=package.App;rows.Add(new(){OwnerId=owner,Kind="App",Name=a.Name,Engine=a.Engine,Version=a.Version,Document=Json.Write(a)});}
-   return rows;
-  }catch(Exception ex)when(ex is JsonException or FormatException or ArgumentException){throw new DomainError("SIMULATION_PACKAGE_INVALID","الحزمة غير مدعومة أو معدّلة. لم تُثبت أي إضافة.");}
  }
  static void RequireExternalEnabled(WebApplication app,SimulationSession s){if(!s.Preview&&!app.Configuration.GetValue<bool>("Simulation:ExternalStudentRuntime"))Rules.Require(SimulationService.Spec(s).External==null,"تشغيل المحاكيات الخارجية للطلاب لم يُفعّل بعد.","EXTERNAL_SIMULATION_NOT_READY",409);}
  static async Task<SimulationSession> Owned(Guid id,Guid uid,AppDb db){var s=await db.SimulationSessions.SingleOrDefaultAsync(s=>s.Id==id&&s.OwnerId==uid)??throw new DomainError("NOT_FOUND","جلسة غير موجودة.",404);Rules.Require(!ExternalSimulationPreviewEndpoints.IsExternal(s),"جلسة غير موجودة.","NOT_FOUND",404);return s;}
  static async Task<string> Prefix(AppDb db)=>FlagStandard.PrefixOrDefault((await db.ReportBranding.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==1))?.FlagPrefix);
  static SimulationSession New(Guid owner,SimActivity spec,bool preview,string prefix){var s=new SimulationSession{OwnerId=owner,Preview=preview,Specification=Json.Write(spec)};var flag=spec.External!=null||spec.FlagFreeTraining?"":FlagStandard.Compose(prefix,Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant());s.State=Json.Write(SimulationService.CreateState(spec,flag));return s;}
- static void ValidatePair(SimEnvironment? environment,SimApp? app){Rules.Require(environment!=null||app!=null,"حدد البيئة أو التطبيق أو الاثنين.");if(environment!=null)SimulationService.CheckEnvironment(environment);if(app!=null)Rules.Require(SimRules.Validate(app).Count==0,string.Join("\n",SimRules.Validate(app)));if(environment!=null&&app!=null)SimulationService.Check(new(){Environment=environment,App=app});Rules.Require(Json.Write(new{environment,app}).Length<=SimRules.DocumentLimit,"حجم الإضافة خارج الحد.");}
 }

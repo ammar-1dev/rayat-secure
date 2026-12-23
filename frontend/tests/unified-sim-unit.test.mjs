@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
+const repoRoot = path.resolve(root, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+const readRepo = rel => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 
 test('unified simulation extensions and 6+ built-in themes exist', () => {
   const src = read('src/simThemes.ts');
@@ -36,32 +38,55 @@ test('SimulationWorkspace fixes camelCase CodeResultView, inputGate, Verify butt
   assert.match(ws, /perform\('Submit',\{fields:\{code\},flag\}\)/);
 });
 
-test('UnifiedTransferPanel strictly separates .rayatterm and .rayatcode import cards', () => {
+test('UnifiedTransferPanel accepts strictly .rayatterm and .rayatcode only', () => {
   const panel = read('src/UnifiedTransferPanel.tsx');
   assert.match(panel, /data-transfer-family="terminal"/);
   assert.match(panel, /data-transfer-family="code"/);
-  assert.match(panel, /accept="\.rayatterm,\.json"/);
-  assert.match(panel, /accept="\.rayatcode,\.json"/);
+  assert.match(panel, /accept="\.rayatterm"/);
+  assert.match(panel, /accept="\.rayatcode"/);
   assert.match(panel, /linux-network-demo\.rayatterm/);
   assert.match(panel, /python-sum-demo\.rayatcode/);
   assert.match(panel, /cpp-sum-demo\.rayatcode/);
   assert.match(panel, /data-import-wizard/);
+  assert.match(panel, /خطوة بخطوة/);
+  assert.match(panel, /مقارنة/);
 });
 
-test('SimulationCenter separates Terminal and Code library sections and links UnifiedTransferPanel', () => {
+test('SimulationCenter shows strictly Terminal and Code sections with no legacy UI', () => {
   const center = read('src/SimulationCenter.tsx');
   assert.match(center, /data-library-section="terminal"/);
   assert.match(center, /data-library-section="code"/);
   assert.match(center, /UnifiedTransferPanel/);
   assert.match(center, /\/simulations\/library\/\$\{row\.id\}\/export/);
+  assert.doesNotMatch(center, /legacy|createLegacy|ExternalSimulation/i);
 });
 
-test('SimulationEditor includes unified Terminal/Code pickers, appearance editor, and flagConfig toggle', () => {
+test('SimulationEditor includes only unified Terminal/Code pickers, appearance editor, and flagConfig toggle', () => {
   const ed = read('src/SimulationEditor.tsx');
   assert.match(ed, /SimAppearanceEditor/);
-  assert.match(ed, /محاكي ترمينال جاهز/);
-  assert.match(ed, /محاكي برمجة جاهز/);
+  assert.match(ed, /محاكي ترمينال/);
+  assert.match(ed, /محاكي برمجة/);
   assert.match(ed, /revealOnTasksComplete/);
+  assert.doesNotMatch(ed, /المكتبة القديمة/);
+});
+
+test('all legacy formats are completely removed from active code, API, and public examples', () => {
+  const legacyPattern = /rayatvm|rayatapp|rayatsimpkg|rayatsimbundle|packages\/import|packages\/export|external\/portable|ParsePortable|SimPortable/;
+  for (const rel of ['src/UnifiedTransferPanel.tsx', 'src/SimulationCenter.tsx', 'src/SimulationEditor.tsx']) {
+    assert.doesNotMatch(read(rel), legacyPattern, `legacy format still referenced in ${rel}`);
+  }
+  for (const rel of ['backend/src/CyberLabs.Api/Program.cs', 'backend/src/CyberLabs.Api/SimulationEndpoints.cs']) {
+    assert.doesNotMatch(readRepo(rel), legacyPattern, `legacy format still referenced in ${rel}`);
+  }
+  assert.equal(fs.existsSync(path.join(repoRoot, 'backend/src/CyberLabs.Api/SimulationLibraryPortableEndpoints.cs')), false);
+  const examples = fs.readdirSync(path.join(root, 'public/examples')).sort();
+  assert.deepEqual(examples, [
+    'code-sim.schema.json',
+    'cpp-sum-demo.rayatcode',
+    'linux-network-demo.rayatterm',
+    'python-sum-demo.rayatcode',
+    'terminal-sim.schema.json',
+  ]);
 });
 
 test('public example files and schemas are valid JSON matching unified Format 2', () => {
