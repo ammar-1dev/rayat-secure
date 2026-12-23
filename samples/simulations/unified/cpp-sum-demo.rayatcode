@@ -1,0 +1,57 @@
+{
+  "format": 2,
+  "type": "RayatSecure-CodeSim",
+  "kind": "code",
+  "version": "1.0.0",
+  "name": "مثال: جمع عددين بلغة C++",
+  "description": "نموذج مرجعي جاهز لمحاكي برمجة (.rayatcode) بلغة C++17 مع تجميع وتنفيذ تلقائي.",
+  "tags": ["cpp", "code", "starter"],
+  "language": "cpp",
+  "hostname": "cpp-lab",
+  "welcome": "اكتب برنامج C++17 الكامل ثم اضغط «تشغيل وتحقق» للتجميع والاختبار.",
+  "accent": "green",
+  "passPercentage": 100,
+  "appearance": {
+    "theme": "matrix-terminal",
+    "fontFamily": "code",
+    "fontSize": 14,
+    "accentColor": "#22c55e",
+    "consoleBackground": "",
+    "consoleText": ""
+  },
+  "variables": [
+    {
+      "key": "standard",
+      "label": "المعيار",
+      "value": "C++17",
+      "description": "إصدار مترجم g++ المعتمد."
+    }
+  ],
+  "flagConfig": {
+    "revealOnTasksComplete": true,
+    "label": "فلاغ اجتياز تحدي C++",
+    "hint": "عند اجتياز جميع الحالات سيظهر فلاغ التحقق لتثبيت التسليم."
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a = 0, b = 0;\n    if (cin >> a >> b) {\n        // اطبع مجموع العددين هنا\n        cout << 0 << '\\n';\n    }\n    return 0;\n}\n",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a = 0, b = 0;\n    if (cin >> a >> b) {\n        cout << (a + b) << '\\n';\n    }\n    return 0;\n}\n",
+  "instructions": "اكتب برنامجًا بلغة C++17 يقرأ عددين صحيحين (a و b) من الإدخال القياسي ويطبع ناتج جمعهما فقط.\n\nمثال:\nالإدخال: 12 30\nالإخراج: 42",
+  "goals": [
+    {
+      "id": "33333333-3333-4333-8333-333333333301",
+      "title": "تجميع وتنفيذ حالات الاختبار",
+      "kind": "CodeExecutes",
+      "path": "",
+      "expected": "",
+      "device": "",
+      "port": "",
+      "flag": "",
+      "points": 100,
+      "minimumPercent": 0,
+      "testCases": [
+        { "input": "12 30", "expected": "42" },
+        { "input": "-7 7", "expected": "0" },
+        { "input": "1000 234", "expected": "1234" }
+      ]
+    }
+  ]
+}

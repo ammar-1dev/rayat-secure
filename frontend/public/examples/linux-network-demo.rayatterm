@@ -1,0 +1,119 @@
+{
+  "format": 2,
+  "type": "RayatSecure-TerminalSim",
+  "kind": "terminal",
+  "version": "1.0.0",
+  "name": "مثال: مختبر لينكس وتهيئة تقرير",
+  "description": "نموذج مرجعي جاهز لمحاكي ترمينال (.rayatterm) بملف واحد مع ثيم مخصص وقائمة مهام وفلاغ تحقق يظهر عند إكمال المهام.",
+  "tags": ["linux", "terminal", "starter"],
+  "appearance": {
+    "theme": "midnight-cyber",
+    "fontFamily": "mono",
+    "fontSize": 13,
+    "accentColor": "#22d3ee",
+    "consoleBackground": "",
+    "consoleText": ""
+  },
+  "variables": [
+    {
+      "key": "targetDir",
+      "label": "مجلد العمل",
+      "value": "/home/student",
+      "description": "المسار الافتراضي لإنشاء ملف التقرير."
+    },
+    {
+      "key": "expectedToken",
+      "label": "الكلمة المطلوبة",
+      "value": "ready",
+      "description": "النص الواجب كتابته داخل report.txt."
+    }
+  ],
+  "flagConfig": {
+    "revealOnTasksComplete": true,
+    "label": "فلاغ إتمام المختبر",
+    "hint": "عند إكمال جميع المهام المطلوبة سيظهر لك فلاغ خاص؛ انسخه وأدخله في حقل التحقق لتسجيل النجاح."
+  },
+  "environment": {
+    "format": 1,
+    "key": "linux-terminal-demo",
+    "version": "1.0.0",
+    "name": "Kali · مساحة لينكس النموذجية",
+    "description": "بيئة لينكس تعليمية افتراضية معزولة تمامًا.",
+    "engine": "Linux",
+    "engineVersion": "1",
+    "hostname": "rayat-lab",
+    "username": "student",
+    "startPath": "/home/student",
+    "welcome": "RayatSecure Terminal Simulator (.rayatterm)\nاكتب help لعرض الأوامر المتاحة، ثم نفّذ مهام القائمة الجانبية.",
+    "accent": "teal",
+    "commands": ["help", "pwd", "ls", "cd", "cat", "mkdir", "touch", "echo", "cp", "mv", "rm", "grep", "head", "tail", "wc", "find", "chmod", "whoami", "id", "uname", "hostname", "clear", "history"],
+    "files": [
+      {
+        "path": "/home/student/README.txt",
+        "content": "Welcome to RayatSecure Linux Lab!\n1) Create directory /home/student/work\n2) Create /home/student/work/report.txt containing the word: ready\n3) Complete all tasks to unlock your verification Flag.",
+        "directory": false,
+        "permissions": "644"
+      },
+      {
+        "path": "/home/student/notes.txt",
+        "content": "Hint: use mkdir, echo \"ready\" > work/report.txt, and cat to verify.",
+        "directory": false,
+        "permissions": "644"
+      }
+    ],
+    "devices": [],
+    "links": [],
+    "catalog": [],
+    "flags": [],
+    "unlockPoints": 0,
+    "components": [],
+    "board": "",
+    "language": "cpp",
+    "reference": "",
+    "appearance": {
+      "theme": "midnight-cyber",
+      "fontFamily": "mono",
+      "fontSize": 13,
+      "accentColor": "#22d3ee",
+      "consoleBackground": "",
+      "consoleText": ""
+    }
+  },
+  "app": {
+    "format": 1,
+    "key": "linux-terminal-demo-app",
+    "version": "1.0.0",
+    "name": "مثال: مختبر لينكس وتهيئة تقرير",
+    "engine": "Linux",
+    "instructions": "استكشف بيئة لينكس ونفّذ المهام التالية بالترتيب:\n1) أنشئ مجلدًا باسم work داخل /home/student.\n2) أنشئ الملف /home/student/work/report.txt بحيث يحتوي كلمة ready.\n3) بعد إكمال المهام سيظهر لك فلاغ التحقق الخاص بجلستك (إذا كان مفعّلًا في وضع الاختبار)؛ أدخله ثم اضغط تسليم.",
+    "code": "",
+    "goals": [
+      {
+        "id": "11111111-1111-4111-8111-111111111101",
+        "title": "إنشاء مجلد work داخل /home/student",
+        "kind": "FileExists",
+        "path": "/home/student/work",
+        "expected": "",
+        "device": "",
+        "port": "",
+        "flag": "",
+        "points": 50,
+        "minimumPercent": 0,
+        "testCases": []
+      },
+      {
+        "id": "11111111-1111-4111-8111-111111111102",
+        "title": "كتابة ready داخل /home/student/work/report.txt",
+        "kind": "FileContains",
+        "path": "/home/student/work/report.txt",
+        "expected": "ready",
+        "device": "",
+        "port": "",
+        "flag": "",
+        "points": 50,
+        "minimumPercent": 0,
+        "testCases": []
+      }
+    ]
+  }
+}

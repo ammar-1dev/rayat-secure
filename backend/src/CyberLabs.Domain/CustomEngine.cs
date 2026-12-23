@@ -200,7 +200,7 @@ public static class ArduinoEngine {
    case "Pin":{
     var target=s.Components.FirstOrDefault(c=>c.Pin==entry.Pin);
     Rules.Require(target!=null,"لا يوجد مكوّن على المنفذ D"+entry.Pin+".");
-    target.On=entry.Value.ToUpperInvariant() is "HIGH" or "1" or "ON";
+    target!.On=entry.Value.ToUpperInvariant() is "HIGH" or "1" or "ON";
     target.Value=entry.Value.ToUpperInvariant();
     return "D"+entry.Pin+" → "+target.Value;
    }
@@ -220,7 +220,7 @@ public static class ArduinoEngine {
   Rules.Require(e.UnlockPoints<=0||s.Unlocked,"الفلاغ مقفل. اجمع "+e.UnlockPoints+" نقطة (لديك "+s.Earned+").");
   var flag=e.Flags.FirstOrDefault(f=>f.SerialCommand.Equals(command,StringComparison.OrdinalIgnoreCase));
   Rules.Require(flag!=null,"لا يوجد فلاغ مرتبط بالأمر "+command+".");
-  var key=flag.Key.ToUpperInvariant();
+  var key=flag!.Key.ToUpperInvariant();
   if(!s.Flags.TryGetValue(key,out var value)){value=s.Flag;s.Flags[key]=value;}
   return value;
  }

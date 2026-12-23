@@ -16,7 +16,7 @@ public static class SimulationEventPrivacy {
  }
  public static string Input(string kind,string input,string flag,IReadOnlyDictionary<string,string>? fields,SimState state){
   if(kind=="Submit")return string.IsNullOrWhiteSpace(flag)?"":Hidden;
-  if(kind=="Fields"&&fields!=null)return Json.Write(fields.ToDictionary(x=>x.Key,x=>RedactKnownFlags(x.Value,state),StringComparer.Ordinal));
+  if(kind is "Fields" or "Verify"&&fields!=null)return Json.Write(fields.ToDictionary(x=>x.Key,x=>RedactKnownFlags(x.Value,state),StringComparer.Ordinal));
   return RedactKnownFlags(input,state);
  }
 }

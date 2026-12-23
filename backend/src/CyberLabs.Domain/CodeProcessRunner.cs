@@ -1,23 +1,27 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace CyberLabs.Domain;
 
 /// <summary>
 /// Runs the allow-listed compiler/interpreter as a bounded child process.
-/// This is the security boundary for executing student-written code:
-/// a hard wall-clock limit, capped output, an isolated working directory, and
-/// only the reviewed compiler/interpreter binaries are ever launched — never a
-/// shell, never arbitrary arguments from the request.
+/// Security boundary: hard wall-clock limit, streaming output cap (prevents unbounded
+/// memory buffering), always-closed stdin (signals EOF even when stdin is empty),
+/// an isolated working directory, and strictly allow-listed binaries — never a shell.
 /// </summary>
 public static class CodeProcessRunner {
 
  public const int TimeoutMs=3000;
  public const int OutputCap=16384;
 
- // Absolute, reviewed toolchain paths. Configured via environment overrides so a
- // deployment can pin its own compiler/interpreter without code changes.
- public static string GccPath=>Environment.GetEnvironmentVariable("CYBERLABS_GCC") is {Length:>0} g?g:"/usr/bin/g++";
- public static string PythonPath=>Environment.GetEnvironmentVariable("CYBERLABS_PYTHON") is {Length:>0} p?p:"/usr/bin/python3";
+ // Absolute or PATH-resolved reviewed toolchain paths. Overridable via environment variables.
+ public static string GccPath=>Environment.GetEnvironmentVariable("CYBERLABS_GCC") is {Length:>0} g
+  ? g
+  : OperatingSystem.IsWindows()?"g++":"/usr/bin/g++";
+
+ public static string PythonPath=>Environment.GetEnvironmentVariable("CYBERLABS_PYTHON") is {Length:>0} p
+  ? p
+  : OperatingSystem.IsWindows()?"python":"/usr/bin/python3";
 
  public static (int code,string stdout,string stderr) Run(string fileName,string arguments,string workingDirectory,string stdin)
  {
@@ -33,26 +37,52 @@ public static class CodeProcessRunner {
    CreateNoWindow=true
   };
   using var process=Process.Start(psi)!;
-  // Feed stdin then close it (signals EOF) before reading output, so a short
-  // program that reads stdin cannot hang waiting for input.
-  if(!string.IsNullOrEmpty(stdin))
+  // Always feed (when present) and close stdin so programs reading stdin never hang until TimeoutMs.
+  try
+  {
+   if(!string.IsNullOrEmpty(stdin))
    {
-    try{process.StandardInput.Write(stdin);process.StandardInput.Flush();process.StandardInput.Close();}catch{/* program exited early */}
+    process.StandardInput.Write(stdin);
+    process.StandardInput.Flush();
    }
-  // Read synchronously to avoid the async-callback race where a fast process
-  // exits before its redirected streams have been fully drained.
-  var stdoutTask=process.StandardOutput.ReadToEndAsync();
-  var stderrTask=process.StandardError.ReadToEndAsync();
+  }
+  catch{/* program exited before reading stdin */}
+  finally
+  {
+   try{process.StandardInput.Close();}catch{/* already closed/exited */}
+  }
+
+  // Drain stdout/stderr concurrently with a strict memory cap so runaway output cannot exhaust RAM.
+  var stdoutTask=ReadCappedAsync(process.StandardOutput,OutputCap);
+  var stderrTask=ReadCappedAsync(process.StandardError,OutputCap);
   var exited=process.WaitForExit(TimeoutMs);
   if(!exited)
-   {
-    try{process.Kill(true);}catch{/* already gone */}
-    try{process.WaitForExit(500);}catch{/* ignore */}
-    return(-1,"",$"وقت التنفيذ منتهي (تجاوز البرنامج {TimeoutMs} مللي ثانية).");
-   }
+  {
+   try{process.Kill(true);}catch{/* already gone */}
+   try{process.WaitForExit(500);}catch{/* ignore */}
+   return(-1,"",$"وقت التنفيذ منتهي (تجاوز البرنامج {TimeoutMs} مللي ثانية).");
+  }
   try{process.WaitForExit();}catch{/* ignore */}
-  return(process.ExitCode,Cap(stdoutTask.GetAwaiter().GetResult()),Cap(stderrTask.GetAwaiter().GetResult()));
+  return(process.ExitCode,SafeResult(stdoutTask),SafeResult(stderrTask));
  }
 
- private static string Cap(string s)=>s.Length>OutputCap?s[..OutputCap]:s;
+ private static async Task<string> ReadCappedAsync(StreamReader reader,int cap)
+ {
+  var buffer=new char[1024];
+  var sb=new StringBuilder(Math.Min(cap,4096));
+  int read;
+  while((read=await reader.ReadAsync(buffer,0,buffer.Length).ConfigureAwait(false))>0)
+  {
+   var remaining=cap-sb.Length;
+   if(remaining>0)sb.Append(buffer,0,Math.Min(read,remaining));
+   // Continue draining after reaching cap so child process does not deadlock on a full pipe.
+  }
+  return sb.ToString();
+ }
+
+ private static string SafeResult(Task<string> task)
+ {
+  try{return task.Wait(500)?task.Result:"";}
+  catch{return "";}
+ }
 }

@@ -34,6 +34,8 @@ public class SimEnvironment {
  public string Language {get;set;}="cpp";
  /// <summary>Code engine: hidden model solution used for the CodeMatches text-comparison goal. Never sent to students.</summary>
  public string Reference {get;set;}="";
+ /// <summary>Optional per-simulation visual theme, font family, font size, and color overrides.</summary>
+ public SimAppearance? Appearance {get;set;}
 }
 public class SimFile {public string Path {get;set;}="";public string Content {get;set;}="";public bool Directory {get;set;} public string Permissions {get;set;}="644";}
 public class SimDevice {public string Name {get;set;}="R1";public List<SimPort> Interfaces {get;set;}=[];public List<SimRoute> Routes {get;set;}=[];}
@@ -81,6 +83,8 @@ public class SimActivity {
  public decimal ExternalTrainingPassPercentage {get;set;}=100;
  public string ButtonLabel {get;set;}="افتح اللاب";public SimEnvironment Environment {get;set;}=new();public SimApp App {get;set;}=new();
  public int Minutes {get;set;}=20;public string ClockPolicy {get;set;}="Wall";public bool AllowReset {get;set;}=true;public int MaxAttempts {get;set;}=1;
+ public List<SimVariable> Variables {get;set;}=[];
+ public SimFlagConfig? FlagConfig {get;set;}
 }
 public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;public string Mode {get;set;}="Training";}
 public class SimulationSession:Entity {
@@ -153,6 +157,7 @@ public static class SimRules {
   C(e.Engine!="Router"||e.Devices.Count>0,"أضف جهاز راوتر واحدًا على الأقل.");
   C(e.Links.All(l=>l!=null&&l.From!=l.To&&e.Devices.Any(d=>d.Name==l.From&&d.Interfaces.Any(p=>p.Name==l.FromPort))&&e.Devices.Any(d=>d.Name==l.To&&d.Interfaces.Any(p=>p.Name==l.ToPort))),"رابط شبكة يشير إلى جهاز/واجهة غير موجودة.");
   if(e.Engine==CustomEngine.Key)ValidateCatalog(e,errors);
+  errors.AddRange(SimThemes.Validate(e.Appearance));
   return errors;
  }
  /// <summary>Custom engine: any number of commands and any number of flags, all declared by the author.</summary>
@@ -223,6 +228,8 @@ public static class SimRules {
    foreach(var g in a.App.Goals.Where(g=>g.Kind=="CodeMatches"))if(g.MinimumPercent<0||g.MinimumPercent>100)es.Add("نسبة التطابق يجب أن تكون بين 0 و100.");
   }
   if(es.Count==0&&Json.Write(a).Length>DocumentLimit)es.Add("تعريف النشاط أكبر من512KiB.");
+  es.AddRange(UnifiedSimulationPackageRules.ValidateVariables(a.Variables));
+  es.AddRange(UnifiedSimulationPackageRules.ValidateFlagConfig(a.FlagConfig));
   return es;
  }
  public static bool Ipv4(string? s)=>IPAddress.TryParse(s,out var ip)&&ip.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork;

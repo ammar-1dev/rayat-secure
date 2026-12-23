@@ -1,0 +1,76 @@
+{
+  "format": 2,
+  "type": "RayatSecure-CodeSim",
+  "kind": "code",
+  "version": "1.0.0",
+  "name": "مثال: جمع عددين بلغة Python",
+  "description": "نموذج مرجعي جاهز لمحاكي برمجة (.rayatcode) بملف واحد مع حالات اختبار فعلية وثيم مخصص.",
+  "tags": ["python", "code", "starter"],
+  "language": "python",
+  "hostname": "code-lab",
+  "welcome": "اكتب برنامج Python الكامل ثم اضغط «تشغيل وتحقق» لمعرفة نتيجة كل حالة اختبار.",
+  "accent": "green",
+  "passPercentage": 100,
+  "appearance": {
+    "theme": "solarized-dark",
+    "fontFamily": "code",
+    "fontSize": 14,
+    "accentColor": "#2aa198",
+    "consoleBackground": "",
+    "consoleText": ""
+  },
+  "variables": [
+    {
+      "key": "language",
+      "label": "لغة التنفيذ",
+      "value": "Python 3",
+      "description": "البيئة المعتمدة لتشغيل الكود."
+    },
+    {
+      "key": "timeoutMs",
+      "label": "مهلة التنفيذ",
+      "value": "3000",
+      "description": "الحد الزمني بالمللي ثانية لكل حالة اختبار."
+    }
+  ],
+  "flagConfig": {
+    "revealOnTasksComplete": true,
+    "label": "فلاغ اجتياز التحدي البرمجي",
+    "hint": "عند نجاح جميع حالات الاختبار اضغط «تشغيل وتحقق» ليظهر فلاغك الخاص."
+  },
+  "starterCode": "import sys\n\ndef main():\n    parts = sys.stdin.read().strip().split()\n    if len(parts) < 2:\n        print(0)\n        return\n    # اكتب الحل الصحيح هنا لجمع العددين\n    a, b = int(parts[0]), int(parts[1])\n    print(0)\n\nmain()\n",
+  "referenceCode": "import sys\n\ndef main():\n    parts = sys.stdin.read().strip().split()\n    if len(parts) < 2:\n        print(0)\n        return\n    print(int(parts[0]) + int(parts[1]))\n\nmain()\n",
+  "instructions": "اكتب برنامجًا بلغة Python يقرأ عددين صحيحين من الإدخال القياسي (stdin) مفصولين بمسافة، ويطبع مجموعهما فقط في سطر واحد.\n\nمثال:\nالإدخال: 3 5\nالإخراج: 8",
+  "goals": [
+    {
+      "id": "22222222-2222-4222-8222-222222222201",
+      "title": "نجاح تنفيذ حالات الاختبار الوظيفية",
+      "kind": "CodeExecutes",
+      "path": "",
+      "expected": "",
+      "device": "",
+      "port": "",
+      "flag": "",
+      "points": 80,
+      "minimumPercent": 0,
+      "testCases": [
+        { "input": "3 5", "expected": "8" },
+        { "input": "-4 10", "expected": "6" },
+        { "input": "0 0", "expected": "0" }
+      ]
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222202",
+      "title": "تطابق بنية الحل مع النموذج المرجعي",
+      "kind": "CodeMatches",
+      "path": "",
+      "expected": "",
+      "device": "",
+      "port": "",
+      "flag": "",
+      "points": 20,
+      "minimumPercent": 60,
+      "testCases": []
+    }
+  ]
+}

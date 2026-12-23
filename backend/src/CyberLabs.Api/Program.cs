@@ -122,6 +122,8 @@ app.Use(async(c,next)=>{
 app.UseWhen(c=>!c.Request.Path.StartsWithSegments("/api"),branch=>branch.UseResponseCompression());
 var staticTypes=new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 staticTypes.Mappings[".rayatsimpkg"]="application/json";
+staticTypes.Mappings[".rayatterm"]="application/json";
+staticTypes.Mappings[".rayatcode"]="application/json";
 var staticOptions=new StaticFileOptions{ContentTypeProvider=staticTypes,OnPrepareResponse=ctx=>{
  var name=ctx.File.Name;var hashed=ctx.Context.Request.Path.StartsWithSegments("/assets")&&System.Text.RegularExpressions.Regex.IsMatch(name,@"-[A-Za-z0-9_-]{8,}\.");
  // فيلم الترحيب وبوستراته ثابتة الاسم: تُخزَّن طويلًا حتى لا يعيد التنزيل كل دخول.

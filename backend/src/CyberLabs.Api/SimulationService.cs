@@ -31,10 +31,30 @@ public static class SimulationService {
   }
   finally{try{if(Directory.Exists(workingDir))Directory.Delete(workingDir,true);}catch{/* best effort cleanup */}}
  }
- public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,code=a.Environment.Engine==CodeSimulationEngine.Key?a.App.Code:null,language=a.Environment.Engine==CodeSimulationEngine.Key?a.Environment.Language:null,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,tests=a.Environment.Engine==CodeSimulationEngine.Key?g.TestCases.Select(t=>new{t.Input,t.Expected}):null})},
+ public static object Public(SimActivity? a)=>a==null?new{}:a.External!=null?(object)new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,a.ExternalTrainingPassPercentage,external=true,simFamily="external",name=a.External.Name,assistantEnabled=a.ExternalAssistantEnabled&&a.ExternalAssistantReference!=null}:new{a.ButtonLabel,a.Minutes,a.ClockPolicy,a.AllowReset,a.MaxAttempts,simFamily=a.Environment.Engine==CodeSimulationEngine.Key?"code":"terminal",flagConfig=a.FlagConfig,environment=new{a.Environment.Key,a.Environment.Version,a.Environment.Name,a.Environment.Engine,a.Environment.EngineVersion,view=SimulationAdapters.Find(a.Environment.Engine)?.View,a.Environment.Accent,a.Environment.Appearance,a.Environment.Commands},app=new{a.App.Key,a.App.Version,a.App.Name,a.App.Instructions,code=a.Environment.Engine==CodeSimulationEngine.Key?a.App.Code:null,language=a.Environment.Engine==CodeSimulationEngine.Key?a.Environment.Language:null,goals=a.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,tests=a.Environment.Engine==CodeSimulationEngine.Key?g.TestCases.Select(t=>new{t.Input,t.Expected}):null})},
    board=a.Environment.Engine==CyberLabs.Domain.CustomEngine.Key&&a.Environment.Board=="esp32"
      ? new{a.Environment.Board,components=a.Environment.Components,unlockPoints=a.Environment.UnlockPoints,serialFlags=a.Environment.Flags.Select(f=>new{f.Key,f.Title,f.Hint,command=f.SerialCommand})}
      : null};
+
+ /// <summary>True when every non-Flag goal in the activity evaluates as completed.</summary>
+ public static bool AllRequiredGoalsComplete(SimActivity spec,SimState state){
+  var required=spec.App.Goals.Where(g=>g.Kind!="Flag").ToList();
+  if(required.Count==0)return false;
+  return required.All(g=>SimulationEngine.Goal(g,spec.Environment,state));
+ }
+
+ /// <summary>
+ /// Reveals the per-session verification flag ONLY when RevealOnTasksComplete is enabled
+ /// AND all required non-flag tasks are verified complete on the server.
+ /// </summary>
+ public static string? UnlockedVerificationFlag(SimulationSession s,SimActivity spec,SimState state,bool hideDetail){
+  if(hideDetail||spec.FlagFreeTraining||spec.FlagConfig?.RevealOnTasksComplete!=true)return null;
+  if(!state.Unlocked&&!AllRequiredGoalsComplete(spec,state))return null;
+  if(!AllRequiredGoalsComplete(spec,state))return null;
+  if(!string.IsNullOrEmpty(state.Flag))return state.Flag;
+  if(!string.IsNullOrEmpty(state.RewardFlag))return state.RewardFlag;
+  return null;
+ }
  public static void Schedule(SimulationSession s,SimActivity spec,DateTime now){
   if(s.Status is "Expired" or "Submitted"){s.NextCheckAt=null;return;}
   DateTime? next=s.LeaseUntil;
@@ -85,10 +105,10 @@ public static class SimulationService {
   }
   var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
   return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,transcript=hideDetail?[]:state.Transcript,
-   earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
+   earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,unlockedFlag=UnlockedVerificationFlag(s,spec,state,hideDetail),serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
    code=hideDetail?"":state.Code,codeResult=hideDetail?null:state.CodeResult,
    components=hideDetail?[]:state.Components,
-   goals=hideDetail?[]:spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",complete=SimulationEngine.Goal(g,e,state)}).ToArray(),
+   goals=hideDetail?[]:spec.App.Goals.Select(g=>new{g.Id,g.Title,flag=g.Kind=="Flag",g.Points,g.Kind,complete=SimulationEngine.Goal(g,e,state)}).ToArray(),
    files=hideDetail?[]:state.Files.Where(f=>f.Path!=state.Cwd&&f.Path.StartsWith(prefix)&&!f.Path[prefix.Length..].Contains('/')).OrderByDescending(f=>f.Directory).ThenBy(f=>f.Path).Select(f=>new{path=SimulationEngine.DisplayPath(f.Path,e.Engine),name=f.Path[prefix.Length..],f.Directory,bytes=f.Content.Length}).ToArray(),
    devices=hideDetail?[]:state.Devices.Select(d=>new{d.Name,d.Interfaces}).ToArray(),links=e.Links,device=state.Device,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt,allowAnswerReview:reviewAllowed),copyAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,pasteAllowed=attempt?.BlockClipboard!=true||attempt.SubmittedAt!=null,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
  }

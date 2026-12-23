@@ -29,8 +29,19 @@ public static class SimulationEndpoints {
   fields.Sum(f=>(long)f.Key.Length+f.Value.Length)<=CodeSimulationEngine.CodeFieldLimit;
  static readonly JsonSerializerOptions Strict=new(JsonSerializerDefaults.Web){RespectNullableAnnotations=true,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
  static string ValidateDocument(SimLibraryDto x,out string name,out string engine,out string version){
-  Rules.Require((x.Kind is "Environment" or "App")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"نوع/حجم إضافة غير صالح.");
-  try{if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}else{var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}}
+  Rules.Require((x.Kind is "Environment" or "App" or "Terminal" or "Code")&&x.Document.ValueKind==JsonValueKind.Object&&x.Document.GetRawText().Length<=SimRules.DocumentLimit,"نوع/حجم إضافة غير صالح.");
+  try{
+   if(x.Kind=="Environment"){var e=x.Document.Deserialize<SimEnvironment>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(e).Count==0,string.Join("\n",SimRules.Validate(e)));SimulationService.CheckEnvironment(e);name=e.Name;engine=e.Engine;version=e.Version;return Json.Write(e);}
+   else if(x.Kind=="App"){var a=x.Document.Deserialize<SimApp>(Strict)??throw new JsonException();Rules.Require(SimRules.Validate(a).Count==0,string.Join("\n",SimRules.Validate(a)));name=a.Name;engine=a.Engine;version=a.Version;return Json.Write(a);}
+   else{
+    var activity=x.Document.Deserialize<SimActivity>(Strict)??throw new JsonException();
+    Rules.Require(activity.External==null,"لا يمكن حفظ محاكاة خارجية كحزمة ترمينال أو برمجة.");
+    SimulationService.Check(activity);
+    if(x.Kind=="Terminal")Rules.Require(activity.Environment.Engine!=CodeSimulationEngine.Key,"لا يمكن حفظ محرك البرمجة داخل نوع Terminal.");
+    if(x.Kind=="Code")Rules.Require(activity.Environment.Engine==CodeSimulationEngine.Key,"نوع Code يقبل محرك البرمجة فقط.");
+    name=activity.App.Name;engine=activity.Environment.Engine;version=activity.App.Version;return Json.Write(activity);
+   }
+  }
   catch(JsonException){throw new DomainError("SIMULATION_FORMAT","بنية الإضافة غير صالحة أو تحتوي حقولًا غير معتمدة. استخدم القالب الخاص بالمنصة.");}
  }
  public static object LibraryView(SimulationPackage p,User u)=>new{p.Id,p.OwnerId,p.Kind,p.Name,p.Engine,p.Version,p.Mode,p.Revision,p.Active,p.Shared,profile=p.LibraryProfile==null?null:Json.Read<SimulationLibraryProfile>(p.LibraryProfile),document=JsonSerializer.Deserialize<JsonElement>(p.Document),canEdit=u.Id==p.OwnerId||u.Role is "Admin" or "SuperAdmin"};
@@ -43,6 +54,7 @@ public static class SimulationEndpoints {
   SimulationLibraryReferenceEndpoints.Map(g);
   SimulationLibraryAttachEndpoints.Map(g);
   SimulationLibraryPortableEndpoints.Map(g);
+  UnifiedSimulationEndpoints.Map(g);
   SimulationReviewEndpoints.Map(g);
   g.MapGet("/templates",async(HttpContext c,AppDb db)=>{SimulationService.Author(await c.Actor(db));return new{format=1,engines=SimulationAdapters.All.Select(engine=>new{key=engine.Key,engineVersion=engine.Version,view=engine.View,template=engine.Template(),commands=engine.Commands,goalKinds=engine.GoalKinds})};});
   g.MapGet("/library",async(HttpContext c,AppDb db)=>{var u=await c.Actor(db);SimulationService.Author(u);var rows=await db.SimulationPackages.AsNoTracking().Where(p=>p.OwnerId==u.Id||p.Shared||u.Role=="SuperAdmin"||u.Role=="Admin"&&u.Catalog).OrderByDescending(p=>p.CreatedAt).Take(500).ToListAsync();return new{items=rows.Select(p=>LibraryView(p,u)),limit=500};});
@@ -128,15 +140,15 @@ public static class SimulationEndpoints {
    var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);RequireExternalEnabled(app,s);await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
   });
   g.MapPost("/sessions/{id:guid}/actions",async(Guid id,SimActionDto x,HttpContext c,AppDb db)=>{
-   var u=await c.Actor(db);var client=SimulationService.Client(c);Rules.Require(x.RequestId!=Guid.Empty&&x.Input is {Length:<=2000}&&x.Flag is {Length:<=500}&&x.Kind is "Heartbeat" or "Command" or "Pause" or "Reset" or "Submit" or "Device" or "Fields","فعل المحاكاة غير صالح.");
+   var u=await c.Actor(db);var client=SimulationService.Client(c);Rules.Require(x.RequestId!=Guid.Empty&&x.Input is {Length:<=2000}&&x.Flag is {Length:<=500}&&x.Kind is "Heartbeat" or "Command" or "Pause" or "Reset" or "Submit" or "Verify" or "Device" or "Fields","فعل المحاكاة غير صالح.");
    await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);RequireExternalEnabled(app,s);var context=await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);var spec=SimulationService.Spec(s);
    if(s.LastRequestId==x.RequestId||s.Status is "Expired" or "Submitted"){await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);}
    await SimulationService.Access(s,u,c,db,x.Kind!="Pause");Rules.Require(s.ClientKey==client&&s.LeaseUntil>DateTime.UtcNow,"جلسة الاستخدام منقطعة أو مفتوحة بنافذة أخرى؛ استأنف من زر الفتح.","SIMULATION_LEASE_EXPIRED",409);
    Rules.Require(x.Kind is "Heartbeat" or "Pause"||x.Revision==s.Revision,"تغيرت حالة المحاكاة؛ حدّثها قبل تكرار الأمر.","SIMULATION_REVISION",409);
-   Rules.Require((spec.External!=null||spec.Environment.Engine==CodeSimulationEngine.Key)?x.Kind is "Heartbeat" or "Pause" or "Reset" or "Submit" or "Fields":x.Kind!="Fields","نوع الفعل غير مدعوم لهذه المحاكاة.");
+   Rules.Require((spec.External!=null||spec.Environment.Engine==CodeSimulationEngine.Key)?x.Kind is "Heartbeat" or "Pause" or "Reset" or "Submit" or "Verify" or "Fields":x.Kind!="Fields","نوع الفعل غير مدعوم لهذه المحاكاة.");
    if(x.Kind=="Fields")Rules.Require(spec.External!=null?ValidExternalFieldBatch(x.Fields):ValidCodeFieldBatch(x.Fields),"تغييرات الحقول خارج الحدود.");
    // Reserve the final archive slot for submission. A full archive never silently drops steps.
-   if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Fields")Rules.Require(await db.SimulationEvents.CountAsync(e=>e.SessionId==s.Id)<999,"بلغت الجلسة حد تسجيل الخطوات؛ يمكنك تسليمها الآن.","SIMULATION_EVENT_LIMIT",409);
+   if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Fields" or "Verify")Rules.Require(await db.SimulationEvents.CountAsync(e=>e.SessionId==s.Id)<999,"بلغت الجلسة حد تسجيل الخطوات؛ يمكنك تسليمها الآن.","SIMULATION_EVENT_LIMIT",409);
    string eventOutput="";
    if(x.Kind=="Pause")SimClock.Pause(s,spec,DateTime.UtcNow);else {
     SimClock.Renew(s,spec,client,DateTime.UtcNow);var state=SimulationService.State(s);
@@ -160,6 +172,18 @@ public static class SimulationEndpoints {
      if(board)state.Earned+=ArduinoEngine.AwardFor(spec.App.Goals.ToArray(),spec.Environment,state,x.Input);
      eventOutput=SimulationEngine.Execute(spec.Environment,state,x.Input);
      if(board)ArduinoEngine.Settle(spec.Environment,state,spec);
+     if(spec.FlagConfig?.RevealOnTasksComplete==true&&SimulationService.AllRequiredGoalsComplete(spec,state))state.Unlocked=true;
+     s.Revision++;
+    }
+    if(x.Kind=="Verify"){
+     if(spec.Environment.Engine==CodeSimulationEngine.Key){
+      if(x.Fields?.TryGetValue("code",out var checkCode)==true){
+       Rules.Require(checkCode.Length<=SimulationCodeComparison.MaxCharacters,"الكود طويل جدًا.");
+       state.Code=checkCode;
+      }
+      state.CodeResult=SimulationService.ExecuteCode(spec,state);
+     }
+     if(spec.FlagConfig?.RevealOnTasksComplete==true&&SimulationService.AllRequiredGoalsComplete(spec,state))state.Unlocked=true;
      s.Revision++;
     }
     if(x.Kind=="Device"){Rules.Require(spec.Environment.Engine=="Router"&&state.Devices.Any(d=>d.Name==x.Input),"جهاز غير موجود.");state.Device=x.Input;state.Mode="user";state.Interface="";s.Revision++;}
@@ -182,9 +206,23 @@ public static class SimulationEndpoints {
       if(x.Fields?.TryGetValue("code",out var submittedCode)==true)state.Code=submittedCode;
       state.CodeResult=SimulationService.ExecuteCode(spec,state);
      }
+     if(spec.FlagConfig?.RevealOnTasksComplete==true&&!spec.FlagFreeTraining&&SimulationService.AllRequiredGoalsComplete(spec,state)){
+      var expectedFlag=!string.IsNullOrEmpty(state.Flag)?state.Flag:state.RewardFlag;
+      if(!string.IsNullOrEmpty(expectedFlag)){
+       var aBytes=Encoding.UTF8.GetBytes(x.Flag.Trim());
+       var bBytes=Encoding.UTF8.GetBytes(expectedFlag);
+       if(aBytes.Length!=bBytes.Length||!CryptographicOperations.FixedTimeEquals(aBytes,bBytes)){
+        state.Unlocked=true;
+        s.State=Json.Write(state);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        throw new DomainError("SIM_FLAG_INVALID","أكملت المهام المطلوبة. أدخل فلاغ التحقق الظاهر في الحقل المخصص قبل التسليم النهائي.",400);
+       }
+      }
+     }
      state.SubmittedFlag=x.Flag.Trim();s.State=Json.Write(state);if(s.AttemptId is Guid attemptId){Rules.Require(context.Item5?.SubmittedAt==null,"سُلّمت المحاولة.","SIMULATION_CLOSED",409);await SimulationService.SubmitAttempt(context.Item5!,context.Item1!,context.Item3!,db);}else await SimulationService.SubmitTraining(s,context.Item1,context.Item3,context.Item4,db);s.Revision++;}
     s.State=Json.Write(state);
-    if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Submit" or "Fields")db.SimulationEvents.Add(new(){SessionId=s.Id,Sequence=s.Revision,Kind=x.Kind,Input=SimulationEventPrivacy.Input(x.Kind,x.Input,x.Flag,x.Fields,state),Output=SimulationEventPrivacy.RedactKnownFlags(eventOutput,state)});
+    if(!s.Preview&&x.Kind is "Command" or "Device" or "Reset" or "Submit" or "Fields" or "Verify")db.SimulationEvents.Add(new(){SessionId=s.Id,Sequence=s.Revision,Kind=x.Kind,Input=SimulationEventPrivacy.Input(x.Kind,x.Input,x.Flag,x.Fields,state),Output=SimulationEventPrivacy.RedactKnownFlags(eventOutput,state)});
    }
    if(x.Kind!="Heartbeat")s.LastRequestId=x.RequestId;SimulationService.Schedule(s,spec,DateTime.UtcNow);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
   });

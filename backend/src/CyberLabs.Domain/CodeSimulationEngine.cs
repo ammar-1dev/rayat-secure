@@ -37,7 +37,7 @@ public static class CodeSimulationEngine {
   if(Normalize(e.Language)=="python")return(true,"","");
   var source=Path.Combine(workingDir,"solution.cpp");
   File.WriteAllText(source,state.Code);
-  var binary=Path.Combine(workingDir,"solution.out");
+  var binary=Path.Combine(workingDir,BinaryName);
   var arguments=$@"-O2 -std=c++17 -o ""{binary}"" ""{source}""";
   var (code,outp,errp)=CodeProcessRunner.Run(CodeProcessRunner.GccPath,arguments,workingDir,"");
   return(code==0,outp,errp);
@@ -50,7 +50,7 @@ public static class CodeSimulationEngine {
   var result=new CodeExecutionResult{CasesTotal=activity.App.Goals.Sum(g=>g.TestCases.Count)};
   Directory.CreateDirectory(workingDir);
   var language=Normalize(e.Language);
-  var cppBinary=Path.Combine(workingDir,"solution.out");
+  var cppBinary=Path.Combine(workingDir,BinaryName);
   var pySource=Path.Combine(workingDir,"solution.py");
 
   if(language=="cpp")
@@ -89,11 +89,13 @@ public static class CodeSimulationEngine {
   result??=state.CodeResult;
   return goal.Kind switch
   {
-   "CodeExecutes"=>result!=null&&result.Executed&&result.Compiled&&result.ExitCode==0&&(goal.TestCases.Count>0?result.Cases.Count>0&&result.Cases.All(c=>c.Passed):true),
+   "CodeExecutes"=>result!=null&&result.Executed&&result.Compiled&&(goal.TestCases.Count>0?result.Cases.Count>0&&result.Cases.All(c=>c.Passed):result.ExitCode==0),
    "CodeMatches"=>SimulationCodeComparison.Compare(ReferenceCode(e),state.Code,goal.MinimumPercent).Accepted,
    _=>false
   };
  }
+
+ private static string BinaryName=>OperatingSystem.IsWindows()?"solution.exe":"solution.out";
 
  private static string Normalize(string? language)
  {
