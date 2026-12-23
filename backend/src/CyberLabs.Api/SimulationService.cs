@@ -21,18 +21,23 @@ public static class SimulationService {
  }
  public static bool IsCompareOnlyCode(SimActivity spec)=>
   spec.External==null&&spec.Environment.Engine==CodeSimulationEngine.Key&&!spec.App.Goals.Any(g=>g.Kind=="CodeExecutes")&&spec.App.Goals.Any(g=>g.Kind=="CodeMatches");
+ public static decimal EffectiveCodeThreshold(SimActivity spec,decimal passThreshold){
+  var m=spec.App.Goals.FirstOrDefault(g=>g.Kind=="CodeMatches")?.MinimumPercent??0m;
+  return passThreshold is >0 and <100?passThreshold:(m is >0 and <=100?m:passThreshold);
+ }
  public static SimulationCodeComparison.Result CompareCode(SimActivity spec,SimState state,decimal passThreshold){
-  var threshold=spec.App.Goals.FirstOrDefault(g=>g.Kind=="CodeMatches")?.MinimumPercent is >0 and <=100 and var m?m:passThreshold;
+  var threshold=EffectiveCodeThreshold(spec,passThreshold);
   return SimulationCodeComparison.Compare(CodeSimulationEngine.ReferenceCode(spec.Environment),state.Code??"",threshold);
  }
  public static object? BuildCodeComparison(SimActivity spec,SimState state,decimal passThreshold){
   if(spec.External!=null||spec.Environment.Engine!=CodeSimulationEngine.Key||string.IsNullOrEmpty(spec.Environment.Reference))return null;
-  var cmp=CompareCode(spec,state,passThreshold);
+  var effective=EffectiveCodeThreshold(spec,passThreshold);
+  var cmp=SimulationCodeComparison.Compare(CodeSimulationEngine.ReferenceCode(spec.Environment),state.Code??"",effective);
   return new{
    similarityPercent=cmp.SimilarityPercent,
-   passThreshold,
-   accepted=cmp.SimilarityPercent>=passThreshold,
-   deltaPercent=Math.Round(cmp.SimilarityPercent-passThreshold,2),
+   passThreshold=effective,
+   accepted=cmp.SimilarityPercent>=effective,
+   deltaPercent=Math.Round(cmp.SimilarityPercent-effective,2),
    differingLines=cmp.DifferingStudentLines,
    additionalDifferences=cmp.AdditionalDifferences,
    referenceLength=cmp.ReferenceLength,
@@ -133,7 +138,8 @@ public static class SimulationService {
     reviewAllowed=ExperienceEndpoints.AnswerReviewAllowed(definition,attempt.SectionId);
    }
   }
-  var passThreshold=PassThreshold(spec,examSection);
+  var rawThreshold=PassThreshold(spec,examSection);
+  var passThreshold=IsCompareOnlyCode(spec)?EffectiveCodeThreshold(spec,rawThreshold):rawThreshold;
   var requiredPercent=RequiredGoalsPercentage(spec,state);
   var canSubmit=!spec.RequireCompletion||requiredPercent>=passThreshold;
   var hideDetail=held||!reviewAllowed;

@@ -271,6 +271,14 @@ public class UnifiedSimulationTests {
   Assert.True(SimulationService.IsCompareOnlyCode(codeTpl));
   Assert.Equal(80m,codeTpl.PassPercentage);
   Assert.Contains(codeTpl.App.Goals,g=>g.Kind=="CodeMatches"&&g.MinimumPercent==80m);
+  Assert.Contains("1.",codeTpl.App.Instructions);
+  Assert.Contains("2.",codeTpl.App.Instructions);
+  Assert.Contains("1.",CodeSimulationEngine.Template("python").App.Instructions);
+
+  // EffectiveCodeThreshold stays consistent when an older activity carries PassPercentage=100 but CodeMatches=80
+  codeTpl.PassPercentage=100m;
+  var cmpJson=JsonSerializer.SerializeToElement(SimulationService.BuildCodeComparison(codeTpl,new SimState{Code=""},100m));
+  Assert.Equal(80m,cmpJson.GetProperty("passThreshold").GetDecimal());
 
   // Invalid rename identifier rejected (reserved keyword)
   Assert.NotEmpty(SimSameLengthRenamer.Validate(["int"]));

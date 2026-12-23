@@ -41,6 +41,9 @@ test('SimulationWorkspace wires top % comparison banner, nano/vim editor, paste,
   assert.match(ws, /disabled=\{!inputGate\.enabled\}/);
   assert.match(ws, /perform\('Verify'/);
   assert.match(ws, /data-code-comparison/);
+  assert.match(ws, /\/compare`/);
+  assert.match(ws, /InstructionSteps/);
+  assert.match(ws, /المطلوب خطوة بخطوة/);
   assert.match(ws, /تجاوزت المطلوب بـ/);
   assert.match(ws, /TerminalFileEditor/);
   assert.match(ws, /completeTerminalPath/);

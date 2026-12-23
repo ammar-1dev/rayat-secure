@@ -103,8 +103,8 @@ public static class SimulationTemplates {
   var a=new SimApp{Engine=CodeSimulationEngine.Key,Key="code-first-app",Name="أول حل برمجي",
    Code=starter,
    Instructions=isPython
-     ? "اكتب برنامج Python المطلوب في المحرّر ثم اضغط «فحص التطابق» لعرض النسبة المئوية للتطابق، أو «تسليم» عند بلوغ نسبة النجاح."
-     : "اكتب برنامج C++ المطلوب في المحرّر ثم اضغط «فحص التطابق» لعرض النسبة المئوية للتطابق، أو «تسليم» عند بلوغ نسبة النجاح.",
+     ? "اكتب برنامج Python يقرأ عددين صحيحين ويطبع مجموعهما باتباع الخطوات التالية:\n1. استورد الوحدة `import sys`\n2. عرّف الدالة `def main():`\n3. اقرأ المدخلات وقسّمها: `data = sys.stdin.read().strip().split()`\n4. تحقّق أن عدد العناصر لا يقل عن 2: `if len(data) < 2: print(0); return`\n5. اطبع مجموع العددين: `print(int(data[0]) + int(data[1]))`\n6. استدعِ الدالة `main()` في نهاية الملف"
+     : "اكتب برنامج C++ يقرأ عددين صحيحين ويطبع مجموعهما باتباع الخطوات التالية:\n1. أضف الترويسة `#include <bits/stdc++.h>` والسطر `using namespace std;`\n2. داخل `int main()` أضف تسريع الإدخال/الإخراج `ios::sync_with_stdio(false);` و`cin.tie(nullptr);`\n3. عرّف متغيرين صحيحين: `int a = 0, b = 0;`\n4. اقرأ العددين من الإدخال القياسي: `cin >> a >> b;`\n5. اطبع مجموع العددين متبوعًا بسطر جديد: `cout << a + b << '\\n';`\n6. أنهِ البرنامج بالسطر `return 0;`",
    Goals=[
     new(){Title="تطابق الكود مع الحل النموذجي (مقارنة بالمحارف)",Kind="CodeMatches",Points=100,MinimumPercent=80}]};
   return new(){Environment=e,App=a,PassPercentage=80};

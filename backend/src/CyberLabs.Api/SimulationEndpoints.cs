@@ -10,6 +10,7 @@ namespace CyberLabs.Api;
 public record SimLibraryDto(string Kind,JsonElement Document,int Revision=0,string Mode="Training");
 public record SimOpenDto(bool NewAttempt=false);
 public record SimActionDto(string Kind,Guid RequestId,int Revision,string Input="",string Flag="",Dictionary<string,string>? Fields=null);
+public record SimCompareDto(string Code="");
 public record SimulationProfileUpdateDto(SimulationLibraryProfile Profile,int Revision,bool Publish=false);
 public static class SimulationEndpoints {
  static string NormalizeMode(string? mode)=>mode?.Trim().ToLowerInvariant() switch{ "test" or "assessment"=>"Test","training"=>"Training",_=>"Training"};
@@ -130,6 +131,30 @@ public static class SimulationEndpoints {
   });
   g.MapGet("/sessions/{id:guid}",async(Guid id,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);await using var tx=await db.Database.BeginTransactionAsync();await db.Lock(u.Id);var s=await Owned(id,u.Id,db);RequireExternalEnabled(app,s);await SimulationService.Access(s,u,c,db,false);await SimulationService.Settle(s,db);await db.SaveChangesAsync();await tx.CommitAsync();return await SimulationService.View(s,db,c);
+  });
+  // Lightweight live keystroke comparison (read-only: zero DB write, zero event log, never leaks reference code).
+  g.MapPost("/sessions/{id:guid}/compare",async(Guid id,SimCompareDto x,HttpContext c,AppDb db)=>{
+   var u=await c.Actor(db);
+   await using var tx=await db.Database.BeginTransactionAsync(c.RequestAborted);
+   var s=await Owned(id,u.Id,db);
+   RequireExternalEnabled(app,s);
+   await SimulationService.Access(s,u,c,db,false);
+   var spec=SimulationService.Spec(s);
+   Rules.Require(spec.External==null&&spec.Environment.Engine==CodeSimulationEngine.Key,"المقارنة المباشرة متاحة لمحاكيات البرمجة فقط.");
+   var candidate=x.Code??"";
+   Rules.Require(candidate.Length<=SimulationCodeComparison.MaxCharacters,"الكود طويل جدًا.");
+   if(s.AttemptId is Guid aid){
+    var attempt=await db.Attempts.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==aid,c.RequestAborted);
+    if(attempt!=null&&AssessmentProtection.Held(attempt,DateTime.UtcNow))return Results.Json(new{code="ASSESSMENT_HELD",message="المحاولة موقوفة مؤقتًا."},statusCode:409);
+   }
+   Section? examSection=null;
+   if(!s.Preview&&s.RunId.HasValue&&s.AttemptId.HasValue){
+    var defJson=await db.Runs.AsNoTracking().Where(r=>r.Id==s.RunId.Value).Join(db.Labs.AsNoTracking(),r=>r.LabId,l=>l.Id,(_,l)=>l.Definition).SingleAsync(c.RequestAborted);
+    examSection=Json.Read<Definition>(defJson).Sections().SingleOrDefault(sec=>sec.Id==s.SectionId);
+   }
+   var passThreshold=SimulationService.PassThreshold(spec,examSection);
+   var cmp=SimulationService.BuildCodeComparison(spec,new SimState{Code=candidate},passThreshold);
+   return cmp==null?Results.NotFound():Results.Ok(cmp);
   });
   g.MapPost("/sessions/{id:guid}/actions",async(Guid id,SimActionDto x,HttpContext c,AppDb db)=>{
    var u=await c.Actor(db);var client=SimulationService.Client(c);Rules.Require(x.RequestId!=Guid.Empty&&x.Input is {Length:<=2000}&&x.Flag is {Length:<=500}&&x.Kind is "Heartbeat" or "Command" or "Pause" or "Reset" or "Submit" or "Verify" or "Device" or "Fields" or "ReadFile" or "WriteFile","فعل المحاكاة غير صالح.");

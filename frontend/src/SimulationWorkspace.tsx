@@ -62,6 +62,30 @@ function CodeResultView({result}:any){
   {stdout&&<details className="sim-code-stream"><summary>المخرجات</summary><pre dir="ltr">{stdout}</pre></details>}
  </div>;
 }
+function renderInlineCode(text:string){
+ const parts=text.split(/(`[^`]+`)/g);
+ return parts.map((p,i)=>p.startsWith('`')&&p.endsWith('`')&&p.length>2?<code key={i} className="sim-inline-code" dir="ltr">{p.slice(1,-1)}</code>:p);
+}
+function InstructionSteps({text}:{text:string}){
+ const lines=(text||'').split(/\r?\n/);
+ const blocks:Array<{kind:'text';text:string}|{kind:'steps';items:Array<{num:string;body:string}>}>=[];
+ let curSteps:Array<{num:string;body:string}>|null=null;
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){if(curSteps){blocks.push({kind:'steps',items:curSteps});curSteps=null;}continue;}
+  const m=/^(?:([0-9٠-٩]+)[.)]|[-•*])\s+(.+)$/.exec(line);
+  if(m){
+   if(!curSteps)curSteps=[];
+   curSteps.push({num:m[1]||String(curSteps.length+1),body:m[2]});
+  }else{
+   if(curSteps){blocks.push({kind:'steps',items:curSteps});curSteps=null;}
+   blocks.push({kind:'text',text:line});
+  }
+ }
+ if(curSteps)blocks.push({kind:'steps',items:curSteps});
+ if(blocks.length===0)return <p className="sim-instruction-text">{text}</p>;
+ return <div className="sim-instructions-body" data-instructions-steps>{blocks.map((b,i)=>b.kind==='text'?<p key={i} className="sim-instruction-text">{renderInlineCode(b.text)}</p>:<ol key={i} className="sim-steps-list">{b.items.map((st,j)=><li key={j} className="sim-step-item"><span className="sim-step-num" aria-hidden="true">{st.num}</span><span className="sim-step-text">{renderInlineCode(st.body)}</span></li>)}</ol>)}</div>;
+}
 export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const {theme}=useCyber();const [value,setValue]=useState(initial),[error,setError]=useState(''),[busy,setBusy]=useState(false),[input,setInput]=useState(''),[flag,setFlag]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('terminal'),[mobileTab,setMobileTab]=useState('workspace'),[max,setMax]=useState(false),[minimized,setMinimized]=useState(false),[split,setSplit]=useState(63),[confirming,setConfirming]=useState(false),[seconds,setSeconds]=useState(Math.ceil(initial.remainingSeconds)),[waitLeft,setWaitLeft]=useState<number|null>(null),[stale,setStale]=useState(false);
  const initialBounds=()=>standardSimulationBounds();
@@ -70,6 +94,9 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const isCode=e.engine==='Code';
  const [code,setCode]=useState<string>(value.code||app.code||'');
  const [codeDirty,setCodeDirty]=useState(false);
+ const [liveCompare,setLiveCompare]=useState<any>(initial.codeComparison??null);
+ const [comparing,setComparing]=useState(false);
+ const compareAbort=useRef<AbortController|null>(null);
  const [editorFile,setEditorFile]=useState<TerminalEditorState|null>(null);
  /* 17.4.60 — مصدر واحد لحالة الإدخال. قديمًا: readOnly={busy} دائم + disabled={locked}
     حيث locked يتضمن !!error => خطأ واحد (حتى مهلة) يقفل الطرفية نهائيًا حتى الإغلاق. */
@@ -79,6 +106,26 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  // Code engine: keep the editor in sync with the server-saved source after a save or submit,
  // but never clobber unsaved local edits.
  useEffect(()=>{if(!codeDirty&&value.code&&value.code!==code){setCode(value.code);}},[value.code]);
+ useEffect(()=>{if(value.codeComparison)setLiveCompare(value.codeComparison);},[value.codeComparison]);
+ // Live keystroke-by-keystroke code comparison against server reference (debounced 120ms, zero reference leak, zero DB write).
+ useEffect(()=>{
+  if(!isCode||!value.codeComparison||closed||held||seconds<=0)return;
+  if(compareAbort.current)compareAbort.current.abort();
+  const ctrl=new AbortController();
+  compareAbort.current=ctrl;
+  const timer=setTimeout(async()=>{
+   setComparing(true);
+   try{
+    const res=await request(`/simulations/sessions/${current.current.id}/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),signal:ctrl.signal});
+    if(res.ok&&!ctrl.signal.aborted&&mounted.current){
+     const data=await res.json();
+     if(data&&typeof data.similarityPercent==='number')setLiveCompare(data);
+    }
+   }catch{/* ignore abort or transient compare blip */}
+   finally{if(!ctrl.signal.aborted&&mounted.current)setComparing(false);}
+  },120);
+  return()=>{clearTimeout(timer);ctrl.abort();};
+ },[code,isCode,closed,held,value.id]);
  /* 17.4.60 — انتظار محدود دائمًا:
     - api() الآن يقطع كل /simulations/ عند 10s (SIM_DEADLINE_MS) ويرمي REQUEST_TIMEOUT
       برسالة صريحة؛ فلا يمكن أن يعلق spinner إلى الأبد.
@@ -182,15 +229,17 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  async function submitCode(){if(isCode){setCodeDirty(false);await perform('Submit',{fields:{code},flag});}else setConfirming(true);}
  const simFamily=simFamilyOf(e.engine);
  const resolvedTheme=resolveSimAppearance(e.appearance,theme,simFamily==='code'?'code':'terminal');
- const goalsDone=value.goals.filter((g:any)=>g.complete).length;
  const goalsTotal=value.goals.length;
+ const goalsDone=value.goals.filter((g:any)=>g.complete).length;
  const goalsPercent=goalsTotal>0?Math.round((goalsDone/goalsTotal)*100):0;
  const needsLegacyFlagField=!closed&&e.engine==='Custom'&&value.goals.some((g:any)=>g.flag);
- const passThreshold=Number(value.passThreshold??value.activity?.passPercentage??100);
- const requiredPercent=Number(value.requiredPercent??goalsPercent);
+ const cmp=liveCompare??value.codeComparison;
+ const isCompareOnly=!!value.activity?.compareOnly;
+ const liveGoalsDone=value.goals.filter((g:any)=>g.complete||(isCompareOnly&&g.kind==='CodeMatches'&&!!cmp?.accepted)).length;
+ const passThreshold=Number(cmp?.passThreshold??value.passThreshold??value.activity?.passPercentage??100);
+ const requiredPercent=isCompareOnly&&cmp?Number(cmp.similarityPercent):Number(value.requiredPercent??goalsPercent);
  const requireCompletion=!!value.requireCompletion;
- const canSubmit=value.canSubmit!==false;
- const cmp=value.codeComparison;
+ const canSubmit=value.canSubmit!==false||(isCompareOnly&&!!cmp?.accepted);
  const layout=max?{left:8,top:8,width:'calc(100vw - 16px)',height:'calc(100dvh - 16px)'}:{left:bounds.x,top:bounds.y,width:bounds.w,height:bounds.h};
  return createPortal(<div className={'sim-overlay '+resolvedTheme.tone+(minimized?' is-minimized':'')} data-sim-theme={resolvedTheme.themeId} style={resolvedTheme.style}>
   <div ref={root} className={'sim-window accent-'+e.accent+' is-family-'+simFamily+(max?' is-max':'')+(minimized?' is-minimized':'')} data-simulation-workspace data-sim-family={simFamily} role={minimized?'region':'dialog'} aria-modal={!minimized} aria-label={app.name+' — المحاكي'} style={layout} onKeyDown={focusTrap} onPaste={blockPaste} onCopy={blockPaste} onCut={blockPaste} onDrop={blockPaste} onDragOver={event=>{if(blockClipboard)event.preventDefault()}} onBeforeInput={event=>{if(['insertFromPaste','insertFromDrop'].includes((event.nativeEvent as InputEvent).inputType))blockPaste(event);}}>
@@ -202,7 +251,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
      {!isCode&&<div className="sim-tool-tabs"><button className={tab==='terminal'?'active':''} onClick={()=>setTab('terminal')}><Terminal size={14}/> الطرفية</button>{(e.view==='FilesAndTerminal'||e.engine==='Windows')&&<button className={tab==='files'?'active':''} onClick={()=>setTab('files')}><Folder size={14}/> الملفات</button>}{(e.view==='TopologyAndTerminal'||e.engine==='Router')&&<button className={tab==='network'?'active':''} onClick={()=>setTab('network')}><Network size={14}/> الشبكة</button>}<button className="sim-copy" type="button" title="نسخ المحدد أو المخرجات" aria-label="نسخ المخرجات" disabled={blockClipboard} onClick={copyOutput}><Copy size={14}/></button><button type="button" title="لصق في سطر الأوامر" aria-label="لصق في سطر الأوامر" disabled={blockClipboard||!inputGate.enabled} onClick={pasteIntoInput}><ClipboardPaste size={14}/></button></div>}
      {isCode?<div className="sim-code-pane" data-code-editor>
       <div className="sim-code-head"><span className="sim-kicker">{app.language==='python'?'PYTHON':'C++'} · {value.activity?.compareOnly?'TEXT MATCH GRADING':'WRITE THE FULL PROGRAM'}</span><span className="sim-code-lang">{app.language==='python'?'Python 3':'C++17'}</span></div>
-      {cmp&&<div className={'sim-compare-banner '+(cmp.accepted?'is-pass':'is-pending')} data-code-comparison role="status">
+      {cmp&&<div className={'sim-compare-banner '+(cmp.accepted?'is-pass':'is-pending')} data-code-comparison role="status" aria-live="polite">
        <div className="sim-compare-stats">
         <strong>نسبة التطابق: <span dir="ltr">{cmp.similarityPercent}%</span></strong>
         <span>المطلوب: <b dir="ltr">{cmp.passThreshold}%</b></span>
@@ -210,10 +259,17 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
          {cmp.accepted?`تجاوزت المطلوب بـ +${cmp.deltaPercent}%`:`متبقٍ ${Math.abs(cmp.deltaPercent)}% للنجاح`}
         </span>
         {cmp.referenceLength>0&&<small dir="ltr">أخطاء المحارف: {cmp.differingChars} / {cmp.referenceLength}</small>}
+        {comparing&&<small className="sim-compare-live">جارٍ التحديث…</small>}
        </div>
-       <div className="sim-compare-track" aria-label="مقياس نسبة التطابق مقارنة بعتبة النجاح">
-        <i style={{width:Math.min(100,Math.max(0,Number(cmp.similarityPercent)))+'%'}}/>
-        <b style={{right:`${Math.min(100,Math.max(0,Number(cmp.passThreshold)))}%`}} title={`عتبة النجاح ${cmp.passThreshold}%`}/>
+       <div className="sim-compare-track-wrap" dir="ltr">
+        <span className="sim-compare-bound">0%</span>
+        <div className="sim-compare-track" aria-label="مقياس نسبة التطابق مقارنة بعتبة النجاح">
+         <i style={{width:Math.min(100,Math.max(0,Number(cmp.similarityPercent)))+'%'}}/>
+         <b style={{left:`${Math.min(99.2,Math.max(0.8,Number(cmp.passThreshold)))}%`}} title={`عتبة النجاح ${cmp.passThreshold}%`}>
+          <span>{cmp.passThreshold}%</span>
+         </b>
+        </div>
+        <span className="sim-compare-bound">100%</span>
        </div>
        {Array.isArray(cmp.differingLines)&&cmp.differingLines.length>0&&<small className="sim-compare-lines">أسطر مختلفة: <code dir="ltr">{cmp.differingLines.slice(0,12).join(', ')}{cmp.additionalDifferences||cmp.differingLines.length>12?'…':''}</code></small>}
       </div>}
@@ -263,7 +319,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
      </>}
     </section>
     <div className="sim-divider" role="separator" aria-orientation="vertical" aria-label="تغيير مساحة الشرح والتطبيق" aria-valuenow={split} aria-valuemin={35} aria-valuemax={76} tabIndex={0} onPointerDown={event=>drag(event,'split')} onKeyDown={event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();setSplit(s=>Math.max(35,Math.min(76,s+(event.key==='ArrowRight'?2:-2))));}}}><span/></div>
-    <aside className="sim-instructions" dir="rtl"><div className="sim-instructions-head"><span className={'sim-family-badge is-'+simFamily}>{simFamily==='code'?'برمجة · CODE':'ترمينال · TERMINAL'}</span><h2>{app.name}</h2><p>{engineNames[e.engine]} · محرك {e.engineVersion}</p></div><div className="sim-instructions-scroll">{value.reviewAllowed===false&&closed?<p className="notice">مراجعة التفاصيل غير متاحة لهذا الاختبار؛ نتيجتك معروضة أدناه.</p>:<><h3>المهمة</h3><p className="sim-instruction-text">{app.instructions}</p><h3>قائمة المهام <span>{goalsDone}/{goalsTotal} · {requiredPercent}%{passThreshold<100?` (النجاح ≥ ${passThreshold}%)`:''}</span></h3><div className="sim-tasks-progress" role="progressbar" aria-valuenow={requiredPercent} aria-valuemin={0} aria-valuemax={100}><i style={{width:Math.min(100,Math.max(0,requiredPercent))+'%'}}/></div><ul className="sim-objectives">{value.goals.map((goal:any)=><li key={goal.id} className={goal.complete?'complete':''}><span className="sim-objective-box" aria-hidden="true">{goal.complete?<Check size={13}/>:null}</span><div>{goal.title}{goal.points>0&&<small className="sim-goal-points">{goal.points} نقطة</small>}</div></li>)}</ul></>}{value.attempt&&<AssessmentGuard attempt={value.attempt} beforeLeave={async()=>{}} onState={monitoring=>setValue((v:any)=>({...v,attempt:{...v.attempt,monitoring}}))}/>}
+    <aside className="sim-instructions" dir="rtl"><div className="sim-instructions-head"><span className={'sim-family-badge is-'+simFamily}>{simFamily==='code'?'برمجة · CODE':'ترمينال · TERMINAL'}</span><h2>{app.name}</h2><p>{engineNames[e.engine]} · محرك {e.engineVersion}</p></div><div className="sim-instructions-scroll">{value.reviewAllowed===false&&closed?<p className="notice">مراجعة التفاصيل غير متاحة لهذا الاختبار؛ نتيجتك معروضة أدناه.</p>:<><h3>المطلوب خطوة بخطوة</h3><InstructionSteps text={app.instructions}/><h3>قائمة المهام <span>{liveGoalsDone}/{goalsTotal} · {requiredPercent}%{passThreshold<100?` (النجاح ≥ ${passThreshold}%)`:''}</span></h3><div className="sim-tasks-progress" role="progressbar" aria-valuenow={requiredPercent} aria-valuemin={0} aria-valuemax={100}><i style={{width:Math.min(100,Math.max(0,requiredPercent))+'%'}}/></div><ul className="sim-objectives">{value.goals.map((goal:any)=>{const done=goal.complete||(isCompareOnly&&goal.kind==='CodeMatches'&&!!cmp?.accepted);return <li key={goal.id} className={done?'complete':''}><span className="sim-objective-box" aria-hidden="true">{done?<Check size={13}/>:null}</span><div>{goal.title}{goal.points>0&&<small className="sim-goal-points">{goal.points} نقطة</small>}</div></li>;})}</ul></>}{value.attempt&&<AssessmentGuard attempt={value.attempt} beforeLeave={async()=>{}} onState={monitoring=>setValue((v:any)=>({...v,attempt:{...v.attempt,monitoring}}))}/>}
       {needsLegacyFlagField&&<label className="sim-flag-field">فلاغ اللوحة / التحدي<input dir="ltr" aria-label="فلاغ المحاكاة" disabled={locked||busy} value={flag} maxLength={500} placeholder="rayat{...}" onChange={event=>setFlag(event.target.value)}/></label>}
       {!closed&&requireCompletion&&!canSubmit&&<div className="sim-notice sim-mandatory-notice" role="status"><strong>إجباري الإكمال:</strong> نسبتك الحالية <b>{requiredPercent}%</b> والمطلوب <b>{passThreshold}%</b> على الأقل قبل التسليم{value.attempt?' (يُسلَّم تلقائيًا عند انتهاء وقت الاختبار)':''}.</div>}
       {error&&<div className={'sim-error'+(stale?' is-timeout':'')} role="alert">{stale&&<strong className="sim-timeout-title">لم يُستلم رد الخادم — الحالة غير معلومة</strong>}<p>{error}</p><button disabled={busy} onClick={refreshState}>تحديث حالة الجلسة</button><small>إذا انتهت مهلة الاتصال، أغلق العرض وأعد الفتح لاستئناف نفس الرصيد؛ لا تعِد إرسال أمر غير مؤكد.</small><button disabled={busy} onClick={()=>{closing.current=true;onClose(current.current);}}>إغلاق العرض دون افتراض حفظ</button></div>}
