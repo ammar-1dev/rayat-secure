@@ -90,6 +90,14 @@ public class SimActivity {
  public decimal PassPercentage {get;set;}=100;
  /// <summary>When true, manual Submit is blocked until the student reaches PassPercentage (timed exam auto-submit still fires on timeout).</summary>
  public bool RequireCompletion {get;set;}
+ /// <summary>Inline Lab simulation controls (mirrored from TestSettings for Practical sections).</summary>
+ public bool BlockClipboard {get;set;}
+ public bool BindBrowser {get;set;}
+ public bool Restricted {get;set;}
+ public bool AllowAnswerReview {get;set;}=true;
+ public bool AwardFlagOnSuccess {get;set;}
+ public int CooldownMinutes {get;set;}
+ public List<int> Penalties {get;set;}=[];
 }
 public class SimulationPackage:Entity {public string? LibraryProfile {get;set;} public bool Shared {get;set;}public Guid OwnerId {get;set;}public string Kind {get;set;}="Environment";public string Name {get;set;}="";public string Engine {get;set;}="Linux";public string Version {get;set;}="1.0.0";public string Document {get;set;}="{}";public int Revision {get;set;}public bool Active {get;set;}=true;public string Mode {get;set;}="Training";}
 public class SimulationSession:Entity {
@@ -128,6 +136,8 @@ public class SimState {
  public string Code {get;set;}="";
  /// <summary>Code engine: revision of the last saved code (optimistic concurrency).</summary>
  public int Revision {get;set;}
+ /// <summary>Optional bound browser device id for inline Lab simulations with BindBrowser/Restricted enabled.</summary>
+ public Guid? BoundBrowserId {get;set;}
 }
 public static class SimRules {
  public const int DocumentLimit=512*1024;
@@ -239,6 +249,8 @@ public static class SimRules {
   es.AddRange(UnifiedSimulationPackageRules.ValidateVariants(a.Variants));
   es.AddRange(SimSameLengthRenamer.Validate(a.RenameIdentifiers));
   if(a.PassPercentage is <1 or >100)es.Add("نسبة النجاح يجب أن تكون بين 1 و100.");
+  if(a.CooldownMinutes is <0 or >1440)es.Add("انتظار المحاولة التالية يجب أن يكون بين 0 و1440 دقيقة.");
+  if(a.Penalties!=null&&a.Penalties.Any(p=>p is <0 or >90))es.Add("خصومات المحاولات يجب أن تكون بين 0 و90%.");
   return es;
  }
  public static bool Ipv4(string? s)=>IPAddress.TryParse(s,out var ip)&&ip.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork;

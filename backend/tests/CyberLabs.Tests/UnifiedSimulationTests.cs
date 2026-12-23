@@ -284,5 +284,15 @@ public class UnifiedSimulationTests {
   Assert.NotEmpty(SimSameLengthRenamer.Validate(["int"]));
   Assert.NotEmpty(SimSameLengthRenamer.Validate(["class"]));
   Assert.Empty(SimSameLengthRenamer.Validate(["nodesCount","latencyMs","grade","isSecure"]));
+
+  // Inline Lab security/exam controls validate bounds
+  codeTpl.CooldownMinutes=1500;
+  Assert.Contains(SimRules.Validate(codeTpl),e=>e.Contains("انتظار"));
+  codeTpl.CooldownMinutes=5;
+  codeTpl.Penalties=[0,95];
+  Assert.Contains(SimRules.Validate(codeTpl),e=>e.Contains("خصومات"));
+  codeTpl.Penalties=[0,15];
+  codeTpl.BlockClipboard=true;codeTpl.BindBrowser=true;codeTpl.Restricted=true;codeTpl.AllowAnswerReview=false;codeTpl.AwardFlagOnSuccess=true;
+  Assert.Empty(SimRules.Validate(codeTpl));
  }
 }

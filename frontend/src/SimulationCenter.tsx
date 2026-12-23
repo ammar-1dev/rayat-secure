@@ -50,7 +50,6 @@ export default function SimulationCenter() {
     const suffix = crypto.randomUUID().slice(0, 6);
     act.environment.key += '-' + suffix;
     act.app.key += '-' + suffix;
-    act.requireCompletion = false;
     act.passPercentage = family === 'code' ? 80 : 100;
     act.variables = [];
     setEditing({ kind: family === 'code' ? 'Code' : 'Terminal', id: null, engine, canEdit: true });
@@ -285,7 +284,7 @@ export default function SimulationCenter() {
             <span className="sim-safe-badge"><ShieldCheck size={15} /> لا نتائج طالب حقيقية</span>
           </div>
           <p>اختر محاكي ترمينال أو برمجة من مكتبتك، خصّص الثيم والخط والألوان، وجرّب المعاينة فورًا قبل طرحه في اللاب.</p>
-          <SimulationActivityEditor value={spec} onChange={setSpec} />
+          <SimulationActivityEditor value={spec} onChange={setSpec} libraryPreview />
         </section>
       )}
 
@@ -371,7 +370,7 @@ export default function SimulationCenter() {
                 {editing.kind === 'Code' ? 'الكود ومقارنة/اختبار الحالات' : 'المهام خطوة بخطوة'}
               </button>
               <button type="button" role="tab" aria-selected={editSubTab === 'theme'} className={editSubTab === 'theme' ? 'active' : ''} onClick={() => setEditSubTab('theme')}>
-                الثيم والفلاغ
+                الثيم والمظهر
               </button>
             </div>
 
@@ -405,17 +404,7 @@ export default function SimulationCenter() {
                   family={editing.kind === 'Code' ? 'code' : 'terminal'}
                   onChange={ap => setDoc((prev: any) => ({ ...prev, environment: { ...prev.environment, appearance: ap } }))}
                 />
-                <div className="form-row">
-                  <label className="check sim-flag-toggle">
-                    <input
-                      type="checkbox"
-                      disabled={!editing.canEdit}
-                      checked={!!doc.requireCompletion}
-                      onChange={e => setDoc((prev: any) => ({ ...prev, requireCompletion: e.target.checked }))}
-                    />
-                    <span>إجباري الإكمال (لا يمكن التسليم قبل بلوغ نسبة النجاح)</span>
-                  </label>
-                </div>
+                <p className="notice sim-preview-only-note">تُضبط إعدادات الإكمال الإجباري، نسبة النجاح، تغيير أسماء المتغيرات، المدة، المحاولات، ومنع النسخ/اللصق وربط المتصفح عند إدراج هذا المحاكي داخل اللاب.</p>
               </div>
             )}
             <div className="sim-editor-preview-action">

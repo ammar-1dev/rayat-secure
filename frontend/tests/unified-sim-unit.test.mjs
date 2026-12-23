@@ -50,6 +50,9 @@ test('SimulationWorkspace wires top % comparison banner, nano/vim editor, paste,
   assert.match(ws, /pasteIntoInput/);
   assert.match(ws, /requireCompletion/);
   assert.match(ws, /SIM_COMPLETION_REQUIRED/);
+  assert.match(ws, /data-closing-overlay/);
+  assert.match(ws, /جارٍ الانتظار وحفظ الجلسة/);
+  assert.match(ws, /value\.blockClipboard/);
   assert.match(ws, /data-sim-theme=\{resolvedTheme\.themeId\}/);
   assert.doesNotMatch(ws, /unlockedFlag|revealOnTasksComplete|flagConfig/);
 });
@@ -68,18 +71,27 @@ test('UnifiedTransferPanel accepts strictly .rayatterm and .rayatcode only witho
   assert.doesNotMatch(panel, /flagConfig|revealFlag|revealOnTasksComplete/);
 });
 
-test('SimulationCenter and SimulationEditor expose requireCompletion, passPercentage, renameIdentifiers, standard commands, and 1:1 Export', () => {
+test('SimulationCenter and SimulationEditor separate Library preview from Lab runtime & security settings', () => {
   const center = read('src/SimulationCenter.tsx');
   assert.match(center, /data-library-section="terminal"/);
   assert.match(center, /data-library-section="code"/);
-  assert.match(center, /requireCompletion/);
+  assert.match(center, /libraryPreview/);
   assert.match(center, /\/simulations\/library\/\$\{row\.id\}\/export/);
+  assert.doesNotMatch(center, /requireCompletion/);
   assert.doesNotMatch(center, /flagConfig|normalizeFlagConfig|legacy|createLegacy|ExternalSimulation/i);
 
   const ed = read('src/SimulationEditor.tsx');
   assert.match(ed, /SimAppearanceEditor/);
   assert.match(ed, /تفعيل كل الأوامر القياسية/);
+  assert.match(ed, /libraryPreview/);
+  assert.match(ed, /data-sim-lab-controls/);
   assert.match(ed, /requireCompletion/);
+  assert.match(ed, /blockClipboard/);
+  assert.match(ed, /bindBrowser/);
+  assert.match(ed, /restricted/);
+  assert.match(ed, /allowAnswerReview/);
+  assert.match(ed, /awardFlagOnSuccess/);
+  assert.match(ed, /cooldownMinutes/);
   assert.match(ed, /renameIdentifiers/);
   assert.match(ed, /تصدير نسخة مطابقة/);
   assert.doesNotMatch(ed, /revealOnTasksComplete|flagConfig|المكتبة القديمة/);

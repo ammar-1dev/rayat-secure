@@ -510,3 +510,94 @@
   margin-inline-start: auto;
   border-color: rgba(248, 113, 113, 0.5);
 }
+
+/* === Closing overlay when X waits up to 10s for Pause save === */
+.sim-closing-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  direction: rtl;
+}
+.sim-closing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 32px;
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  max-width: 340px;
+}
+.sim-closing-logo {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+.sim-closing-ring {
+  position: absolute;
+  inset: 5px;
+  color: #38bdf8;
+  opacity: 0.85;
+}
+.sim-closing-card h3 {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+}
+.sim-closing-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  opacity: 0.82;
+}
+.sim-closing-timer {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  font-weight: 800;
+  font-size: 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* === Lab-only runtime & security settings block === */
+.sim-lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.28));
+  background: rgba(148, 163, 184, 0.06);
+}
+.sim-lab-controls h3 {
+  margin: 0 0 2px;
+  font-size: 0.96rem;
+}
+.sim-lab-security-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.3);
+}
+.sim-lab-security-controls h4 {
+  margin: 0 0 2px;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+.sim-preview-only-note {
+  margin-top: 8px;
+}
