@@ -233,4 +233,11 @@ test('per-simulation AI reference file lives in import/export packages while Lab
   assert.match(ws, /assistantPreviewAvailable/);
   assert.match(extWs, /assistantPreviewAvailable/);
   assert.match(ws, /معاينة المؤلف/);
+
+  // Coordinated submission result card, Learning auto-completion badge, and RTL placeholder fix
+  assert.match(ws, /data-sim-result-card/);
+  assert.match(ws, /تم التسليم · متابعة اللاب/);
+  assert.match(ws, /تم التسليم · عرض النتيجة/);
+  assert.match(read('src/simulations.css'), /\.sim-code-editor::placeholder/);
+  assert.match(read('src/Player.tsx'), /SimulationLauncher[^>]*completed=\{completed\}/);
 });

@@ -22,10 +22,34 @@ export function SimulationLauncher({activity,runId,sectionId,activityId,previewS
  const family=external?'external':simFamilyOf(launchEnvironment.engine);
  async function open(newAttempt=false){if(busy)return;setBusy(true);setError('');try{const launch=async()=>{const route=previewSpec?'/simulations/preview':previewLabId?`/simulations/preview/labs/${previewLabId}/sections/${sectionId}/activities/${activityId}`:`/simulations/runs/${runId}/sections/${sectionId}/activities/${activityId}/open`;const s=await api(route,'POST',previewSpec||{newAttempt});setSession(s);setLast(s);};if(practical&&!previewSpec&&!previewLabId)await guide.beforeExam(launch);else await launch();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  const ended=last&&simulationClosed(last.status);
- return <div className={'sim-launch-card accent-'+(launchEnvironment.accent||'teal')+' is-family-'+family} data-simulation-launcher data-sim-family={family}>
+ const learningSubmitted=!practical&&!previewSpec&&!previewLabId&&(completed||!!ended);
+ const examPassed=practical&&(completed||!!(ended&&last.passed));
+ const examFailed=practical&&!!(ended&&!last.passed);
+ const launchBtnLabel=last&&!ended
+  ?'استئناف التطبيق'
+  :learningSubmitted
+   ?'تم التسليم · عرض النتيجة'
+   :examPassed
+    ?'تم الاجتياز · عرض النتيجة'
+    :ended
+     ?'عرض حالة الجلسة'
+     :completed
+      ?'عرض حالة التطبيق'
+      :a.buttonLabel||'افتح المختبر';
+ return <div className={'sim-launch-card accent-'+(launchEnvironment.accent||'teal')+' is-family-'+family+((learningSubmitted||examPassed)?' is-submitted':'')} data-simulation-launcher data-sim-family={family}>
   <div className="sim-launch-icon">{launchEnvironment.engine==='Router'?<Network size={29}/>:launchEnvironment.engine==='Windows'?<Monitor size={29}/>:<Terminal size={29}/>}</div>
-  <div className="sim-launch-detail"><span className="sim-kicker">{family==='code'?'CODE SIMULATOR':family==='external'?'EXTERNAL SIMULATION':'TERMINAL / NETWORK LAB'} · {previewSpec||previewLabId?'معاينة معزولة':practical?'تقييم عملي':'مساحة التطبيق'}</span><h3>{a.app?.name||a.name||a.external?.name||'بيئة التطبيق'}</h3><p>{launchEnvironment.name} <span>·</span> {engineNames[launchEnvironment.engine]} <span>·</span> {a.minutes} دقيقة</p><small><Clock3 size={13}/>{clockNames[a.clockPolicy]}{a.clockPolicy==='Active'?' · الانقطاع يُحسم بعد مهلة اتصال25 ثانية':''}</small>{ended&&<p className={'sim-launch-result '+(last.passed?'success':'')}>{last.status==='Expired'?'انتهى الوقت المسموح لك':last.passed?'اكتمل التطبيق بنجاح':'سُلّمت الجلسة'} · {last.percentage}%</p>}</div>
-  <div className="sim-launch-actions"><button ref={trigger} type="button" className="primary" disabled={busy||finished} onClick={()=>open()}>{busy?<LoaderCircle size={17} className="sim-spin"/>:<Play size={17}/>} {last&&!ended?'استئناف التطبيق':ended?'عرض حالة الجلسة':completed?'عرض حالة التطبيق':a.buttonLabel||'افتح المختبر'}</button>{ended&&!last.passed&&!previewSpec&&!previewLabId&&<button type="button" disabled={busy||finished} onClick={()=>{if(confirm('بدء محاولة جديدة من الرصيد المسموح؟ تبقى المحاولة السابقة محفوظة.'))open(true)}}>محاولة جديدة وفق السياسة</button>}</div>
+  <div className="sim-launch-detail"><span className="sim-kicker">{family==='code'?'CODE SIMULATOR':family==='external'?'EXTERNAL SIMULATION':'TERMINAL / NETWORK LAB'} · {previewSpec||previewLabId?'معاينة معزولة':practical?'تقييم عملي':'مساحة التطبيق'}</span><h3>{a.app?.name||a.name||a.external?.name||'بيئة التطبيق'}</h3><p>{launchEnvironment.name} <span>·</span> {engineNames[launchEnvironment.engine]} <span>·</span> {a.minutes} دقيقة</p><small><Clock3 size={13}/>{clockNames[a.clockPolicy]}{a.clockPolicy==='Active'?' · الانقطاع يُحسم بعد مهلة اتصال25 ثانية':''}</small>
+   {ended&&<p className={'sim-launch-result '+(last.passed||learningSubmitted?'success':'is-failed')}>
+    <Check size={14}/>
+    {last.status==='Expired'
+     ?`انتهى الوقت · النتيجة: ${last.percentage}%`
+     :practical
+      ?(last.passed?`ناجح ومعتمد · النتيجة: ${last.percentage}%`:`لم تتحقق نسبة النجاح · النتيجة: ${last.percentage}%`)
+      :`تم التسليم والاعتماد · النتيجة: ${last.percentage}%`}
+   </p>}
+   {!ended&&completed&&<p className="sim-launch-result success"><Check size={14}/> {practical?'تم اجتياز الاختبار العملي واعتماده':'تم التسليم واعتماد الإنجاز في المختبر'}</p>}
+  </div>
+  <div className="sim-launch-actions"><button ref={trigger} type="button" className={(learningSubmitted||examPassed)?'sim-btn-submitted':'primary'} disabled={busy||finished} onClick={()=>open()}>{busy?<LoaderCircle size={17} className="sim-spin"/>:(learningSubmitted||examPassed)?<Check size={17}/>:<Play size={17}/>} {launchBtnLabel}</button>{(examFailed||(ended&&!last.passed&&!learningSubmitted))&&!previewSpec&&!previewLabId&&<button type="button" disabled={busy||finished} onClick={()=>{if(confirm('بدء محاولة جديدة من الرصيد المسموح؟ تبقى المحاولة السابقة محفوظة.'))open(true)}}>محاولة جديدة وفق السياسة</button>}</div>
   {error&&<p className="sim-inline-error" role="alert">{error}</p>}
   {practical&&!previewSpec&&!previewLabId&&real&&(/اعتماد|approval/i.test(error)||requested)&&<div className="notice exam-approval-note"><p>{requested?'أُرسل طلب اعتماد هذا المتصفح — انتظر موافقة المراقب المخوّل، ثم افتح النشاط.' :'التقييم العملي مقيّد — يلزم اعتماد المتصفح قبل البدء.'}</p><button type="button" disabled={busy} onClick={requestApproval}>{requested?'إعادة إرسال الطلب':'طلب اعتماد هذا المتصفح'}</button></div>}
   {session&&(session.external?<ExternalSessionWorkspace initial={session} onChange={onChange} onClose={(value:any)=>{setLast(value);setSession(null);onChange();requestAnimationFrame(()=>trigger.current?.focus());}}/>:<SimulationWorkspace initial={session} onChange={onChange} onClose={(value:any)=>{setLast(value);setSession(null);onChange();requestAnimationFrame(()=>trigger.current?.focus());}}/>)}
@@ -355,7 +379,46 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
       {!closed&&requireCompletion&&!canSubmit&&<div className="sim-notice sim-mandatory-notice" role="status"><strong>إجباري الإكمال:</strong> نسبتك الحالية <b>{requiredPercent}%</b> والمطلوب <b>{passThreshold}%</b> على الأقل قبل التسليم{value.attempt?' (يُسلَّم تلقائيًا عند انتهاء وقت الاختبار)':''}.</div>}
       {error&&<div className={'sim-error'+(stale?' is-timeout':'')} role="alert">{stale&&<strong className="sim-timeout-title">لم يُستلم رد الخادم — الحالة غير معلومة</strong>}<p>{error}</p><button disabled={busy} onClick={refreshState}>تحديث حالة الجلسة</button><small>إذا انتهت مهلة الاتصال، أغلق العرض وأعد الفتح لاستئناف نفس الرصيد؛ لا تعِد إرسال أمر غير مؤكد.</small><button disabled={busy} onClick={()=>{closing.current=true;onClose(current.current);}}>إغلاق العرض دون افتراض حفظ</button></div>}
       {notice&&<p className="sim-notice" role="status">{notice}<button aria-label="إخفاء الملاحظة" onClick={()=>setNotice('')}>×</button></p>}
-      {closed||seconds<=0?<div className={'sim-closed-result '+(value.passed?'passed':'')} role="status"><ShieldCheck size={26}/><h3>{value.status==='Expired'||seconds<=0&&value.status!=='Submitted'?'انتهى الوقت المسموح لك':value.passed?'أحسنت، اكتمل التطبيق':'تم تسليم الجلسة'}</h3><p>{closed?`التحقق الخادمي: ${value.percentage}%`:'جارٍ تثبيت حالة الانتهاء من الخادم…'}</p>{closed&&value.rewardFlag&&<div className="sim-reward"><strong>فلاغ النجاح الخاص بك</strong><code dir="ltr">{value.rewardFlag}</code><small>احتفظ به؛ هذا الفلاغ مرتبط بمحاولتك.</small></div>}<small>إعادة الفتح لا تعيد الوقت أو تمحو المحاولة. آخر حالة مقبولة محفوظة.</small></div>:<>
+      {closed||seconds<=0?(()=>{
+       const isExam=!!value.attempt;
+       const isExpired=value.status==='Expired'||seconds<=0&&value.status!=='Submitted';
+       const finalPct=Number(value.percentage??requiredPercent??0);
+       const statusTone=value.passed?'passed':(!isExam&&!value.preview&&closed?'submitted':'pending');
+       const statusTitle=isExpired
+        ?'انتهى الوقت المسموح لك'
+        :value.preview
+         ?'انتهت معاينة التسليم'
+         :isExam
+          ?(value.passed?'ناجح — تم اجتياز الاختبار العملي':'لم تتحقق نسبة النجاح المطلوبة')
+          :(value.passed?'تم التسليم والنجاح بنجاح':'تم التسليم واعتماد المشاركة');
+       const closeLabel=value.preview?'إغلاق المعاينة':isExam?'إغلاق والعودة للمختبر':'تم التسليم · متابعة اللاب';
+       return <div className={'sim-closed-result '+statusTone} data-sim-result-card role="status">
+        <div className="sim-result-head">
+         <span className="sim-result-icon"><ShieldCheck size={22}/></span>
+         <div>
+          <h3>{statusTitle}</h3>
+          <span className="sim-result-mode">{value.preview?'معاينة المؤلف · لا تُحتسب درجات':isExam?'اختبار عملي · يُشترط التحقق من الإكمال':'وضع التعلم · يُعتمد الإنجاز عند الخروج'}</span>
+         </div>
+        </div>
+        {closed?<div className="sim-result-score">
+         <div className="sim-result-score-num" dir="ltr">{finalPct}%</div>
+         <div className="sim-result-bar-wrap" dir="ltr">
+          <div className="sim-result-bar">
+           <i style={{width:Math.min(100,Math.max(0,finalPct))+'%'}}/>
+           <b style={{left:`${Math.min(99,Math.max(1,passThreshold))}%`}}/>
+          </div>
+         </div>
+         <div className="sim-result-metrics">
+          <span><b>الأهداف</b> {liveGoalsDone}/{goalsTotal}</span>
+          <span><b>المطلوب للنجاح</b> <bdi dir="ltr">{passThreshold}%</bdi></span>
+          <span><b>الحالة</b> {value.passed?'ناجح':(!isExam&&!value.preview?'تم التسليم':'غير مجتاز')}</span>
+         </div>
+        </div>:<p className="sim-result-syncing">جارٍ تثبيت النتيجة النهائية من الخادم…</p>}
+        {closed&&value.rewardFlag&&<div className="sim-reward"><strong>فلاغ النجاح الخاص بك</strong><code dir="ltr">{value.rewardFlag}</code><small>احتفظ به؛ هذا الفلاغ مرتبط بمحاولتك.</small></div>}
+        {closed&&<button type="button" className="sim-result-close primary" onClick={()=>{closing.current=true;onClose(current.current);}}><Check size={16}/> {closeLabel}</button>}
+        <p className="sim-result-footnote">{isExam&&!value.passed?'لم تُسجَّل المرحلة كمكتملة؛ يمكنك مراجعة نتيجتك وإعادة المحاولة وفق سياسة الاختبار.':'إعادة الفتح لا تعيد الوقت أو تمحو المحاولة؛ آخر نتيجة موثقة محفوظة على الخادم.'}</p>
+       </div>;
+      })():<>
        {confirming?<div className="sim-submit-confirm"><h3>تأكيد التسليم النهائي</h3><p>سيُغلق التطبيق وتُفحص حالته على الخادم. لا يمكن استبدال هذا التسليم؛ أي محاولة أخرى تخضع للسياسة المحددة.</p><div><button disabled={busy||locked||!canSubmit} className="primary" onClick={async()=>{await(isCode?submitCode():perform('Submit',{flag}));}}>تأكيد التسليم</button><button disabled={busy} onClick={()=>setConfirming(false)}>مراجعة عملي</button></div></div>:<button className="sim-submit primary" disabled={locked||busy||!canSubmit} title={!canSubmit?`إجباري الإكمال: حقّق ${passThreshold}% أولًا`:undefined} onClick={()=>setConfirming(true)}><ShieldCheck size={17}/> {canSubmit?'فحص وتسليم التطبيق':`التسليم مقفل (${requiredPercent}% / ${passThreshold}%)`}</button>}
        {value.activity.allowReset&&<button className="sim-reset" disabled={busy||locked} onClick={()=>{if(confirm('إعادة الملفات والإعدادات إلى البداية؟ سيبقى الوقت المستهلك والمحاولة كما هما.'))perform('Reset');}}><RotateCcw size={13}/> إعادة ضبط البيئة دون إعادة الوقت</button>}
       </>}

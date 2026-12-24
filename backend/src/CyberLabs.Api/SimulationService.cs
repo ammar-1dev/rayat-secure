@@ -175,7 +175,15 @@ public static class SimulationService {
  public static bool TrainingPassed(SimActivity spec,decimal percentage)=>percentage>=(spec.External!=null?spec.ExternalTrainingPassPercentage:PassThreshold(spec,null));
  public static async Task SubmitTraining(SimulationSession s,Run? r,Definition? d,Section? section,AppDb db){
   var spec=Spec(s);var state=State(s);s.Percentage=Percentage(spec,state);s.Passed=TrainingPassed(spec,s.Percentage);s.SubmittedAt=DateTime.UtcNow;SimClock.Pause(s,spec,DateTime.UtcNow);s.Status="Submitted";s.NextCheckAt=null;
-  if(s.Passed&&!s.Preview&&r!=null&&d!=null&&section!=null){var block=section.Blocks.Single(b=>b.Id==s.ActivityId);var penalty=spec.Penalties.Count>0&&s.Number>0&&s.Number-1<spec.Penalties.Count?Math.Clamp(spec.Penalties[s.Number-1],0,90):0;var pts=Math.Round(block.Points*(100-penalty)/100m,2);await LearningService.Record(r,d,section,block.Id,"Simulation",pts,db);}
+  if(!s.Preview&&r!=null&&d!=null&&section!=null&&r.FinishedAt==null){
+   var block=section.Blocks.Single(b=>b.Id==s.ActivityId);
+   var penalty=spec.Penalties.Count>0&&s.Number>0&&s.Number-1<spec.Penalties.Count?Math.Clamp(spec.Penalties[s.Number-1],0,90):0;
+   // In Learning mode, submitting marks the block completed so the student can advance to the next stage.
+   // Award full points when passed, or proportional score when submitted below threshold.
+   var fullPts=Math.Round(block.Points*(100-penalty)/100m,2);
+   var pts=s.Passed?fullPts:Math.Round(fullPts*Math.Clamp(s.Percentage,0m,100m)/100m,2);
+   await LearningService.Record(r,d,section,block.Id,"Simulation",pts,db);
+  }
   db.Log(s.OwnerId,s.Preview?"SimulationPreviewSubmitted":"SimulationTrainingSubmitted",s.Id,Json.Write(new{s.Percentage,s.Passed,serverGraded=true}));
  }
 }
