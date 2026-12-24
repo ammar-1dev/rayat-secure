@@ -37,7 +37,7 @@
       "description": "الحد الزمني بالمللي ثانية لكل حالة اختبار."
     }
   ],
-  "starterCode": "import sys\n\ndef main():\n    parts = sys.stdin.read().strip().split()\n    if len(parts) < 2:\n        print(0)\n        return\n    # اكتب الحل الصحيح هنا لجمع العددين\n    a, b = int(parts[0]), int(parts[1])\n    print(0)\n\nmain()\n",
+  "starterCode": "",
   "referenceCode": "import sys\n\ndef main():\n    parts = sys.stdin.read().strip().split()\n    if len(parts) < 2:\n        print(0)\n        return\n    print(int(parts[0]) + int(parts[1]))\n\nmain()\n",
   "instructions": "اكتب برنامجًا بلغة Python يقرأ عددين صحيحين من الإدخال القياسي (stdin) مفصولين بمسافة، ويطبع مجموعهما فقط في سطر واحد.\n\nمثال:\nالإدخال: 3 5\nالإخراج: 8",
   "goals": [

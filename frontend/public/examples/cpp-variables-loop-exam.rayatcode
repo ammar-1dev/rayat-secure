@@ -116,7 +116,7 @@
     }
   ],
   "instructions": "【{{scenarioTitle}}】\n{{scenarioIntro}}\n\nالمطلوب كتابة برنامج C++ يلتزم بأسماء المتغيرات المخصصة لك (تتغير تلقائيًا لكل طالب بأسماء إنجليزية مفهومة بنفس عدد الأحرف تمامًا):\n1. عرّف المتغيرات الأربعة:\n   - int nodesCount = {{valInt}};\n   - double latencyMs = {{valDouble}};\n   - char grade = '{{valChar}}';\n   - bool isSecure = {{valBool}};\n2. اطبع كل قيمة على سطر مستقل باستخدام std::cout:\n   Nodes: <nodesCount>\n   Latency: <latencyMs>\n   Grade: <grade>\n   Secure: <isSecure>\n3. اكتب حلقة for من i = 1 حتى i <= nodesCount تطبع في كل دورة:\n   Step <i>\n\nطريقة التصحيح: مقارنة نصية بالمحارف مع الحل النموذجي (نسبة النجاح المطلوبة: 80% — يظهر لك في الأعلى كم تجاوزت أو تبقّى للنجاح وعدد المحارف المختلفة).",
-  "starterCode": "#include <iostream>\n\nint main() {\n    // عرّف المتغيرات الأربعة المخصصة لك هنا:\n    // int nodesCount = {{valInt}};\n    // double latencyMs = {{valDouble}};\n    // char grade = '{{valChar}}';\n    // bool isSecure = {{valBool}};\n\n    // اطبع القيم الأربع ثم حلقة for من 1 إلى nodesCount\n\n    return 0;\n}\n",
+  "starterCode": "",
   "referenceCode": "#include <iostream>\n\nint main() {\n    int nodesCount = {{valInt}};\n    double latencyMs = {{valDouble}};\n    char grade = '{{valChar}}';\n    bool isSecure = {{valBool}};\n\n    std::cout << \"Nodes: \" << nodesCount << \"\\n\";\n    std::cout << \"Latency: \" << latencyMs << \"\\n\";\n    std::cout << \"Grade: \" << grade << \"\\n\";\n    std::cout << \"Secure: \" << isSecure << \"\\n\";\n\n    for (int i = 1; i <= nodesCount; ++i) {\n        std::cout << \"Step \" << i << \"\\n\";\n    }\n    return 0;\n}\n",
   "goals": [
     {

@@ -150,7 +150,11 @@ public class CodeSimulationTests {
   Assert.Equal("code",preview.Kind);
   Assert.Equal("cpp",env.Language);
   Assert.False(string.IsNullOrEmpty(env.Reference));
-  Assert.False(string.IsNullOrEmpty(app.Code));
+  Assert.Equal("",app.Code);
+  // Also confirm a custom non-empty starterCode roundtrips accurately if an author explicitly provides one.
+  activity.App.Code="#include <iostream>\n";
+  var customPreview=UnifiedSimulationPackageRules.ParseAndValidate(UnifiedSimulationPackageRules.Export(activity).json,UnifiedSimulationPackageRules.CodeKind);
+  Assert.Equal("#include <iostream>\n",customPreview.Activity.App.Code);
   var executeGoal=app.Goals.Single(g=>g.Kind=="CodeExecutes");
   Assert.NotEmpty(executeGoal.TestCases);
   Assert.Equal("3 5",executeGoal.TestCases[0].Input);

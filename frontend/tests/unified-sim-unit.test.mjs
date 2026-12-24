@@ -225,5 +225,12 @@ test('per-simulation AI reference file lives in import/export packages while Lab
     assert.ok(obj.assistantReference?.title, `${ex} missing assistantReference`);
     assert.match(obj.assistantReference.sourceSha256, /^[a-f0-9]{64}$/);
     assert.ok(fs.existsSync(path.join(repoRoot, 'samples/simulations/ai-references', obj.assistantReference.sourceName)), `missing PDF for ${ex}`);
+    if (ex.endsWith('.rayatcode')) assert.equal(obj.starterCode, '', `${ex} starterCode must be empty`);
   }
+
+  // AI assistant is testable in Author Preview (both built-in and external workspaces)
+  const extWs = read('src/ExternalSessionWorkspace.tsx');
+  assert.match(ws, /assistantPreviewAvailable/);
+  assert.match(extWs, /assistantPreviewAvailable/);
+  assert.match(ws, /معاينة المؤلف/);
 });

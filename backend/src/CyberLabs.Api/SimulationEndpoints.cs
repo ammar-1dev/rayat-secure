@@ -136,17 +136,28 @@ public static class SimulationEndpoints {
   g.MapPost("/sessions/{id:guid}/assistant",async(Guid id,AssistantAskDto x,HttpContext c,AppDb db,LocalReferenceService refs,LocalAssistantGate gate,IConfiguration cfg)=>{
    using var deadline=CancellationTokenSource.CreateLinkedTokenSource(c.RequestAborted);deadline.CancelAfter(TimeSpan.FromSeconds(8));var ct=deadline.Token;
    try{
-    var u=await c.Actor(db);Security.Student(u);Rules.Require(x.Question is {Length:>=2 and <=500}&&x.Question.Trim().Length>=2,"اكتب سؤالًا من 2–500 محرف.");
+    var u=await c.Actor(db);Rules.Require(x.Question is {Length:>=2 and <=500}&&x.Question.Trim().Length>=2,"اكتب سؤالًا من 2–500 محرف.");
     Rules.Require(cfg.GetValue("LocalAssistant:Enabled",true),"المساعد المحلي معطّل.","ASSISTANT_DISABLED",409);
     using var lease=await gate.Enter(u.Id,ct);await using var tx=await db.Database.BeginTransactionAsync(ct);await db.Lock(u.Id);
-    var s=await Owned(id,u.Id,db);RequireExternalEnabled(app,s);Rules.Require(!s.Preview&&s.RunId.HasValue,"المساعد متاح فقط لجلسة طالب فعلية.","ASSISTANT_DISABLED",409);
-    var context=await SimulationService.Access(s,u,c,db,true);var (run,lab,_)=await PlayEndpoints.Access(s.RunId!.Value,u,db,true,c);
-    if(run.RoomId is Guid roomId)Rules.Require(await db.Members.AnyAsync(m=>m.RoomId==roomId&&m.StudentId==u.Id&&m.JoinedAt!=null,ct)&&await db.RoomLabs.AnyAsync(r=>r.RoomId==roomId&&r.LabId==lab.Id,ct),"لم تعد عضوًا في هذا المختبر.","FORBIDDEN",403);
+    var s=await Owned(id,u.Id,db);RequireExternalEnabled(app,s);
+    Lab? lab=null;Attempt? attempt=null;
+    if(s.Preview){
+     SimulationService.Author(u);
+    }else{
+     Security.Student(u);
+     Rules.Require(s.RunId.HasValue,"المساعد متاح فقط لجلسة طالب فعلية.","ASSISTANT_DISABLED",409);
+     var context=await SimulationService.Access(s,u,c,db,true);attempt=context.Item5;
+     var (run,runLab,_)=await PlayEndpoints.Access(s.RunId!.Value,u,db,true,c);lab=runLab;
+     if(run.RoomId is Guid roomId)Rules.Require(await db.Members.AnyAsync(m=>m.RoomId==roomId&&m.StudentId==u.Id&&m.JoinedAt!=null,ct)&&await db.RoomLabs.AnyAsync(r=>r.RoomId==roomId&&r.LabId==lab.Id,ct),"لم تعد عضوًا في هذا المختبر.","FORBIDDEN",403);
+    }
     await SimulationService.Settle(s,db);var spec=SimulationService.Spec(s);var now=DateTime.UtcNow;
     Rules.Require(s.Status=="Open"&&s.LeaseUntil>now&&s.ClientKey==SimulationService.Client(c),"جلسة المحاكاة مغلقة أو منقطعة.","SIMULATION_LEASE_EXPIRED",409);
-    Rules.Require(spec.ExternalAssistantEnabled&&(spec.AssistantReference!=null||spec.ExternalAssistantReference!=null),"لم يُفعّل المؤلف مساعد الذكاء الاصطناعي لهذه المحاكاة.","ASSISTANT_DISABLED",403);
-    if(s.AttemptId.HasValue)Rules.Require(context.Item5 is {SubmittedAt:null} a&&a.ExpiresAt>now,"انتهت محاولة التقييم.","SIMULATION_CLOSED",409);
-    Rules.Require(!await db.Attempts.AnyAsync(a=>a.SubmittedAt==null&&a.ExpiresAt>now&&(!s.AttemptId.HasValue||a.Id!=s.AttemptId.Value)&&db.Runs.Any(r=>r.Id==a.RunId&&r.StudentId==u.Id),ct),"مساعد نشاط آخر غير متاح أثناء محاولة تقييم جارية.","ASSISTANT_ASSESSMENT_BLOCKED",403);
+    var hasRef=spec.AssistantReference!=null||spec.ExternalAssistantReference!=null;
+    Rules.Require(hasRef&&(s.Preview||spec.ExternalAssistantEnabled),"لم يُفعّل المؤلف مساعد الذكاء الاصطناعي لهذه المحاكاة.","ASSISTANT_DISABLED",403);
+    if(!s.Preview){
+     if(s.AttemptId.HasValue)Rules.Require(attempt is {SubmittedAt:null}&&attempt.ExpiresAt>now,"انتهت محاولة التقييم.","SIMULATION_CLOSED",409);
+     Rules.Require(!await db.Attempts.AnyAsync(a=>a.SubmittedAt==null&&a.ExpiresAt>now&&(!s.AttemptId.HasValue||a.Id!=s.AttemptId.Value)&&db.Runs.Any(r=>r.Id==a.RunId&&r.StudentId==u.Id),ct),"مساعد نشاط آخر غير متاح أثناء محاولة تقييم جارية.","ASSISTANT_ASSESSMENT_BLOCKED",403);
+    }
     SearchPassage[] passages;
     if(spec.AssistantReference!=null){
      var emb=spec.AssistantReference;
@@ -154,18 +165,21 @@ public static class SimulationEndpoints {
      passages=LocalSearch.Build(emb.Title,embPayload);
     }else{
      var link=spec.ExternalAssistantReference!;Rules.Require(link.Purpose==ReferenceRules.Learning&&(spec.External==null||link.SourcePdfAssetId.HasValue),"مرجع المحاكاة غير صالح.","REFERENCE_SCOPE",409);
-     var asset=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==link.AssetId&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Learning&&!a.Deleted,ct);
+     var asset=s.Preview
+      ? await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==link.AssetId&&a.Purpose==ReferenceRules.Learning&&!a.Deleted,ct)
+      : await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==link.AssetId&&a.LabId==lab!.Id&&a.Purpose==ReferenceRules.Learning&&!a.Deleted,ct);
      Rules.Require(asset!=null,"ملف مرجع المحاكاة غير متاح.","REFERENCE_FILE_MISSING",409);
+     if(s.Preview){Rules.Require(asset!.LabId.HasValue,"ملف المرجع غير مرتبط بمختبر.","REFERENCE_SCOPE",409);var assetLab=await CatalogEndpoints.Find(db,asset!.LabId!.Value);await ContentAuthoring.CanPreview(u,assetLab,db);}
      var payload=await refs.Payload(asset!,ct);
      if(link.SourcePdfAssetId is Guid pdfId){
-      var pdf=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==pdfId&&a.LabId==lab.Id&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted,ct);
+      var pdf=await db.Assets.AsNoTracking().SingleOrDefaultAsync(a=>a.Id==pdfId&&a.LabId==asset!.LabId&&a.Purpose==ReferenceRules.Pdf&&!a.Deleted,ct);
       Rules.Require(pdf!=null,"ملف PDF الأصلي للمرجع غير متاح.","REFERENCE_FILE_MISSING",409);
       Rules.Require(payload.SourceSha256.Length==64&&string.Equals(payload.SourceSha256,pdf!.Sha256,StringComparison.OrdinalIgnoreCase),"PDF لا يطابق مصدر المرجع المعتمد.","REFERENCE_SCOPE",409);
      }
      passages=await refs.Read(asset!,link.Title,ct);
     }
     var answer=LocalSearch.Ask(passages,Array.Empty<LocalAssistantFaq>(),Array.Empty<LocalSynonym>(),x.Question,ct);
-    Rules.Require(s.LeaseUntil>DateTime.UtcNow&&SimClock.Remaining(s,spec,DateTime.UtcNow)>0&&(!s.AttemptId.HasValue||context.Item5!.ExpiresAt>DateTime.UtcNow),"انتهى وقت الجلسة أثناء البحث.","SIMULATION_CLOSED",409);
+    Rules.Require(s.LeaseUntil>DateTime.UtcNow&&SimClock.Remaining(s,spec,DateTime.UtcNow)>0&&(s.Preview||!s.AttemptId.HasValue||attempt!.ExpiresAt>DateTime.UtcNow),"انتهى وقت الجلسة أثناء البحث.","SIMULATION_CLOSED",409);
     await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return answer;
    }catch(OperationCanceledException)when(!c.RequestAborted.IsCancellationRequested){throw new DomainError("ASSISTANT_TIMEOUT","تعذر إكمال البحث ضمن المهلة.",503);}
   });

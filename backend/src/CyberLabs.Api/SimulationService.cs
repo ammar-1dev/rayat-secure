@@ -147,13 +147,14 @@ public static class SimulationService {
   var canSubmit=!spec.RequireCompletion||requiredPercent>=passThreshold;
   var blockClipboard=(attempt?.BlockClipboard==true||spec.BlockClipboard)&&attempt?.SubmittedAt==null&&s.Status is not("Submitted" or "Expired");
   var hideDetail=held||!reviewAllowed;
+  var assistantPreviewAvailable=s.Preview&&(spec.AssistantReference!=null||spec.ExternalAssistantReference!=null);
   if(spec.External!=null){
    var grade=hideDetail?null:state.ExternalGrade??ExternalSimulationGrader.Grade(spec.External,state.ExternalValues);
-   return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),external=true,document=hideDetail?null:ExternalSimulationPackageReader.Public(spec.External),values=hideDetail?null:state.ExternalValues,grade,reviewAllowed,blockClipboard,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt,allowAnswerReview:reviewAllowed),copyAllowed=!blockClipboard,pasteAllowed=!blockClipboard,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
+   return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),assistantPreviewAvailable=s.Preview&&spec.ExternalAssistantReference!=null,external=true,document=hideDetail?null:ExternalSimulationPackageReader.Public(spec.External),values=hideDetail?null:state.ExternalValues,grade,reviewAllowed,blockClipboard,attempt=attempt==null?null:PlayEndpoints.ViewAttempt(attempt,allowAnswerReview:reviewAllowed),copyAllowed=!blockClipboard,pasteAllowed=!blockClipboard,leaseGraceSeconds=SimClock.LeaseSeconds,approval=await Approval(s,db,c)};
   }
   var prefix=state.Cwd=="/"?"/":state.Cwd+"/";
   var codeComparison=hideDetail?null:BuildCodeComparison(spec,state,passThreshold);
-  return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),passThreshold,requiredPercent,requireCompletion=spec.RequireCompletion,canSubmit,codeComparison,serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,blockClipboard,transcript=hideDetail?[]:state.Transcript,
+  return new{s.Id,s.Preview,s.Number,s.Status,s.Revision,s.SubmittedAt,s.Percentage,s.Passed,rewardFlag=Reward(s,state),passThreshold,requiredPercent,requireCompletion=spec.RequireCompletion,canSubmit,codeComparison,serverTime=now,remainingSeconds=SimClock.Remaining(s,spec,now),s.Deadline,activity=Public(spec),assistantPreviewAvailable,prompt=SimulationEngine.Prompt(e,state),cwd=SimulationEngine.DisplayPath(state.Cwd,e.Engine),reviewAllowed,blockClipboard,transcript=hideDetail?[]:state.Transcript,
    earned=hideDetail?0:state.Earned,unlocked=!hideDetail&&state.Unlocked,serialOut=hideDetail?"":state.SerialOut,sketch=hideDetail?[]:state.Sketch,compiled=!hideDetail&&state.Compiled,uploaded=!hideDetail&&state.Uploaded,
    code=hideDetail?"":state.Code,codeResult=hideDetail?null:state.CodeResult,
    components=hideDetail?[]:state.Components,

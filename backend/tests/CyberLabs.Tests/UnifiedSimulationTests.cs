@@ -452,6 +452,7 @@ public class UnifiedSimulationTests {
    Assert.Empty(SimEmbeddedReference.Validate(act.AssistantReference));
    Assert.Matches("^[a-f0-9]{64}$",act.AssistantReference!.SourceSha256);
    Assert.True(act.AssistantReference.Pages.Count>=2);
+   if(eng=="Code")Assert.Equal("",act.App.Code);
   }
  }
 }

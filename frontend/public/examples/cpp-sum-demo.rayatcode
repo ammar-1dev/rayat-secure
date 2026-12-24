@@ -31,7 +31,7 @@
       "description": "إصدار مترجم g++ المعتمد."
     }
   ],
-  "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a = 0, b = 0;\n    if (cin >> a >> b) {\n        // اطبع مجموع العددين هنا\n        cout << 0 << '\\n';\n    }\n    return 0;\n}\n",
+  "starterCode": "",
   "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a = 0, b = 0;\n    if (cin >> a >> b) {\n        cout << (a + b) << '\\n';\n    }\n    return 0;\n}\n",
   "instructions": "اكتب برنامجًا بلغة C++17 يقرأ عددين صحيحين (a و b) من الإدخال القياسي ويطبع ناتج جمعهما فقط.\n\nمثال:\nالإدخال: 12 30\nالإخراج: 42",
   "goals": [

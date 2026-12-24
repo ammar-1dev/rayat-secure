@@ -97,6 +97,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const [liveCompare,setLiveCompare]=useState<any>(initial.codeComparison??null);
  const [comparing,setComparing]=useState(false);
  const compareAbort=useRef<AbortController|null>(null);
+ const lastComparedCode=useRef<string>(initial.code??initial.activity?.app?.code??'');
  const [editorFile,setEditorFile]=useState<TerminalEditorState|null>(null);
  const [showAi,setShowAi]=useState(false),[aiQuestion,setAiQuestion]=useState(''),[aiHistory,setAiHistory]=useState<any[]>([]),[aiBusy,setAiBusy]=useState(false),[aiError,setAiError]=useState('');
  const aiAbort=useRef<AbortController|null>(null),aiEnd=useRef<HTMLDivElement>(null);
@@ -115,6 +116,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  // Live keystroke-by-keystroke code comparison against server reference (debounced 120ms, zero reference leak, zero DB write).
  useEffect(()=>{
   if(!isCode||!value.codeComparison||closed||held||seconds<=0)return;
+  if(code===lastComparedCode.current)return;
   if(compareAbort.current)compareAbort.current.abort();
   const ctrl=new AbortController();
   compareAbort.current=ctrl;
@@ -124,7 +126,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
     const res=await request(`/simulations/sessions/${current.current.id}/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),signal:ctrl.signal});
     if(res.ok&&!ctrl.signal.aborted&&mounted.current){
      const data=await res.json();
-     if(data&&typeof data.similarityPercent==='number')setLiveCompare(data);
+     if(data&&typeof data.similarityPercent==='number'){lastComparedCode.current=code;setLiveCompare(data);}
     }
    }catch{/* ignore abort or transient compare blip */}
    finally{if(!ctrl.signal.aborted&&mounted.current)setComparing(false);}
@@ -245,7 +247,8 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
  const requiredPercent=isCompareOnly&&cmp?Number(cmp.similarityPercent):Number(value.requiredPercent??goalsPercent);
  const requireCompletion=!!value.requireCompletion;
  const canSubmit=value.canSubmit!==false||(isCompareOnly&&!!cmp?.accepted);
- const canAskAi=!closed&&!value.preview&&!!value.activity?.assistantEnabled;
+ const canAskAi=!closed&&(value.preview?(!!value.activity?.assistantEnabled||!!value.assistantPreviewAvailable):!!value.activity?.assistantEnabled);
+ const aiPreviewBadge=value.preview?(value.activity?.assistantEnabled?'معاينة المؤلف · مُفعّل للطلاب':'معاينة المؤلف · مُعطّل للطلاب حاليًا'):'من الملف المرفق فقط';
  async function askAi(ev:React.FormEvent){
   ev.preventDefault();
   const q=aiQuestion.trim();
@@ -361,7 +364,7 @@ export function SimulationWorkspace({initial,onClose,onChange=()=>{}}:any){
    <footer className="sim-window-footer"><span><Move size={12}/> اسحب الشريط العلوي للتحريك <b>·</b> الفاصل لتوزيع المساحة</span><span>{e.engine} / {e.engineVersion} <b>·</b> {value.preview?'PREVIEW':'SERVER VERIFIED'}</span></footer>
    {canAskAi&&showAi&&<aside className="sim-ai-drawer" dir="rtl" data-sim-ai-panel aria-label="مساعد الذكاء الاصطناعي المربوط بملف المحاكي">
     <header className="sim-ai-drawer-head">
-     <div><Bot size={18}/><strong>مساعد الذكاء الاصطناعي</strong><span className="sim-ai-badge">من الملف المرفق فقط</span></div>
+     <div><Bot size={18}/><strong>مساعد الذكاء الاصطناعي</strong><span className="sim-ai-badge">{aiPreviewBadge}</span></div>
      <button type="button" aria-label="إغلاق مساعد الذكاء الاصطناعي" onClick={()=>setShowAi(false)}><X size={16}/></button>
     </header>
     <div className="sim-ai-drawer-body" role="log" aria-live="polite">

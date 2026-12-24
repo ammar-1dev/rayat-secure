@@ -88,9 +88,7 @@ public static class SimulationTemplates {
  /// <summary>Starter programming simulation: one editor, submit-to-grade, real functional execution.</summary>
  static SimActivity Code(string language="cpp"){
   var isPython=language=="python";
-  var starter=isPython
-    ? "import sys\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        print(0)\n        return\n    # اكتُب حلّه هنا\n    print(0)\n\n\nmain()\n"
-    : "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string line;\n    // اكتُب حلّه هنا\n    cout << 0 << '\\n';\n    return 0;\n}\n";
+  var starter="";
   var reference=isPython
     ? "import sys\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if len(data) < 2:\n        print(0)\n        return\n    print(int(data[0]) + int(data[1]))\n\n\nmain()\n"
     : "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a = 0, b = 0;\n    cin >> a >> b;\n    cout << a + b << '\\n';\n    return 0;\n}\n";
