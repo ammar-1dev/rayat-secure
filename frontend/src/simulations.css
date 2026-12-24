@@ -976,3 +976,100 @@
 .sim-assistant-status.is-missing {
   opacity: 0.78;
 }
+
+/* === Separated Terminal vs Code picker cards with clear active selection === */
+.sim-selected-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.12);
+}
+.sim-selected-banner.is-code {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+}
+.sim-ref-chip {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+.sim-family-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.sim-family-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.35);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.sim-family-picker.is-terminal.is-active-family {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+  background: rgba(14, 165, 233, 0.08);
+}
+.sim-family-picker.is-code.is-active-family {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+  background: rgba(16, 185, 129, 0.08);
+}
+.sim-family-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sim-family-picker-head > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sim-family-picker-head code {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.sim-selected-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+.sim-family-picker.is-terminal .sim-selected-badge {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.sim-family-picker .sim-template-buttons button.is-selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+  font-weight: 700;
+}
+.sim-family-picker.is-code .sim-template-buttons button.is-selected {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.22);
+  color: #d1fae5;
+}

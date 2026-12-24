@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Plus,Trash2,Code2,Save,Layers,Terminal,Network,Monitor,Download,Bot} from 'lucide-react';
+import {Plus,Trash2,Code2,Save,Layers,Terminal,Network,Monitor,Download,Bot,CheckCircle2} from 'lucide-react';
 import {api,request} from './api';
 import {useData,Field,ErrorBox,useAction} from './ui';
 import {useUnsaved} from './InterfaceSafety';
@@ -156,21 +156,75 @@ export function SimulationActivityEditor({value,onChange,disabled=false,assessme
   <fieldset disabled={disabled||busy}>
    <Field label="محاكاة خارجية من مكتبتي" hint="نسخة مستقلة في مسودة النشاط. تشغيل الطلاب والنشر معطّلان حتى اكتمال العزل."><select aria-label="محاكاة خارجية من مكتبتي" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='External'&&p.active);if(!row)return;if(value&&!confirm('إرفاق نسخة من المحاكاة الخارجية في هذا النشاط؟'))return;setEditing('');setDocumentDirty(false);run(async()=>{const attached=labId?await api(`/simulations/external/${row.id}/attach/labs/${labId}`,'POST',{assessment:!!assessment}):{document:row.document,reference:null};edit(d=>{d.external=structuredClone(attached.document);d.externalAssistantReference=attached.reference;d.externalAssistantEnabled=false;if(!assessment)d.flagFreeTraining=true;});});}}><option value="">{a.external?`${a.external.name} · ${a.external.version}`:'اختر محاكيًا خارجيًا…'}</option>{(library.data?.items||[]).filter((p:any)=>p.kind==='External'&&p.active&&(!p.profile||p.profile.usage===(assessment?'Assessment':'Training'))).map((p:any)=><option key={p.id} value={p.id}>{p.name} · {p.version}</option>)}</select></Field>
    {a.external?<div className="notice"><strong>مسودة محاكاة خارجية: {a.external.name}</strong><p>تضم هذه النسخة {a.external.fields?.length||0} حقلًا و{a.external.rules?.length||0} هدفًا. لا يمكن نشرها أو تشغيلها للطلاب قبل اكتمال العزل الآمن. استخدم مركز المحاكيات لمعاينة المؤلف ببيانات تجريبية فقط.</p><button type="button" onClick={()=>{if(confirm('إزالة المحاكاة الخارجية من النشاط والعودة للمحاكاة المدمجة؟'))edit(d=>{d.external=null;d.externalAssistantReference=null;d.externalAssistantEnabled=false;});}}>العودة للمحاكاة المدمجة</button></div>:<>
-   <div className="sim-template-buttons">{(templates.data?.engines||[]).map((e:any)=><button type="button" key={e.key} onClick={()=>{if(value&&!confirm('استبدال البيئة والتطبيق بقالب البداية؟ تبقى إعدادات الوقت.'))return;edit(d=>{d.external=null;d.environment=structuredClone(e.template.environment);d.app=structuredClone(e.template.app);});}}>{e.key==='Router'?<Network size={17}/>:e.key==='Windows'?<Monitor size={17}/>:<Terminal size={17}/>} قالب {engineNames[e.key]}</button>)}</div>
-   <div className="form-row sim-unified-pickers">
-    <Field label={`محاكي ترمينال (${TERMINAL_EXT})`} hint="نسخة كاملة: ملفات + أوامر + مهام + ثيم.">
-     <select aria-label="اختر محاكي ترمينال" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Terminal'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة الترمينال المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.assistantReference=doc.assistantReference||null;d.passPercentage=doc.passPercentage??100;});}}>
-      <option value="">{a.environment?.engine!=='Code'?`${a.app?.name||a.environment?.name||'ترمينال'} · ${a.app?.version||'1.0.0'}`:'اختر محاكي ترمينال…'}</option>
-      {(library.data?.items||[]).filter((p:any)=>p.kind==='Terminal'&&p.active).map((p:any)=><option key={p.id} value={p.id}>{p.name} · {engineNames[p.engine]||p.engine} · v{p.version}</option>)}
-     </select>
-    </Field>
-    <Field label={`محاكي برمجة (${CODE_EXT})`} hint="مقارنة نصية بالمحارف + تغيير أسماء المتغيرات بنفس الطول لكل طالب.">
-     <select aria-label="اختر محاكي برمجة" value="" onChange={event=>{const row=library.data?.items.find((p:any)=>p.id===event.target.value&&p.kind==='Code'&&p.active);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة البرمجة المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.renameIdentifiers=doc.renameIdentifiers||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.assistantReference=doc.assistantReference||null;d.passPercentage=doc.passPercentage??80;});}}>
-      <option value="">{a.environment?.engine==='Code'?`${a.app?.name||'برمجة'} · ${a.app?.version||'1.0.0'}`:'اختر محاكي برمجة…'}</option>
-      {(library.data?.items||[]).filter((p:any)=>p.kind==='Code'&&p.active).map((p:any)=><option key={p.id} value={p.id}>{p.name} · {p.document?.environment?.language||'Code'} · v{p.version}</option>)}
-     </select>
-    </Field>
-   </div>
+   {(()=>{
+    const isCodeActive=a.environment?.engine==='Code';
+    const allEngines=templates.data?.engines||[];
+    const termEngines=allEngines.filter((e:any)=>e.key!=='Code');
+    const codeEngines=allEngines.filter((e:any)=>e.key==='Code');
+    const termLib=(library.data?.items||[]).filter((p:any)=>p.kind==='Terminal'&&p.active);
+    const codeLib=(library.data?.items||[]).filter((p:any)=>p.kind==='Code'&&p.active);
+    const applyTemplate=(e:any)=>{
+     if(value&&!confirm('استبدال البيئة والتطبيق بقالب البداية؟ تبقى إعدادات الوقت.'))return;
+     edit(d=>{
+      d.external=null;
+      d.environment=structuredClone(e.template.environment);
+      d.app=structuredClone(e.template.app);
+      d.assistantReference=structuredClone(e.template.assistantReference||null);
+      if(e.key==='Code'){d.passPercentage=e.template.passPercentage??80;}
+     });
+    };
+    return <>
+     <div className={'sim-selected-banner '+(isCodeActive?'is-code':'is-terminal')} data-sim-active-selection role="status">
+      <CheckCircle2 size={16}/>
+      <span>الاختيار الحالي: <strong>{isCodeActive?`برمجة (${CODE_EXT})`:`ترمينال / شبكات (${TERMINAL_EXT})`}</strong> — {a.app?.name||a.environment?.name||'غير محدد'} · {engineNames[a.environment?.engine]||a.environment?.engine} (v{a.app?.version||'1.0.0'})</span>
+      {a.assistantReference?.title&&<span className="sim-ref-chip"><Bot size={13}/> مرجع ذكاء اصطناعي: {a.assistantReference.title}</span>}
+     </div>
+     <div className="sim-family-picker-grid">
+      <section className={'sim-family-picker is-terminal'+(!isCodeActive?' is-active-family':'')} data-picker-family="terminal">
+       <header className="sim-family-picker-head">
+        <div><Terminal size={17}/><strong>محاكيات الترمينال والشبكات</strong><code dir="ltr">{TERMINAL_EXT}</code></div>
+        {!isCodeActive&&<span className="sim-selected-badge"><CheckCircle2 size={13}/> مُختار حاليًا</span>}
+       </header>
+       <div className="sim-template-buttons">
+        {termEngines.map((e:any)=>{
+         const selected=!isCodeActive&&a.environment?.engine===e.key;
+         return <button type="button" key={e.key} className={selected?'is-selected':undefined} aria-pressed={selected} onClick={()=>applyTemplate(e)}>
+          {selected?<CheckCircle2 size={15}/>:e.key==='Router'?<Network size={16}/>:e.key==='Windows'?<Monitor size={16}/>:<Terminal size={16}/>}
+          <span>قالب {engineNames[e.key]}</span>
+         </button>;
+        })}
+       </div>
+       <Field label={`اختر من مكتبة الترمينال (${TERMINAL_EXT})`} hint="ملفات + أوامر + مهام + ثيم + مرجع ذكاء اصطناعي.">
+        <select aria-label="اختر محاكي ترمينال" value="" onChange={event=>{const row=termLib.find((p:any)=>p.id===event.target.value);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة الترمينال المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.assistantReference=doc.assistantReference||null;d.passPercentage=doc.passPercentage??100;});}}>
+         <option value="">{!isCodeActive?`✓ المختار: ${a.app?.name||a.environment?.name||'ترمينال'} · v${a.app?.version||'1.0.0'}`:'اختر محاكي ترمينال من المكتبة…'}</option>
+         {termLib.map((p:any)=><option key={p.id} value={p.id}>{p.name} · {engineNames[p.engine]||p.engine} · v{p.version}</option>)}
+        </select>
+       </Field>
+      </section>
+      <section className={'sim-family-picker is-code'+(isCodeActive?' is-active-family':'')} data-picker-family="code">
+       <header className="sim-family-picker-head">
+        <div><Code2 size={17}/><strong>محاكيات البرمجة</strong><code dir="ltr">{CODE_EXT}</code></div>
+        {isCodeActive&&<span className="sim-selected-badge"><CheckCircle2 size={13}/> مُختار حاليًا</span>}
+       </header>
+       <div className="sim-template-buttons">
+        {codeEngines.map((e:any)=>{
+         const selected=isCodeActive;
+         return <button type="button" key={e.key} className={selected?'is-selected':undefined} aria-pressed={selected} onClick={()=>applyTemplate(e)}>
+          {selected?<CheckCircle2 size={15}/>:<Code2 size={16}/>}
+          <span>قالب {engineNames[e.key]}</span>
+         </button>;
+        })}
+       </div>
+       <Field label={`اختر من مكتبة البرمجة (${CODE_EXT})`} hint="مقارنة نصية بالمحارف + تبديل أسماء المتغيرات + مرجع ذكاء اصطناعي.">
+        <select aria-label="اختر محاكي برمجة" value="" onChange={event=>{const row=codeLib.find((p:any)=>p.id===event.target.value);if(!row)return;if(value&&!confirm('استبدال المحاكي الحالي بحزمة البرمجة المختارة؟'))return;edit(d=>{const doc=structuredClone(row.document);d.external=null;d.environment=doc.environment;d.app=doc.app;d.variables=doc.variables||[];d.variants=doc.variants||[];d.renameIdentifiers=doc.renameIdentifiers||[];d.dynamicReplacements=doc.dynamicReplacements||[];d.assistantReference=doc.assistantReference||null;d.passPercentage=doc.passPercentage??80;});}}>
+         <option value="">{isCodeActive?`✓ المختار: ${a.app?.name||'برمجة'} · v${a.app?.version||'1.0.0'}`:'اختر محاكي برمجة من المكتبة…'}</option>
+         {codeLib.map((p:any)=><option key={p.id} value={p.id}>{p.name} · {p.document?.environment?.language||'Code'} · v{p.version}</option>)}
+        </select>
+       </Field>
+      </section>
+     </div>
+    </>;
+   })()}
    {a.environment.engine!==a.app.engine&&<ErrorBox text="المحرك مختلف بين البيئة والتطبيق؛ اختر محاكيًا متوافقًا أو قالبًا كاملًا."/>}</>}
    {!a.external&&<SimAppearanceEditor value={a.environment?.appearance} compact disabled={disabled||busy} family={a.environment?.engine==='Code'?'code':'terminal'} onChange={ap=>edit(d=>{d.environment.appearance=ap;})}/>}
    {libraryPreview?<p className="notice sim-preview-only-note">إعدادات التشغيل والاختبار (إجباري الإكمال، الذكاء الاصطناعي وملف المرجع، نسبة النجاح، تغيير أسماء المتغيرات، المدة، المحاولات، منع النسخ/اللصق، ربط المتصفح، والمراقبة) تظهر وتُضبط <strong>عند إدراج المحاكي داخل اللاب</strong>.</p>:<div className="sim-lab-controls" data-sim-lab-controls>

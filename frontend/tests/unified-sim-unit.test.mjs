@@ -212,4 +212,18 @@ test('per-simulation AI reference file lives in import/export packages while Lab
   const cs = JSON.parse(read('public/examples/code-sim.schema.json'));
   assert.ok(ts.properties.assistantReference);
   assert.ok(cs.properties.assistantReference);
+
+  // Separated Terminal vs Code picker cards with active selection indicator
+  assert.match(ed, /data-picker-family="terminal"/);
+  assert.match(ed, /data-picker-family="code"/);
+  assert.match(ed, /data-sim-active-selection/);
+  assert.match(ed, /مُختار حاليًا/);
+
+  // Every unified example embeds an AI reference backed by a real PDF under samples/simulations/ai-references/
+  for (const ex of ['linux-network-demo.rayatterm', 'python-sum-demo.rayatcode', 'cpp-sum-demo.rayatcode', 'cpp-variables-loop-exam.rayatcode']) {
+    const obj = JSON.parse(read(`public/examples/${ex}`));
+    assert.ok(obj.assistantReference?.title, `${ex} missing assistantReference`);
+    assert.match(obj.assistantReference.sourceSha256, /^[a-f0-9]{64}$/);
+    assert.ok(fs.existsSync(path.join(repoRoot, 'samples/simulations/ai-references', obj.assistantReference.sourceName)), `missing PDF for ${ex}`);
+  }
 });

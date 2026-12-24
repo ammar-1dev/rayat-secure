@@ -442,4 +442,16 @@ public class UnifiedSimulationTests {
   Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="t",Pages=[new(){Number=1,Text="a"},new(){Number=1,Text="b"}]}));
   Assert.NotEmpty(SimEmbeddedReference.Validate(new(){Title="t",SourceSha256="bad",Pages=[new(){Number=1,Text="a"}]}));
  }
+
+ [Fact]
+ public void All_starter_templates_include_valid_embedded_ai_references_with_default_opt_in_off(){
+  foreach(var (eng,lang) in new[]{("Linux",null),("Windows",null),("Router",null),("Custom",null),("Arduino",null),("Code","cpp"),("Code","python")}){
+   var act=eng=="Code"?CodeSimulationEngine.Template(lang!):SimulationTemplates.Create(eng);
+   Assert.False(act.ExternalAssistantEnabled);
+   Assert.NotNull(act.AssistantReference);
+   Assert.Empty(SimEmbeddedReference.Validate(act.AssistantReference));
+   Assert.Matches("^[a-f0-9]{64}$",act.AssistantReference!.SourceSha256);
+   Assert.True(act.AssistantReference.Pages.Count>=2);
+  }
+ }
 }

@@ -15,7 +15,7 @@ public static class SimulationTemplates {
    e.Files=[new(){Path=root+(engine=="Windows"?"\\README.txt":"/README.txt"),Content="Welcome to RayatSecure. Create report.txt containing ready, then locate your flag."},new(){Path=root+(engine=="Windows"?"\\Documents\\flag.txt":"/.vault/flag.txt"),Content="{{FLAG}}\n"}];
    a.Goals=[new(){Title="إنشاء تقرير يحتوي ready",Kind="FileContains",Path=root+(engine=="Windows"?"\\report.txt":"/report.txt"),Expected="ready"},new(){Title="العثور على الفلاغ وتسليمه",Kind="Flag"}];
   }
-  return new(){Environment=e,App=a};
+  return new(){Environment=e,App=a,AssistantReference=SimulationAiReferences.For(engine)};
  }
  /// <summary>Starter custom simulation: 4 authored commands, 2 flags, 3 goals. Edit freely.</summary>
  static SimActivity Arduino(){
@@ -57,7 +57,7 @@ public static class SimulationTemplates {
   var a=new SimApp{Engine=CustomEngine.Key,Key="esp32-first-app",Name="أضيء LED على ESP32",
    Instructions="اكتب 10 أوامر صحيحة. كل أمر = 10 نقاط. عند 100 نقطة يصبح الأمر `flag` متاحًا على الشاشة التسلسلية ويكشف فلاغك الخاص.",
    Goals=goals};
-  return new(){Environment=e,App=a};
+  return new(){Environment=e,App=a,AssistantReference=SimulationAiReferences.For(CustomEngine.Key)};
  }
  static SimActivity Custom(){
   var e=new SimEnvironment{
@@ -83,7 +83,7 @@ public static class SimulationTemplates {
     new(){Title="شغّل الفحص",Kind="CommandUsed",Expected="scan"},
     new(){Title="الفلاغ الأول",Kind="Flag",Flag="FLAG1"},
     new(){Title="الفلاغ الثاني",Kind="Flag",Flag="FLAG2"}]};
-  return new(){Environment=e,App=a};
+  return new(){Environment=e,App=a,AssistantReference=SimulationAiReferences.For(CustomEngine.Key)};
  }
  /// <summary>Starter programming simulation: one editor, submit-to-grade, real functional execution.</summary>
  static SimActivity Code(string language="cpp"){
@@ -107,7 +107,7 @@ public static class SimulationTemplates {
      : "اكتب برنامج C++ يقرأ عددين صحيحين ويطبع مجموعهما باتباع الخطوات التالية:\n1. أضف الترويسة `#include <bits/stdc++.h>` والسطر `using namespace std;`\n2. داخل `int main()` أضف تسريع الإدخال/الإخراج `ios::sync_with_stdio(false);` و`cin.tie(nullptr);`\n3. عرّف متغيرين صحيحين: `int a = 0, b = 0;`\n4. اقرأ العددين من الإدخال القياسي: `cin >> a >> b;`\n5. اطبع مجموع العددين متبوعًا بسطر جديد: `cout << a + b << '\\n';`\n6. أنهِ البرنامج بالسطر `return 0;`",
    Goals=[
     new(){Title="تطابق الكود مع الحل النموذجي (مقارنة بالمحارف)",Kind="CodeMatches",Points=100,MinimumPercent=80}]};
-  return new(){Environment=e,App=a,PassPercentage=80};
+  return new(){Environment=e,App=a,PassPercentage=80,AssistantReference=SimulationAiReferences.For(CodeSimulationEngine.Key,language)};
  }
  /// <summary>Public entry for the Code engine template with an explicit language.</summary>
  public static SimActivity CreateCode(string language="cpp")=>Code(language);
