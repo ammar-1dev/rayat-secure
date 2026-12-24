@@ -241,8 +241,10 @@ test('per-simulation AI reference file lives in import/export packages while Lab
   assert.match(read('src/simulations.css'), /\.sim-code-editor::placeholder/);
   assert.match(read('src/Player.tsx'), /SimulationLauncher[^>]*completed=\{completed\}/);
 
-  // Floating bottom-left AI orb replaces crowded header pill
+  // Floating bottom-left AI orb replaces crowded header pill with zero-overlap reserved space
   assert.match(ws, /className=\{'sim-ai-fab'/);
+  assert.match(ws, /has-ai-fab/);
   assert.doesNotMatch(ws, /sim-ai-toggle-btn/);
+  assert.match(read('src/simulations.css'), /\.sim-window\.has-ai-fab\.is-family-code \.sim-code-actions/);
   assert.match(read('src/simulations.css'), /\.sim-ai-fab\s*\{/);
 });

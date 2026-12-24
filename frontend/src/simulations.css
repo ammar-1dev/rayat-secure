@@ -1393,3 +1393,40 @@
   .sim-ai-fab,
   .sim-ai-fab-label { transition: none !important; }
 }
+
+/* === Zero-overlap reserved space for floating AI Orb (Code + Terminal) === */
+.sim-window.has-ai-fab .sim-ai-fab {
+  left: 16px;
+  bottom: 37px;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+}
+.sim-window.has-ai-fab.is-family-code .sim-code-actions {
+  padding-left: 64px;
+}
+.sim-window.has-ai-fab .sim-terminal {
+  padding-bottom: 66px;
+}
+.sim-overlay .sim-ai-drawer {
+  bottom: 92px !important;
+  left: 16px !important;
+}
+@media (max-width: 700px) {
+  .sim-window.has-ai-fab .sim-ai-fab {
+    left: 12px;
+    bottom: 36px;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+  .sim-window.has-ai-fab.is-family-code .sim-code-actions {
+    padding-left: 56px;
+  }
+  .sim-overlay .sim-ai-drawer {
+    left: 12px !important;
+    bottom: 88px !important;
+  }
+}
