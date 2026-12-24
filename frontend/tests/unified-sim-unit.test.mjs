@@ -240,4 +240,9 @@ test('per-simulation AI reference file lives in import/export packages while Lab
   assert.match(ws, /تم التسليم · عرض النتيجة/);
   assert.match(read('src/simulations.css'), /\.sim-code-editor::placeholder/);
   assert.match(read('src/Player.tsx'), /SimulationLauncher[^>]*completed=\{completed\}/);
+
+  // Floating bottom-left AI orb replaces crowded header pill
+  assert.match(ws, /className=\{'sim-ai-fab'/);
+  assert.doesNotMatch(ws, /sim-ai-toggle-btn/);
+  assert.match(read('src/simulations.css'), /\.sim-ai-fab\s*\{/);
 });
